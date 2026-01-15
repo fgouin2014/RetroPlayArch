@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#121212">
+
+    <!-- Header / Tabs -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tab_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#212121"
+        app:tabTextColor="#B0BEC5"
+        app:tabSelectedTextColor="#FFFFFF"
+        app:tabIndicatorColor="#2196F3"
+        app:tabMode="fixed"
+        app:tabGravity="fill" />
+
+    <!-- Content Area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="8dp">
+
+        <!-- Initial list: States -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_states"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            android:visibility="visible" />
+
+        <!-- Secondary list: Saves (SRAM) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_sram"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            android:visibility="gone" />
+
+        <!-- Empty State -->
+        <TextView
+            android:id="@+id/text_empty_msg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="No Items Found"
+            android:textColor="#757575"
+            android:textSize="16sp"
+            android:visibility="gone" />
+            
+    </FrameLayout>
+        
+    <!-- Debug Path -->
+    <TextView
+        android:id="@+id/text_debug_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="..."
+        android:textSize="10sp"
+        android:textColor="#555555"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp"
+        android:ellipsize="middle"
+        android:singleLine="true" />
+
+    <!-- Footer Action -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="8dp"
+        android:background="#222222">
+
+        <Button
+            android:id="@+id/btn_close"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CLOSE"
+            android:textColor="#B0BEC5"
+            style="@style/Widget.AppCompat.Button.Borderless" />
+            
+    </LinearLayout> <!-- Typo correction: LinearLayout -->
+
+</LinearLayout>

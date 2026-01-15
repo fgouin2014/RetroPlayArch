@@ -1,0 +1,190 @@
+package com.retroplayarch.browser.retroplay
+
+/**
+ * Maps console systems to their compatible LibRetro cores
+ */
+object CoreMapping {
+    
+    /**
+     * Mapping of playlist names to compatible core IDs
+     */
+    private val consoleToCoreMappings = mapOf(
+        // Nintendo
+        "Nintendo - Game Boy" to listOf("gambatte", "mgba", "sameboy", "tgbdual"),
+        "Nintendo - Game Boy Advance" to listOf("mgba", "vba_next", "gpsp"),
+        "Nintendo - Game Boy Color" to listOf("gambatte", "mgba", "sameboy", "tgbdual"),
+        "Nintendo - Nintendo Entertainment System" to listOf("fceumm", "nestopia", "quicknes", "mesen"),
+        "Nintendo - Super Nintendo Entertainment System" to listOf("snes9x", "bsnes_mercury_balanced", "snes9x2010"),
+        "Nintendo - Nintendo 64" to listOf("mupen64plus_next", "parallel_n64"),
+        "Nintendo - Nintendo DS" to listOf("melonds", "desmume"),
+        
+        // Sega
+        "Sega - Master System - Mark III" to listOf("genesis_plus_gx", "picodrive"),
+        "Sega - Mega Drive - Genesis" to listOf("genesis_plus_gx", "picodrive", "blastem"),
+        "Sega - Game Gear" to listOf("genesis_plus_gx", "picodrive"),
+        "Sega - Saturn" to listOf("yabause", "kronos"),
+        "Sega - Dreamcast" to listOf("flycast", "redream"),
+        
+        // Sony
+        "Sony - PlayStation" to listOf("pcsx_rearmed", "swanstation", "beetle_psx", "beetle_psx_hw"),
+        "Sony - PlayStation Portable" to listOf("ppsspp"),
+        
+        // Atari
+        "Atari - 2600" to listOf("stella"),
+        "Atari - 7800" to listOf("prosystem"),
+        "Atari - Lynx" to listOf("handy", "beetle_lynx"),
+        
+        // Bandai
+        "Bandai - WonderSwan" to listOf("mednafen_wswan", "beetle_wswan"),
+        "Bandai - WonderSwan Color" to listOf("mednafen_wswan", "beetle_wswan"),
+        
+        // NEC
+        "NEC - PC Engine - TurboGrafx 16" to listOf("mednafen_pce_fast", "beetle_pce_fast"),
+        "NEC - PC Engine CD - TurboGrafx-CD" to listOf("mednafen_pce_fast", "beetle_pce_fast"),
+        
+        // SNK
+        "SNK - Neo Geo Pocket" to listOf("mednafen_ngp", "race"),
+        "SNK - Neo Geo Pocket Color" to listOf("mednafen_ngp", "race"),
+        
+        // Arcade
+        "MAME" to listOf("mame", "mame2003_plus", "mame2010", "fbneo"),
+        "FBNeo - Arcade Games" to listOf("fbneo"),
+        
+        // Microsoft
+        "Microsoft - MSX - MSX2 - MSX2P - MSX Turbo R" to listOf("fmsx", "bluemsx"),
+        "Microsoft - MS-DOS" to listOf("dosbox_pure", "dosbox_svn")
+    )
+    
+    /**
+     * Display names for cores
+     */
+    private val coreDisplayNames = mapOf(
+        // Nintendo
+        "gambatte" to "Gambatte",
+        "mgba" to "mGBA",
+        "sameboy" to "SameBoy",
+        "tgbdual" to "TGB Dual",
+        "vba_next" to "VBA Next",
+        "gpsp" to "gpSP",
+        "fceumm" to "FCEUmm",
+        "nestopia" to "Nestopia UE",
+        "quicknes" to "QuickNES",
+        "mesen" to "Mesen",
+        "snes9x" to "Snes9x",
+        "bsnes_mercury_balanced" to "bsnes-mercury Balanced",
+        "snes9x2010" to "Snes9x 2010",
+        "mupen64plus_next" to "Mupen64Plus-Next",
+        "parallel_n64" to "ParaLLEl N64",
+        "melonds" to "melonDS",
+        "desmume" to "DeSmuME",
+        
+        // Sega
+        "genesis_plus_gx" to "Genesis Plus GX",
+        "picodrive" to "PicoDrive",
+        "blastem" to "BlastEm",
+        "yabause" to "Yabause",
+        "kronos" to "Kronos",
+        "flycast" to "Flycast",
+        "redream" to "Redream",
+        
+        // Sony
+        "pcsx_rearmed" to "PCSX ReARMed",
+        "swanstation" to "SwanStation",
+        "beetle_psx" to "Beetle PSX",
+        "beetle_psx_hw" to "Beetle PSX HW",
+        "ppsspp" to "PPSSPP",
+        
+        // Atari
+        "stella" to "Stella",
+        "prosystem" to "ProSystem",
+        "handy" to "Handy",
+        "beetle_lynx" to "Beetle Lynx",
+        
+        // Bandai
+        "mednafen_wswan" to "Mednafen WonderSwan",
+        "beetle_wswan" to "Beetle WonderSwan",
+        
+        // NEC
+        "mednafen_pce_fast" to "Mednafen PCE Fast",
+        "beetle_pce_fast" to "Beetle PCE Fast",
+        
+        // SNK
+        "mednafen_ngp" to "Mednafen NGP",
+        "race" to "RACE",
+        
+        // Arcade
+        "mame" to "MAME (Current)",
+        "mame2003_plus" to "MAME 2003-Plus",
+        "mame2010" to "MAME 2010",
+        "fbneo" to "FBNeo",
+        
+        // Microsoft
+        "fmsx" to "fMSX",
+        "bluemsx" to "blueMSX",
+        "dosbox_pure" to "DOSBox Pure",
+        "dosbox_svn" to "DOSBox-SVN"
+    )
+    
+    /**
+     * Recommended core for each console (first choice)
+     */
+    private val recommendedCores = mapOf(
+        "Nintendo - Game Boy" to "gambatte",
+        "Nintendo - Game Boy Advance" to "mgba",
+        "Nintendo - Game Boy Color" to "gambatte",
+        "Nintendo - Nintendo Entertainment System" to "fceumm",
+        "Nintendo - Super Nintendo Entertainment System" to "snes9x",
+        "Nintendo - Nintendo 64" to "mupen64plus_next",
+        "Sega - Master System - Mark III" to "genesis_plus_gx",
+        "Sega - Mega Drive - Genesis" to "genesis_plus_gx",
+        "Sega - Game Gear" to "genesis_plus_gx",
+        "Sony - PlayStation" to "pcsx_rearmed",
+        "Atari - 2600" to "stella",
+        "Atari - 7800" to "prosystem",
+        "Atari - Lynx" to "handy"
+    )
+    
+    /**
+     * Get compatible cores for a console
+     */
+    fun getCoresForConsole(consoleName: String): List<String> {
+        return consoleToCoreMappings[consoleName] ?: emptyList()
+    }
+    
+    /**
+     * Get display name for a core
+     */
+    fun getCoreDisplayName(coreId: String): String {
+        return coreDisplayNames[coreId] ?: coreId.capitalize()
+    }
+    
+    /**
+     * Get recommended core for a console
+     */
+    fun getRecommendedCore(consoleName: String): String? {
+        return recommendedCores[consoleName]
+    }
+    
+    /**
+     * Check if a core is recommended for a console
+     */
+    fun isRecommendedCore(consoleName: String, coreId: String): Boolean {
+        return getRecommendedCore(consoleName) == coreId
+    }
+
+    /**
+     * Check if a core is officially supported/known by the app
+     */
+    fun isCoreSupported(coreId: String): Boolean {
+        return coreDisplayNames.containsKey(coreId)
+    }
+
+    /**
+     * Get the console/playlist name associated with a core
+     */
+    fun getConsoleForCore(coreId: String): String? {
+        return consoleToCoreMappings.entries.find { entry ->
+            entry.value.contains(coreId)
+        }?.key
+    }
+}

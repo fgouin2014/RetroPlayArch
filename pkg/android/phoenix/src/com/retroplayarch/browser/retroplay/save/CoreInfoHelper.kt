@@ -1,0 +1,100 @@
+package com.retroplayarch.browser.retroplay.save
+
+import android.content.Context
+import com.retroplayarch.browser.preferences.util.UserPreferences
+import java.io.File
+import com.retroplayarch.browser.preferences.util.ConfigFile
+
+object CoreInfoHelper {
+
+    /**
+     * Resolves the "Display Name" of a core (e.g. "FCEUmm") from its .so filename.
+     * This is required because RetroArch sorts save states into folders named after the Display Name,
+     * not the filename.
+     *
+     * @param context Application Context
+     * @param coreFileName The filename of the core (e.g. "fceumm_libretro_android.so")
+     * @return The Display Name (e.g. "FCEUmm") or null if not found.
+     */
+    fun getCoreDisplayName(context: Context, coreFileName: String): String? {
+        val infoFile = getInfoFile(context, coreFileName) ?: return null
+        val result = parseDisplayNameFromInfoFile(infoFile)
+        android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
+        return result
+    }
+
+    fun getInfoFile(context: Context, coreFileName: String): File? {
+        if (coreFileName.isEmpty()) return null
+        
+        // Handle full path input
+        val nameOnly = File(coreFileName).name
+
+        // 1. Determine Info Directory Path
+        val infoPath = getInfoDirectoryPath(context)
+        val infoDir = File(infoPath)
+
+        if (!infoDir.exists() || !infoDir.isDirectory) {
+            return null
+        }
+
+        // 2. Derive Info Filename
+        // e.g. "fceumm_libretro_android.so" -> "fceumm_libretro.info"
+        val baseName = nameOnly
+            .removeSuffix(".so")
+            .replace("_android", "")
+        
+        val infoFile = File(infoDir, "$baseName.info")
+
+        return if (infoFile.exists()) infoFile else null
+    }
+
+    private fun getInfoDirectoryPath(context: Context): String {
+        // Try to read from main config
+        try {
+            val configPath = UserPreferences.getDefaultConfigPath(context)
+            val config = ConfigFile(configPath)
+            val definedPath = config.getString("libretro_info_path")
+            
+            if (!definedPath.isNullOrEmpty() && definedPath != "default") {
+                return definedPath
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        // Fallback default
+        return "${context.applicationInfo.dataDir}/info"
+    }
+
+    /**
+     * Parse all fields from an info file
+     */
+    fun parseInfoFile(file: File): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        if (!file.exists()) return result
+        
+        try {
+            file.useLines { lines ->
+                for (line in lines) {
+                    val trimmed = line.trim()
+                    if (trimmed.contains("=")) {
+                         val parts = trimmed.split("=", limit = 2)
+                         if (parts.size == 2) {
+                             val key = parts[0].trim()
+                             val value = parts[1].trim().replace("\"", "")
+                             result[key] = value
+                         }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return result
+    }
+
+    private fun parseDisplayNameFromInfoFile(file: File): String? {
+        val info = parseInfoFile(file)
+        return info["corename"] ?: info["display_name"]
+    }
+}

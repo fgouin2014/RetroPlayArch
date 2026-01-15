@@ -1,0 +1,422 @@
+
+> Configure project :
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+[CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+[CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+
+> Task :preBuild UP-TO-DATE
+> Task :preAarch64DebugBuild UP-TO-DATE
+> Task :mergeAarch64DebugNativeDebugMetadata NO-SOURCE
+> Task :checkKotlinGradlePluginConfigurationErrors
+> Task :dataBindingMergeDependencyArtifactsAarch64Debug UP-TO-DATE
+> Task :generateAarch64DebugResValues UP-TO-DATE
+> Task :generateAarch64DebugResources UP-TO-DATE
+> Task :mergeAarch64DebugResources UP-TO-DATE
+> Task :packageAarch64DebugResources UP-TO-DATE
+> Task :parseAarch64DebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesAarch64Debug UP-TO-DATE
+> Task :generateAarch64DebugBuildConfig
+> Task :checkAarch64DebugAarMetadata UP-TO-DATE
+> Task :mapAarch64DebugSourceSetPaths UP-TO-DATE
+> Task :createAarch64DebugCompatibleScreenManifests
+> Task :extractDeepLinksAarch64Debug UP-TO-DATE
+
+> Task :processAarch64DebugMainManifest
+C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :processAarch64DebugManifest
+> Task :javaPreCompileAarch64Debug UP-TO-DATE
+> Task :mergeAarch64DebugShaders UP-TO-DATE
+> Task :compileAarch64DebugShaders NO-SOURCE
+> Task :generateAarch64DebugAssets UP-TO-DATE
+> Task :mergeAarch64DebugAssets UP-TO-DATE
+> Task :compressAarch64DebugAssets UP-TO-DATE
+> Task :checkAarch64DebugDuplicateClasses UP-TO-DATE
+> Task :desugarAarch64DebugFileDependencies UP-TO-DATE
+> Task :mergeAarch64DebugStartupProfile UP-TO-DATE
+> Task :mergeExtDexAarch64Debug UP-TO-DATE
+> Task :mergeLibDexAarch64Debug UP-TO-DATE
+> Task :configureNdkBuildDebug[arm64-v8a]
+> Task :buildNdkBuildDebug[arm64-v8a]
+> Task :mergeAarch64DebugJniLibFolders UP-TO-DATE
+> Task :mergeAarch64DebugNativeLibs UP-TO-DATE
+> Task :stripAarch64DebugDebugSymbols UP-TO-DATE
+> Task :validateSigningAarch64Debug UP-TO-DATE
+> Task :writeAarch64DebugAppMetadata UP-TO-DATE
+> Task :writeAarch64DebugSigningConfigVersions UP-TO-DATE
+> Task :preNormalDebugBuild UP-TO-DATE
+> Task :mergeNormalDebugNativeDebugMetadata NO-SOURCE
+> Task :dataBindingMergeDependencyArtifactsNormalDebug
+> Task :generateNormalDebugResValues
+> Task :generateNormalDebugResources
+> Task :packageNormalDebugResources
+> Task :generateNormalDebugBuildConfig
+> Task :mapNormalDebugSourceSetPaths
+> Task :checkNormalDebugAarMetadata
+> Task :createNormalDebugCompatibleScreenManifests
+> Task :extractDeepLinksNormalDebug
+> Task :parseNormalDebugLocalResources
+
+> Task :processNormalDebugMainManifest
+C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :processNormalDebugManifest
+> Task :mergeNormalDebugResources
+> Task :javaPreCompileNormalDebug
+> Task :dataBindingGenBaseClassesNormalDebug
+> Task :mergeNormalDebugShaders
+> Task :compileNormalDebugShaders NO-SOURCE
+> Task :generateNormalDebugAssets UP-TO-DATE
+> Task :mergeNormalDebugAssets
+> Task :compressNormalDebugAssets
+> Task :desugarNormalDebugFileDependencies
+> Task :mergeNormalDebugStartupProfile UP-TO-DATE
+> Task :mergeNormalDebugJniLibFolders
+> Task :checkNormalDebugDuplicateClasses
+> Task :validateSigningNormalDebug
+> Task :writeNormalDebugAppMetadata
+> Task :mergeLibDexNormalDebug
+> Task :writeNormalDebugSigningConfigVersions
+> Task :prePlayStoreNormalDebugBuild UP-TO-DATE
+> Task :mergePlayStoreNormalDebugNativeDebugMetadata NO-SOURCE
+> Task :dataBindingMergeDependencyArtifactsPlayStoreNormalDebug
+> Task :generatePlayStoreNormalDebugResValues
+> Task :generatePlayStoreNormalDebugResources
+> Task :mergeNormalDebugNativeLibs
+> Task :packagePlayStoreNormalDebugResources
+> Task :processAarch64DebugManifestForPackage
+> Task :parsePlayStoreNormalDebugLocalResources
+> Task :generatePlayStoreNormalDebugBuildConfig
+> Task :mergePlayStoreNormalDebugResources
+> Task :checkPlayStoreNormalDebugAarMetadata
+> Task :mapPlayStoreNormalDebugSourceSetPaths
+> Task :dataBindingGenBaseClassesPlayStoreNormalDebug
+> Task :createPlayStoreNormalDebugCompatibleScreenManifests
+> Task :extractDeepLinksPlayStoreNormalDebug
+
+> Task :processPlayStoreNormalDebugMainManifest
+C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :processPlayStoreNormalDebugManifest
+> Task :javaPreCompilePlayStoreNormalDebug
+> Task :mergePlayStoreNormalDebugShaders
+> Task :compilePlayStoreNormalDebugShaders NO-SOURCE
+> Task :generatePlayStoreNormalDebugAssets UP-TO-DATE
+> Task :mergePlayStoreNormalDebugAssets
+> Task :compressPlayStoreNormalDebugAssets
+> Task :checkPlayStoreNormalDebugDuplicateClasses
+> Task :desugarPlayStoreNormalDebugFileDependencies
+> Task :mergePlayStoreNormalDebugStartupProfile UP-TO-DATE
+> Task :stripNormalDebugDebugSymbols
+> Task :mergeLibDexPlayStoreNormalDebug
+> Task :configureNdkBuildDebug[arm64-v8a]-2
+> Task :mergeExtDexNormalDebug
+> Task :processAarch64DebugResources
+> Task :mergeExtDexPlayStoreNormalDebug
+
+> Task :buildNdkBuildDebug[arm64-v8a]-2
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1161:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../frontend/drivers/platform_unix.c:2353:12: warning: variable 'obj' set but not used [-Wunused-but-set-variable]
+C/C++:    jobject obj           = NULL;
+C/C++:            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:321:37: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                     (char *) &type, &type_len ) != 0 ||
+C/C++:                                     ^~~~~~~~~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:304:92: note: passing argument to parameter '__value_length' here
+C/C++: __socketcall int getsockopt(int __fd, int __level, int __option, void* __value, socklen_t* __value_length);
+C/C++:                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:331:80: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                                              (struct sockaddr *) &client_addr, &n );
+C/C++:                                                                                ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:294:71: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int accept(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                       ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:339:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                         (struct sockaddr *) &client_addr, &n );
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/bits/fortify/socket.h:49:124: note: passing argument to parameter 'addr_len' here
+C/C++: ssize_t recvfrom(int fd, void* const buf __pass_object_size0, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addr_len)
+C/C++:                                                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:376:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                          (struct sockaddr *) &local_addr, &n ) != 0 ||
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:303:76: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int getsockname(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                            ^
+C/C++: 6 warnings generated.
+
+> Task :compileAarch64DebugKotlin
+> Task :configureNdkBuildDebug[armeabi-v7a]-2
+
+> Task :compileAarch64DebugJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :processAarch64DebugJavaRes UP-TO-DATE
+> Task :mergeAarch64DebugJavaResource UP-TO-DATE
+> Task :dexBuilderAarch64Debug
+> Task :mergeProjectDexAarch64Debug
+> Task :processNormalDebugManifestForPackage
+> Task :processPlayStoreNormalDebugManifestForPackage
+
+> Task :buildNdkBuildDebug[armeabi-v7a]-2
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1161:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../frontend/drivers/platform_unix.c:2353:12: warning: variable 'obj' set but not used [-Wunused-but-set-variable]
+C/C++:    jobject obj           = NULL;
+C/C++:            ^
+C/C++: 2 warnings generated.
+
+> Task :configureNdkBuildDebug[x86]-2
+
+> Task :packageAarch64Debug
+PackagingOptions.jniLibs.useLegacyPackaging should be set to true because android:extractNativeLibs is set to "true" in AndroidManifest.xml.
+
+> Task :buildNdkBuildDebug[x86]-2
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1161:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../frontend/drivers/platform_unix.c:2353:12: warning: variable 'obj' set but not used [-Wunused-but-set-variable]
+C/C++:    jobject obj           = NULL;
+C/C++:            ^
+C/C++: 2 warnings generated.
+
+> Task :configureNdkBuildDebug[x86_64]
+
+> Task :buildNdkBuildDebug[x86_64]
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1161:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../frontend/drivers/platform_unix.c:2353:12: warning: variable 'obj' set but not used [-Wunused-but-set-variable]
+C/C++:    jobject obj           = NULL;
+C/C++:            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:321:37: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                     (char *) &type, &type_len ) != 0 ||
+C/C++:                                     ^~~~~~~~~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:304:92: note: passing argument to parameter '__value_length' here
+C/C++: __socketcall int getsockopt(int __fd, int __level, int __option, void* __value, socklen_t* __value_length);
+C/C++:                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:331:80: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                                              (struct sockaddr *) &client_addr, &n );
+C/C++:                                                                                ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:294:71: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int accept(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                       ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:339:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                         (struct sockaddr *) &client_addr, &n );
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/bits/fortify/socket.h:49:124: note: passing argument to parameter 'addr_len' here
+C/C++: ssize_t recvfrom(int fd, void* const buf __pass_object_size0, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addr_len)
+C/C++:                                                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:376:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                          (struct sockaddr *) &local_addr, &n ) != 0 ||
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:303:76: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int getsockname(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                            ^
+C/C++: 6 warnings generated.
+
+> Task :mergePlayStoreNormalDebugJniLibFolders
+> Task :validateSigningPlayStoreNormalDebug
+> Task :writePlayStoreNormalDebugAppMetadata
+> Task :writePlayStoreNormalDebugSigningConfigVersions
+> Task :prePlayStorePlusDebugBuild UP-TO-DATE
+> Task :mergePlayStorePlusDebugNativeDebugMetadata NO-SOURCE
+> Task :dataBindingMergeDependencyArtifactsPlayStorePlusDebug
+> Task :generatePlayStorePlusDebugResValues
+> Task :generatePlayStorePlusDebugResources
+> Task :packagePlayStorePlusDebugResources
+> Task :generatePlayStorePlusDebugBuildConfig
+> Task :checkPlayStorePlusDebugAarMetadata
+> Task :parsePlayStorePlusDebugLocalResources
+> Task :mapPlayStorePlusDebugSourceSetPaths
+> Task :createPlayStorePlusDebugCompatibleScreenManifests
+> Task :extractDeepLinksPlayStorePlusDebug
+
+> Task :processPlayStorePlusDebugMainManifest
+C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :processPlayStorePlusDebugManifest
+> Task :javaPreCompilePlayStorePlusDebug
+> Task :mergePlayStorePlusDebugShaders
+> Task :compilePlayStorePlusDebugShaders NO-SOURCE
+> Task :generatePlayStorePlusDebugAssets UP-TO-DATE
+> Task :mergePlayStorePlusDebugResources
+> Task :mergePlayStoreNormalDebugNativeLibs
+> Task :mergePlayStorePlusDebugAssets
+> Task :dataBindingGenBaseClassesPlayStorePlusDebug
+> Task :compressPlayStorePlusDebugAssets
+> Task :checkPlayStorePlusDebugDuplicateClasses
+> Task :desugarPlayStorePlusDebugFileDependencies
+> Task :mergePlayStorePlusDebugStartupProfile
+> Task :stripPlayStoreNormalDebugDebugSymbols
+> Task :processPlayStoreNormalDebugResources
+> Task :mergeLibDexPlayStorePlusDebug
+> Task :createAarch64DebugApkListingFileRedirect
+> Task :assembleAarch64Debug
+> Task :configureNdkBuildDebug[arm64-v8a]-3
+> Task :mergeExtDexPlayStorePlusDebug
+
+> Task :compilePlayStoreNormalDebugKotlin
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/AssetsDownloader.kt:146:17 Variable 'totalSize' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:279:55 'capitalize(): String' is deprecated. Use replaceFirstChar instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:511:25 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:138:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:138:42 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:140:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:141:24 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:141:53 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:141:68 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:142:24 'setter for max: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:149:36 'setter for progress: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreManagerActivity.kt:150:36 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreMapping.kt:158:51 'capitalize(): String' is deprecated. Use replaceFirstChar instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameAdapter.kt:25:49 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:140:45 Parameter 'coreName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:174:36 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:174:51 'show(Context!, CharSequence!, CharSequence!, Boolean): ProgressDialog!' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:321:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:321:42 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:323:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:343:25 Parameter 'status' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameDetailsActivity.kt:570:13 Variable 'dialog' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:274:51 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:277:30 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:277:30 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:279:12 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:280:12 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:280:41 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:280:56 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:281:12 'setter for max: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:293:35 'setter for progress: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:294:35 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:317:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:317:42 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:319:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:377:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:377:42 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:379:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:380:24 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:380:53 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:380:68 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:381:24 'setter for max: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:387:9 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:396:37 'setter for progress: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:397:37 'setter for secondaryProgress: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:398:37 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:472:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:472:42 'ProgressDialog' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:474:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:481:48 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PlaylistScanner.kt:73:23 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:109:9 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/RDBManager.kt:18:21 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/RDBManager.kt:25:13 Variable 'simpleName' is never used
+
+> Task :buildNdkBuildDebug[arm64-v8a]-3
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:681:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../input/drivers/android_input.c:1935:36: warning: 'ASensorManager_getInstance' is deprecated: first deprecated in Android 26 [-Wdeprecated-declarations]
+C/C++:       android_app->sensorManager = ASensorManager_getInstance();
+C/C++:                                    ^
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/android/sensor.h:743:17: note: 'ASensorManager_getInstance' has been explicitly marked deprecated here
+C/C++: ASensorManager* ASensorManager_getInstance() __DEPRECATED_IN(26);
+C/C++:                 ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1161:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../frontend/drivers/platform_unix.c:2353:12: warning: variable 'obj' set but not used [-Wunused-but-set-variable]
+C/C++:    jobject obj           = NULL;
+C/C++:            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:321:37: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                     (char *) &type, &type_len ) != 0 ||
+C/C++:                                     ^~~~~~~~~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:304:92: note: passing argument to parameter '__value_length' here
+C/C++: __socketcall int getsockopt(int __fd, int __level, int __option, void* __value, socklen_t* __value_length);
+C/C++:                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:331:80: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                                              (struct sockaddr *) &client_addr, &n );
+C/C++:                                                                                ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:294:71: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int accept(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                       ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:339:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                         (struct sockaddr *) &client_addr, &n );
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/bits/fortify/socket.h:49:124: note: passing argument to parameter 'addr_len' here
+C/C++: ssize_t recvfrom(int fd, void* const buf __pass_object_size0, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addr_len)
+C/C++:                                                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:376:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                          (struct sockaddr *) &local_addr, &n ) != 0 ||
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/26.1.10909125/build/../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/sys/socket.h:303:76: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int getsockname(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                            ^
+C/C++: 7 warnings generated.
+
+> Task :compilePlayStoreNormalDebugJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :processPlayStoreNormalDebugJavaRes
+> Task :dexBuilderPlayStoreNormalDebug
+> Task :mergePlayStoreNormalDebugJavaResource
+> Task :mergeProjectDexPlayStoreNormalDebug
+> Task :configureNdkBuildDebug[armeabi-v7a]-3
+> Task :processPlayStorePlusDebugManifestForPackage
+^C

@@ -1,0 +1,376 @@
+package com.retroplayarch.browser.retroplay
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/**
+ * Modern Thumbnail Downloader for RetroArch assets
+ * Downloads boxarts and screenshots from buildbot.libretro.com
+ */
+object ThumbnailDownloader {
+    
+    private const val TAG = "ThumbnailDownloader"
+    
+    // Official LibRetro thumbnail servers (matching RetroArch)
+    private const val PRIMARY_URL = "https://thumbnails.libretro.com/"
+    private const val FALLBACK_URL = "https://buildbot.libretro.com/assets/thumbnails/"
+    
+    /**
+     * Types of thumbnails available
+     */
+    enum class ThumbnailType(val folder: String) {
+        BOXART("Named_Boxarts"),
+        SCREENSHOT("Named_Snaps"),
+        TITLE("Named_Titles")
+    }
+    
+    /**
+     * Result of a download operation
+     */
+    data class DownloadResult(
+        val boxartDownloaded: Boolean = false,
+        val screenshotDownloaded: Boolean = false,
+        val titleDownloaded: Boolean = false,
+        val error: String? = null,
+        val newlyDownloaded: Boolean = false // Track if anything was actually downloaded from net
+    ) {
+        val hasAnyDownload: Boolean
+            get() = boxartDownloaded || screenshotDownloaded || titleDownloaded
+    }
+    
+    /**
+     * Console name to LibRetro playlist mapping
+     */
+    private val PLAYLIST_MAPPING = mapOf(
+        // Nintendo
+        "Nintendo - Game Boy" to "Nintendo - Game Boy",
+        "Nintendo - Game Boy Color" to "Nintendo - Game Boy Color",
+        "Nintendo - Game Boy Advance" to "Nintendo - Game Boy Advance",
+        "Nintendo - Nintendo Entertainment System" to "Nintendo - Nintendo Entertainment System",
+        "Nintendo - Super Nintendo Entertainment System" to "Nintendo - Super Nintendo Entertainment System",
+        "Nintendo - Nintendo 64" to "Nintendo - Nintendo 64",
+        "Nintendo - Nintendo DS" to "Nintendo - Nintendo DS",
+        
+        // Sega
+        "Sega - Master System - Mark III" to "Sega - Master System - Mark III",
+        "Sega - Mega Drive - Genesis" to "Sega - Mega Drive - Genesis",
+        "Sega - Game Gear" to "Sega - Game Gear",
+        "Sega - Saturn" to "Sega - Saturn",
+        "Sega - Dreamcast" to "Sega - Dreamcast",
+        
+        // Sony
+        "Sony - PlayStation" to "Sony - PlayStation",
+        "PSX" to "Sony - PlayStation",
+        "PS1" to "Sony - PlayStation",
+        "Sony - PlayStation Portable" to "Sony - PlayStation Portable",
+        "PSP" to "Sony - PlayStation Portable",
+        
+        // Atari
+        "Atari - 2600" to "Atari - 2600",
+        "Atari - 7800" to "Atari - 7800",
+        "Atari - Lynx" to "Atari - Lynx",
+        
+        // Others
+        "NEC - PC Engine - TurboGrafx 16" to "NEC - PC Engine - TurboGrafx 16",
+        "SNK - Neo Geo Pocket" to "SNK - Neo Geo Pocket",
+        "SNK - Neo Geo Pocket Color" to "SNK - Neo Geo Pocket Color",
+        "MAME" to "MAME",
+        "MAME 2003" to "MAME",
+        "MAME 2003-Plus" to "MAME",
+        "MAME 2010" to "MAME",
+        "Arcade" to "MAME", // Fallback to MAME for generic Arcade
+        "FinalBurn Neo" to "FBNeo - Arcade Games",
+        "FBNeo - Arcade Games" to "FBNeo - Arcade Games",
+        "Neo Geo" to "SNK - Neo Geo",
+        "Capcom - CPS1" to "Capcom - CP System I",
+        "Capcom - CPS2" to "Capcom - CP System II",
+        "Capcom - CPS3" to "Capcom - CP System III"
+    )
+    
+    /**
+     * Downloads thumbnails for a single game
+     * 
+     * @param context Android context
+     * @param consoleName Full console name (e.g., "Nintendo - Game Boy")
+     * @param gameName Game name without extension
+     * @param destinationDir Base directory for media files
+     * @param types Set of thumbnail types to download
+     * @param progressCallback Callback for progress updates
+     * @return DownloadResult with success status
+     */
+    suspend fun downloadForGame(
+        context: Context,
+        consoleName: String,
+        gameName: String,
+        destinationDir: String,
+        types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
+        fallbackGameName: String? = null,
+        progressCallback: (String) -> Unit = {}
+    ): DownloadResult = withContext(Dispatchers.IO) {
+        
+        val playlist = PLAYLIST_MAPPING[consoleName]
+        if (playlist == null) {
+            Log.w(TAG, "No playlist mapping for console: $consoleName")
+            return@withContext DownloadResult(error = "Unsupported console: $consoleName")
+        }
+        
+        val primaryName = sanitizeGameName(gameName)
+        
+        // Generate variants for the fallback name (Label)
+        val fallbackVariants = if (fallbackGameName != null) {
+            generateNameVariants(fallbackGameName, consoleName).map { sanitizeGameName(it) }.distinct()
+        } else {
+            emptyList()
+        }
+        
+        var boxartDownloaded = false
+        var screenshotDownloaded = false
+        var titleDownloaded = false
+        var anyNewDownload = false
+        var lastError: String? = null
+        
+        // Helper function (local)
+        suspend fun downloadType(type: ThumbnailType, typeName: String, primary: String, variants: List<String>): Boolean {
+            // 1. Try Primary (ROM Name)
+            val primaryFile = File(destinationDir, "${type.folder}/$primary.png")
+            
+            // Check existence first
+            if (primaryFile.exists()) {
+                return true
+            }
+
+            progressCallback("Downloading $typeName...")
+            
+            try {
+                if (downloadThumbnail(playlist, primary, type, primaryFile)) {
+                    Log.i(TAG, "Downloaded $typeName (Primary): $primary")
+                    anyNewDownload = true
+                    return true
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Primary download failed for $typeName: ${e.message}")
+                lastError = e.message
+            }
+            
+            // 2. Try Variants (Label, Stripped Tags, etc.)
+            for (variant in variants) {
+                if (variant == primary) continue // Skip if same as primary
+                
+                val variantFile = File(destinationDir, "${type.folder}/$variant.png")
+                if (variantFile.exists()) {
+                    return true
+                }
+
+                progressCallback("Trying $typeName match: $variant...")
+                
+                try {
+                    if (downloadThumbnail(playlist, variant, type, variantFile)) {
+                        Log.i(TAG, "Downloaded $typeName (Variant): $variant")
+                        anyNewDownload = true
+                        return true
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Variant download failed for $typeName ($variant): ${e.message}")
+                }
+            }
+            
+            return false
+        }
+        
+        // Download each requested type
+        if (ThumbnailType.BOXART in types) {
+            boxartDownloaded = downloadType(ThumbnailType.BOXART, "boxart", primaryName, fallbackVariants)
+        }
+        
+        if (ThumbnailType.SCREENSHOT in types) {
+            screenshotDownloaded = downloadType(ThumbnailType.SCREENSHOT, "screenshot", primaryName, fallbackVariants)
+        }
+        
+        if (ThumbnailType.TITLE in types) {
+             titleDownloaded = downloadType(ThumbnailType.TITLE, "title screen", primaryName, fallbackVariants)
+        }
+        
+        DownloadResult(
+            boxartDownloaded = boxartDownloaded,
+            screenshotDownloaded = screenshotDownloaded,
+            titleDownloaded = titleDownloaded,
+            error = if (!boxartDownloaded && !screenshotDownloaded && !titleDownloaded) lastError else null,
+            newlyDownloaded = anyNewDownload
+        )
+    }
+
+    private fun generateNameVariants(name: String, consoleName: String? = null): List<String> {
+        val variants = mutableListOf<String>()
+        variants.add(name) // 1. Original
+        
+        // Regex patterns
+        val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+        val betaRegex = "\\s*\\(Beta\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+        val discRegex = "\\s*\\(Disc\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+        val versionRegex = "\\s*\\(v[\\d\\.]+\\)".toRegex(RegexOption.IGNORE_CASE)
+        // Detect language lists e.g. (En,Fr,De) or (En, Fr)
+        val langRegex = "\\s*\\([^)]*,[^)]*\\)".toRegex()
+        
+        // 2. Strip Revisions/Beta/Versions/Languages
+        var cleanName = name.replace(revRegex, "")
+            .replace(betaRegex, "")
+            .replace(discRegex, "")
+            .replace(versionRegex, "")
+            .replace(langRegex, "")
+            .trim()
+            
+        if (cleanName != name) {
+            variants.add(cleanName)
+        }
+
+        // 3. Replace underscores with spaces (Common in manual scans)
+        val spacedName = name.replace("_", " ")
+        if (spacedName != name && spacedName != cleanName) {
+            variants.add(spacedName)
+        }
+        
+        // 4. PSP Specific: Try adding (Minis) suffix for clean names
+        // e.g. "Pac-Man Championship Edition (USA)" -> "Pac-Man Championship Edition (USA) (Minis)"
+        if (consoleName != null && (consoleName.contains("PlayStation Portable") || consoleName == "PSP")) {
+             val minisVariant = "$cleanName (Minis)"
+             variants.add(minisVariant)
+        }
+        
+        return variants
+    }
+    
+    /**
+     * Downloads thumbnails for all games in a console
+     * 
+     * @param context Android context
+     * @param consoleName Full console name
+     * @param games List of game names (without extension)
+     * @param destinationDir Base directory for media files
+     * @param types Set of thumbnail types to download
+     * @param progressCallback Callback with (current, total, gameName)
+     * @return Map of game names to their download results
+     */
+    suspend fun downloadForConsole(
+        context: Context,
+        consoleName: String,
+        games: List<String>,
+        destinationDir: String,
+        types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
+        progressCallback: (Int, Int, String) -> Unit = { _, _, _ -> }
+    ): Map<String, DownloadResult> = withContext(Dispatchers.IO) {
+        
+        val results = mutableMapOf<String, DownloadResult>()
+        val total = games.size
+        
+        games.forEachIndexed { index, gameName ->
+            progressCallback(index + 1, total, gameName)
+            
+            val result = downloadForGame(
+                context = context,
+                consoleName = consoleName,
+                gameName = gameName,
+                destinationDir = destinationDir,
+                types = types
+            ) { /* No individual progress for batch */ }
+            
+            results[gameName] = result
+        }
+        
+        results
+    }
+    
+    /**
+     * Downloads a single thumbnail file
+     */
+    private suspend fun downloadThumbnail(
+        playlist: String,
+        gameName: String,
+        type: ThumbnailType,
+        destinationFile: File
+    ): Boolean = withContext(Dispatchers.IO) {
+        
+        // Create parent directory
+        destinationFile.parentFile?.mkdirs()
+        
+        
+        // If file already exists, check skipped upstream, but double check here just in case of race/direct calls
+        if (destinationFile.exists()) {
+            return@withContext true // Changed to true so direct calls also report success
+        }
+        
+        val encodedName = URLEncoder.encode("$gameName.png", "UTF-8").replace("+", "%20")
+        val encodedPlaylist = URLEncoder.encode(playlist, "UTF-8").replace("+", "%20")
+        
+        // Try primary URL first
+        val primaryUrl = "$PRIMARY_URL$encodedPlaylist/${type.folder}/$encodedName"
+        if (tryDownload(primaryUrl, destinationFile)) {
+            return@withContext true
+        }
+        
+        // Fallback to alternative URL
+        val fallbackUrl = "$FALLBACK_URL$encodedPlaylist/${type.folder}/$encodedName"
+        if (tryDownload(fallbackUrl, destinationFile)) {
+            return@withContext true
+        }
+        
+        false
+    }
+    
+    /**
+     * Attempts to download from a URL
+     */
+    private fun tryDownload(url: String, destination: File): Boolean {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = URL(url).openConnection() as HttpURLConnection
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            connection.requestMethod = "GET"
+            
+            val responseCode = connection.responseCode
+            if (responseCode != HttpURLConnection.HTTP_OK) {
+                Log.d(TAG, "Not found: $url ($responseCode)")
+                return false
+            }
+            
+            connection.inputStream.use { input ->
+                FileOutputStream(destination).use { output ->
+                    input.copyTo(output, bufferSize = 8192)
+                }
+            }
+            
+            Log.i(TAG, "Downloaded: ${destination.absolutePath}")
+            return true
+            
+        } catch (e: Exception) {
+            Log.w(TAG, "Download failed: $url - ${e.message}")
+            destination.delete() // Clean up partial file
+            return false
+        } finally {
+            connection?.disconnect()
+        }
+    }
+    
+    /**
+     * Sanitizes a game name for URL usage
+     * Matches RetroArch gfx_thumbnail_fill_content_img() line 120
+     */
+    private fun sanitizeGameName(name: String): String {
+        // RetroArch sanitization: replace & * / : ` " < > ? \ | with _
+        return name.replace("[&*/:`\"<>?\\\\|]".toRegex(), "_")
+    }
+    
+    /**
+     * Gets the playlist name for a console
+     */
+    fun getPlaylistName(consoleName: String): String? {
+        return PLAYLIST_MAPPING[consoleName]
+    }
+}

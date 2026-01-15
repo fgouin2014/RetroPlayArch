@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="8dp"
+    app:strokeColor="?attr/colorPrimary"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="?attr/colorSurfaceVariant"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:rippleColor="?attr/colorControlHighlight">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:gravity="center_horizontal"
+        android:background="@drawable/game_card_background">
+
+        <!-- Game Image with Save Overlay -->
+        <FrameLayout
+            android:layout_width="160dp"
+            android:layout_height="224dp">
+            
+            <ImageView
+                android:id="@+id/image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:padding="2dp"
+                android:contentDescription="Game cover" />
+            
+            <!-- Save indicator overlay (top-left corner) -->
+            <ImageView
+                android:id="@+id/save_indicator"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="top|start"
+                android:layout_margin="4dp"
+                android:src="@drawable/ic_save_24"
+                android:visibility="gone"
+                app:tint="#4CAF50"
+                android:elevation="10dp"
+                android:contentDescription="Has save" />
+            
+            <!-- Favorite indicator overlay (bottom-left corner) -->
+            <ImageView
+                android:id="@+id/favorite_indicator"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="4dp"
+                android:visibility="gone"
+                android:elevation="10dp"
+                android:contentDescription="Is favorite" />
+            
+        </FrameLayout>
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Game Title"
+            android:textSize="14sp"
+            android:textColor="?attr/colorPrimary"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:lineSpacingExtra="1dp"
+            android:gravity="center" />
+
+        <!-- Info Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/players_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👥 1P"
+                android:textSize="10sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/release_year"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="1988"
+                android:textSize="10sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/genre_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Action"
+                android:textSize="10sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:fontFamily="monospace" />
+
+        </LinearLayout>
+
+        <!-- Mini Description -->
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Mini description du jeu..."
+            android:textSize="9sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:fontFamily="monospace"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:lineSpacingExtra="1dp"
+            android:gravity="center" />
+
+        <!-- Action Buttons Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <!-- Play Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/play_button"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_weight="1"
+                android:text=""
+                app:backgroundTint="?attr/colorPrimary"
+                app:cornerRadius="15dp"
+                app:icon="@drawable/ic_play_arrow_24"
+                app:iconSize="16dp"
+                app:iconTint="?attr/colorOnPrimary"
+                app:iconGravity="textStart"
+                style="@style/Widget.Material3.Button" />
+
+            <!-- Favorite Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/favorite_button"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="4dp"
+                android:text=""
+                app:icon="@drawable/ic_favorite_border_24"
+                app:iconSize="16dp"
+                app:iconTint="?attr/colorPrimary"
+                app:iconPadding="0dp"
+                app:backgroundTint="?attr/colorSurfaceVariant"
+                app:cornerRadius="15dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                style="@style/Widget.Material3.Button.IconButton" />
+
+        </LinearLayout>
+
+        <!-- Progress Indicator (for loading) -->
+        <ProgressBar
+            android:id="@+id/loading_progress"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:visibility="gone"
+            android:indeterminateTint="?attr/colorPrimary"
+            android:layout_marginTop="-166dp"
+            android:layout_marginEnd="-122dp" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

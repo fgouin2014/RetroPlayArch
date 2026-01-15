@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- KITT Theme with Material 3 - Authentic Knight Rider -->
+    <style name="Theme.KITT" parent="Theme.Material3.Light.NoActionBar">
+        <!-- KITT Red Theme - Force authentic colors -->
+        <item name="colorPrimary">@color/kitt_red</item>
+        <item name="colorOnPrimary">@color/kitt_black</item>
+        <item name="colorPrimaryContainer">@color/kitt_dark_red</item>
+        <item name="colorOnPrimaryContainer">@color/kitt_black</item>
+        <item name="colorSecondary">@color/kitt_red</item>
+        <item name="colorOnSecondary">@color/kitt_black</item>
+        <item name="colorSecondaryContainer">@color/kitt_medium_red</item>
+        <item name="colorOnSecondaryContainer">@color/kitt_red</item>
+        <item name="colorTertiary">@color/kitt_red</item>
+        <item name="colorOnTertiary">@color/kitt_black</item>
+        <item name="colorTertiaryContainer">@color/kitt_medium_red</item>
+        <item name="colorOnTertiaryContainer">@color/kitt_red</item>
+        <item name="colorError">@color/kitt_red</item>
+        <item name="colorOnError">@color/kitt_black</item>
+        <item name="colorErrorContainer">@color/kitt_dark_red</item>
+        <item name="colorOnErrorContainer">@color/kitt_red</item>
+        <item name="colorSurface">@color/kitt_black</item>
+        <item name="colorOnSurface">@color/kitt_red</item>
+        <item name="colorSurfaceVariant">@color/kitt_gray</item>
+        <item name="colorOnSurfaceVariant">@color/kitt_red</item>
+        <item name="colorOutline">@color/kitt_red</item>
+        <item name="colorOutlineVariant">@color/kitt_light_gray</item>
+        <item name="colorSurfaceInverse">@color/kitt_red</item>
+        <item name="colorOnSurfaceInverse">@color/kitt_black</item>
+        <item name="colorPrimaryInverse">@color/kitt_red</item>
+        
+        <!-- Window styling -->
+        <item name="android:windowBackground">@color/kitt_black</item>
+        <item name="android:statusBarColor">@color/kitt_black</item>
+        <item name="android:navigationBarColor">@color/kitt_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        
+        <!-- Force Material 3 components to use KITT colors -->
+        <item name="colorPrimaryVariant">@color/kitt_dark_red</item>
+        <item name="colorSecondaryVariant">@color/kitt_red</item>
+    </style>
+
+
+    <!-- Amber KITT Theme -->
+    <style name="Theme.KITT.Amber" parent="Theme.KITT">
+        <item name="colorPrimary">@color/amber_primary</item>
+        <item name="colorOnPrimary">@color/amber_on_primary</item>
+        <item name="colorPrimaryContainer">@color/amber_surface_variant</item>
+        <item name="colorOnPrimaryContainer">@color/amber_on_surface</item>
+        <item name="colorSecondary">@color/amber_secondary</item>
+        <item name="colorOnSecondary">@color/amber_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/amber_surface_variant</item>
+        <item name="colorOnSecondaryContainer">@color/amber_on_surface</item>
+        <item name="colorTertiary">@color/amber_accent</item>
+        <item name="colorOnTertiary">@color/amber_on_primary</item>
+        <item name="colorError">@color/amber_primary</item>
+        <item name="colorSurface">@color/amber_surface</item>
+        <item name="colorOnSurface">@color/amber_on_surface</item>
+        <item name="colorSurfaceVariant">@color/amber_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/amber_on_surface</item>
+        <item name="colorOutline">@color/amber_primary</item>
+        <item name="android:windowBackground">@color/amber_surface</item>
+        <item name="android:statusBarColor">@color/amber_surface</item>
+        <item name="android:navigationBarColor">@color/amber_surface</item>
+    </style>
+
+    <!-- Matrix Green KITT Theme -->
+    <style name="Theme.KITT.Matrix" parent="Theme.KITT">
+        <item name="colorPrimary">@color/matrix_primary</item>
+        <item name="colorOnPrimary">@color/matrix_on_primary</item>
+        <item name="colorPrimaryContainer">@color/matrix_surface_variant</item>
+        <item name="colorOnPrimaryContainer">@color/matrix_on_surface</item>
+        <item name="colorSecondary">@color/matrix_secondary</item>
+        <item name="colorOnSecondary">@color/matrix_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/matrix_surface_variant</item>
+        <item name="colorOnSecondaryContainer">@color/matrix_on_surface</item>
+        <item name="colorTertiary">@color/matrix_accent</item>
+        <item name="colorOnTertiary">@color/matrix_on_primary</item>
+        <item name="colorError">@color/matrix_primary</item>
+        <item name="colorSurface">@color/matrix_surface</item>
+        <item name="colorOnSurface">@color/matrix_on_surface</item>
+        <item name="colorSurfaceVariant">@color/matrix_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/matrix_on_surface</item>
+        <item name="colorOutline">@color/matrix_primary</item>
+        <item name="android:windowBackground">@color/matrix_surface</item>
+        <item name="android:statusBarColor">@color/matrix_surface</item>
+        <item name="android:navigationBarColor">@color/matrix_surface</item>
+    </style>
+
+    <!-- Grayscale / Monochrome Theme -->
+    <!-- Use Dark parent to ensure correct default behavior for components -->
+    <style name="Theme.KITT.Grayscale" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimaryContainer">#333333</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">#CCCCCC</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="colorSecondaryContainer">#333333</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <item name="colorTertiary">#EEEEEE</item>
+        <item name="colorOnTertiary">#000000</item>
+        <item name="colorError">#CF6679</item>
+        <item name="colorSurface">#121212</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorSurfaceVariant">#1E1E1E</item>
+        <item name="colorOnSurfaceVariant">#CCCCCC</item>
+        <item name="colorOutline">#FFFFFF</item>
+        
+        <!-- Window styling (Copied from KITT) -->
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- KITT Dialog Theme (Forces Dark Background) -->
+    <style name="Theme.KITT.Dialog" parent="Theme.Material3.Dark.Dialog">
+        <item name="android:windowBackground">@drawable/dialog_background_rounded</item>
+        <item name="android:colorBackground">@color/kitt_black</item>
+        <item name="colorSurface">@color/kitt_black</item>
+        <item name="colorOnSurface">@color/kitt_text_primary</item>
+        
+        <!-- Button Colors -->
+        <item name="colorPrimary">@color/kitt_red</item>
+        <item name="colorOnPrimary">@color/kitt_black</item>
+        <item name="android:textColorPrimary">@color/kitt_text_primary</item>
+        <item name="android:textColorSecondary">@color/kitt_text_secondary</item>
+    </style>
+</resources>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- KITT Specific Colors -->
+    <color name="kitt_red">#ff3333</color>
+    <color name="kitt_red_alpha">#1aff3333</color>
+    <color name="kitt_red_dark">#660000</color>
+    <color name="kitt_red_medium">#cc0000</color>
+    <color name="kitt_red_light">#ff6666</color>
+    <color name="kitt_red_very_light">#ffaaaa</color>
+    
+    <!-- KITT Green (Cheat Codes) -->
+    <color name="kitt_green">#4CAF50</color>
+    <color name="kitt_green_alpha">#1a4CAF50</color>
+    <color name="kitt_green_dark">#2E7D32</color>
+    <color name="kitt_green_light">#81C784</color>
+    
+    <!-- KITT Blue (Core Override) -->
+    <color name="kitt_blue">#2196F3</color>
+    <color name="kitt_blue_alpha">#1a2196F3</color>
+    <color name="kitt_blue_dark">#1976D2</color>
+    <color name="kitt_blue_light">#64B5F6</color>
+    
+    <color name="kitt_black">#000000</color>
+    <color name="kitt_black_alpha">#80000000</color>
+    <color name="kitt_dark_red">#1a0000</color>
+    <color name="kitt_medium_red">#330000</color>
+    <color name="kitt_orange">#ffaa00</color>
+    <color name="kitt_orange_light">#ffcc66</color>
+    
+    <!-- VU Meter Colors -->
+    <color name="kitt_vu_active">#FF0000</color>
+    <color name="kitt_vu_warning">#FF8800</color>
+    <color name="kitt_vu_off">#220000</color>
+    
+    <!-- Scanner Colors -->
+    <color name="kitt_scanner_max">#FF0000</color>
+    <color name="kitt_scanner_high">#CC0000</color>
+    <color name="kitt_scanner_medium">#880000</color>
+    <color name="kitt_scanner_low">#440000</color>
+    <color name="kitt_scanner_off">#110000</color>
+    
+
+    
+    <!-- Additional KITT Colors -->
+    <color name="kitt_gray">#333333</color>
+    <color name="kitt_light_gray">#666666</color>
+    <color name="kitt_text_primary">#FFFFFF</color>
+    <color name="kitt_text_secondary">#AAAAAA</color>
+    
+    <!-- Standard Colors -->
+    <color name="black">#000000</color>
+    
+    <!-- Dark Theme Colors - Blanc/Noir/Gris -->
+    <color name="dark_white">#FFFFFF</color>
+    <color name="dark_black">#000000</color>
+    <color name="dark_gray_dark">#1A1A1A</color>
+    <color name="dark_gray_medium">#333333</color>
+    <color name="dark_gray_light">#666666</color>
+    <color name="dark_gray_very_light">#CCCCCC</color>
+    
+    <!-- Dark Theme Surface Colors -->
+    <color name="dark_surface">#121212</color>
+    <color name="dark_surface_variant">#1E1E1E</color>
+    <color name="dark_on_surface">#FFFFFF</color>
+    <color name="dark_on_surface_variant">#CCCCCC</color>
+    
+    <!-- Dark Theme Alpha Colors -->
+    <color name="dark_gray_alpha">#1A666666</color>
+    
+    <!-- Amber Theme Colors -->
+    <color name="amber_primary">#FF8800</color>
+    <color name="amber_primary_dark">#CC6600</color>
+    <color name="amber_primary_light">#FFAA33</color>
+    <color name="amber_secondary">#FFB366</color>
+    <color name="amber_accent">#FFCC99</color>
+    <color name="amber_surface">#1A0F00</color>
+    <color name="amber_surface_variant">#2D1A00</color>
+    <color name="amber_on_surface">#FFCC99</color>
+    <color name="amber_on_primary">#000000</color>
+    <color name="amber_on_secondary">#000000</color>
+    
+    <!-- Amber Theme Alpha Colors -->
+    <color name="amber_alpha">#1AFF8800</color>
+    
+    <!-- Matrix Green Theme Colors -->
+    <color name="matrix_primary">#00FF41</color>
+    <color name="matrix_primary_dark">#00CC33</color>
+    <color name="matrix_primary_light">#66FF88</color>
+    <color name="matrix_secondary">#99FFAA</color>
+    <color name="matrix_accent">#B2FFC2</color>
+    <color name="matrix_surface">#001A00</color>
+    <color name="matrix_surface_variant">#003300</color>
+    <color name="matrix_on_surface">#B2FFC2</color>
+    <color name="matrix_on_primary">#000000</color>
+    <color name="matrix_on_secondary">#000000</color>
+    
+    <!-- Matrix Theme Alpha Colors -->
+    <color name="matrix_alpha">#1A00FF41</color>
+    
+    <!-- Matrix Text Colors (High Contrast) -->
+    <color name="matrix_text_primary">#B2FFC2</color>
+    <color name="matrix_text_secondary">#99FFAA</color>
+    <color name="matrix_text_hint">#66FF88</color>
+</resources>

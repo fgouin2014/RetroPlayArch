@@ -1,0 +1,23 @@
+package com.retroplayarch.browser.retroplay
+
+data class GameItem(
+    val title: String,
+    val description: String,
+    val path: String,
+    val system: String,
+    val corePath: String = "",
+    val coreName: String = "",
+    val crc32: String = "",
+    val dbName: String = "",
+    val playlistName: String = "",
+    val imagePath: String = "",
+    val screenshotPath: String = "",
+    val thumbnailCandidates: List<String> = emptyList(),
+    val screenshotCandidates: List<String> = emptyList(),
+    // Metadata
+    val developer: String = "",
+    val publisher: String = "",
+    val genre: String = "",
+    val released: String = "",
+    val players: String = ""
+)
