@@ -149,6 +149,59 @@ object SaveHelper {
             // addDirToScan(rootStateDir) // REMOVED: Do not always check root. Move to fallback.
             
             // Resolve Core Subdirectory Candidates
+            // 0. STRICT CORE MAPPING (New Priority)
+            // Clean filename to match keys (remove .so, _android, etc)
+            val cleanName = File(coreFileName).name
+                .removeSuffix(".so")
+                .replace("_android", "")
+                .replace("_libretro", "_libretro") // Ensure _libretro suffix is kept for the key if needed, or stripped?
+            // The keys in CoreMapping.kt are like "snes9x_libretro". They HAVE _libretro.
+            // But our `cleanName` logic above strips it? No wait, above logic was:
+            // .replace("_libretro", "") -> This was for OLD logic.
+            
+            // Let's re-derive key for CoreMapping.
+            // The keys in CoreMapping are exactly the base filename from .info (e.g. "snes9x_libretro")
+            // The input `coreFileName` is likely something like "/data/app/.../snes9x_libretro_android.so"
+            val coreKey = File(coreFileName).name
+                .removeSuffix(".so")
+                .replace("_android", "") 
+                // Note: Keys in CoreMapping HAVE "_libretro". 
+            
+            val mappedName = StrictCoreMapping.MAP[coreKey]
+            
+            if (mappedName != null) {
+                // Strict Match Found!
+                // Resolution: Check if `mappedName` exists strictly. If not, check case-insensitive variant in rootStateDir.
+                
+                var targetDir = File(rootStateDir, mappedName)
+                
+                if (!targetDir.exists()) {
+                     // Try Case-Insensitive Search in rootStateDir
+                     val allSubDirs = rootStateDir.listFiles { f -> f.isDirectory }
+                     if (allSubDirs != null) {
+                         val bestMatch = allSubDirs.find { it.name.equals(mappedName, ignoreCase = true) }
+                         if (bestMatch != null) {
+                             targetDir = bestMatch
+                             log("Strict CoreMapping Match (Case Variant): '${targetDir.name}' (Wanted: '$mappedName')")
+                         }
+                     }
+                } else {
+                    log("Strict CoreMapping Match (Exact): '${targetDir.name}'")
+                }
+                
+                if (targetDir.exists()) {
+                    addDirToScan(targetDir)
+                    return dirsToScan // Return immediately, skip fuzzy logic
+                } else {
+                    // Mapped directory doesn't exist yet. 
+                    // Should we trigger creation? Or just fall back?
+                    // For scanning, if it doesn't exist, we can't scan it.
+                    log("Strict CoreMapping Match found ('$mappedName'), but directory does not exist.")
+                    // Fallthrough to old logic? Or return empty?
+                    // User said: "If not found, fall back to existing logic."
+                }
+            }
+
             // 1. Strict Core Name from .info (Best Match)
             // Resolve Core Subdirectory Candidates
             // 1. Strict Core Name from .info (Best Match)

@@ -1517,10 +1517,23 @@ bool command_event_load_auto_state(void)
       return false;
 #endif
 
-   _len = strlcpy(savestate_name_auto, name_savestate,
-         sizeof(savestate_name_auto));
-   strlcpy(savestate_name_auto + _len, ".auto",
-         sizeof(savestate_name_auto) - _len);
+   // Phoenix Patch: Intelligent Auto-Load.
+   // If name_savestate is explicitly set to a valid file (e.g. via -S flag from Android Intent), 
+   // use it directly instead of blindly appending .auto.
+   // We assume that if it's a valid file and NOT a directory, the user meant this specific file.
+   if (path_is_valid(name_savestate) && !path_is_directory(name_savestate))
+   {
+       RARCH_LOG("[State] Explicit state path provided and valid: %s. Using it directly.\n", name_savestate);
+       strlcpy(savestate_name_auto, name_savestate, sizeof(savestate_name_auto));
+   }
+   else
+   {
+       // Normal Behavior: Append .auto
+       _len = strlcpy(savestate_name_auto, name_savestate,
+             sizeof(savestate_name_auto));
+       strlcpy(savestate_name_auto + _len, ".auto",
+             sizeof(savestate_name_auto) - _len);
+   }
 
    if (!path_is_valid(savestate_name_auto))
       return false;

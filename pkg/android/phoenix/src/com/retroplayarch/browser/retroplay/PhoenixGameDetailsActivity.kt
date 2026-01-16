@@ -347,55 +347,42 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
 
         try {
-            val retroClass = Class.forName("com.retroplayarch.browser.retroactivity.RetroActivityFuture")
-            val intent = android.content.Intent(this, retroClass)
-            
-            // Standard RetroArch Extras
-            // Standard RetroArch Extras
-            intent.putExtra("ROM", romPath)
-            intent.putExtra("LIBRETRO", finalCorePath)
-            
-            // Direct Save State Loading (User Requested Method)
-            if (statePath != null) {
-                intent.putExtra("SAVESTATE", statePath)
-                // We do NOT use "savestate_auto_load" in config because SAVESTATE extra handles it natively
-            }
-            
             // Prepare Overrides
             val overrides = mutableMapOf<String, String>()
-            // No longer injecting allow_save overrides via config here, relying on Native handling.
-
+            
+            // Force Auto Load if State Path is provided (Combined with -S flag in Native)
+            if (statePath != null) {
+                overrides["savestate_auto_load"] = "true"
+            }
+            
             // Kiosk Mode Injection
             val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
-            intent.putExtra("CONFIGFILE", kioskConfig)
-            
-            intent.putExtra("IME", android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD))
-            intent.putExtra("DATADIR", applicationInfo.dataDir)
-            intent.putExtra("APK", applicationInfo.sourceDir)
-            intent.putExtra("SDCARD", android.os.Environment.getExternalStorageDirectory().absolutePath)
-            intent.putExtra("EXTERNAL", android.os.Environment.getExternalStorageDirectory().absolutePath + "/Android/data/" + packageName + "/files")
             
             // Dynamic Config Injection: Point cheats to the system-specific folder
             try {
+                // Determine system name (passed via intent to this activity)
                 val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
                 if (systemName.isNotEmpty()) {
-                    val configPath = kioskConfig
-                    val config = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
-                    
+                    val config = com.retroplayarch.browser.preferences.util.ConfigFile(kioskConfig)
                     val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
                     config.setString("cheat_database_path", cheatsDir.absolutePath)
                     config.setBoolean("apply_cheats_after_load", true) 
                     config.setBoolean("cheat_settings_enable", true)
-                    config.write(configPath)
+                    config.write(kioskConfig)
                 }
             } catch (e: Exception) {
                 e.printStackTrace() 
             }
 
-            startActivity(intent)
-        } catch (e: ClassNotFoundException) {
-            Toast.makeText(this, "Error: RetroActivity not found", Toast.LENGTH_SHORT).show()
-            e.printStackTrace()
+            // Launch via Helper
+            RetroArchLauncher.launch(
+                context = this,
+                romPath = romPath,
+                corePath = finalCorePath,
+                statePath = statePath,
+                configFile = kioskConfig
+            )
+            
         } catch (e: Exception) {
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
             e.printStackTrace()
@@ -440,6 +427,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         val tabLayout = dialogView.findViewById<com.google.android.material.tabs.TabLayout>(R.id.tab_layout)
         val recyclerStates = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_states)
         val recyclerSram = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_sram)
+        val recyclerDetected = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_detected)
         val textEmpty = dialogView.findViewById<android.widget.TextView>(R.id.text_empty_msg)
 
         val textDebugPath = dialogView.findViewById<android.widget.TextView>(R.id.text_debug_path)
@@ -511,23 +499,37 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  val potentialFile = java.io.File(coresDir, coreFileName)
                  val launchCorePath = if (potentialFile.exists()) potentialFile.absolutePath else coreFileName
                  
-                 proceedLaunch(path, launchCorePath, item.file.absolutePath)
+                 // If it's a STATE, pass it to auto-load.
+                 // If it's a SAVE (SRAM), we launch normally (RetroArch finds it in the folder).
+                 val statePath = if (item.type == com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.STATE) item.file.absolutePath else null
+                 
+                 if (item.type == com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.SAVE) {
+                      Toast.makeText(this, "Save File detected: Launching...", Toast.LENGTH_SHORT).show()
+                 }
+                 
+                 proceedLaunch(path, launchCorePath, statePath)
                  dialog.dismiss()
              }
         }
 
         val stateAdapter = BrowserAdapter(mutableListOf()) { item, action -> handleAction(item, action, true) }
         val saveAdapter = BrowserAdapter(mutableListOf()) { item, action -> handleAction(item, action, false) }
+        val detectedAdapter = BrowserAdapter(mutableListOf()) { item, action -> handleAction(item, action, false) } // Treat as Save/State (isStateTab irrelevant for launch)
         
         recyclerStates.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         recyclerStates.adapter = stateAdapter
         
         recyclerSram.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        recyclerSram.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         recyclerSram.adapter = saveAdapter // Using BrowserAdapter for saves too
+
+        recyclerDetected.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        recyclerDetected.adapter = detectedAdapter
 
         // Setup Tabs
         tabLayout.addTab(tabLayout.newTab().setText("States"))
         tabLayout.addTab(tabLayout.newTab().setText("Saves"))
+        tabLayout.addTab(tabLayout.newTab().setText("DETECTED"))
         
         fun refreshTabs(position: Int) {
             if (position == 0) {
@@ -542,9 +544,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  val isRoot = currentStatesPath.absolutePath == rootStateDir.absolutePath
                  btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
                  btnBrowserUp.isEnabled = !isRoot
-            } else {
+            } else if (position == 1) {
                  recyclerStates.visibility = android.view.View.GONE
                  recyclerSram.visibility = android.view.View.VISIBLE
+                 recyclerDetected.visibility = android.view.View.GONE
                  
                  val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentSavesPath, rootSaveDir, listOf("srm", "sav"))
                  saveAdapter.updateData(items)
@@ -554,6 +557,43 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  val isRoot = currentSavesPath.absolutePath == rootSaveDir.absolutePath
                  btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
                  btnBrowserUp.isEnabled = !isRoot
+            } else {
+                 // TAB 2: DETECTED (Smart Scan)
+                 recyclerStates.visibility = android.view.View.GONE
+                 recyclerSram.visibility = android.view.View.GONE
+                 recyclerDetected.visibility = android.view.View.VISIBLE
+                 btnBrowserUp.isEnabled = false
+                 btnBrowserUp.alpha = 0.3f
+                 textDebugPath.text = "Strict Smart Scan"
+                 
+                 val romPath = intent.getStringExtra("EXTRA_PATH") ?: ""
+                 // We need to use the 'coreFileName' passed to showBrowserDialog
+                 val scanRes = com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves(this, romPath, coreFileName)
+                 
+                 // Flatted Results
+                 val combinedItems = mutableListOf<com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem>()
+                 
+                 // Add STATES
+                 scanRes.first.states.forEach { s ->
+                     combinedItems.add(
+                        com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem(
+                            s.file, false, s.file.name, s.date, com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.STATE
+                        )
+                     )
+                 }
+                 
+                 // Add SAVES
+                 scanRes.first.saves.forEach { s ->
+                     combinedItems.add(
+                        com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem(
+                            s.file, false, s.file.name, s.date, com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.SAVE
+                        )
+                     )
+                 }
+                 
+                 detectedAdapter.updateData(combinedItems)
+                 textEmpty.text = if (combinedItems.isEmpty()) "No Saves Detected via Strict Scan" else ""
+                 textEmpty.visibility = if (combinedItems.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
             }
         }
         
@@ -641,8 +681,14 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                     // FILE (Save or State)
                     holder.txtTitle.text = item.name
                     holder.txtDirectory.visibility = android.view.View.VISIBLE
-                    holder.txtDirectory.text = "FILE"
-                    holder.txtDirectory.setTextColor(android.graphics.Color.GRAY)
+                    if (item.type == com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.STATE) {
+                         holder.txtDirectory.text = "STATE"
+                         holder.txtDirectory.setTextColor(0xFF29B6F6.toInt()) // Light Blue
+                    } else {
+                         holder.txtDirectory.text = "SAVE" // Save File
+                         holder.txtDirectory.setTextColor(0xFF66BB6A.toInt()) // Green
+                    }
+                    // holder.txtDirectory.setTextColor(android.graphics.Color.GRAY)
                     holder.btnDelete.visibility = android.view.View.VISIBLE
                     
                     // Screenshot Logic (If state has matching png)
