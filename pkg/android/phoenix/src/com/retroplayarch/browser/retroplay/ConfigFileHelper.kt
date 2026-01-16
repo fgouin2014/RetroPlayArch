@@ -65,21 +65,20 @@ object ConfigFileHelper {
                 "menu_allow_tabs_back" to "false"
             ).toMutableMap()
             
+            // Combine all overrides to ensure we filter them ALL out from the original file
+            val allOverrides = overrides + extraOverrides
+            
             // Apply Overrides (Remove existing lines first to avoid duplicates)
             val filteredLines = lines.filter { line ->
                 val key = line.split("=").firstOrNull()?.trim()
-                key == null || !overrides.containsKey(key)
+                // Check against ALL overrides
+                key == null || !allOverrides.containsKey(key)
             }.toMutableList()
             
             // Append Overrides
             filteredLines.add("\n# --- KIOSK MODE OVERRIDES ---")
-            overrides.forEach { (key, value) ->
+            allOverrides.forEach { (key, value) ->
                 filteredLines.add("$key = \"$value\"")
-            }
-            
-            // Apply Dynamic Extra Overrides (e.g. Save State loading)
-            extraOverrides.forEach { (key, value) ->
-                 filteredLines.add("$key = \"$value\"")
             }
             
             // Write new file
@@ -91,5 +90,38 @@ object ConfigFileHelper {
             e.printStackTrace()
             return defaultConfigPath // Fallback on error
         }
+        }
+
+    /**
+     * Reads a specific value from retroarch.cfg
+     */
+    fun readConfigValue(context: Context, key: String): String? {
+        val configPath = UserPreferences.getDefaultConfigPath(context)
+        val file = File(configPath)
+        
+        if (!file.exists()) return null
+        
+        try {
+            // Basic parsing: key = "value"
+            // Basic parsing: key = "value"
+            val lines = file.readLines()
+            for (line in lines) {
+                val trimmed = line.trim()
+                if (trimmed.startsWith(key) && trimmed.contains("=")) {
+                    val parts = trimmed.split("=", limit = 2)
+                    if (parts.size == 2 && parts[0].trim() == key) {
+                        var value = parts[1].trim()
+                        // Remove quotes if present
+                        if (value.startsWith("\"") && value.endsWith("\"")) {
+                            value = value.substring(1, value.length - 1)
+                        }
+                        return value
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return null
     }
 }

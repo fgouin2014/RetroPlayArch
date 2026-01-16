@@ -64,32 +64,52 @@ object PlaylistManager {
     }
 
     private fun getAllPlaylistDirectories(context: Context): List<File> {
-        return listOfNotNull(
-            // 1. External Storage (RetroPlay)
-            File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"),
-            File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"),
-            
-            // 2. Scoped Storage
-            File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists"),
-            File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"),
-            
-            // 3. Data Dir (Root/Debug)
-            File("/data/data/com.retroplayarch/files/playlists"),
-            File("/data/data/com.retroplayarch/files/playlists/builtin"),
-            
-            // 4. Standard RetroArch External
-            File(Environment.getExternalStorageDirectory(), "RetroArch/playlists"),
-            File(Environment.getExternalStorageDirectory(), "RetroArch/playlists/builtin")
-        )
+        val dirs = mutableListOf<File>()
+        
+        // 0. DYNAMIC: Read from retroarch.cfg
+        val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+        if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+             val f = File(configDirRaw)
+             dirs.add(f)
+             dirs.add(File(f, "builtin"))
+        }
+
+        // 1. External Storage (RetroPlay - Legacy Default)
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"))
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
+        
+        // 2. Scoped Storage
+        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists"))
+        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"))
+        
+        // 3. Data Dir (Root/Debug)
+        dirs.add(File("/data/data/com.retroplayarch/files/playlists"))
+        dirs.add(File("/data/data/com.retroplayarch/files/playlists/builtin"))
+        
+        // 4. Standard RetroArch External
+        dirs.add(File(Environment.getExternalStorageDirectory(), "RetroArch/playlists"))
+        dirs.add(File(Environment.getExternalStorageDirectory(), "RetroArch/playlists/builtin"))
+        
+        return dirs
     }
 
     private fun getBuiltinPlaylistDirectories(context: Context): List<File> {
-        return listOfNotNull(
-            // STRICT: Use Builtin Only as requested for Favorites
-            File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"),
-            File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"),
-            File("/data/data/com.retroplayarch/files/playlists/builtin")
-        )
+        val dirs = mutableListOf<File>()
+        
+        // 0. DYNAMIC
+        val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+        if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+             dirs.add(File(configDirRaw, "builtin"))
+        }
+
+        // 1. External
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
+        // 2. Scoped
+        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"))
+        // 3. Data
+        dirs.add(File("/data/data/com.retroplayarch/files/playlists/builtin"))
+        
+        return dirs
     }
 
     fun isFavorite(context: Context, gamePath: String): Boolean {
@@ -126,9 +146,19 @@ object PlaylistManager {
 
     fun toggleFavorite(context: Context, gamePath: String, gameLabel: String, corePath: String, coreName: String, crc32: String, dbName: String): Boolean {
         try {
-            // Target File: retroplayarch/playlists/builtin/content_favorites.lpl
-            // STRICT: Only write to this specific location
-            val targetFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin/content_favorites.lpl")
+            // Target File Resolution
+            var targetFile: File? = null
+             
+            // 0. Dynamic Config
+            val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+            if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                targetFile = File(configDirRaw, "builtin/content_favorites.lpl")
+            }
+            
+            // 1. Fallback to Standard
+            if (targetFile == null) {
+                targetFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin/content_favorites.lpl")
+            }
             
             // Ensure parent exists
             if (!targetFile.parentFile.exists()) {
