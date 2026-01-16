@@ -409,8 +409,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
     // --- Save Menu Implementation ---
     
     private fun checkForSaves() {
-        val rawPath = intent.getStringExtra("EXTRA_PATH") ?: return
-        val path = try { java.net.URLDecoder.decode(rawPath, "UTF-8") } catch (e: Exception) { rawPath }
+        // ALWAYS enable Load button (Browser Mode)
+        binding.pillLoad.visibility = android.view.View.VISIBLE
+        binding.footerLoadButton.visibility = android.view.View.VISIBLE
+
         val intentCore = intent.getStringExtra("EXTRA_CORE") ?: ""
         val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
 
@@ -421,40 +423,16 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         var effectiveCore = intentCore
         if (defaultCorePath != null && java.io.File(defaultCorePath).exists()) {
              effectiveCore = java.io.File(defaultCorePath).name
-             android.util.Log.d("RetroSaveHelper", "Using Preferred Core: $effectiveCore")
-        } else {
-             android.util.Log.d("RetroSaveHelper", "Using Value from Playlist: $effectiveCore")
         }
         
-        CoroutineScope(Dispatchers.IO).launch {
-            val result = com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves(this@PhoenixGameDetailsActivity, path, effectiveCore)
-            val savesData = result.first
-            val debugLog = result.second
-            
-            withContext(Dispatchers.Main) {
-                // ALWAYS visible for debugging
-                binding.pillLoad.visibility = android.view.View.VISIBLE
-                binding.footerLoadButton.visibility = android.view.View.VISIBLE
-                
-                val action = android.view.View.OnClickListener {
-                    if (savesData.states.isNotEmpty() || savesData.saves.isNotEmpty()) {
-                        showSaveDialog(savesData, effectiveCore)
-                    } else {
-                        // Show Debug Dialog
-                        AlertDialog.Builder(ContextThemeWrapper(this@PhoenixGameDetailsActivity, R.style.Theme_KITT_Dialog))
-                            .setTitle("No Saves Found")
-                            .setMessage("Core Used: $effectiveCore\n\nDebug Info:\n" + debugLog.joinToString("\n"))
-                            .setPositiveButton("OK", null)
-                            .show()
-                    }
-                }
-                binding.pillLoad.setOnClickListener(action)
-                binding.footerLoadButton.setOnClickListener(action)
-            }
+        val action = android.view.View.OnClickListener {
+             showBrowserDialog(effectiveCore)
         }
+        binding.pillLoad.setOnClickListener(action)
+        binding.footerLoadButton.setOnClickListener(action)
     }
 
-    private fun showSaveDialog(gameSaves: com.retroplayarch.browser.retroplay.save.SaveHelper.GameSaves, coreFileName: String) {
+    private fun showBrowserDialog(coreFileName: String) {
         val builder = AlertDialog.Builder(ContextThemeWrapper(this, R.style.Theme_KITT_Dialog))
         val dialogView = layoutInflater.inflate(R.layout.dialog_saves, null)
         
@@ -463,106 +441,167 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         val recyclerStates = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_states)
         val recyclerSram = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recycler_sram)
         val textEmpty = dialogView.findViewById<android.widget.TextView>(R.id.text_empty_msg)
+
+        val textDebugPath = dialogView.findViewById<android.widget.TextView>(R.id.text_debug_path)
+        val btnBrowserUp = dialogView.findViewById<android.view.View>(R.id.btn_browser_up)
         val btnClose = dialogView.findViewById<android.view.View>(R.id.btn_close)
         
-        // Setup Dialog
         builder.setView(dialogView)
         val dialog = builder.create()
-        
-        // Full Screen
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         
-        // Adapters
-        val stateAdapter = SaveStateAdapter(gameSaves.states.toMutableList()) { state, action ->
-            if (action == "LOAD") {
-                val rawPath = intent.getStringExtra("EXTRA_PATH") ?: ""
-                val path = try { java.net.URLDecoder.decode(rawPath, "UTF-8") } catch (e: Exception) { rawPath }
-                val finalCorePath = intent.getStringExtra("EXTRA_CORE_PATH") ?: ""
-                proceedLaunch(path, finalCorePath, state.file.absolutePath)
-                dialog.dismiss()
-            }
+        // --- BROWSER STATE ---
+        val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
+        val rootStateDir = roots.first
+        val rootSaveDir = roots.second
+        
+        var currentStatesPath = rootStateDir
+        var currentSavesPath = rootSaveDir
+        
+        fun getCleanPath(file: java.io.File, root: java.io.File, prefix: String): String {
+             if (file.absolutePath == root.absolutePath) return "$prefix/"
+             return file.absolutePath.replace(root.absolutePath, prefix)
         }
         
-        val sramAdapter = SramAdapter(gameSaves.saves.toMutableList()) { saveFile, action ->
-            if (action == "DELETE") {
-                AlertDialog.Builder(this)
-                    .setTitle("Delete Save?")
-                    .setMessage("This will permanently delete ${saveFile.file.name}")
+        // --- ADAPTER ACTIONS ---
+        fun handleAction(item: com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem, action: String, isStateTab: Boolean) {
+             if (action == "DELETE") {
+                 // Delete Logic
+                  AlertDialog.Builder(this)
+                    .setTitle("Delete File?")
+                    .setMessage("Permanently delete ${item.name}?")
                     .setPositiveButton("Delete") { _, _ ->
-                        if (saveFile.file.delete()) {
-                            android.widget.Toast.makeText(this, "Deleted", android.widget.Toast.LENGTH_SHORT).show()
-                            // Ideally refresh list here, but dismiss is safer for sync
-                            dialog.dismiss()
-                        } else {
-                            android.widget.Toast.makeText(this, "Failed to delete", android.widget.Toast.LENGTH_SHORT).show()
+                        if (item.file.delete()) {
+                             // Refresh
+                             if (isStateTab) {
+                                 val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentStatesPath, rootStateDir, listOf("state", "state.auto"))
+                                 (recyclerStates.adapter as? BrowserAdapter)?.updateData(items)
+                             } else {
+                                 val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentSavesPath, rootSaveDir, listOf("srm", "sav"))
+                                 (recyclerSram.adapter as? BrowserAdapter)?.updateData(items)
+                             }
                         }
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
-            }
+             } else if (item.type == com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.FOLDER || item.type == com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.UP) {
+                 // NAVIGATION
+                 if (isStateTab) {
+                     currentStatesPath = item.file
+                     val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentStatesPath, rootStateDir, listOf("state", "state.auto"))
+                     (recyclerStates.adapter as? BrowserAdapter)?.updateData(items)
+                 } else {
+                     currentSavesPath = item.file
+                     val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentSavesPath, rootSaveDir, listOf("srm", "sav"))
+                     (recyclerSram.adapter as? BrowserAdapter)?.updateData(items)
+                     (recyclerSram.adapter as? BrowserAdapter)?.updateData(items)
+                     textDebugPath.text = getCleanPath(currentSavesPath, rootSaveDir, "Saves")
+                 }
+                 
+                 val currentRoot = if (isStateTab) rootStateDir else rootSaveDir
+                 val currentPrefix = if (isStateTab) "States" else "Saves"
+                 val currentP = if (isStateTab) currentStatesPath else currentSavesPath
+                 textDebugPath.text = getCleanPath(currentP, currentRoot, currentPrefix)
+             } else {
+                 // LAUNCH FILE
+                 val rawPath = intent.getStringExtra("EXTRA_PATH") ?: ""
+                 val path = try { java.net.URLDecoder.decode(rawPath, "UTF-8") } catch (e: Exception) { rawPath }
+                
+                 val coresDir = java.io.File(applicationInfo.dataDir, "cores")
+                 val potentialFile = java.io.File(coresDir, coreFileName)
+                 val launchCorePath = if (potentialFile.exists()) potentialFile.absolutePath else coreFileName
+                 
+                 proceedLaunch(path, launchCorePath, item.file.absolutePath)
+                 dialog.dismiss()
+             }
         }
+
+        val stateAdapter = BrowserAdapter(mutableListOf()) { item, action -> handleAction(item, action, true) }
+        val saveAdapter = BrowserAdapter(mutableListOf()) { item, action -> handleAction(item, action, false) }
         
         recyclerStates.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         recyclerStates.adapter = stateAdapter
         
         recyclerSram.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
-        recyclerSram.adapter = sramAdapter
+        recyclerSram.adapter = saveAdapter // Using BrowserAdapter for saves too
 
         // Setup Tabs
-        tabLayout.addTab(tabLayout.newTab().setText("States (${gameSaves.states.size})"))
-        tabLayout.addTab(tabLayout.newTab().setText("Saves (${gameSaves.saves.size})"))
+        tabLayout.addTab(tabLayout.newTab().setText("States"))
+        tabLayout.addTab(tabLayout.newTab().setText("Saves"))
         
+        fun refreshTabs(position: Int) {
+            if (position == 0) {
+                 recyclerStates.visibility = android.view.View.VISIBLE
+                 recyclerSram.visibility = android.view.View.GONE
+                 
+                 val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentStatesPath, rootStateDir, listOf("state", "state.auto"))
+                 stateAdapter.updateData(items)
+                 textEmpty.text = if (items.isEmpty()) "Empty Directory" else ""
+                 textEmpty.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                 textDebugPath.text = getCleanPath(currentStatesPath, rootStateDir, "States")
+                 val isRoot = currentStatesPath.absolutePath == rootStateDir.absolutePath
+                 btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
+                 btnBrowserUp.isEnabled = !isRoot
+            } else {
+                 recyclerStates.visibility = android.view.View.GONE
+                 recyclerSram.visibility = android.view.View.VISIBLE
+                 
+                 val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentSavesPath, rootSaveDir, listOf("srm", "sav"))
+                 saveAdapter.updateData(items)
+                 textEmpty.text = if (items.isEmpty()) "Empty Directory" else ""
+                 textEmpty.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                 textDebugPath.text = getCleanPath(currentSavesPath, rootSaveDir, "Saves")
+                 val isRoot = currentSavesPath.absolutePath == rootSaveDir.absolutePath
+                 btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
+                 btnBrowserUp.isEnabled = !isRoot
+            }
+        }
+        
+        // Navigation Logic
+        fun navigateUp() {
+            val isStateTab = tabLayout.selectedTabPosition == 0
+            val currentPath = if (isStateTab) currentStatesPath else currentSavesPath
+            val rootPath = if (isStateTab) rootStateDir else rootSaveDir
+            
+            if (currentPath.absolutePath != rootPath.absolutePath) {
+                 val parent = currentPath.parentFile
+                 if (parent != null && parent.absolutePath.startsWith(rootPath.absolutePath)) {
+                     if (isStateTab) currentStatesPath = parent else currentSavesPath = parent
+                     refreshTabs(tabLayout.selectedTabPosition)
+                 }
+            }
+        }
+
+        btnBrowserUp.setOnClickListener { navigateUp() }
+        textDebugPath.setOnClickListener { navigateUp() }
+
         tabLayout.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
-                if (tab.position == 0) {
-                    // States
-                    recyclerStates.visibility = android.view.View.VISIBLE
-                    recyclerSram.visibility = android.view.View.GONE
-                    textEmpty.visibility = if (stateAdapter.itemCount == 0) android.view.View.VISIBLE else android.view.View.GONE
-                    if (stateAdapter.itemCount == 0) textEmpty.text = "No Save States Found"
-                } else {
-                    // Saves
-                    recyclerStates.visibility = android.view.View.GONE
-                    recyclerSram.visibility = android.view.View.VISIBLE
-                    textEmpty.visibility = if (sramAdapter.itemCount == 0) android.view.View.VISIBLE else android.view.View.GONE
-                    if (sramAdapter.itemCount == 0) textEmpty.text = "No Save Files Found"
-                }
+                refreshTabs(tab.position)
             }
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
         })
         
-        // Init State
-        if (gameSaves.states.isEmpty() && gameSaves.saves.isNotEmpty()) {
-            tabLayout.getTabAt(1)?.select()
-        } else {
-            // Default logic to invoke listener
-            // Manually firing visibility for initial state 0
-            recyclerStates.visibility = android.view.View.VISIBLE
-            recyclerSram.visibility = android.view.View.GONE
-            textEmpty.visibility = if (gameSaves.states.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
-            if (gameSaves.states.isEmpty()) textEmpty.text = "No Save States Found"
-        }
-
-        btnClose.setOnClickListener {
-            dialog.dismiss()
-        }
+        // Init
+        refreshTabs(0)
         
+        btnClose.setOnClickListener { dialog.dismiss() }
         dialog.show()
-        // Force Full Screen
         dialog.window?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
     }
-    
-    // Inner Adapter Class for States
-    class SaveStateAdapter(
-        private var items: MutableList<com.retroplayarch.browser.retroplay.save.SaveHelper.SaveState>,
-        private val onAction: (com.retroplayarch.browser.retroplay.save.SaveHelper.SaveState, String) -> Unit
-    ) : androidx.recyclerview.widget.RecyclerView.Adapter<SaveStateAdapter.ViewHolder>() {
+
+    // Generic Browser Adapter
+    class BrowserAdapter(
+        private var items: MutableList<com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem>,
+        private val onAction: (com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem, String) -> Unit
+    ) : androidx.recyclerview.widget.RecyclerView.Adapter<BrowserAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
             val imgScreenshot: android.widget.ImageView = view.findViewById(R.id.state_screenshot)
             val txtTitle: android.widget.TextView = view.findViewById(R.id.state_title)
             val txtDate: android.widget.TextView = view.findViewById(R.id.state_date)
+            val txtDirectory: android.widget.TextView = view.findViewById(R.id.state_directory)
             val btnDelete: android.view.View = view.findViewById(R.id.btn_delete_state)
             val container: android.view.View = view.findViewById(R.id.state_container) ?: view
         }
@@ -574,57 +613,68 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val item = items[position]
-            holder.txtTitle.text = "${item.slotString} (${item.file.name})"
-            holder.txtDate.text = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.date))
             
-            if (item.screenshotPath != null) {
-                com.bumptech.glide.Glide.with(holder.itemView.context)
-                    .load(item.screenshotPath)
-                    .into(holder.imgScreenshot)
-                holder.imgScreenshot.imageTintList = null
-            } else {
-                holder.imgScreenshot.setImageResource(R.drawable.ic_image_24) // Fallback
+            holder.txtDate.text = if (item.date > 0) java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.date)) else ""
+            
+            when (item.type) {
+                com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.FOLDER -> {
+                    holder.txtTitle.text = item.name
+                    holder.imgScreenshot.setImageResource(R.drawable.ic_folder_open_24)
+                    holder.imgScreenshot.imageTintList = android.content.res.ColorStateList.valueOf(0xFFFFD600.toInt()) // Yellow
+                    holder.imgScreenshot.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE // Keep icon nominal size
+                    (holder.imgScreenshot.parent as? androidx.cardview.widget.CardView)?.setCardBackgroundColor(android.graphics.Color.BLACK)
+                    
+                    holder.txtDirectory.visibility = android.view.View.GONE
+                    holder.btnDelete.visibility = android.view.View.INVISIBLE
+                }
+                com.retroplayarch.browser.retroplay.save.SaveHelper.ItemType.UP -> {
+                    holder.txtTitle.text = ".."
+                    holder.imgScreenshot.setImageResource(R.drawable.ic_arrow_back_24)
+                    holder.imgScreenshot.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                    holder.imgScreenshot.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE // Fix "trop gros"
+                    (holder.imgScreenshot.parent as? androidx.cardview.widget.CardView)?.setCardBackgroundColor(android.graphics.Color.BLACK)
+
+                    holder.txtDirectory.visibility = android.view.View.GONE
+                    holder.btnDelete.visibility = android.view.View.INVISIBLE
+                }
+                else -> {
+                    // FILE (Save or State)
+                    holder.txtTitle.text = item.name
+                    holder.txtDirectory.visibility = android.view.View.VISIBLE
+                    holder.txtDirectory.text = "FILE"
+                    holder.txtDirectory.setTextColor(android.graphics.Color.GRAY)
+                    holder.btnDelete.visibility = android.view.View.VISIBLE
+                    
+                    // Screenshot Logic (If state has matching png)
+                    holder.imgScreenshot.imageTintList = null
+                    val pngPath = item.file.absolutePath.substringBeforeLast(".") + ".png"
+                    if (java.io.File(pngPath).exists()) {
+                         holder.imgScreenshot.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                         (holder.imgScreenshot.parent as? androidx.cardview.widget.CardView)?.setCardBackgroundColor(android.graphics.Color.BLACK)
+                         com.bumptech.glide.Glide.with(holder.itemView.context).load(pngPath).into(holder.imgScreenshot)
+                    } else {
+                         // Use generic Save icon if no screenshot - "Conteneur Carré" style
+                         holder.imgScreenshot.setImageResource(R.drawable.ic_save_24)
+                         holder.imgScreenshot.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE) // Icon White
+                         holder.imgScreenshot.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                         
+                         // Background Cyan
+                         (holder.imgScreenshot.parent as? androidx.cardview.widget.CardView)?.setCardBackgroundColor(0xFF00E5FF.toInt())
+                    }
+                }
             }
-            
-            holder.container.setOnClickListener { onAction(item, "LOAD") }
+
+            holder.container.setOnClickListener { onAction(item, "CLICK") }
             holder.btnDelete.setOnClickListener { onAction(item, "DELETE") }
         }
 
-        override fun getItemCount() = items.size
-    }
-
-    // Inner Adapter Class for SRAM (Saves)
-    class SramAdapter(
-        private var items: MutableList<com.retroplayarch.browser.retroplay.save.SaveHelper.SaveFile>,
-        private val onAction: (com.retroplayarch.browser.retroplay.save.SaveHelper.SaveFile, String) -> Unit
-    ) : androidx.recyclerview.widget.RecyclerView.Adapter<SramAdapter.ViewHolder>() {
-
-        inner class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
-            val imgScreenshot: android.widget.ImageView = view.findViewById(R.id.state_screenshot)
-            val txtTitle: android.widget.TextView = view.findViewById(R.id.state_title)
-            val txtDate: android.widget.TextView = view.findViewById(R.id.state_date)
-            val btnDelete: android.view.View = view.findViewById(R.id.btn_delete_state)
+        override fun getItemCount(): Int = items.size
+        
+        fun updateData(newItems: List<com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem>) {
+            items.clear()
+            items.addAll(newItems)
+            notifyDataSetChanged()
         }
-
-        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
-            val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_save_state, parent, false)
-            return ViewHolder(view)
-        }
-
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val item = items[position]
-            holder.txtTitle.text = item.file.name
-            holder.txtDate.text = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.date))
-            
-            // Generic Icon
-            holder.imgScreenshot.setImageResource(R.drawable.ic_save_24)
-            holder.imgScreenshot.imageTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#B0BEC5"))
-            
-            holder.btnDelete.setOnClickListener { onAction(item, "DELETE") }
-            // No load click
-        }
-
-        override fun getItemCount() = items.size
     }
 
     private fun downloadThumbnailsForGame() {

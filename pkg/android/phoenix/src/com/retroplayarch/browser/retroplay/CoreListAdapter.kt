@@ -169,6 +169,27 @@ class CoreListAdapter(
 
             badgeContainer.visibility = if (core.installed || core.hasUpdate() || core.isLegacy) View.VISIBLE else View.GONE
 
+            // System Tag Adapter
+            val systemsRecycler: RecyclerView = itemView.findViewById(R.id.systems_recycler)
+            
+            // Clean system names: "Nintendo - Game Boy" -> "Game Boy"
+            val cleanSystems = core.systems.map { sys ->
+                sys.replaceBefore(" - ", "").replace(" - ", "")
+            }
+            
+            if (cleanSystems.isNotEmpty()) {
+                systemsRecycler.visibility = View.VISIBLE
+                systemsRecycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(
+                    itemView.context, 
+                    androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, 
+                    false
+                )
+                systemsRecycler.adapter = SystemsAdapter(cleanSystems)
+            } else {
+                systemsRecycler.visibility = View.GONE
+            }
+
+            // Button Logic (Existing)
             downloadProgress.visibility = View.GONE
             progressText.visibility = View.GONE
             
@@ -194,5 +215,23 @@ class CoreListAdapter(
                 }
             }
         }
+    }
+
+    class SystemsAdapter(private val systems: List<String>) : RecyclerView.Adapter<SystemsAdapter.SystemViewHolder>() {
+        
+        class SystemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            val textView: TextView = itemView.findViewById(R.id.text_system_name)
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SystemViewHolder {
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.item_system_tag, parent, false)
+            return SystemViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: SystemViewHolder, position: Int) {
+            holder.textView.text = systems[position]
+        }
+
+        override fun getItemCount() = systems.size
     }
 }

@@ -12,7 +12,9 @@ object SaveHelper {
         val file: File,
         val date: Long,
         val slotString: String, // "Auto", "Slot 1", etc.
-        val screenshotPath: String? = null
+
+        val screenshotPath: String? = null,
+        val directoryLabel: String = "ROOT"
     )
 
     data class SaveFile(
@@ -24,6 +26,99 @@ object SaveHelper {
         val states: List<SaveState>,
         val saves: List<SaveFile>
     )
+
+    data class BrowserItem(
+        val file: File,
+        val isDirectory: Boolean,
+        val name: String,
+        val date: Long,
+        val type: ItemType
+    )
+
+    enum class ItemType {
+        FOLDER,
+        UP,
+        STATE,
+        SAVE
+    }
+
+    /**
+     * Browses a specific directory for files matching extensions, plus subdirectories.
+     * Enforces Root Lock (cannot go above rootPath).
+     */
+    fun browseDirectory(context: Context, currentPath: File, rootPath: File, extensions: List<String>): List<BrowserItem> {
+        val items = mutableListOf<BrowserItem>()
+        
+        if (!currentPath.exists() || !currentPath.isDirectory) {
+            return emptyList()
+        }
+
+        // 1. ".." (Up Directory) - REMOVED (Moved to Header UI)
+        // if (currentPath.absolutePath != rootPath.absolutePath) {
+        //      val parent = currentPath.parentFile
+        //      if (parent != null && parent.absolutePath.startsWith(rootPath.absolutePath)) {
+        //          items.add(BrowserItem(parent, true, "..", 0, ItemType.UP))
+        //      }
+        // }
+
+        // 2. List Files & Dirs
+        val rawList = currentPath.listFiles() ?: return items
+        
+        // Seprate Folders and Files
+        val folders = rawList.filter { it.isDirectory && !it.name.startsWith(".") }.sortedBy { it.name.lowercase() }
+        val files = rawList.filter { !it.isDirectory }.sortedByDescending { it.lastModified() }
+
+        // Add Folders
+        folders.forEach { dir ->
+            items.add(BrowserItem(dir, true, dir.name, dir.lastModified(), ItemType.FOLDER))
+        }
+
+        // Add Matching Files
+        files.forEach { file ->
+            val ext = file.extension.lowercase()
+            if (extensions.contains(ext) || extensions.any { file.name.endsWith(it, ignoreCase = true) }) {
+                 // Determine type
+                 val type = if (ext == "state" || file.name.contains(".state")) ItemType.STATE else ItemType.SAVE
+                 
+                 // Cosmetic Name (remove extension if needed, or keep full)
+                 // User wants "clean", keep filename
+                 items.add(BrowserItem(file, false, file.name, file.lastModified(), type))
+            }
+        }
+
+        return items
+    }
+
+    fun getBrowserRoots(context: Context): Pair<File, File> {
+        val configPath = UserPreferences.getDefaultConfigPath(context)
+        val config = ConfigFile(configPath)
+        
+        // Resolve State Dir
+        val stateDirRaw = config.getString("savestate_directory") ?: ""
+        val stateDir = if (stateDirRaw == "default" || stateDirRaw.isEmpty()) {
+             // Fallback
+             File(context.applicationInfo.dataDir, "states") // Usually remapped manually in other places, check verify
+             // Actually, usually it's /storage/emulated/0/retroplayarch/states if config is standard
+             // But ConfigFile usually returns the *value*.
+             // Safe default:
+             File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/states")
+        } else {
+             File(stateDirRaw.replace("\"", ""))
+        }
+
+        // Resolve Save Dir
+        val saveDirRaw = config.getString("savefile_directory") ?: ""
+        val saveDir = if (saveDirRaw == "default" || saveDirRaw.isEmpty()) {
+             File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/saves")
+        } else {
+             File(saveDirRaw.replace("\"", ""))
+        }
+        
+        if (!stateDir.exists()) stateDir.mkdirs()
+        if (!saveDir.exists()) saveDir.mkdirs()
+        
+        return Pair(stateDir, saveDir)
+    }
 
     fun scanGameSaves(context: Context, gamePath: String, coreFileName: String): Pair<GameSaves, List<String>> {
         val debugLog = mutableListOf<String>()
@@ -51,21 +146,96 @@ object SaveHelper {
                 dirsToScan.add(dir)
             }
 
-            addDirToScan(rootStateDir) // Always check root
-
-            // Resolve Core Subdirectory
-            val coreDisplayName = CoreInfoHelper.getCoreDisplayName(context, coreFileName)
-            log("Resolution: $coreFileName -> $coreDisplayName")
+            // addDirToScan(rootStateDir) // REMOVED: Do not always check root. Move to fallback.
             
-            if (coreDisplayName != null) {
-                val coreDir = File(rootStateDir, coreDisplayName)
+            // Resolve Core Subdirectory Candidates
+            // 1. Strict Core Name from .info (Best Match)
+            // Resolve Core Subdirectory Candidates
+            // 1. Strict Core Name from .info (Best Match)
+            val coreDisplayName = CoreInfoHelper.getCoreDisplayName(context, coreFileName)
+            
+            // 2. ID from filename (e.g. "snes9x" from "snes9x_libretro_android.so")
+            // Also strip variant suffixes like "_balanced", "_accuracy" to match folder names like "bsnes-mercury"
+            val coreId = File(coreFileName).name
+                .removeSuffix(".so")
+                .replace("_libretro", "")
+                .replace("_android", "")
+                .replace("_balanced", "")
+                .replace("_accuracy", "")
+                .replace("_performance", "")
+                .replace("_profile", "")
+            
+            // 3. Spaced ID (e.g. "Genesis Plus GX" from "genesis_plus_gx")
+            val prettyId = coreId.replace("_", " ").trim()
+                .split(" ").joinToString(" ") { it.capitalize() }
+
+            val candidates = mutableSetOf<String>()
+            if (coreDisplayName != null) candidates.add(coreDisplayName)
+            candidates.add(coreId)
+            candidates.add(prettyId)
+            // Also try raw filename base just in case
+            candidates.add(File(coreFileName).nameWithoutExtension)
+
+            log("Resolution Candidates for $coreFileName: $candidates")
+            
+            // Helper for "Hyper-Fuzzy" Normalization (remove spaces, underscores, dashes)
+            fun normalize(s: String): String = s.replace(Regex("[_\\- ]"), "").lowercase()
+            
+            var foundSubDir = false
+            for (candidate in candidates) {
+                if (candidate.isBlank()) continue
+                
+                val coreDir = File(rootStateDir, candidate)
                 if (coreDir.exists() && coreDir.isDirectory) {
                     addDirToScan(coreDir)
-                } else {
-                     log("Core Dir (via Info) not found: ${coreDir.absolutePath}")
+                    log("Matched State Subdir (Strict): ${coreDir.absolutePath}")
+                    foundSubDir = true
                 }
-            } else {
-                log("Core Info Resolution Failed for: $coreFileName")
+            }
+            
+            if (!foundSubDir) {
+                // FALLBACK: Fuzzy Directory Match (Case Insensitive + Normalized)
+                log("Strict lookup failed. Attempting Normalized Scan in: ${rootStateDir.absolutePath}")
+                
+                val allSubDirs = rootStateDir.listFiles { file -> file.isDirectory }
+                if (allSubDirs != null) {
+                    log("Fuzzy Scan: Checking ${allSubDirs.size} subdirs against candidates: $candidates")
+                    for (subDir in allSubDirs) {
+                        val normDir = normalize(subDir.name)
+                        
+                        for (candidate in candidates) {
+                            val normCand = normalize(candidate)
+                            
+                            // Check 1: Exact Normalized Match
+                            // e.g. "Snes9x 2010" vs "Snes9x_2010" -> "snes9x2010" == "snes9x2010"
+                            val exactMatch = normDir == normCand
+                            
+                            // Check 2: StartsWith (Prefix Match)
+                            // e.g. "bsnes-mercury" (dir) vs "bsnes_mercury_balanced" (cand) -> "bsnesmercury" in "bsnesmercurybalanced"
+                            // BUT CAREFUL: "snes" match "snes9x"? Maybe too loose?
+                            // Let's enforce that if we match prefix, at least 8 chars match? 
+                            // Or just accept it as better than nothing.
+                            // Better logic: `candidate` starts with `dir` OR `dir` starts with `candidate`
+                            val prefixMatch = (normDir.length > 3 && normCand.startsWith(normDir)) || 
+                                              (normCand.length > 3 && normDir.startsWith(normCand))
+
+                            if (exactMatch || prefixMatch) {
+                                log("Fuzzy MATCH: '${subDir.name}' ~ '$candidate' (Norm: '$normDir' vs '$normCand')")
+                                addDirToScan(subDir)
+                                foundSubDir = true
+                                // Continue scanning to be safe?
+                            }
+                        }
+                    }
+                } else {
+                     log("Fuzzy Scan: rootStateDir.listFiles() returned NULL")
+                }
+            }
+
+            if (!foundSubDir) {
+                // FALLBACK: No specific core dir found. Scan Root.
+                log("No specific core subdir found (Strict or Fuzzy). Scanning root directory only and filtering by filename.")
+                addDirToScan(rootStateDir)
             }
             
             return dirsToScan
@@ -119,7 +289,11 @@ object SaveHelper {
                                 if (slotString != null) {
                                     val pngFile = File(dir, "$name.png")
                                     val screenPath = if (pngFile.exists()) pngFile.absolutePath else null
-                                    states.add(SaveState(file, file.lastModified(), slotString, screenPath))
+                                    
+                                    // Determine Label: If dir is rootStateDir, use "ROOT", else dir.name
+                                    val label = if (dir == rootStateDir) "ROOT (Unsorted)" else dir.name
+                                    
+                                    states.add(SaveState(file, file.lastModified(), slotString, screenPath, label))
                                     log("Found State: $name ($slotString)")
                                 }
                             }

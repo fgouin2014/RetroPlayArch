@@ -57,6 +57,18 @@
             android:textSize="12sp"
             android:fontFamily="monospace" />
 
+        <TextView
+            android:id="@+id/state_directory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="DIR: bsnesmercury"
+            android:textColor="#FFB74D"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:visibility="visible" />
+
     </LinearLayout>
 
     <ImageView

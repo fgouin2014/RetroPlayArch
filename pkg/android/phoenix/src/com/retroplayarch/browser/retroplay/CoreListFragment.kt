@@ -21,6 +21,12 @@ class CoreListFragment : Fragment() {
         ADVANCED
     }
 
+    enum class FilterStatus {
+        ALL,
+        INSTALLED,
+        NOT_INSTALLED
+    }
+
     private var _binding: FragmentCoreListBinding? = null
     private val binding get() = _binding!!
     private lateinit var adapter: CoreListAdapter
@@ -28,6 +34,7 @@ class CoreListFragment : Fragment() {
     private var mode: Mode = Mode.CURATED
     private var categoryFilter: String? = null
     private var showLegacyCores: Boolean = false
+    private var filterStatus: FilterStatus = FilterStatus.ALL
     private var currentSearchQuery: String = ""
 
     companion object {
@@ -100,6 +107,13 @@ class CoreListFragment : Fragment() {
                  // Legacy Filter
                  if (core.isLegacy && !showLegacyCores) return@filter false
                  
+                 // Status Filter
+                 when (filterStatus) {
+                     FilterStatus.INSTALLED -> if (!core.installed) return@filter false
+                     FilterStatus.NOT_INSTALLED -> if (core.installed) return@filter false
+                     FilterStatus.ALL -> {}
+                 }
+                 
                  // Category Filter
                  if (categoryFilter != null) {
                      when (categoryFilter) {
@@ -126,7 +140,8 @@ class CoreListFragment : Fragment() {
             }
         }
         
-        adapter.updateCores(finalFiltered, grouped = (mode == Mode.ADVANCED))
+        // Always group cores (show headers) as per user request
+        adapter.updateCores(finalFiltered, grouped = true)
         
         binding.emptyView.visibility = if (finalFiltered.isEmpty()) View.VISIBLE else View.GONE
     }
@@ -236,6 +251,11 @@ class CoreListFragment : Fragment() {
 
     fun setLegacyVisibility(show: Boolean) {
         showLegacyCores = show
+        applyFilter(currentSearchQuery)
+    }
+
+    fun setFilterStatus(status: FilterStatus) {
+        filterStatus = status
         applyFilter(currentSearchQuery)
     }
 

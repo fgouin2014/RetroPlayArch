@@ -71,18 +71,54 @@ class CoreManagerActivity : AppCompatActivity() {
     }
     
     private var showLegacyCores = false
+    private var currentFilterStatus = CoreListFragment.FilterStatus.ALL
     
     private fun setupFilterButton() {
         binding.btnFilter.setOnClickListener { view ->
             val popup = android.widget.PopupMenu(this, view)
-            popup.menu.add(0, 1, 0, if (showLegacyCores) "Hide Legacy Cores" else "Show Legacy Cores")
+            
+            // Status Items
+            val itemAll = popup.menu.add(0, 100, 0, "Show: All")
+            val itemInstalled = popup.menu.add(0, 101, 0, "Show: Installed Only")
+            val itemNotInstalled = popup.menu.add(0, 102, 0, "Show: Not Installed")
+            
+            // Checkable behavior (Note: popup menus might not show checks by default on all themes, but logic persists)
+            itemAll.isCheckable = true
+            itemInstalled.isCheckable = true
+            itemNotInstalled.isCheckable = true
+            
+            when(currentFilterStatus) {
+                CoreListFragment.FilterStatus.ALL -> itemAll.isChecked = true
+                CoreListFragment.FilterStatus.INSTALLED -> itemInstalled.isChecked = true
+                CoreListFragment.FilterStatus.NOT_INSTALLED -> itemNotInstalled.isChecked = true
+            }
+
+            // Legacy Toggle
+            popup.menu.add(0, 200, 0, if (showLegacyCores) "Hide Legacy Cores" else "Show Legacy Cores")
+
             popup.setOnMenuItemClickListener { item ->
-                if (item.itemId == 1) {
-                    showLegacyCores = !showLegacyCores
-                    broadcastLegacyToggle(showLegacyCores)
-                    true
-                } else {
-                    false
+                when (item.itemId) {
+                    100 -> {
+                        currentFilterStatus = CoreListFragment.FilterStatus.ALL
+                        broadcastFilterStatus(currentFilterStatus)
+                        true
+                    }
+                    101 -> {
+                        currentFilterStatus = CoreListFragment.FilterStatus.INSTALLED
+                        broadcastFilterStatus(currentFilterStatus)
+                        true
+                    }
+                    102 -> {
+                        currentFilterStatus = CoreListFragment.FilterStatus.NOT_INSTALLED
+                        broadcastFilterStatus(currentFilterStatus)
+                        true
+                    }
+                    200 -> {
+                        showLegacyCores = !showLegacyCores
+                        broadcastLegacyToggle(showLegacyCores)
+                        true
+                    }
+                    else -> false
                 }
             }
             popup.show()
@@ -93,6 +129,14 @@ class CoreManagerActivity : AppCompatActivity() {
         supportFragmentManager.fragments.forEach { fragment ->
             if (fragment is CoreListFragment && fragment.isAdded) {
                 fragment.setLegacyVisibility(show)
+            }
+        }
+    }
+    
+    private fun broadcastFilterStatus(status: CoreListFragment.FilterStatus) {
+        supportFragmentManager.fragments.forEach { fragment ->
+            if (fragment is CoreListFragment && fragment.isAdded) {
+                fragment.setFilterStatus(status)
             }
         }
     }

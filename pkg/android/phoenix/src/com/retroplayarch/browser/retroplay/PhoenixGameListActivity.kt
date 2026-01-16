@@ -436,12 +436,17 @@ class PhoenixGameListActivity : AppCompatActivity() {
         }
         
         val items = playlists.toTypedArray()
+        
+        // Find current selection index
+        val selectedIndex = playlists.indexOf(currentPlaylist)
 
         android.app.AlertDialog.Builder(this)
             .setTitle("Select Console")
-            .setItems(items) { _, which ->
+            .setSingleChoiceItems(items, selectedIndex) { dialog, which ->
                 filterByPlaylist(items[which])
+                dialog.dismiss() // Dismiss immediately on selection like a Spinner
             }
+            .setNegativeButton("Cancel", null)
             .show()
     }
 

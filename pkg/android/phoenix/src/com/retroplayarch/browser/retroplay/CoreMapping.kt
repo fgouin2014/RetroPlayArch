@@ -187,4 +187,11 @@ object CoreMapping {
             entry.value.contains(coreId)
         }?.key
     }
+
+    /**
+     * Get all registered console names for fuzzy matching
+     */
+    fun getConsoleNames(): Set<String> {
+        return consoleToCoreMappings.keys
+    }
 }

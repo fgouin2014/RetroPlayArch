@@ -55,6 +55,16 @@
                   android:exported="false"
                   android:screenOrientation="portrait"
                   android:theme="@style/Theme.KITT" />
+
+        <activity android:name="com.retroplayarch.browser.retroplay.OnlineUpdaterActivity"
+                  android:exported="false"
+                  android:screenOrientation="portrait"
+                  android:theme="@style/Theme.KITT" />
+
+        <activity android:name="com.retroplayarch.browser.filemanager.FileManagerActivity"
+                  android:exported="false"
+                  android:screenOrientation="portrait"
+                  android:theme="@style/Theme.KITT" />
         
         <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleInstance">
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />

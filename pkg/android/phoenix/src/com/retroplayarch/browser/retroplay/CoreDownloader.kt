@@ -21,7 +21,8 @@ object CoreDownloader {
     private const val BUILDBOT_BASE = "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a"
     private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/frontend/info.zip"
     private const val EXTENDED_INDEX_URL = "$BUILDBOT_BASE/.index-extended"
-    private const val CORES_PREFS = "cores_preferences"
+    private const val CACHE_FILE_INDEX = "index-extended.cache"
+    private const val ASSET_FILE_INDEX = "index-extended"
     
     /**
      * All available cores with their metadata
@@ -301,8 +302,40 @@ object CoreDownloader {
 
     private data class IndexEntry(val date: String, val commit: String, val filename: String)
 
-    private suspend fun fetchExtendedIndex(): List<IndexEntry> = withContext(Dispatchers.IO) {
-        val entries = mutableListOf<IndexEntry>()
+    /**
+     * Fetch extended index with Offline-First caching strategy
+     */
+    private suspend fun fetchExtendedIndex(context: Context): List<IndexEntry> = withContext(Dispatchers.IO) {
+        val cacheFile = File(context.filesDir, CACHE_FILE_INDEX)
+        var content = ""
+
+        // 1. Try Local Cache
+        if (cacheFile.exists()) {
+            content = cacheFile.readText()
+        } 
+        // 2. Try Assets (Seed)
+        else {
+            try {
+                content = context.assets.open(ASSET_FILE_INDEX).bufferedReader().use { it.readText() }
+                // Seed the cache for next time
+                cacheFile.writeText(content)
+            } catch (e: Exception) {
+                // Assert missing is fine, will fetch from net
+                Log.w(TAG, "No index-extended in assets")
+            }
+        }
+
+        // 3. Parse what we have (if anything)
+        val entries = parseIndexContent(content)
+
+        // 4. Background Update (Fire and Forget / or allow caller to trigger)
+        // For now, we return what we have (Offline First). 
+        // The UI or Activity should trigger `updateExtendedIndex` separately to refresh.
+        
+        entries
+    }
+
+    suspend fun updateExtendedIndex(context: Context): Boolean = withContext(Dispatchers.IO) {
         try {
             val url = URL(EXTENDED_INDEX_URL)
             val connection = url.openConnection() as HttpURLConnection
@@ -312,20 +345,29 @@ object CoreDownloader {
 
             if (connection.responseCode == HttpURLConnection.HTTP_OK) {
                 val content = connection.inputStream.bufferedReader().use { it.readText() }
-                content.lineSequence().forEach { line ->
-                    val parts = line.split(" ")
-                    if (parts.size >= 3) {
-                         val filename = parts.last()
-                         val commit = parts[parts.size - 2]
-                         val date = parts.subList(0, parts.size - 2).joinToString(" ")
-                         entries.add(IndexEntry(date, commit, filename))
-                    }
-                }
+                // Write to cache
+                val cacheFile = File(context.filesDir, CACHE_FILE_INDEX)
+                cacheFile.writeText(content)
+                return@withContext true
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to fetch extended index", e)
+            Log.e(TAG, "Failed to update extended index", e)
         }
-        entries
+        false
+    }
+
+    private fun parseIndexContent(content: String): List<IndexEntry> {
+        val entries = mutableListOf<IndexEntry>()
+        content.lineSequence().forEach { line ->
+            val parts = line.split(" ")
+            if (parts.size >= 3) {
+                 val filename = parts.last()
+                 val commit = parts[parts.size - 2]
+                 val date = parts.subList(0, parts.size - 2).joinToString(" ")
+                 entries.add(IndexEntry(date, commit, filename))
+            }
+        }
+        return entries
     }
 
     suspend fun ensureInfoFiles(context: Context) = withContext(Dispatchers.IO) {
@@ -396,7 +438,7 @@ object CoreDownloader {
                 Log.w(TAG, "Filtered core list is empty! Falling back to curated definitions.")
                 coreDefinitions
             } else {
-                filteredRemoteCores.map { filename ->
+                filteredRemoteCores.mapNotNull { filename ->
                     val id = filename.substringBefore("_libretro_android.so.zip")
                         .substringBefore(".so.zip")
                     
@@ -408,18 +450,19 @@ object CoreDownloader {
                             downloadUrl = "$BUILDBOT_BASE/$filename"
                         )
                     } else {
+                        // Fallback creation for known supported cores not in static list
                         val prettyName = if (CoreMapping.isCoreSupported(id)) {
-                            CoreMapping.getCoreDisplayName(id)
+                             CoreMapping.getCoreDisplayName(id)
                         } else {
-                            id.replace("_", " ")
-                              .split(" ")
-                              .joinToString(" ") { it.capitalize() }
+                             id.replace("_", " ")
+                               .split(" ")
+                               .joinToString(" ") { it.capitalize() }
                         }
-                        
+                         
                         val associatedConsole = CoreMapping.getConsoleForCore(id)
                         val description = associatedConsole ?: "LibRetro Core"
                         val systems = if (associatedConsole != null) listOf(associatedConsole) else emptyList()
-                        
+                         
                         CoreInfo(
                             id = id,
                             displayName = prettyName,
@@ -434,11 +477,59 @@ object CoreDownloader {
             }
         }
 
+        // ENRICHMENT STEP: Try to load real metadata from .info files if available
+        // This ensures "Recommended" tab matches "Advanced" tab details.
+        ensureInfoFiles(context) // Try to download info if missing
+        
         baseList.map { core ->
             val coreFile = File(coresPath, "${core.id}_libretro_android.so")
             val simpleFile = File(coresPath, "${core.id}.so")
             
-            core.copy(
+            // Attempt to read .info file
+            val simSoName = "${core.id}_libretro_android.so"
+            val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
+            val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
+            
+            val newCore = if (infoMap.isNotEmpty()) {
+                val displayName = infoMap["display_name"] ?: core.displayName
+                val systemName = infoMap["systemname"] ?: core.systemName
+                val manufacturer = infoMap["manufacturer"] ?: core.manufacturer
+                val category = infoMap["categories"] ?: core.category
+                val coreName = infoMap["corename"] ?: core.coreName
+                
+                // Merge systems: Start with hardcoded/mapped systems
+                val systemsList = core.systems.toMutableList()
+                
+                // Add manufacturer/systemName if not present
+                val associatedConsole = CoreMapping.getConsoleForCore(core.id)
+                if (associatedConsole == null && systemName.isNotEmpty() && systemName != "Unknown System") {
+                     // Try to match fuzzy
+                     val bestMatch = CoreMapping.getConsoleNames().find { key -> 
+                        key.endsWith(systemName, ignoreCase = true) || key.contains(systemName, ignoreCase = true)
+                     }
+                     if (bestMatch != null && !systemsList.contains(bestMatch)) {
+                         systemsList.add(bestMatch)
+                     }
+                }
+                
+                // Check legacy
+                val yearRegex = Regex(".*[ _](199\\d|20\\d\\d).*")
+                val isLegacy = yearRegex.matches(displayName) || yearRegex.matches(core.id)
+                
+                core.copy(
+                    displayName = displayName,
+                    systemName = systemName,
+                    manufacturer = manufacturer,
+                    category = category,
+                    coreName = coreName,
+                    systems = systemsList,
+                    isLegacy = isLegacy || core.isLegacy
+                )
+            } else {
+                core
+            }
+            
+            newCore.copy(
                 installed = installedCores.contains(core.id),
                 localVersion = if (coreFile.exists()) coreFile.lastModified() else if (simpleFile.exists()) simpleFile.lastModified() else 0L
             )
@@ -452,8 +543,8 @@ object CoreDownloader {
         // Ensure we have info files for metadata
         ensureInfoFiles(context)
 
-        // Fetch granular data from .index-extended
-        val indexEntries = fetchExtendedIndex()
+        // Fetch granular data from .index-extended (Offline First)
+        val indexEntries = fetchExtendedIndex(context)
         
         indexEntries.map { entry ->
             // Fix: Strict ID generation to avoid double suffixes (e.g. snes9x_libretro_libretro_android.so)
@@ -493,7 +584,17 @@ object CoreDownloader {
             val systemsList = mutableListOf<String>()
             if (mappedConsole != null) {
                 systemsList.add(mappedConsole)
+            } else if (systemName != "Unknown System") {
+                // FALLBACK: Fuzzy Match against all known Console Keys
+                // e.g. Core says "Super Nintendo", Key is "Nintendo - Super Nintendo..." -> EndsWith Match!
+                val bestMatch = CoreMapping.getConsoleNames().find { key -> 
+                    key.endsWith(systemName, ignoreCase = true) || key.contains(systemName, ignoreCase = true)
+                }
+                if (bestMatch != null) {
+                    systemsList.add(bestMatch)
+                }
             }
+            
             // Add raw info system name as fallback/auxiliary
             if (systemName != "Unknown System" && !systemsList.contains(systemName)) {
                 systemsList.add(systemName)
@@ -646,6 +747,12 @@ object CoreDownloader {
             input.close()
             connection.disconnect()
             
+            // Verify content length to prevent broken zips
+            if (fileLength > 0 && total != fileLength.toLong()) {
+                Log.e(TAG, "Download incomplete: expected $fileLength, got $total")
+                return false
+            }
+            
             true
         } catch (e: Exception) {
             Log.e(TAG, "Error downloading file", e)
@@ -755,7 +862,19 @@ object CoreDownloader {
             val mappedName = if (CoreMapping.isCoreSupported(id)) CoreMapping.getCoreDisplayName(id) else null
             
             val systemsList = mutableListOf<String>()
-            if (mappedConsole != null) systemsList.add(mappedConsole)
+            if (mappedConsole != null) {
+                systemsList.add(mappedConsole)
+            } else if (systemName != "Unknown System") {
+                // FALLBACK: Fuzzy Match against all known Console Keys
+                // e.g. Core says "Super Nintendo", Key is "Nintendo - Super Nintendo..." -> EndsWith Match!
+                val bestMatch = CoreMapping.getConsoleNames().find { key -> 
+                    key.endsWith(systemName, ignoreCase = true) || key.contains(systemName, ignoreCase = true)
+                }
+                if (bestMatch != null) {
+                    systemsList.add(bestMatch)
+                }
+            }
+            
             if (systemName != "Unknown System" && !systemsList.contains(systemName)) systemsList.add(systemName)
             
             val coreFile = File(coresPath, "${id}_libretro_android.so")
