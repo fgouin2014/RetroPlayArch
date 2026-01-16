@@ -208,8 +208,8 @@ class PhoenixGameListActivity : AppCompatActivity() {
             }
         }
         
-        binding.consoleManagerButton.setOnClickListener {
-             startActivity(Intent(this, CoreManagerActivity::class.java))
+        binding.consoleManagerButton.setOnClickListener { view ->
+             showCoreMenu(view)
         }
 
         binding.consoleSelectorButton.setOnClickListener {
@@ -365,14 +365,25 @@ class PhoenixGameListActivity : AppCompatActivity() {
                             snapCandidates.add("$thumbnailsDir/$folder/Named_Snaps/$safeLabel.png")
                         }
                         
+                        // Core Inheritance Logic
+                        var finalCorePath = item.core_path
+                        var finalCoreName = item.core_name
+                        
+                        if ((finalCorePath == "DETECT" || finalCorePath.isEmpty()) && 
+                            playlist.default_core_path != "DETECT" && 
+                            playlist.default_core_path.isNotEmpty()) {
+                            finalCorePath = playlist.default_core_path
+                            finalCoreName = playlist.default_core_name
+                        }
+
                         // Metadata is fetched Lazy on Click
                         GameItem(
                             title = item.label,
                             description = item.path,
                             path = item.path,
                             system = playlist.name,
-                            corePath = item.core_path,
-                            coreName = item.core_name,
+                            corePath = finalCorePath,
+                            coreName = finalCoreName,
                             crc32 = item.crc32,
                             dbName = item.db_name,
                             playlistName = playlist.name,
@@ -796,6 +807,120 @@ class PhoenixGameListActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
             e.printStackTrace()
+        }
+    }
+
+    private fun showCoreMenu(view: View) {
+        if (currentPlaylist.isEmpty()) {
+            Toast.makeText(this, "Select a playlist first", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Get Current Default Core from LPL
+        val currentDefault = PlaylistManager.getPlaylistDefaultCore(this, currentPlaylist)
+        val hasDefault = currentDefault != null && currentDefault.first != "DETECT" && currentDefault.first.isNotEmpty()
+        
+        val currentCoreName = if (hasDefault) {
+             currentDefault!!.second.ifEmpty { java.io.File(currentDefault!!.first).nameWithoutExtension }
+        } else {
+             "Auto-Detect"
+        }
+
+        val wrapper = android.view.ContextThemeWrapper(this, com.retroplayarch.R.style.Theme_KITT)
+        val popup = android.widget.PopupMenu(wrapper, view)
+        
+        // Header
+        popup.menu.add(0, 999, 0, "Current: $currentCoreName").apply { isEnabled = false }
+        
+        popup.menu.add(0, 1, 1, "Select Default Core...")
+        popup.menu.add(0, 2, 2, "Download Cores...")
+        
+        if (hasDefault) {
+            popup.menu.add(0, 3, 3, "Reset to Auto-Detect")
+        }
+
+        popup.setOnMenuItemClickListener { item ->
+             when (item.itemId) {
+                 1 -> showCoreSelectorForPlaylist()
+                 2 -> startActivity(Intent(this, CoreManagerActivity::class.java).putExtra("EXTRA_SYSTEM_NAME", currentPlaylist))
+                 3 -> resetPlaylistCore()
+             }
+             true
+        }
+        popup.show()
+    }
+
+    private fun resetPlaylistCore() {
+        if (PlaylistManager.setPlaylistDefaultCore(this, currentPlaylist, "DETECT", "DETECT")) {
+            Toast.makeText(this, "Reset to Auto-Detect", Toast.LENGTH_SHORT).show()
+            loadPlaylists() // Reload to reflect changes
+        } else {
+             Toast.makeText(this, "Failed to update playlist", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showCoreSelectorForPlaylist() {
+        val systemName = currentPlaylist
+        if (systemName.isEmpty()) return
+
+        val progress = android.app.ProgressDialog.show(this, "Scanning Cores", "Please wait...", true)
+        
+        // Use activityScope
+        activityScope.launch {
+            val allCores = withContext(Dispatchers.IO) {
+                com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(this@PhoenixGameListActivity)
+            }
+            
+            // Filter logic: Standard + Fallback (CoreMapping)
+            var candidates = allCores.filter { core -> 
+                core.systems.any { it.contains(systemName, ignoreCase = true) }
+            }
+            
+            // Implementing Robust Fallback (Plan Step 1091)
+            if (candidates.isEmpty()) {
+                val suggestedIds = CoreMapping.getCoresForConsole(systemName)
+                candidates = allCores.filter { core ->
+                     suggestedIds.contains(core.id) || suggestedIds.contains(core.id.replace("_libretro", ""))
+                }
+            }
+            // Distinct
+            val installedAndCompatible = candidates.distinctBy { it.id }
+            
+            val coresDir = java.io.File(applicationInfo.dataDir, "cores")
+            
+            progress.dismiss()
+            
+            if (installedAndCompatible.isEmpty()) {
+                 android.app.AlertDialog.Builder(this@PhoenixGameListActivity)
+                    .setTitle("No Cores Found")
+                    .setMessage("No installed cores found for $systemName.\n\nOpen Core Manager?")
+                    .setPositiveButton("Download") { _, _ -> 
+                        val intent = Intent(this@PhoenixGameListActivity, CoreManagerActivity::class.java)
+                        intent.putExtra("EXTRA_SYSTEM_NAME", systemName)
+                        startActivity(intent)
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            } else {
+                 val displayNames = installedAndCompatible.map { it.displayName }.toTypedArray()
+                 
+                 android.app.AlertDialog.Builder(this@PhoenixGameListActivity)
+                    .setTitle("Default Core for $systemName")
+                    .setItems(displayNames) { _, which ->
+                        val selectedCore = installedAndCompatible[which]
+                        val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
+                        
+                        // NATIVE WRITE
+                        if (PlaylistManager.setPlaylistDefaultCore(this@PhoenixGameListActivity, systemName, absolutePath, selectedCore.displayName)) {
+                            Toast.makeText(this@PhoenixGameListActivity, "Updated Default Core: ${selectedCore.displayName}", Toast.LENGTH_SHORT).show()
+                            loadPlaylists() // Force Reload
+                        } else {
+                            Toast.makeText(this@PhoenixGameListActivity, "Error writing to playlist file", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
         }
     }
 }
