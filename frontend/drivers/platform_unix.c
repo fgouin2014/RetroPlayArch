@@ -1624,6 +1624,31 @@ static void frontend_unix_get_env(int *argc,
       }
    }
 
+   /* Save State. */
+   CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
+         (*env)->NewStringUTF(env, "SAVESTATE"));
+
+   if (android_app->getStringExtra && jstr)
+   {
+      static char state_path_buff[PATH_MAX_LENGTH];
+      const char *argv = (*env)->GetStringUTFChars(env, jstr, 0);
+
+      *state_path_buff = '\0';
+
+      if (argv && *argv)
+         strlcpy(state_path_buff, argv, sizeof(state_path_buff));
+      (*env)->ReleaseStringUTFChars(env, jstr, argv);
+
+      if (!string_is_empty(state_path_buff))
+      {
+         __android_log_print(ANDROID_LOG_INFO,
+            "RetroArch", "[ENV] Auto-load state \"%s\".\n", state_path_buff);
+         if (args && *state_path_buff)
+            args->state_path = state_path_buff;
+      }
+   }
+
+
    /* Internal Storage */
    CALL_OBJ_METHOD_PARAM(env, jstr, obj, android_app->getStringExtra,
          (*env)->NewStringUTF(env, "SDCARD"));

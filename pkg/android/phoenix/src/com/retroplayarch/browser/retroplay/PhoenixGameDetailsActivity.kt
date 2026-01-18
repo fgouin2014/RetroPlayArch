@@ -351,8 +351,9 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             val overrides = mutableMapOf<String, String>()
             
             // Force Auto Load if State Path is provided (Combined with -S flag in Native)
+            // Force Auto Load if State Path is provided (Combined with -S flag in Native)
             if (statePath != null) {
-                overrides["savestate_auto_load"] = "true"
+                // overrides["savestate_auto_load"] = "true" // Removed: handled natively
             }
             
             // Kiosk Mode Injection

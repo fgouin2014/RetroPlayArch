@@ -8054,6 +8054,13 @@ bool retroarch_main_init(int argc, char *argv[])
             &runloop_st->current_core_type))
       init_failed = true;
 
+   /* CUSTOM PHOENIX PATCH: Explicitly load save state if provided and not a directory */
+   if (!init_failed && !string_is_empty(runloop_st->name.savestate) && !path_is_directory(runloop_st->name.savestate))
+   {
+       RARCH_LOG("[Phoenix] Strict Save State Load detected: %s\n", runloop_st->name.savestate);
+       command_event(CMD_EVENT_LOAD_STATE, NULL);
+   }
+
    /* Handle core initialization failure */
    if (init_failed)
    {

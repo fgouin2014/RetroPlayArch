@@ -80,6 +80,14 @@
             android:scrollbars="vertical"
             android:visibility="gone" />
 
+        <!-- Detected Saves (Recursive) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_detected"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="vertical"
+            android:visibility="gone" />
+
         <!-- Empty State -->
         <TextView
             android:id="@+id/text_empty_msg"
