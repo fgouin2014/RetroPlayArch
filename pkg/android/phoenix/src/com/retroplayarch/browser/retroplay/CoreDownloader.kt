@@ -18,9 +18,23 @@ import kotlinx.coroutines.withContext
 object CoreDownloader {
     
     private const val TAG = "CoreDownloader"
-    private const val BUILDBOT_BASE = "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a"
+    // private const val BUILDBOT_BASE = "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a"
+    
+    private val BUILDBOT_BASE: String
+        get() {
+             val abi = android.os.Build.SUPPORTED_ABIS[0]
+             val arch = when {
+                 abi.contains("arm64") -> "arm64-v8a"
+                 abi.contains("armeabi") -> "armeabi-v7a"
+                 abi.contains("x86_64") -> "x86_64"
+                 abi.contains("x86") -> "x86"
+                 else -> "arm64-v8a"
+             }
+             return "https://buildbot.libretro.com/nightly/android/latest/$arch"
+        }
     private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/frontend/info.zip"
-    private const val EXTENDED_INDEX_URL = "$BUILDBOT_BASE/.index-extended"
+    private val EXTENDED_INDEX_URL: String
+        get() = "$BUILDBOT_BASE/.index-extended"
     private const val CACHE_FILE_INDEX = "index-extended.cache"
     private const val ASSET_FILE_INDEX = "index-extended"
     
@@ -566,13 +580,23 @@ object CoreDownloader {
             // Fallback: If metadata fails, generate a pretty name from ID (e.g. "snes9x" -> "Snes9x")
             val prettyId = id.replace("_", " ").split(" ").joinToString(" ") { it.capitalize() }
             
-            val displayName = infoMap["display_name"] ?: prettyId
+            var displayName = infoMap["display_name"] ?: prettyId
+            
+            // MANUAL OVERRIDE: Mark Supafaust as Unstable
+            if (id == "mednafen_supafaust") {
+                displayName = "Supafaust (Unstable)"
+            }
             val systemName = infoMap["systemname"] ?: "Unknown System"
             val manufacturer = infoMap["manufacturer"] ?: "Various"
             val category = infoMap["categories"] ?: "Emulator"
             
             // corename from info, or displayName, or fallback to prettyId
-            val coreName = infoMap["corename"] ?: displayName
+            var coreName = infoMap["corename"] ?: displayName
+            
+            // MANUAL OVERRIDE: Sync coreName with displayName for Unstable
+            if (id == "mednafen_supafaust") {
+                coreName = "Supafaust (Unstable)"
+            }
             
             // Critical Functionality Fix:
             // Ensure we link this core to the internal Console ID defined in CoreMapping.

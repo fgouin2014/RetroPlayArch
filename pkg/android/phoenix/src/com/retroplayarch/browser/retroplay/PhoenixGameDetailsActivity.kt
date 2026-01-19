@@ -425,11 +425,20 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 
                 if (!targetDir.exists()) targetDir.mkdirs() // Ensure we create it if it doesn't exist so RA allows saving
                 
+                if (!targetDir.exists()) targetDir.mkdirs() // Ensure we create it if it doesn't exist so RA allows saving
+                
                 overrides["savestate_directory"] = targetDir.absolutePath
-                // overrides["savefile_directory"] = targetDir.absolutePath // Should we isolate saves (SRAM) too? Usually yes.
+                overrides["savefile_directory"] = targetDir.absolutePath // Should we isolate saves (SRAM) too? Usually yes.
                 // For now user complained about SAVES STATES (Play button launching save).
                 // Let's stick to savestate_directory first.
+                
+                overrides["sort_savestates_enable"] = "false"
+                overrides["sort_savefiles_enable"] = "false"
             }
+            
+            // CRITICAL: FORCE CORE PATH UNCONDITIONALLY
+            // We ensure the config explicitly demands this core, bridging any Intent gaps.
+            overrides["libretro_path"] = finalCorePath
             
             // Dynamic Config Injection: Point cheats to the system-specific folder
             // Determine system name (passed via intent to this activity)
@@ -503,6 +512,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         // android.util.Log.d("PhoenixLaunch", "Attempting Clean Launch")
         
         val f = java.io.File(finalCorePath)
+        
         if (!f.exists()) {
             Toast.makeText(this, "Error: Core file not found: $finalCorePath", Toast.LENGTH_LONG).show()
             return
@@ -534,18 +544,23 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 
                 if (!targetDir.exists()) targetDir.mkdirs() // Ensure directory exists
                 
+                if (!targetDir.exists()) targetDir.mkdirs() // Ensure directory exists
+                
                 overrides["savestate_directory"] = targetDir.absolutePath
                 overrides["savefile_directory"] = java.io.File(roots.second, mappedDirName).apply { mkdirs() }.absolutePath
                 
                 // CRITICAL: Force the Core Path in the Config too!
                 // This prevents staled 'libretro_path' from the main config overriding our Intent.
-                overrides["libretro_path"] = finalCorePath
+                // overrides["libretro_path"] = finalCorePath // MOVED OUTSIDE
 
                 // CRITICAL: Disable RetroArch's internal sorting to prevent double nesting
                 // The user reported /state/CoreName/SubFolder. We want /state/CoreName directly.
                 overrides["sort_savestates_enable"] = "false"
                 overrides["sort_savefiles_enable"] = "false"
             }
+            
+            // CRITICAL: FORCE CORE PATH UNCONDITIONALLY (Moved outside IF block)
+            overrides["libretro_path"] = finalCorePath
             
             // Cheat injection (if applicable)
             val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""

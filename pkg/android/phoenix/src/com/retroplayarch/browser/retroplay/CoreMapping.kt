@@ -104,10 +104,12 @@ object CoreMapping {
         "mednafen_wswan" to "Mednafen WonderSwan",
         "beetle_wswan" to "Beetle WonderSwan",
         
-        // NEC
         "mednafen_pce_fast" to "Mednafen PCE Fast",
         "beetle_pce_fast" to "Beetle PCE Fast",
         
+        // SNEX
+        "mednafen_supafaust" to "Supafaust (Unstable)",
+
         // SNK
         "mednafen_ngp" to "Mednafen NGP",
         "race" to "RACE",

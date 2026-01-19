@@ -7,16 +7,41 @@ import java.io.File
 object ConfigFileHelper {
 
     fun createKioskConfig(context: Context, extraOverrides: Map<String, String> = emptyMap()): String {
-        val defaultConfigPath = UserPreferences.getDefaultConfigPath(context)
-        val defaultConfigFile = File(defaultConfigPath)
+        // FORCE INTERNAL STORAGE for Config Files
+        val internalFilesDir = context.filesDir
         
-        // Define paths (Use same directory as default config to ensure asset resolution works)
-        // Fix: proper handling of nullable parentFile
-        val parentDir = defaultConfigFile.parentFile ?: File(context.applicationInfo.dataDir)
-        val kioskConfigPath = File(parentDir, "retroarch-kiosk.cfg")
+        // 1. Source: Try to find 'retroarch.cfg' in internal storage first, fallback to Preference path
+        var defaultConfigPath = File(internalFilesDir, "retroarch.cfg").absolutePath
+        var defaultConfigFile = File(defaultConfigPath)
         
         if (!defaultConfigFile.exists()) {
-            return defaultConfigPath // Fallback if no config exists
+             // Fallback to legacy/external path if internal doesn't exist yet
+             val extPath = UserPreferences.getDefaultConfigPath(context)
+             val extFile = File(extPath)
+             
+             if (extFile.exists()) {
+                 // COPY external config to internal storage to satisfy core requirements
+                 try {
+                     extFile.copyTo(File(internalFilesDir, "retroarch.cfg"), overwrite = true)
+                     defaultConfigPath = File(internalFilesDir, "retroarch.cfg").absolutePath
+                     defaultConfigFile = File(defaultConfigPath)
+                 } catch (e: Exception) {
+                     e.printStackTrace()
+                     // Keep using external as source if copy fails
+                     defaultConfigPath = extPath
+                     defaultConfigFile = extFile
+                 }
+             } else {
+                 defaultConfigPath = extPath
+                 defaultConfigFile = extFile
+             }
+        }
+        
+        // 2. Target: ALWAYS write kiosk config to app's internal files directory
+        val kioskConfigPath = File(internalFilesDir, "retroarch-kiosk.cfg")
+        
+        if (!defaultConfigFile.exists()) {
+            return kioskConfigPath.absolutePath // Return path to (potentially empty or default) kiosk config rather than null/external if neither exists
         }
 
         try {
@@ -77,6 +102,21 @@ object ConfigFileHelper {
             
             // Append Overrides
             filteredLines.add("\n# --- KIOSK MODE OVERRIDES ---")
+            
+            // CRITICAL: Ensure system/assets paths are ABSOLUTE and reachable
+            // When running from internal config, relative paths might break or point to empty internal folders.
+            // We force them to the known external location where the user's data actually is.
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            val appExtRoot = "$externalRoot/retroplayarch" // Simplified based on logs
+            
+            if (!allOverrides.containsKey("system_directory")) {
+                 filteredLines.add("system_directory = \"$appExtRoot/system\"")
+            }
+             if (!allOverrides.containsKey("assets_directory")) {
+                 filteredLines.add("assets_directory = \"$appExtRoot/assets\"")
+            }
+            // End Critical Fix
+            
             allOverrides.forEach { (key, value) ->
                 if (value == "true" || value == "false" || value.toLongOrNull() != null) {
                     filteredLines.add("$key = $value")
