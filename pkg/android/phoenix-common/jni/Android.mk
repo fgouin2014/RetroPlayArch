@@ -60,7 +60,8 @@ endif
 LOCAL_MODULE := retroarch-activity
 
 LOCAL_SRC_FILES  +=	$(RARCH_DIR)/griffin/griffin.c \
-							$(RARCH_DIR)/griffin/griffin_cpp.cpp
+					$(RARCH_DIR)/griffin/griffin_cpp.cpp \
+					$(RARCH_DIR)/phoenix_state_flag.c
 
 ifeq ($(HAVE_LOGGER), 1)
    DEFINES += -DHAVE_LOGGER

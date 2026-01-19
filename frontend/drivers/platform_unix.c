@@ -1644,7 +1644,12 @@ static void frontend_unix_get_env(int *argc,
          __android_log_print(ANDROID_LOG_INFO,
             "RetroArch", "[ENV] Auto-load state \"%s\".\n", state_path_buff);
          if (args && *state_path_buff)
+         {
             args->state_path = state_path_buff;
+            /* Set global flag to indicate state was explicitly provided via Intent */
+            extern bool phoenix_explicit_state_requested;
+            phoenix_explicit_state_requested = true;
+         }
       }
    }
 

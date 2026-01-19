@@ -78,7 +78,11 @@ object ConfigFileHelper {
             // Append Overrides
             filteredLines.add("\n# --- KIOSK MODE OVERRIDES ---")
             allOverrides.forEach { (key, value) ->
-                filteredLines.add("$key = \"$value\"")
+                if (value == "true" || value == "false" || value.toLongOrNull() != null) {
+                    filteredLines.add("$key = $value")
+                } else {
+                    filteredLines.add("$key = \"$value\"")
+                }
             }
             
             // Write new file

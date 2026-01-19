@@ -8054,11 +8054,18 @@ bool retroarch_main_init(int argc, char *argv[])
             &runloop_st->current_core_type))
       init_failed = true;
 
-   /* CUSTOM PHOENIX PATCH: Explicitly load save state if provided and not a directory */
-   if (!init_failed && !string_is_empty(runloop_st->name.savestate) && !path_is_directory(runloop_st->name.savestate))
+   /* PHOENIX: Load state ONLY if explicitly provided via Intent (EXTRA_SAVESTATE) */
+   /* Global flag is set by platform_unix.c when parsing Intent */
    {
-       RARCH_LOG("[Phoenix] Strict Save State Load detected: %s\n", runloop_st->name.savestate);
-       command_event(CMD_EVENT_LOAD_STATE, NULL);
+      extern bool phoenix_explicit_state_requested;
+      if (!init_failed && phoenix_explicit_state_requested && 
+          !string_is_empty(runloop_st->name.savestate) && 
+          !path_is_directory(runloop_st->name.savestate))
+      {
+          RARCH_LOG("[Phoenix] Explicit state load from Intent: %s\n", runloop_st->name.savestate);
+          command_event(CMD_EVENT_LOAD_STATE, NULL);
+          phoenix_explicit_state_requested = false; /* Reset flag */
+      }
    }
 
    /* Handle core initialization failure */

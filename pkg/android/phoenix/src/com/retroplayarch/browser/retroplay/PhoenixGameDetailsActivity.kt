@@ -162,7 +162,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
 
 
         binding.playButton.setOnClickListener {
-            launchGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+            launchCleanGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
         }
         
         // Top Pills: Red (dummy), Green (launch game)
@@ -171,7 +171,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
         
         binding.pillNative.setOnClickListener {
-            launchGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+            launchCleanGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
         }
         
         // Footer buttons (no Play button)
@@ -217,8 +217,13 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             // Try to make it pretty
             val prettyName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreFile.nameWithoutExtension.replace("_libretro_android", ""))
             binding.textSelectedCore.text = prettyName
+            
+            // Refund Quick Save Dropdown for this core
+            setupQuickSaveDropdown(coreFile.name)
         } else {
             binding.textSelectedCore.text = "Auto-Detect / Select Core..."
+            // Hide dropdown if no core selected
+            setupQuickSaveDropdown("")
         }
     }
 
@@ -295,15 +300,26 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             } else {
                 val displayNames = installedAndCompatible.map { it.displayName }.toTypedArray()
                 
+                // Determine current selection index
+                val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+                val currentPath = prefs.getString("DEFAULT_CORE_$systemName", null)
+                var selectedIndex = -1
+                
+                if (currentPath != null) {
+                    selectedIndex = installedAndCompatible.indexOfFirst { core ->
+                        val path = java.io.File(coresDir, "${core.id}_libretro_android.so").absolutePath
+                        path == currentPath
+                    }
+                }
+
                 android.app.AlertDialog.Builder(this@PhoenixGameDetailsActivity)
                     .setTitle("Select Core for $systemName")
-                    .setItems(displayNames) { _, which ->
+                    .setSingleChoiceItems(displayNames, selectedIndex) { dialog, which ->
                         val selectedCore = installedAndCompatible[which]
                         val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
                         
                         // Save Preference
-                        getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-                            .edit()
+                        prefs.edit()
                             .putString("DEFAULT_CORE_$systemName", absolutePath)
                             .apply()
                             
@@ -312,6 +328,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                         onSelection?.invoke(absolutePath) ?: run {
                             Toast.makeText(this@PhoenixGameDetailsActivity, "Default Core set to: ${selectedCore.displayName}", Toast.LENGTH_SHORT).show()
                         }
+                        dialog.dismiss()
                     }
                     .setNeutralButton("Manage Cores...") { _, _ ->
                          val intent = android.content.Intent(this@PhoenixGameDetailsActivity, CoreManagerActivity::class.java)
@@ -350,30 +367,52 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             // Prepare Overrides
             val overrides = mutableMapOf<String, String>()
             
-            // Force Auto Load if State Path is provided (Combined with -S flag in Native)
-            // Force Auto Load if State Path is provided (Combined with -S flag in Native)
+            // Explicit State Load: DISABLE auto_load, rely on native SAVESTATE Intent handling
             if (statePath != null) {
-                // overrides["savestate_auto_load"] = "true" // Removed: handled natively
+                // Disable auto_load to prevent double-load crash
+                // Native code will handle EXTRA_SAVESTATE Intent
+                overrides["savestate_auto_load"] = "false"
+                overrides["savestate_auto_save"] = "false"
+                overrides["menu_savestate_resume"] = "false"
+            } else {
+                // Clean Boot: Disable all automatic state mechanisms
+                overrides["savestate_auto_load"] = "false"
+                overrides["savestate_auto_save"] = "false"
+                overrides["menu_savestate_resume"] = "false"
             }
             
-            // Kiosk Mode Injection
-            val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
+            // STRICT SAVE ISOLATION: Enforce Core-Specific State Directory
+            // This prevents RA from finding saves from other cores (if they share strict mapping or root)
+            val keys = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP.keys.sortedByDescending { it.length }
+            val coreKey = keys.find { finalCorePath.contains(it) }
+            val mappedDirName = if (coreKey != null) com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey] else null
+            
+            if (mappedDirName != null) {
+                val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
+                val stateRoot = roots.first
+                val targetDir = java.io.File(stateRoot, mappedDirName)
+                
+                if (!targetDir.exists()) targetDir.mkdirs() // Ensure we create it if it doesn't exist so RA allows saving
+                
+                overrides["savestate_directory"] = targetDir.absolutePath
+                // overrides["savefile_directory"] = targetDir.absolutePath // Should we isolate saves (SRAM) too? Usually yes.
+                // For now user complained about SAVES STATES (Play button launching save).
+                // Let's stick to savestate_directory first.
+            }
             
             // Dynamic Config Injection: Point cheats to the system-specific folder
-            try {
-                // Determine system name (passed via intent to this activity)
-                val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
-                if (systemName.isNotEmpty()) {
-                    val config = com.retroplayarch.browser.preferences.util.ConfigFile(kioskConfig)
-                    val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
-                    config.setString("cheat_database_path", cheatsDir.absolutePath)
-                    config.setBoolean("apply_cheats_after_load", true) 
-                    config.setBoolean("cheat_settings_enable", true)
-                    config.write(kioskConfig)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace() 
+            // Determine system name (passed via intent to this activity)
+            val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
+            if (systemName.isNotEmpty()) {
+                val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
+                overrides["cheat_database_path"] = cheatsDir.absolutePath
+                overrides["apply_cheats_after_load"] = "true"
+                overrides["cheat_settings_enable"] = "true"
             }
+
+            // Kiosk Mode Injection
+            // ConfigFileHelper will handle writing these overrides cleanly (preserving unquoted booleans)
+            val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
 
             // Launch via Helper
             RetroArchLauncher.launch(
@@ -389,6 +428,103 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             e.printStackTrace()
         }
     }
+    
+    /**
+     * Simplified Clean Game Launch
+     * Used by PLAY button for fast, no-frills game launching without save state detection.
+     * Skips save directory isolation overhead for maximum performance.
+     */
+    private fun launchCleanGame(romPath: String, coreName: String, corePath: String) {
+        val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
+        
+        // Validate inputs
+        if (romPath.isEmpty()) {
+            Toast.makeText(this, "Error: Missing game path", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Check if we need to resolve the core (same logic as launchGame)
+        if (corePath == "DETECTED" || corePath.isEmpty() || corePath.contains("DETECT")) {
+            // Priority 1: Check if we have a default core saved for this system
+            val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+            val defaultCorePath = prefs.getString("DEFAULT_CORE_$systemName", null)
+
+            if (defaultCorePath != null && java.io.File(defaultCorePath).exists()) {
+                val coreFileName = java.io.File(defaultCorePath).name
+                Toast.makeText(this, "Launching with: $coreFileName", Toast.LENGTH_SHORT).show()
+                proceedCleanLaunch(romPath, defaultCorePath)
+            } else {
+                // Priority 2: Ask user (Force Selector)
+                showCoreSelectorDialog(systemName) { selectedPath ->
+                    proceedCleanLaunch(romPath, selectedPath)
+                }
+            }
+        } else {
+            // Core is explicitly defined
+            proceedCleanLaunch(romPath, corePath)
+        }
+    }
+    
+    /**
+     * Minimal launch logic without save isolation
+     */
+    private fun proceedCleanLaunch(romPath: String, finalCorePath: String) {
+        if (!java.io.File(finalCorePath).exists()) {
+            Toast.makeText(this, "Error: Core file not found: $finalCorePath", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        try {
+            val overrides = mutableMapOf<String, String>()
+            
+            // Essential overrides only: disable auto-save/auto-load AND resume
+            overrides["savestate_auto_load"] = "false"
+            overrides["savestate_auto_save"] = "false"
+            overrides["menu_savestate_resume"] = "false"  // Critical: prevents "resume last state" behavior
+            
+            // STRICT SAVE ISOLATION: Enforce Core-Specific State Directory
+            // Phoenix patch will prevent auto-loading; this is just for proper isolation
+            val keys = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP.keys.sortedByDescending { it.length }
+            val coreKey = keys.find { finalCorePath.contains(it) }
+            val mappedDirName = if (coreKey != null) com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey] else null
+            
+            if (mappedDirName != null) {
+                val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
+                val stateRoot = roots.first
+                val targetDir = java.io.File(stateRoot, mappedDirName)
+                
+                if (!targetDir.exists()) targetDir.mkdirs() // Ensure directory exists
+                
+                overrides["savestate_directory"] = targetDir.absolutePath
+            }
+            
+            // Cheat injection (if applicable)
+            val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
+            if (systemName.isNotEmpty()) {
+                val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
+                overrides["cheat_database_path"] = cheatsDir.absolutePath
+                overrides["apply_cheats_after_load"] = "true"
+                overrides["cheat_settings_enable"] = "true"
+            }
+
+            // Create kiosk config
+            val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
+
+            // Launch without state path (clean boot)
+            RetroArchLauncher.launch(
+                context = this,
+                romPath = romPath,
+                corePath = finalCorePath,
+                statePath = null,
+                configFile = kioskConfig
+            )
+            
+        } catch (e: Exception) {
+            Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+        }
+    }
+
     
     // --- Save Menu Implementation ---
     
@@ -413,11 +549,110 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
              effectiveCore = java.io.File(defaultCorePath).name
         }
         
+        // --- INLINE QUICK SAVE DROPDOWN ---
+        // Setup the new inline dropdown with the effective core
+        setupQuickSaveDropdown(effectiveCore)
+        // ----------------------------------
+
         val action = android.view.View.OnClickListener {
              showBrowserDialog(effectiveCore)
         }
         binding.pillLoad.setOnClickListener(action)
         binding.footerLoadButton.setOnClickListener(action)
+    }
+
+    // --- QUICK SAVE DROPDOWN LOGIC ---
+    
+    private fun setupQuickSaveDropdown(coreFileName: String) {
+        val card = findViewById<android.view.View>(R.id.quick_save_card) ?: return
+        val header = findViewById<android.view.View>(R.id.quick_save_header)
+        val recycler = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.quick_save_recycler)
+        val title = findViewById<android.widget.TextView>(R.id.text_quick_save_title)
+        val arrow = findViewById<android.widget.ImageView>(R.id.quick_save_arrow)
+
+        val romPath = intent.getStringExtra("EXTRA_PATH") ?: ""
+        
+        // Scan (Background or Main Thread? It's FS IO but typically fast for one dir. Main thread for UI responsiveness is okay for small lists)
+        val results = com.retroplayarch.browser.retroplay.save.QuickSaveHelper.scanForDropdown(this, romPath, coreFileName)
+        
+        // Show Card (Contracted by default)
+        card.visibility = android.view.View.VISIBLE
+        recycler.visibility = android.view.View.GONE
+        title.text = "Quick Load (${results.size} Available)"
+        arrow.rotation = 0f
+
+        // Disable click if empty? User didn't ask. But let's keep interactions clean.
+        // If empty, let's grey it out slightly?
+        if (results.isEmpty()) {
+            card.alpha = 0.6f
+            header.isEnabled = false // prevent expanding nothing
+        } else {
+            card.alpha = 1.0f
+            header.isEnabled = true
+        }
+
+        // Setup Adapter
+        recycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        recycler.adapter = QuickSaveAdapter(results) { item ->
+             // Manual Launch
+             val launchCorePath = getLaunchCorePath(coreFileName)
+             proceedLaunch(romPath, launchCorePath, item.file.absolutePath)
+        }
+
+        // Toggle Listener
+        header.setOnClickListener {
+            val isVisible = recycler.visibility == android.view.View.VISIBLE
+            if (isVisible) {
+                // Collapse
+                recycler.visibility = android.view.View.GONE
+                arrow.animate().rotation(0f).setDuration(200).start()
+            } else {
+                // Expand
+                recycler.visibility = android.view.View.VISIBLE
+                arrow.animate().rotation(90f).setDuration(200).start()
+            }
+        }
+    }
+    
+    // Helper to resolve full path from core filename (reused logic)
+    private fun getLaunchCorePath(coreFileName: String): String {
+         val coresDir = java.io.File(applicationInfo.dataDir, "cores")
+         val potentialFile = java.io.File(coresDir, coreFileName)
+         return if (potentialFile.exists()) potentialFile.absolutePath else coreFileName
+    }
+
+    private class QuickSaveAdapter(
+        private val items: List<com.retroplayarch.browser.retroplay.save.QuickSaveHelper.QuickSaveItem>,
+        private val onClick: (com.retroplayarch.browser.retroplay.save.QuickSaveHelper.QuickSaveItem) -> Unit
+    ) : androidx.recyclerview.widget.RecyclerView.Adapter<QuickSaveAdapter.ViewHolder>() {
+
+        class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
+            val name: android.widget.TextView = view.findViewById(R.id.quick_save_name)
+            val date: android.widget.TextView = view.findViewById(R.id.quick_save_date)
+            val icon: android.widget.ImageView = view.findViewById(R.id.quick_save_icon)
+        }
+
+        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
+            val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_quick_save, parent, false)
+            return ViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            val item = items[position]
+            holder.name.text = item.displayName
+            holder.date.text = java.text.SimpleDateFormat("MMM dd, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.date))
+            
+            // Icon Logic
+            if (item.isAuto) {
+                holder.icon.setImageResource(R.drawable.ic_settings_24) // Gear/Robot equivalent
+            } else {
+                holder.icon.setImageResource(R.drawable.ic_save_24) // Floppy
+            }
+            
+            holder.itemView.setOnClickListener { onClick(item) }
+        }
+
+        override fun getItemCount() = items.size
     }
 
     private fun showBrowserDialog(coreFileName: String) {
@@ -533,9 +768,16 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         tabLayout.addTab(tabLayout.newTab().setText("DETECTED"))
         
         fun refreshTabs(position: Int) {
+            // Helper to reset view state
+            fun resetRecycler(rv: androidx.recyclerview.widget.RecyclerView) {
+                rv.scrollToPosition(0)
+                rv.requestLayout()
+            }
+
             if (position == 0) {
                  recyclerStates.visibility = android.view.View.VISIBLE
                  recyclerSram.visibility = android.view.View.GONE
+                 recyclerDetected.visibility = android.view.View.GONE // Fix: Ensure detected is hidden
                  
                  val items = com.retroplayarch.browser.retroplay.save.SaveHelper.browseDirectory(this, currentStatesPath, rootStateDir, listOf("state", "state.auto"))
                  stateAdapter.updateData(items)
@@ -545,6 +787,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  val isRoot = currentStatesPath.absolutePath == rootStateDir.absolutePath
                  btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
                  btnBrowserUp.isEnabled = !isRoot
+                 resetRecycler(recyclerStates)
             } else if (position == 1) {
                  recyclerStates.visibility = android.view.View.GONE
                  recyclerSram.visibility = android.view.View.VISIBLE
@@ -558,6 +801,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  val isRoot = currentSavesPath.absolutePath == rootSaveDir.absolutePath
                  btnBrowserUp.alpha = if (isRoot) 0.3f else 1.0f
                  btnBrowserUp.isEnabled = !isRoot
+                 resetRecycler(recyclerSram)
             } else {
                  // TAB 2: DETECTED (Smart Scan)
                  recyclerStates.visibility = android.view.View.GONE
@@ -595,6 +839,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  detectedAdapter.updateData(combinedItems)
                  textEmpty.text = if (combinedItems.isEmpty()) "No Saves Detected via Strict Scan" else ""
                  textEmpty.visibility = if (combinedItems.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+                 resetRecycler(recyclerDetected)
             }
         }
         

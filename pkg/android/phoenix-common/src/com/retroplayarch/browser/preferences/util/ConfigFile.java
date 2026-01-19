@@ -15,16 +15,14 @@ import android.util.Log;
  * Represents a configuration file that works off of a key-value pair
  * in the form [key name] = "[value]".
  */
-public final class ConfigFile
-{
+public final class ConfigFile {
 	// Map containing all of the key-value pairs.
 	private final HashMap<String, String> map = new HashMap<String, String>();
 
 	/**
 	 * Constructor
 	 */
-	public ConfigFile()
-	{
+	public ConfigFile() {
 	}
 
 	/**
@@ -32,17 +30,13 @@ public final class ConfigFile
 	 * 
 	 * @param filePath The path to the configuration file to open.
 	 */
-	public ConfigFile(String filePath)
-	{
+	public ConfigFile(String filePath) {
 		if (filePath == null)
 			throw new IllegalArgumentException("filePath cannot be null.");
 
-		try 
-		{
+		try {
 			open(filePath);
-		}
-		catch (IOException ioe)
-		{
+		} catch (IOException ioe) {
 			Log.e("ConfigFile", "Stream reading the configuration file was suddenly closed for an unknown reason.");
 		}
 	}
@@ -51,10 +45,10 @@ public final class ConfigFile
 	 * Parses a configuration file from the given stream
 	 * and appends the parsed values to the key-value map.
 	 * 
-	 * @param stream The {@link InputStream} containing the configuration file to parse.
+	 * @param stream The {@link InputStream} containing the configuration file to
+	 *               parse.
 	 */
-	public void append(InputStream stream) throws IOException
-	{
+	public void append(InputStream stream) throws IOException {
 		BufferedReader br = new BufferedReader(new InputStreamReader(stream));
 
 		String line;
@@ -71,14 +65,12 @@ public final class ConfigFile
 	 * 
 	 * @param configPath Path to the configuration file to parse.
 	 */
-	public void open(String configPath) throws IOException
-	{
+	public void open(String configPath) throws IOException {
 		clear();
 		append(new FileInputStream(configPath));
 	}
 
-	private void parseLine(String line)
-	{
+	private void parseLine(String line) {
 		String[] tokens = line.split("=", 2);
 		if (tokens.length < 2)
 			return;
@@ -101,24 +93,21 @@ public final class ConfigFile
 	/**
 	 * Clears the key-value map of all currently set keys and values.
 	 */
-	public void clear()
-	{
+	public void clear() {
 		map.clear();
 	}
 
 	/**
-	 * Writes the currently set key-value pairs to 
+	 * Writes the currently set key-value pairs to
 	 * 
-	 * @param path         The path to save the 
+	 * @param path The path to save the
 	 * 
 	 * @throws IOException
 	 */
-	public void write(String path) throws IOException
-	{
+	public void write(String path) throws IOException {
 		PrintWriter writer = new PrintWriter(path);
 
-		for (Map.Entry<String, String> entry : map.entrySet())
-		{
+		for (Map.Entry<String, String> entry : map.entrySet()) {
 			writer.println(entry.getKey() + " = \"" + entry.getValue() + "\"");
 		}
 
@@ -134,8 +123,7 @@ public final class ConfigFile
 	 * @return true if the key exists in the HashMap backing
 	 *         this ConfigFile; false if it doesn't.
 	 */
-	public boolean keyExists(String key)
-	{
+	public boolean keyExists(String key) {
 		return map.containsKey(key);
 	}
 
@@ -145,8 +133,7 @@ public final class ConfigFile
 	 * @param key   The key to set the String value to.
 	 * @param value The String value to set to the key.
 	 */
-	public void setString(String key, String value)
-	{
+	public void setString(String key, String value) {
 		map.put(key, value);
 	}
 
@@ -156,8 +143,7 @@ public final class ConfigFile
 	 * @param key   The key to set the boolean value to.
 	 * @param value The boolean value to set to the key.
 	 */
-	public void setBoolean(String key, boolean value)
-	{
+	public void setBoolean(String key, boolean value) {
 		map.put(key, Boolean.toString(value));
 	}
 
@@ -167,8 +153,7 @@ public final class ConfigFile
 	 * @param key   The key to set the Integer value to.
 	 * @param value The Integer value to set to the key.
 	 */
-	public void setInt(String key, int value)
-	{
+	public void setInt(String key, int value) {
 		map.put(key, Integer.toString(value));
 	}
 
@@ -178,19 +163,17 @@ public final class ConfigFile
 	 * @param key   The key to set the double value to.
 	 * @param value The double value to set to the key.
 	 */
-	public void setDouble(String key, double value)
-	{
+	public void setDouble(String key, double value) {
 		map.put(key, Double.toString(value));
 	}
-	
+
 	/**
 	 * Sets a key to the given float value.
 	 * 
 	 * @param key   The key to set the float value to.
 	 * @param value The float value to set to the key.
 	 */
-	public void setFloat(String key, float value)
-	{
+	public void setFloat(String key, float value) {
 		map.put(key, Float.toString(value));
 	}
 
@@ -201,8 +184,7 @@ public final class ConfigFile
 	 * 
 	 * @return the String object associated with the given key.
 	 */
-	public String getString(String key)
-	{
+	public String getString(String key) {
 		String ret = map.get(key);
 
 		if (ret != null)
@@ -218,8 +200,7 @@ public final class ConfigFile
 	 * 
 	 * @return the Integer value associated with the given key.
 	 */
-	public int getInt(String key)
-	{
+	public int getInt(String key) {
 		String str = getString(key);
 
 		if (str != null)
@@ -235,8 +216,7 @@ public final class ConfigFile
 	 * 
 	 * @return the double value associated with the given key.
 	 */
-	public double getDouble(String key)
-	{
+	public double getDouble(String key) {
 		String str = getString(key);
 
 		if (str != null)
@@ -252,8 +232,7 @@ public final class ConfigFile
 	 * 
 	 * @return the float value associated with the given key.
 	 */
-	public float getFloat(String key)
-	{
+	public float getFloat(String key) {
 		String str = getString(key);
 
 		if (str != null)
@@ -269,8 +248,7 @@ public final class ConfigFile
 	 * 
 	 * @return the boolean value associated with the given key.
 	 */
-	public boolean getBoolean(String key)
-	{
+	public boolean getBoolean(String key) {
 		String str = getString(key);
 
 		if (str != null)
