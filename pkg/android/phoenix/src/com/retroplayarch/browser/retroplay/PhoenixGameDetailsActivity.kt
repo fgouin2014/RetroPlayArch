@@ -176,7 +176,8 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         
         // Footer buttons (no Play button)
         binding.footerLoadButton.setOnClickListener {
-            Toast.makeText(this, "📂 CHARGER - Not yet implemented", Toast.LENGTH_SHORT).show()
+            // Open Save Manager with current core context
+            showBrowserDialog(coreName)
         }
         
         // Setup Core Selector Card
@@ -224,6 +225,25 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             binding.textSelectedCore.text = "Auto-Detect / Select Core..."
             // Hide dropdown if no core selected
             setupQuickSaveDropdown("")
+        }
+    }
+
+    private fun getCurrentSelectedCore(): String {
+        val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: return "Unknown"
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+        val defaultCorePath = prefs.getString("DEFAULT_CORE_$systemName", null)
+        
+        return if (defaultCorePath != null && java.io.File(defaultCorePath).exists()) {
+            java.io.File(defaultCorePath).name
+        } else {
+            // Fallback to the core passed in Intent
+            // Note: EXTRA_CORE might be "DisplayName" or "FileName" depending on origin. 
+            // Usually we want the filename for scanning saves (e.g. "snes9x_libretro_android.so")
+            // If EXTRA_CORE is just "snes9x", StrictCoreMapping handles it if we pass it correctly.
+            // But usually we want the SO filename.
+            // Let's rely on what was determining 'coreFileName' before, which was likely derived from EXTRA_CORE_PATH or similar.
+            // We'll use EXTRA_CORE here as fallback.
+            intent.getStringExtra("EXTRA_CORE") ?: "Unknown"
         }
     }
 
@@ -813,7 +833,9 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                  
                  val romPath = intent.getStringExtra("EXTRA_PATH") ?: ""
                  // We need to use the 'coreFileName' passed to showBrowserDialog
-                 val scanRes = com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves(this, romPath, coreFileName)
+                 // UPDATE: Use dynamic selected core from spinner/prefs
+                 val dynamicCore = getCurrentSelectedCore()
+                 val scanRes = com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves(this, romPath, dynamicCore)
                  
                  // Flatted Results
                  val combinedItems = mutableListOf<com.retroplayarch.browser.retroplay.save.SaveHelper.BrowserItem>()
@@ -866,7 +888,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 refreshTabs(tab.position)
             }
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
-            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
+            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {
+                // Refresh when user re-clicks the same tab (e.g., to update DETECTED scan)
+                refreshTabs(tab.position)
+            }
         })
         
         // Init
