@@ -162,7 +162,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
 
 
         binding.playButton.setOnClickListener {
-            launchCleanGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+            // Priority: User Preference > Intent Extra
+            val selectedPath = getCurrentSelectedCorePath()
+            val finalPath = if (!selectedPath.isNullOrEmpty()) selectedPath else (intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+            launchCleanGame(path, coreName, finalPath)
         }
         
         // Top Pills: Red (dummy), Green (launch game)
@@ -171,7 +174,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
         
         binding.pillNative.setOnClickListener {
-            launchCleanGame(path, coreName, intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+             // Priority: User Preference > Intent Extra
+            val selectedPath = getCurrentSelectedCorePath()
+            val finalPath = if (!selectedPath.isNullOrEmpty()) selectedPath else (intent.getStringExtra("EXTRA_CORE_PATH") ?: "")
+            launchCleanGame(path, coreName, finalPath)
         }
         
         // Footer buttons (no Play button)
@@ -215,8 +221,13 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         
         if (defaultCorePath != null && java.io.File(defaultCorePath).exists()) {
             val coreFile = java.io.File(defaultCorePath)
-            // Try to make it pretty
-            val prettyName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreFile.nameWithoutExtension.replace("_libretro_android", ""))
+            // Try to make it pretty using Info File (Best Source)
+            var prettyName = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(this, coreFile.name)
+            
+            if (prettyName == null) {
+                // Fallback to static mapping
+                prettyName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreFile.nameWithoutExtension.replace("_libretro_android", ""))
+            }
             binding.textSelectedCore.text = prettyName
             
             // Refund Quick Save Dropdown for this core
@@ -228,6 +239,12 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
     }
 
+    private fun getCurrentSelectedCorePath(): String? {
+        val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: return null
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+        return prefs.getString("DEFAULT_CORE_$systemName", null)
+    }
+
     private fun getCurrentSelectedCore(): String {
         val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: return "Unknown"
         val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
@@ -237,12 +254,6 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             java.io.File(defaultCorePath).name
         } else {
             // Fallback to the core passed in Intent
-            // Note: EXTRA_CORE might be "DisplayName" or "FileName" depending on origin. 
-            // Usually we want the filename for scanning saves (e.g. "snes9x_libretro_android.so")
-            // If EXTRA_CORE is just "snes9x", StrictCoreMapping handles it if we pass it correctly.
-            // But usually we want the SO filename.
-            // Let's rely on what was determining 'coreFileName' before, which was likely derived from EXTRA_CORE_PATH or similar.
-            // We'll use EXTRA_CORE here as fallback.
             intent.getStringExtra("EXTRA_CORE") ?: "Unknown"
         }
     }
@@ -489,7 +500,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
      * Minimal launch logic without save isolation
      */
     private fun proceedCleanLaunch(romPath: String, finalCorePath: String) {
-        if (!java.io.File(finalCorePath).exists()) {
+        // android.util.Log.d("PhoenixLaunch", "Attempting Clean Launch")
+        
+        val f = java.io.File(finalCorePath)
+        if (!f.exists()) {
             Toast.makeText(this, "Error: Core file not found: $finalCorePath", Toast.LENGTH_LONG).show()
             return
         }
@@ -503,10 +517,15 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             overrides["menu_savestate_resume"] = "false"  // Critical: prevents "resume last state" behavior
             
             // STRICT SAVE ISOLATION: Enforce Core-Specific State Directory
-            // Phoenix patch will prevent auto-loading; this is just for proper isolation
+            // Priority 1: Check StrictCoreMapping (Use manual overrides like "bSNES")
             val keys = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP.keys.sortedByDescending { it.length }
             val coreKey = keys.find { finalCorePath.contains(it) }
-            val mappedDirName = if (coreKey != null) com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey] else null
+            var mappedDirName = if (coreKey != null) com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey] else null
+            
+            // Priority 2: info file (Dynamic)
+            if (mappedDirName == null) {
+                 mappedDirName = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(this, finalCorePath)
+            }
             
             if (mappedDirName != null) {
                 val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
@@ -516,6 +535,16 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 if (!targetDir.exists()) targetDir.mkdirs() // Ensure directory exists
                 
                 overrides["savestate_directory"] = targetDir.absolutePath
+                overrides["savefile_directory"] = java.io.File(roots.second, mappedDirName).apply { mkdirs() }.absolutePath
+                
+                // CRITICAL: Force the Core Path in the Config too!
+                // This prevents staled 'libretro_path' from the main config overriding our Intent.
+                overrides["libretro_path"] = finalCorePath
+
+                // CRITICAL: Disable RetroArch's internal sorting to prevent double nesting
+                // The user reported /state/CoreName/SubFolder. We want /state/CoreName directly.
+                overrides["sort_savestates_enable"] = "false"
+                overrides["sort_savefiles_enable"] = "false"
             }
             
             // Cheat injection (if applicable)
@@ -592,8 +621,53 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
 
         val romPath = intent.getStringExtra("EXTRA_PATH") ?: ""
         
-        // Scan (Background or Main Thread? It's FS IO but typically fast for one dir. Main thread for UI responsiveness is okay for small lists)
-        val results = com.retroplayarch.browser.retroplay.save.QuickSaveHelper.scanForDropdown(this, romPath, coreFileName)
+        // UPDATE: Use SaveHelper.scanGameSaves (Same as DETECTED tab) for consistency
+        val scanRes = com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves(this, romPath, coreFileName)
+        val mappedItems = mutableListOf<com.retroplayarch.browser.retroplay.save.QuickSaveHelper.QuickSaveItem>()
+        
+        // Helper to format display name (Ported from QuickSaveHelper logic)
+        fun formatName(file: java.io.File, isState: Boolean): String {
+            val name = file.name
+            if (name.endsWith(".auto") || name.endsWith("auto")) return "Auto Save"
+            
+            if (isState) {
+               val rawExt = name.substringAfterLast(".", "")
+               if (rawExt.startsWith("state") && rawExt.length > 5) {
+                   return "Slot ${rawExt.substring(5)}"
+               } else if (rawExt.toIntOrNull() != null) {
+                   return "Slot $rawExt"
+               } else if (rawExt == "state") {
+                   return "Slot (Main)"
+               }
+            }
+            return name // Fallback to filename (e.g. for .srm)
+        }
+
+        // Map States
+        scanRes.first.states.forEach { s ->
+            mappedItems.add(
+                com.retroplayarch.browser.retroplay.save.QuickSaveHelper.QuickSaveItem(
+                    s.file, 
+                    formatName(s.file, true), 
+                    s.date, 
+                    s.file.name.contains("auto")
+                )
+            )
+        }
+        
+        // Map Saves (SRAM) - Included as requested ("same list")
+        scanRes.first.saves.forEach { s ->
+             mappedItems.add(
+                com.retroplayarch.browser.retroplay.save.QuickSaveHelper.QuickSaveItem(
+                    s.file, 
+                    s.file.name, // Keep exact name for SRAM to distinguish
+                    s.date, 
+                    false
+                )
+            )
+        }
+        
+        val results = mappedItems.sortedByDescending { it.date }
         
         // Show Card (Contracted by default)
         card.visibility = android.view.View.VISIBLE

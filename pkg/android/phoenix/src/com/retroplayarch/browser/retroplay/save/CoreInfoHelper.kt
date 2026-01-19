@@ -95,6 +95,14 @@ object CoreInfoHelper {
 
     private fun parseDisplayNameFromInfoFile(file: File): String? {
         val info = parseInfoFile(file)
-        return info["corename"] ?: info["display_name"]
+        var name = info["corename"] ?: info["display_name"]
+        
+        // Clean version tags to avoid "bsnes C++98 (VO85)" folders
+        if (name != null) {
+            // Remove content inside parenthesis e.g. (v1.2.3) or (git)
+            name = name.replace(Regex("\\s*\\([^)]*\\)"), "").trim()
+        }
+        
+        return name
     }
 }

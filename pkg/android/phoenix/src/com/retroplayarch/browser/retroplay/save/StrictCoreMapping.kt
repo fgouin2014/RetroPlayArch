@@ -28,7 +28,7 @@ object StrictCoreMapping {
         "bsnes2014_accuracy_libretro" to "bsnes 2014",
         "bsnes2014_balanced_libretro" to "bsnes 2014",
         "bsnes2014_performance_libretro" to "bsnes 2014",
-        "bsnes_cplusplus98_libretro" to "bsnes C++98",
+        "bsnes_cplusplus98_libretro" to "bSNES",
         "bsnes_hd_beta_libretro" to "bsnes-hd beta",
         "bsnes_libretro" to "bsnes",
         "bsnes_mercury_accuracy_libretro" to "bsnes-mercury",
