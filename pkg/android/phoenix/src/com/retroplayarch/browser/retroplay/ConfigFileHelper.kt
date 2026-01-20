@@ -45,85 +45,55 @@ object ConfigFileHelper {
         }
 
         try {
-            // Read original config
-            val lines = defaultConfigFile.readLines().toMutableList()
+            // Read original config - DEPRECATED for Kiosk
+            // User Request: "Keep ONLY settings for kiosk config in retroarch-kiosk.cfg"
+            // We do NOT inherit lines from retroarch.cfg anymore.
+            val filteredLines = mutableListOf<String>()
+            filteredLines.add("# --- KIOSK MODE CONFIGURATION (STANDALONE) ---")
             
-            // Define Overrides Map
-            val overrides = mapOf(
-                "menu_show_configurations" to "false",
-                // Driver and Scale will be inherited from retroarch.cfg (copied below)
-                //"menu_driver" to "glui", 
-                //"menu_scale_factor" to "0.75", 
-                
-                "menu_show_load_core" to "false",
-                "menu_show_load_content" to "false",
-                "menu_show_online_updater" to "false",
-                "menu_show_core_updater" to "false",
-                "menu_show_help" to "false",
-                "menu_show_information" to "false",
-                "menu_content_show_playlists" to "false",
-                "menu_show_reboot" to "false",
-                "menu_show_quit_retroarch" to "true",
-                "quick_menu_show_close_content" to "true",
-                "quit_on_close_content" to "1", 
-                "menu_driver_navigation" to "false",
-                
-                // Hard Locking
-                "kiosk_mode_enable" to "true",
-                "kiosk_mode_password" to "1234", // Dummy
-                
-                // Content Tabs (Ozone/XMB)
-                "content_show_settings" to "false",
-                "content_show_favorites" to "false",
-                "content_show_images" to "false",
-                "content_show_music" to "false",
-                "content_show_video" to "false",
-                "content_show_netplay" to "false",
-                "content_show_history" to "false",
-                "content_show_add" to "false",
-                "content_show_explore" to "false",
-                "menu_show_restart_retroarch" to "false",
-                
-                // User Requested Restrictions
-                "content_show_playlists" to "false",
-                "content_show_playlist_tabs" to "false",
-                "menu_allow_tabs_back" to "false"
-            ).toMutableMap()
+            // 1. KIOKS MODE (UI Locks)
+            filteredLines.add("menu_show_configurations = \"false\"")
+            filteredLines.add("menu_show_load_core = \"false\"")
+            filteredLines.add("menu_show_load_content = \"false\"")
+            filteredLines.add("menu_show_online_updater = \"false\"")
+            filteredLines.add("menu_show_core_updater = \"false\"")
+            filteredLines.add("menu_show_help = \"false\"")
+            filteredLines.add("menu_show_information = \"false\"")
+            filteredLines.add("menu_content_show_playlists = \"false\"")
+            filteredLines.add("menu_show_reboot = \"false\"")
+            filteredLines.add("menu_show_quit_retroarch = \"true\"")
+            filteredLines.add("quick_menu_show_close_content = \"true\"")
             
-            // Combine all overrides to ensure we filter them ALL out from the original file
-            val allOverrides = overrides + extraOverrides
+            filteredLines.add("kiosk_mode_enable = \"true\"")
+            filteredLines.add("kiosk_mode_password = \"1234\"")
             
-            // Apply Overrides (Remove existing lines first to avoid duplicates)
-            val filteredLines = lines.filter { line ->
-                val key = line.split("=").firstOrNull()?.trim()
-                // Check against ALL overrides
-                key == null || !allOverrides.containsKey(key)
-            }.toMutableList()
+            filteredLines.add("content_show_settings = \"false\"")
+            filteredLines.add("content_show_favorites = \"false\"")
+            filteredLines.add("content_show_images = \"false\"")
+            filteredLines.add("content_show_music = \"false\"")
+            filteredLines.add("content_show_video = \"false\"")
+            filteredLines.add("content_show_netplay = \"false\"")
+            filteredLines.add("content_show_history = \"false\"")
+            filteredLines.add("content_show_add = \"false\"")
+            filteredLines.add("content_show_explore = \"false\"")
+            filteredLines.add("menu_show_restart_retroarch = \"false\"")
+            filteredLines.add("content_show_playlists = \"false\"")
+            filteredLines.add("content_show_playlist_tabs = \"false\"")
             
-            // Append Overrides
-            filteredLines.add("\n# --- KIOSK MODE OVERRIDES ---")
+            // 2. CUSTOM MODE (Functional Behavior)
+            filteredLines.add("quit_on_close_content = \"1\"")       // Hard exit when game closes
+            filteredLines.add("menu_savestate_resume = \"false\"")   // Prevents auto-resuming state
+            filteredLines.add("menu_allow_tabs_back = \"false\"")    // Prevents navigation back from tabs
+            filteredLines.add("menu_driver_navigation = \"false\"")  // Disable menu driver nav
             
-            // CRITICAL: Ensure system/assets paths are ABSOLUTE and reachable
-            // When running from internal config, relative paths might break or point to empty internal folders.
-            // We force them to the known external location where the user's data actually is.
+            // 3. ESSENTIAL PATHS (Dynamic)
+            // We MUST inject these or RetroArch will have no Assets/System dir.
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val appExtRoot = "$externalRoot/retroplayarch" // Simplified based on logs
+            val appExtRoot = "$externalRoot/retroplayarch" 
             
-            if (!allOverrides.containsKey("system_directory")) {
-                 filteredLines.add("system_directory = \"$appExtRoot/system\"")
-            }
-             if (!allOverrides.containsKey("assets_directory")) {
-                 filteredLines.add("assets_directory = \"$appExtRoot/assets\"")
-            }
-            // End Critical Fix
-            
-            allOverrides.forEach { (key, value) ->
-                if (value == "true" || value == "false" || value.toLongOrNull() != null) {
-                    filteredLines.add("$key = $value")
-                } else {
-                    filteredLines.add("$key = \"$value\"")
-                }
-            }
+            filteredLines.add("system_directory = \"$appExtRoot/system\"")
+            // Assets removed: Fallback to internal /data/user/0/.../assets is safer/standard
+            filteredLines.add("thumbnails_directory = \"$appExtRoot/thumbnails\"")
             
             // Write new file
             kioskConfigPath.writeText(filteredLines.joinToString("\n"))
