@@ -839,8 +839,7 @@ class PhoenixGameListActivity : AppCompatActivity() {
                 romPath = romPath,
                 corePath = corePath,
                 statePath = null,
-                configFile = publicConfig,
-                appendConfig = null
+                configFile = publicConfig
             )
         } catch (e: Exception) {
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
