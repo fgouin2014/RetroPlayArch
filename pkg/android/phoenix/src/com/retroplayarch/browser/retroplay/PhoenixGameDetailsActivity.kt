@@ -435,79 +435,56 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
 
         try {
-            // Prepare Overrides
-            val overrides = mutableMapOf<String, String>()
+            // RESTORED DEFAULT ARCHITECTURE
             
-            // Explicit State Load: DISABLE auto_load, rely on native SAVESTATE Intent handling
-            if (statePath != null) {
-                // Disable auto_load to prevent double-load crash
-                // Native code will handle EXTRA_SAVESTATE Intent
-                overrides["savestate_auto_load"] = "false"
-                overrides["savestate_auto_save"] = "false"
-                overrides["menu_savestate_resume"] = "false"
-            } else {
-                // Clean Boot: Disable all automatic state mechanisms
-                overrides["savestate_auto_load"] = "false"
-                overrides["savestate_auto_save"] = "false"
-                overrides["menu_savestate_resume"] = "false"
-            }
-            
-            // PASSIVE LEARNING LAUNCH STRATEGY
-            // We launch using ROOT + SORT=TRUE. RetroArch manages the subfolders.
-            // We use the "Audit" on return to discover what folder it used, and map it.
-            
-            val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
-            val stateRoot = roots.first
-            val saveRoot = roots.second
-            
-            // Ensure Roots Exist
-            if (!stateRoot.exists()) stateRoot.mkdirs()
-            if (!saveRoot.exists()) saveRoot.mkdirs()
-            
-            overrides["savestate_directory"] = stateRoot.absolutePath
-            overrides["savefile_directory"] = saveRoot.absolutePath
-            
-            // CRITICAL: ENABLE SORTING UNCONDITIONALLY
-            // This forces RA to create "System Name" or "Core Name" subfolders inside Root.
-            overrides["sort_savestates_enable"] = "true"
-            overrides["sort_savefiles_enable"] = "true"
-            
-            // Setup Audit Tracking
+            // PHOENIX: Auto-Slot Copy Strategy
             val coreFileName = java.io.File(finalCorePath).name
-            if (!com.retroplayarch.browser.retroplay.save.VerifiedCoreMapping.isVerified(this, coreFileName)) {
-                android.util.Log.d("CoreMapping", "Auditing Core: $coreFileName (Waiting for RA creation)")
-                pendingAuditCore = coreFileName
-                auditLaunchTime = System.currentTimeMillis()
-            } else {
-                 android.util.Log.d("CoreMapping", "Core Verified: $coreFileName -> Launching Passive")
+            val coreDisplayName = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(this, coreFileName)
+            val contentDirName = java.io.File(romPath).parentFile?.name ?: "Unknown"
+            
+            // Extract ROM base name
+            val romFile = java.io.File(romPath)
+            var romBaseName = romFile.nameWithoutExtension
+            if (romBaseName.contains("#")) {
+                romBaseName = romBaseName.substringAfter("#")
+                if (romBaseName.contains(".")) {
+                    romBaseName = romBaseName.substringBeforeLast(".")
+                }
             }
 
-            
-            // CRITICAL: FORCE CORE PATH UNCONDITIONALLY
-            // We ensure the config explicitly demands this core, bridging any Intent gaps.
-            overrides["libretro_path"] = finalCorePath
-            
-            // Dynamic Config Injection: Point cheats to the system-specific folder
-            // Determine system name (passed via intent to this activity)
-            val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
-            if (systemName.isNotEmpty()) {
-                val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
-                overrides["cheat_database_path"] = cheatsDir.absolutePath
-                overrides["apply_cheats_after_load"] = "true"
-                overrides["cheat_settings_enable"] = "true"
+            if (coreDisplayName != null) {
+                // 1. Kiosk Injection (Content Directory Override)
+                ConfigFileHelper.applyKioskToOverride(this, coreDisplayName, contentDirName)
+                
+                // 2. Auto-Slot Copy (if save state selected)
+                if (statePath != null && java.io.File(statePath).exists()) {
+                    // Use same directory as source file
+                    val sourceFile = java.io.File(statePath)
+                    val saveDir = sourceFile.parentFile
+                    val autoSavePath = java.io.File(saveDir, "$romBaseName.state.auto").absolutePath
+                    
+                    // Copy slot to auto
+                    ConfigFileHelper.copySlotToAuto(statePath, autoSavePath)
+                    
+                    // Enable auto-load via game override
+                    ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, true)
+                } else {
+                    // No save selected - disable auto-load
+                    ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, false)
+                }
             }
+            
+            // 3. Get Internal Config Path
+            val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
 
-            // Kiosk Mode Injection
-            // ConfigFileHelper will handle writing these overrides cleanly (preserving unquoted booleans)
-            val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
-
-            // Launch via Helper
+            // 4. Launch (no statePath needed - auto-save handles it)
             RetroArchLauncher.launch(
                 context = this,
                 romPath = romPath,
                 corePath = finalCorePath,
-                statePath = statePath,
-                configFile = kioskConfig
+                statePath = null,
+                configFile = publicConfig,
+                appendConfig = null
             )
             
         } catch (e: Exception) {
@@ -556,8 +533,6 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
      * Minimal launch logic without save isolation
      */
     private fun proceedCleanLaunch(romPath: String, finalCorePath: String) {
-        // android.util.Log.d("PhoenixLaunch", "Attempting Clean Launch")
-        
         val f = java.io.File(finalCorePath)
         
         if (!f.exists()) {
@@ -566,65 +541,78 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
 
         try {
-            val overrides = mutableMapOf<String, String>()
+            // RESTORED DEFAULT ARCHITECTURE (Clean Launch)
             
-            // Essential overrides only: disable auto-save/auto-load AND resume
-            overrides["savestate_auto_load"] = "false"
-            overrides["savestate_auto_save"] = "false"
-            overrides["menu_savestate_resume"] = "false"  // Critical: prevents "resume last state" behavior
-            
-            // PASSIVE LEARNING STRATEGY (Clean Launch)
-            // Use Root + Sort. Let RA manage folders.
-            
-            val roots = com.retroplayarch.browser.retroplay.save.SaveHelper.getBrowserRoots(this)
-            val stateRoot = roots.first
-            val saveRoot = roots.second
-            
-            // Ensure Roots Exist
-            if (!stateRoot.exists()) stateRoot.mkdirs()
-            if (!saveRoot.exists()) saveRoot.mkdirs()
-            
-            overrides["savestate_directory"] = stateRoot.absolutePath
-            overrides["savefile_directory"] = saveRoot.absolutePath
-            
-            // CRITICAL: ENABLE SORTING UNCONDITIONALLY
-            overrides["sort_savestates_enable"] = "true"
-            overrides["sort_savefiles_enable"] = "true"
-            
-            // Setup Audit Tracking
+            // PHOENIX: Continue/New Game Dialog + Auto-Slot Strategy
             val coreFileName = java.io.File(finalCorePath).name
-            if (!com.retroplayarch.browser.retroplay.save.VerifiedCoreMapping.isVerified(this, coreFileName)) {
-                android.util.Log.d("CoreMapping", "Auditing Core (Clean): $coreFileName")
-                pendingAuditCore = coreFileName
-                auditLaunchTime = System.currentTimeMillis()
-            } else {
-                 android.util.Log.d("CoreMapping", "Core Verified (Clean): $coreFileName")
-            }
+            val coreDisplayName = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(this, coreFileName)
+            val contentDirName = java.io.File(romPath).parentFile?.name ?: "Unknown"
             
-            // CRITICAL: FORCE CORE PATH UNCONDITIONALLY (Moved outside IF block)
-            overrides["libretro_path"] = finalCorePath
-            
-            // Cheat injection (if applicable)
-            val systemName = intent.getStringExtra("EXTRA_SYSTEM") ?: ""
-            if (systemName.isNotEmpty()) {
-                val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
-                overrides["cheat_database_path"] = cheatsDir.absolutePath
-                overrides["apply_cheats_after_load"] = "true"
-                overrides["cheat_settings_enable"] = "true"
+            // Extract ROM base name
+            val romFile = java.io.File(romPath)
+            var romBaseName = romFile.nameWithoutExtension
+            if (romBaseName.contains("#")) {
+                romBaseName = romBaseName.substringAfter("#")
+                if (romBaseName.contains(".")) {
+                    romBaseName = romBaseName.substringBeforeLast(".")
+                }
             }
 
-            // Create kiosk config
-            val kioskConfig = ConfigFileHelper.createKioskConfig(this, overrides)
-
-            // Launch without state path (clean boot)
+            if (coreDisplayName != null) {
+                // 1. Kiosk Injection (Content Directory Override)
+                ConfigFileHelper.applyKioskToOverride(this, coreDisplayName, contentDirName)
+                
+                // 2. Check for Auto-Save
+                val autoSavePath = ConfigFileHelper.getAutoSavePath(this, romPath, coreDisplayName)
+                
+                if (autoSavePath != null) {
+                    // Auto-save exists - show dialog
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Sauvegarde Disponible")
+                        .setMessage("Une sauvegarde automatique existe. Voulez-vous continuer?")
+                        .setPositiveButton("Continuer") { _, _ ->
+                            // Enable auto-load and launch
+                            ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, true)
+                            performLaunch(romPath, finalCorePath)
+                        }
+                        .setNegativeButton("Nouvelle Partie") { _, _ ->
+                            // Disable auto-load and launch
+                            ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, false)
+                            performLaunch(romPath, finalCorePath)
+                        }
+                        .setCancelable(false)
+                        .show()
+                    return // Exit - dialog handles launch
+                } else {
+                    // No auto-save - proceed with clean launch
+                    ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, false)
+                }
+            }
+            
+            // 3. Direct Launch (no dialog needed)
+            performLaunch(romPath, finalCorePath)
+            
+        } catch (e: Exception) {
+            Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+        }
+    }
+    
+    /**
+     * Helper method to perform the actual launch (called by proceedCleanLaunch and dialog)
+     */
+    private fun performLaunch(romPath: String, corePath: String) {
+        try {
+            val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
+            
             RetroArchLauncher.launch(
                 context = this,
                 romPath = romPath,
-                corePath = finalCorePath,
+                corePath = corePath,
                 statePath = null,
-                configFile = kioskConfig
+                configFile = publicConfig,
+                appendConfig = null
             )
-            
         } catch (e: Exception) {
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
             e.printStackTrace()

@@ -2,6 +2,7 @@ package com.retroplayarch.browser.mainmenu;
 
 import com.retroplayarch.BuildConfig;
 import com.retroplayarch.browser.preferences.util.UserPreferences;
+import com.retroplayarch.browser.retroplay.ConfigFileHelper;
 import com.retroplayarch.browser.retroactivity.RetroActivityFuture;
 
 import android.content.Intent;
@@ -25,25 +26,20 @@ import android.util.Log;
  * {@link PreferenceActivity} subclass that provides all of the
  * functionality of the main menu screen.
  */
-public final class MainMenuActivity extends PreferenceActivity
-{
+public final class MainMenuActivity extends PreferenceActivity {
 	final private int REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS = 124;
 	public static String PACKAGE_NAME;
 	boolean checkPermissions = false;
 
-	public void showMessageOKCancel(String message, DialogInterface.OnClickListener onClickListener)
-	{
+	public void showMessageOKCancel(String message, DialogInterface.OnClickListener onClickListener) {
 		new AlertDialog.Builder(this).setMessage(message)
-			.setPositiveButton("OK", onClickListener).setCancelable(false)
-			.setNegativeButton("Cancel", null).create().show();
+				.setPositiveButton("OK", onClickListener).setCancelable(false)
+				.setNegativeButton("Cancel", null).create().show();
 	}
 
-	private boolean addPermission(List<String> permissionsList, String permission)
-	{
-		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M)
-		{
-			if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED)
-			{
+	private boolean addPermission(List<String> permissionsList, String permission) {
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+			if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
 				permissionsList.add(permission);
 
 				// Check for Rationale Option
@@ -55,10 +51,8 @@ public final class MainMenuActivity extends PreferenceActivity
 		return true;
 	}
 
-	public void checkRuntimePermissions()
-	{
-		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M)
-		{
+	public void checkRuntimePermissions() {
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
 			// Android 6.0+ needs runtime permission checks
 			List<String> permissionsNeeded = new ArrayList<String>();
 			final List<String> permissionsList = new ArrayList<String>();
@@ -68,12 +62,10 @@ public final class MainMenuActivity extends PreferenceActivity
 			if (!addPermission(permissionsList, Manifest.permission.WRITE_EXTERNAL_STORAGE))
 				permissionsNeeded.add("Write External Storage");
 
-			if (permissionsList.size() > 0)
-			{
+			if (permissionsList.size() > 0) {
 				checkPermissions = true;
 
-				if (permissionsNeeded.size() > 0)
-				{
+				if (permissionsNeeded.size() > 0) {
 					// Need Rationale
 					Log.i("MainMenuActivity", "Need to request external storage permissions.");
 
@@ -83,39 +75,33 @@ public final class MainMenuActivity extends PreferenceActivity
 						message = message + ", " + permissionsNeeded.get(i);
 
 					showMessageOKCancel(message,
-						new DialogInterface.OnClickListener()
-						{
-							@Override
-							public void onClick(DialogInterface dialog, int which)
-							{
-								if (which == AlertDialog.BUTTON_POSITIVE)
-								{
-									requestPermissions(permissionsList.toArray(new String[permissionsList.size()]),
-											REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS);
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog, int which) {
+									if (which == AlertDialog.BUTTON_POSITIVE) {
+										requestPermissions(permissionsList.toArray(new String[permissionsList.size()]),
+												REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS);
 
-									Log.i("MainMenuActivity", "User accepted request for external storage permissions.");
+										Log.i("MainMenuActivity",
+												"User accepted request for external storage permissions.");
+									}
 								}
-							}
-						});
-				}
-				else
-				{
+							});
+				} else {
 					requestPermissions(permissionsList.toArray(new String[permissionsList.size()]),
-						REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS);
+							REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS);
 
 					Log.i("MainMenuActivity", "Requested external storage permissions.");
 				}
 			}
 		}
 
-		if (!checkPermissions)
-		{
+		if (!checkPermissions) {
 			finalStartup();
 		}
 	}
 
-	public void finalStartup()
-	{
+	public void finalStartup() {
 		Intent retro = new Intent(this, RetroActivityFuture.class);
 
 		if (RetroActivityFuture.isRunning) {
@@ -140,21 +126,14 @@ public final class MainMenuActivity extends PreferenceActivity
 		finish();
 	}
 
-
 	@Override
-	public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults)
-	{
-		switch (requestCode)
-		{
+	public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+		switch (requestCode) {
 			case REQUEST_CODE_ASK_MULTIPLE_PERMISSIONS:
-				for (int i = 0; i < permissions.length; i++)
-				{
-					if(grantResults[i] == PackageManager.PERMISSION_GRANTED)
-					{
+				for (int i = 0; i < permissions.length; i++) {
+					if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
 						Log.i("MainMenuActivity", "Permission: " + permissions[i] + " was granted.");
-					}
-					else
-					{
+					} else {
 						Log.i("MainMenuActivity", "Permission: " + permissions[i] + " was not granted.");
 					}
 				}
@@ -169,8 +148,7 @@ public final class MainMenuActivity extends PreferenceActivity
 	}
 
 	public static void startRetroActivity(Intent retro, String contentPath, String corePath,
-			String configFilePath, String imePath, String dataDirPath, String dataSourcePath)
-	{
+			String configFilePath, String imePath, String dataDirPath, String dataSourcePath) {
 		if (contentPath != null) {
 			retro.putExtra("ROM", contentPath);
 		}
@@ -179,14 +157,15 @@ public final class MainMenuActivity extends PreferenceActivity
 		retro.putExtra("IME", imePath);
 		retro.putExtra("DATADIR", dataDirPath);
 		retro.putExtra("APK", dataSourcePath);
-		String external = Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/" + PACKAGE_NAME + "/files";
-		retro.putExtra("SDCARD", BuildConfig.PLAY_STORE_BUILD ? external : Environment.getExternalStorageDirectory().getAbsolutePath());
+		String external = Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/" + PACKAGE_NAME
+				+ "/files";
+		retro.putExtra("SDCARD",
+				BuildConfig.PLAY_STORE_BUILD ? external : Environment.getExternalStorageDirectory().getAbsolutePath());
 		retro.putExtra("EXTERNAL", external);
 	}
 
 	@Override
-	public void onCreate(Bundle savedInstanceState)
-	{
+	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
 		PACKAGE_NAME = getPackageName();

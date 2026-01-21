@@ -72,23 +72,13 @@ object PlaylistManager {
              val f = File(configDirRaw)
              dirs.add(f)
              dirs.add(File(f, "builtin"))
+             return dirs  // STOP: Use only configured path to avoid duplicates
         }
 
+        // Fallback paths (only used if no config found)
         // 1. External Storage (RetroPlay - Legacy Default)
         dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"))
         dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
-        
-        // 2. Scoped Storage
-        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists"))
-        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"))
-        
-        // 3. Data Dir (Root/Debug)
-        dirs.add(File("/data/data/com.retroplayarch/files/playlists"))
-        dirs.add(File("/data/data/com.retroplayarch/files/playlists/builtin"))
-        
-        // 4. Standard RetroArch External
-        dirs.add(File(Environment.getExternalStorageDirectory(), "RetroArch/playlists"))
-        dirs.add(File(Environment.getExternalStorageDirectory(), "RetroArch/playlists/builtin"))
         
         return dirs
     }

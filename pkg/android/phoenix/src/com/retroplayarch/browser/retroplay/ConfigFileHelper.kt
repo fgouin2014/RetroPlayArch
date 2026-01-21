@@ -6,105 +6,33 @@ import java.io.File
 
 object ConfigFileHelper {
 
-    fun createKioskConfig(context: Context, extraOverrides: Map<String, String> = emptyMap()): String {
-        // FORCE INTERNAL STORAGE for Config Files
-        val internalFilesDir = context.filesDir
+    /**
+     * Returns the path to the PUBLIC retroarch.cfg.
+     * Ensures the directory and file exist (copying from default if needed).
+     */
+    fun getPublicConfigPath(context: Context): String {
+        val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+        val configDir = File("$externalRoot/retroplayarch/config")
+        if (!configDir.exists()) configDir.mkdirs()
         
-        // 1. Source: Try to find 'retroarch.cfg' in internal storage first, fallback to Preference path
-        var defaultConfigPath = File(internalFilesDir, "retroarch.cfg").absolutePath
-        var defaultConfigFile = File(defaultConfigPath)
+        val publicConfig = File(configDir, "retroarch.cfg")
         
-        if (!defaultConfigFile.exists()) {
-             // Fallback to legacy/external path if internal doesn't exist yet
-             val extPath = UserPreferences.getDefaultConfigPath(context)
-             val extFile = File(extPath)
-             
-             if (extFile.exists()) {
-                 // COPY external config to internal storage to satisfy core requirements
+        // If missing, try to initialize it from internal defaults or create a minimal valid one
+        if (!publicConfig.exists()) {
+             // Logic to copy from internal or create new? 
+             // For now, let's just return the path. RetroArch might create it on save.
+             // Or better, copy the internal one if it exists to give them a head start.
+             val internalConfig = File(context.filesDir, "retroarch.cfg")
+             if (internalConfig.exists()) {
                  try {
-                     extFile.copyTo(File(internalFilesDir, "retroarch.cfg"), overwrite = true)
-                     defaultConfigPath = File(internalFilesDir, "retroarch.cfg").absolutePath
-                     defaultConfigFile = File(defaultConfigPath)
+                     internalConfig.copyTo(publicConfig)
                  } catch (e: Exception) {
                      e.printStackTrace()
-                     // Keep using external as source if copy fails
-                     defaultConfigPath = extPath
-                     defaultConfigFile = extFile
                  }
-             } else {
-                 defaultConfigPath = extPath
-                 defaultConfigFile = extFile
              }
         }
-        
-        // 2. Target: ALWAYS write kiosk config to app's internal files directory
-        val kioskConfigPath = File(internalFilesDir, "retroarch-kiosk.cfg")
-        
-        if (!defaultConfigFile.exists()) {
-            return kioskConfigPath.absolutePath // Return path to (potentially empty or default) kiosk config rather than null/external if neither exists
-        }
-
-        try {
-            // Read original config - DEPRECATED for Kiosk
-            // User Request: "Keep ONLY settings for kiosk config in retroarch-kiosk.cfg"
-            // We do NOT inherit lines from retroarch.cfg anymore.
-            val filteredLines = mutableListOf<String>()
-            filteredLines.add("# --- KIOSK MODE CONFIGURATION (STANDALONE) ---")
-            
-            // 1. KIOKS MODE (UI Locks)
-            filteredLines.add("menu_show_configurations = \"false\"")
-            filteredLines.add("menu_show_load_core = \"false\"")
-            filteredLines.add("menu_show_load_content = \"false\"")
-            filteredLines.add("menu_show_online_updater = \"false\"")
-            filteredLines.add("menu_show_core_updater = \"false\"")
-            filteredLines.add("menu_show_help = \"false\"")
-            filteredLines.add("menu_show_information = \"false\"")
-            filteredLines.add("menu_content_show_playlists = \"false\"")
-            filteredLines.add("menu_show_reboot = \"false\"")
-            filteredLines.add("menu_show_quit_retroarch = \"true\"")
-            filteredLines.add("quick_menu_show_close_content = \"true\"")
-            
-            filteredLines.add("kiosk_mode_enable = \"true\"")
-            filteredLines.add("kiosk_mode_password = \"1234\"")
-            
-            filteredLines.add("content_show_settings = \"false\"")
-            filteredLines.add("content_show_favorites = \"false\"")
-            filteredLines.add("content_show_images = \"false\"")
-            filteredLines.add("content_show_music = \"false\"")
-            filteredLines.add("content_show_video = \"false\"")
-            filteredLines.add("content_show_netplay = \"false\"")
-            filteredLines.add("content_show_history = \"false\"")
-            filteredLines.add("content_show_add = \"false\"")
-            filteredLines.add("content_show_explore = \"false\"")
-            filteredLines.add("menu_show_restart_retroarch = \"false\"")
-            filteredLines.add("content_show_playlists = \"false\"")
-            filteredLines.add("content_show_playlist_tabs = \"false\"")
-            
-            // 2. CUSTOM MODE (Functional Behavior)
-            filteredLines.add("quit_on_close_content = \"1\"")       // Hard exit when game closes
-            filteredLines.add("menu_savestate_resume = \"false\"")   // Prevents auto-resuming state
-            filteredLines.add("menu_allow_tabs_back = \"false\"")    // Prevents navigation back from tabs
-            filteredLines.add("menu_driver_navigation = \"false\"")  // Disable menu driver nav
-            
-            // 3. ESSENTIAL PATHS (Dynamic)
-            // We MUST inject these or RetroArch will have no Assets/System dir.
-            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val appExtRoot = "$externalRoot/retroplayarch" 
-            
-            filteredLines.add("system_directory = \"$appExtRoot/system\"")
-            // Assets removed: Fallback to internal /data/user/0/.../assets is safer/standard
-            filteredLines.add("thumbnails_directory = \"$appExtRoot/thumbnails\"")
-            
-            // Write new file
-            kioskConfigPath.writeText(filteredLines.joinToString("\n"))
-            
-            return kioskConfigPath.absolutePath
-            
-        } catch (e: Exception) {
-            e.printStackTrace()
-            return defaultConfigPath // Fallback on error
-        }
-        }
+        return publicConfig.absolutePath
+    }
 
     /**
      * Reads a specific value from retroarch.cfg
@@ -137,5 +65,288 @@ object ConfigFileHelper {
             e.printStackTrace()
         }
         return null
+    }
+
+    /**
+     * Applies Kiosk mode fusion by permanently appending retroarch-kiosk.cfg to retroarch.cfg
+     * This is done once and uses markers to prevent duplicate application.
+     * 
+     * @param context Android context
+     * @return true if fusion was applied or already exists, false on error
+     */
+    fun applyKioskFusion(context: Context): Boolean {
+        try {
+            // 1. Get main config path
+            val configPath = UserPreferences.getDefaultConfigPath(context)
+            val configFile = File(configPath)
+            
+            if (!configFile.exists()) {
+                android.util.Log.w("ConfigFileHelper", "Main config does not exist: $configPath")
+                return false
+            }
+            
+            // 2. Read existing content
+            var content = configFile.readText()
+            
+            // 3. CLEANUP: Remove ANY existing Kiosk block (to ensure we re-apply cleanly at the end)
+            // This handles the case where RetroArch kept the markers but maybe messed up the order or values.
+            // We want our Kiosk config to ALWAYS be the last thing in the file (highest priority).
+            val startMarker = "# === PHOENIX KIOSK MODE START ==="
+            val endMarker = "# === PHOENIX KIOSK MODE END ==="
+            
+            if (content.contains(startMarker) && content.contains(endMarker)) {
+                try {
+                    val startIndex = content.indexOf(startMarker)
+                    // Find end of the block (after the end marker)
+                    val endIndex = content.indexOf(endMarker) + endMarker.length
+                    
+                    if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                        // Remove the block including markers and potentially surrounding newlines
+                        val before = content.substring(0, startIndex).trimEnd()
+                        val after = content.substring(endIndex).trimStart()
+                        content = if (after.isNotEmpty()) "$before\n$after" else before
+                        android.util.Log.i("ConfigFileHelper", "Removed existing Kiosk block for clean re-application")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("ConfigFileHelper", "Failed to clean existing Kiosk block", e)
+                }
+            }
+            
+            // 4. Get kiosk config path (app-scoped storage)
+            val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
+            val kioskFile = File(kioskPath)
+            
+            if (!kioskFile.exists()) {
+                android.util.Log.w("ConfigFileHelper", "Kiosk config not found: $kioskPath")
+                return false
+            }
+            
+            // 5. Read kiosk config
+            val kioskContent = kioskFile.readText().trim()
+            
+            // 6. Append kiosk config (Clean Fresh Append at the VERY END)
+            val fusedContent = buildString {
+                append(content)
+                if (content.isNotEmpty() && !content.endsWith("\n")) append("\n")
+                append("\n$startMarker\n")
+                append("# This section was automatically added to enable Kiosk restrictions\n")
+                append("# DO NOT REMOVE these markers\n")
+                append(kioskContent)
+                append("\n$endMarker\n")
+            }
+            
+            // 7. Write fused config
+            configFile.writeText(fusedContent)
+            android.util.Log.i("ConfigFileHelper", "Kiosk fusion applied successfully (Clean & Append)")
+            return true
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Error applying Kiosk fusion", e)
+            return false
+        }
+    }
+
+    /**
+     * Applies Kiosk mode to a specific Content Directory Override file.
+     * Path: .../files/config/<CoreName>/<ContentDir>.cfg
+     * 
+     * @param context App context
+     * @param coreName Display Name of the core (e.g. "Snes9x")
+     * @param contentDirName Name of the ROMs directory (e.g. "Super Nintendo")
+     */
+    fun applyKioskToOverride(context: Context, coreName: String, contentDirName: String): Boolean {
+        try {
+            if (coreName.isEmpty() || contentDirName.isEmpty()) return false
+
+            // 1. Determine Paths
+            // TARGET: Public External Storage for Overrides
+            // Path: /storage/emulated/0/retroplayarch/config/<CoreName>/<ContentDir>.cfg
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            val configDir = File("$externalRoot/retroplayarch/config")
+            
+            // Source: App-Scoped Storage (retroarch-kiosk.cfg)
+            // Path: .../Android/data/.../files/retroarch-kiosk.cfg
+            val appScopedFilesDir = context.getExternalFilesDir(null)?.absolutePath ?: return false
+            
+            val coreConfigDir = File(configDir, coreName)
+            if (!coreConfigDir.exists()) coreConfigDir.mkdirs()
+            
+            val overrideFile = File(coreConfigDir, "$contentDirName.cfg")
+            
+            // 2. Read existing content (create empty if new)
+            var content = if (overrideFile.exists()) overrideFile.readText() else ""
+            
+            // 3. CLEANUP: Remove any existing Kiosk block
+            val startMarker = "# === PHOENIX KIOSK MODE START ==="
+            val endMarker = "# === PHOENIX KIOSK MODE END ==="
+            
+            if (content.contains(startMarker) && content.contains(endMarker)) {
+                try {
+                    val startIndex = content.indexOf(startMarker)
+                    val endIndex = content.indexOf(endMarker) + endMarker.length
+                    if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                        val before = content.substring(0, startIndex).trimEnd()
+                        val after = content.substring(endIndex).trimStart()
+                        content = if (after.isNotEmpty()) "$before\n$after" else before
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("ConfigFileHelper", "Failed to clean override Kiosk block", e)
+                }
+            }
+            
+            // 4. Get Kiosk Source
+            val kioskPath = "$appScopedFilesDir/retroarch-kiosk.cfg"
+            val kioskFile = File(kioskPath)
+            if (!kioskFile.exists()) return false
+            val kioskContent = kioskFile.readText().trim()
+            
+            // 5. Append Kiosk (Clean Append)
+            val fusedContent = buildString {
+                append(content)
+                if (content.isNotEmpty() && !content.endsWith("\n")) append("\n")
+                append("\n$startMarker\n")
+                append("# Kiosk Mode Injection for Override: $coreName / $contentDirName\n")
+                append(kioskContent)
+                append("\n$endMarker\n")
+            }
+            
+            // 6. Write Override
+            overrideFile.writeText(fusedContent)
+            android.util.Log.i("ConfigFileHelper", "Kiosk applied to Override: ${overrideFile.absolutePath}")
+            return true
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Error applying Kiosk to Override", e)
+            return false
+        }
+    }
+
+    /**
+     * Configure per-game auto-load behavior using Game Override
+     * Path: /storage/emulated/0/retroplayarch/config/<CoreName>/<RomName>.cfg
+     * 
+     * @param context App context
+     * @param coreName Display Name of the core (e.g. "Snes9x")
+     * @param romName Base name of ROM file (e.g. "Super Mario World")
+     * @param enable If true, enables auto-load with slot -1. If false, disables auto-load.
+     */
+    fun setGameAutoLoad(context: Context, coreName: String, romName: String, enable: Boolean): Boolean {
+        try {
+            if (coreName.isEmpty() || romName.isEmpty()) return false
+            
+            // 1. Construct path to game override
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            val configDir = File("$externalRoot/retroplayarch/config")
+            val coreConfigDir = File(configDir, coreName)
+            
+            if (!coreConfigDir.exists()) coreConfigDir.mkdirs()
+            
+            val gameConfigFile = File(coreConfigDir, "$romName.cfg")
+            
+            // 2. Read existing content (or start empty)
+            var content = if (gameConfigFile.exists()) gameConfigFile.readText() else ""
+            
+            // 3. Define target lines
+            val autoLoadLine = if (enable) "savestate_auto_load = \"true\"" else "savestate_auto_load = \"false\""
+            val slotLine = "state_slot = \"-1\""
+            
+            // 4. Replace or append lines using regex
+            val autoLoadRegex = Regex("^savestate_auto_load\\s*=.*$", RegexOption.MULTILINE)
+            val slotRegex = Regex("^state_slot\\s*=.*$", RegexOption.MULTILINE)
+            
+            var updated = content
+            
+            // Replace auto_load line
+            if (autoLoadRegex.containsMatchIn(updated)) {
+                updated = autoLoadRegex.replace(updated, autoLoadLine)
+            } else {
+                // Append if not found
+                if (updated.isNotEmpty() && !updated.endsWith("\n")) updated += "\n"
+                updated += "$autoLoadLine\n"
+            }
+            
+            // Replace slot line (always set to -1)
+            if (slotRegex.containsMatchIn(updated)) {
+                updated = slotRegex.replace(updated, slotLine)
+            } else {
+                // Append if not found
+                if (updated.isNotEmpty() && !updated.endsWith("\n")) updated += "\n"
+                updated += "$slotLine\n"
+            }
+            
+            // 5. Write back
+            gameConfigFile.writeText(updated)
+            android.util.Log.i("ConfigFileHelper", "Game auto-load set to $enable: ${gameConfigFile.absolutePath}")
+            return true
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Error setting game auto-load", e)
+            return false
+        }
+    }
+
+    /**
+     * Copy a save state file to .state.auto
+     * 
+     * @param sourcePath Path to the source save state (e.g. /path/to/game.state1)
+     * @param autoPath Path to the auto save (e.g. /path/to/game.state.auto)
+     */
+    fun copySlotToAuto(sourcePath: String, autoPath: String): Boolean {
+        try {
+            val sourceFile = File(sourcePath)
+            val autoFile = File(autoPath)
+            
+            if (!sourceFile.exists()) {
+                android.util.Log.w("ConfigFileHelper", "Source save does not exist: $sourcePath")
+                return false
+            }
+            
+            sourceFile.copyTo(autoFile, overwrite = true)
+            android.util.Log.i("ConfigFileHelper", "Copied slot to auto: $autoPath")
+            return true
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Error copying slot to auto", e)
+            return false
+        }
+    }
+
+    /**
+     * Check if an auto-save exists for a given ROM
+     * 
+     * @param context App context
+     * @param romPath Full path to the ROM file
+     * @param coreName Display name of the core
+     * @return Path to .state.auto if it exists, null otherwise
+     */
+    fun getAutoSavePath(context: Context, romPath: String, coreName: String): String? {
+        try {
+            // Get save directory using the same logic as SaveHelper
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            val saveRoot = File("$externalRoot/RetroPlay/saves")
+            val coreSaveDir = File(saveRoot, coreName)
+            
+            if (!coreSaveDir.exists()) return null
+            
+            // Extract ROM base name (without extension)
+            val romFile = File(romPath)
+            var baseName = romFile.nameWithoutExtension
+            
+            // Handle .zip#file syntax
+            if (baseName.contains("#")) {
+                baseName = baseName.substringAfter("#")
+                if (baseName.contains(".")) {
+                    baseName = baseName.substringBeforeLast(".")
+                }
+            }
+            
+            // Check for auto save
+            val autoFile = File(coreSaveDir, "$baseName.state.auto")
+            return if (autoFile.exists()) autoFile.absolutePath else null
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Error checking auto-save path", e)
+            return null
+        }
     }
 }

@@ -767,43 +767,81 @@ class PhoenixGameListActivity : AppCompatActivity() {
         }
 
         try {
-            val retroClass = Class.forName("com.retroplayarch.browser.retroactivity.RetroActivityFuture")
-            val intent = Intent(this, retroClass)
+            // RESTORED DEFAULT ARCHITECTURE
             
-            // Standard RetroArch Extras
-            intent.putExtra("ROM", romPath)
-            intent.putExtra("LIBRETRO", finalCorePath)
+            // PHOENIX: Continue/New Game Dialog + Auto-Slot Strategy
+            // 1. Get Core Display Name (e.g. "Snes9x")
+            val coreFileName = java.io.File(finalCorePath).name
+            val coreDisplayName = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(this, coreFileName)
             
-            // Kiosk Mode Injection
-            val kioskConfig = ConfigFileHelper.createKioskConfig(this)
-            intent.putExtra("CONFIGFILE", kioskConfig)
+            // 2. Get Content Directory Name (e.g. "Super Nintendo")
+            val romFile = java.io.File(romPath)
+            val contentDirName = romFile.parentFile?.name ?: "Unknown"
             
-            intent.putExtra("IME", android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD))
-            intent.putExtra("DATADIR", applicationInfo.dataDir)
-            intent.putExtra("APK", applicationInfo.sourceDir)
-            intent.putExtra("SDCARD", android.os.Environment.getExternalStorageDirectory().absolutePath)
-            intent.putExtra("EXTERNAL", android.os.Environment.getExternalStorageDirectory().absolutePath + "/Android/data/" + packageName + "/files")
-            
-            // Dynamic Config Injection
-            try {
-                if (systemName.isNotEmpty()) {
-                    val configPath = kioskConfig
-                    val config = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
-                    
-                    val cheatsDir = java.io.File(applicationInfo.dataDir, "cheats/$systemName")
-                    config.setString("cheat_database_path", cheatsDir.absolutePath)
-                    config.setBoolean("apply_cheats_after_load", true)
-                    config.setBoolean("cheat_settings_enable", true)
-                    config.write(configPath)
+            // 3. Extract ROM base name
+            var romBaseName = romFile.nameWithoutExtension
+            if (romBaseName.contains("#")) {
+                romBaseName = romBaseName.substringAfter("#")
+                if (romBaseName.contains(".")) {
+                    romBaseName = romBaseName.substringBeforeLast(".")
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
             }
 
-            startActivity(intent)
-        } catch (e: ClassNotFoundException) {
-            Toast.makeText(this, "Error: RetroActivity not found", Toast.LENGTH_SHORT).show()
+            // 4. Inject Kiosk to Override
+            if (coreDisplayName != null) {
+                ConfigFileHelper.applyKioskToOverride(this, coreDisplayName, contentDirName)
+                
+                // 5. Check for Auto-Save
+                val autoSavePath = ConfigFileHelper.getAutoSavePath(this, romPath, coreDisplayName)
+                
+                if (autoSavePath != null) {
+                    // Auto-save exists - show dialog
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Sauvegarde Disponible")
+                        .setMessage("Une sauvegarde automatique existe. Voulez-vous continuer?")
+                        .setPositiveButton("Continuer") { _, _ ->
+                            // Enable auto-load and launch
+                            ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, true)
+                            performGameLaunch(romPath, finalCorePath)
+                        }
+                        .setNegativeButton("Nouvelle Partie") { _, _ ->
+                            // Disable auto-load and launch
+                            ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, false)
+                            performGameLaunch(romPath, finalCorePath)
+                        }
+                        .setCancelable(false)
+                        .show()
+                    return // Exit - dialog handles launch
+                } else {
+                    // No auto-save - proceed with clean launch
+                    ConfigFileHelper.setGameAutoLoad(this, coreDisplayName, romBaseName, false)
+                }
+            }
+            
+            // 6. Direct Launch (no dialog needed)
+            performGameLaunch(romPath, finalCorePath)
+            
+        } catch (e: Exception) {
+            Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
             e.printStackTrace()
+        }
+    }
+    
+    /**
+     * Helper method to perform the actual launch (called by launchGame and dialog)
+     */
+    private fun performGameLaunch(romPath: String, corePath: String) {
+        try {
+            val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
+            
+            RetroArchLauncher.launch(
+                context = this,
+                romPath = romPath,
+                corePath = corePath,
+                statePath = null,
+                configFile = publicConfig,
+                appendConfig = null
+            )
         } catch (e: Exception) {
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
             e.printStackTrace()
