@@ -3,31 +3,31 @@ package com.retroplayarch.browser.filemanager
 import java.io.File
 
 object FileClipboard {
+    
     enum class Operation {
-        COPY, CUT, NONE
+        COPY, CUT
     }
-
-    private var sourceFiles: List<File> = emptyList()
-    private var operation: Operation = Operation.NONE
-
-    fun copy(files: List<File>) {
-        sourceFiles = files
+    
+    private var files: List<File> = emptyList()
+    private var operation: Operation = Operation.COPY
+    
+    fun copy(fileList: List<File>) {
+        files = fileList
         operation = Operation.COPY
     }
-
-    fun cut(files: List<File>) {
-        sourceFiles = files
+    
+    fun cut(fileList: List<File>) {
+        files = fileList
         operation = Operation.CUT
     }
-
-    fun clear() {
-        sourceFiles = emptyList()
-        operation = Operation.NONE
-    }
-
-    fun hasContent(): Boolean = sourceFiles.isNotEmpty()
     
-    fun getFiles(): List<File> = sourceFiles
+    fun getFiles(): List<File> = files
     
     fun getOperation(): Operation = operation
+    
+    fun hasContent(): Boolean = files.isNotEmpty()
+    
+    fun clear() {
+        files = emptyList()
+    }
 }

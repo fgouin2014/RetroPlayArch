@@ -7,6 +7,5 @@ data class FileItem(
     val isDirectory: Boolean,
     val name: String,
     val date: Long,
-    val size: Long,
-    var isSelected: Boolean = false // Mutable state for selection
+    val size: Long
 )

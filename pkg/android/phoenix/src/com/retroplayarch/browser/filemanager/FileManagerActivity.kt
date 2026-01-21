@@ -25,6 +25,8 @@ class FileManagerActivity : AppCompatActivity() {
     private lateinit var btnCopy: ImageButton
     private lateinit var btnCut: ImageButton
     private lateinit var btnDelete: ImageButton
+    private lateinit var btnView: ImageButton
+    private lateinit var btnEdit: ImageButton
 
     private lateinit var adapter: FileAdapter
     
@@ -62,21 +64,23 @@ class FileManagerActivity : AppCompatActivity() {
         btnCopy = findViewById(R.id.btn_copy)
         btnCut = findViewById(R.id.btn_cut)
         btnDelete = findViewById(R.id.btn_delete)
+        btnView = findViewById(R.id.btn_view)
+        btnEdit = findViewById(R.id.btn_edit)
         
         // Toolbar
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeButtonEnabled(true)
-        findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).setNavigationOnClickListener { onBackPressed() }
 
         // Adapter
         adapter = FileAdapter(
             items = mutableListOf(),
-            onItemClick = { item, _ ->
+            onItemClick = { item, position, view ->
                 if (item.isDirectory) {
                     navigateTo(item.file)
                 } else {
-                    Toast.makeText(this, "File: ${item.name}", Toast.LENGTH_SHORT).show()
+                    FileShareHelper.openFile(this, item.file)
                 }
             },
             onItemLongClick = { item, pos ->
@@ -122,7 +126,6 @@ class FileManagerActivity : AppCompatActivity() {
         
         btnDelete.setOnClickListener {
             val selected = adapter.getSelectedFiles().map { it.file }
-            // Basic Delete Implementation (Async TODO)
             var count = 0
             selected.forEach { if (it.deleteRecursively()) count++ }
             Toast.makeText(this, "Deleted $count items", Toast.LENGTH_SHORT).show()
@@ -132,6 +135,24 @@ class FileManagerActivity : AppCompatActivity() {
         
         btnPaste.setOnClickListener {
             performPaste()
+        }
+
+        btnView.setOnClickListener {
+            val selected = adapter.getSelectedFiles()
+            if (selected.size == 1) {
+                FileShareHelper.openFile(this, selected[0].file)
+            } else {
+                Toast.makeText(this, "Select exactly 1 file to View", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnEdit.setOnClickListener {
+            val selected = adapter.getSelectedFiles()
+            if (selected.size == 1) {
+                FileShareHelper.editFile(this, selected[0].file)
+            } else {
+                Toast.makeText(this, "Select exactly 1 file to Edit", Toast.LENGTH_SHORT).show()
+            }
         }
         
         refreshList()
@@ -175,12 +196,10 @@ class FileManagerActivity : AppCompatActivity() {
     
     private fun navigateUp() {
         val parent = currentPath.parentFile
-        if (parent != null && parent.absolutePath.startsWith(currentRoot.absolutePath)) { // Allow up to parent of root? No, stick to root lock for ease? Or loose lock?
-            // Allow loose lock for external? Let's strict lock to root for now.
+        if (parent != null && parent.absolutePath.startsWith(currentRoot.absolutePath)) {
              navigateTo(parent)
         } else if (currentPath.absolutePath != currentRoot.absolutePath && parent != null) {
-            // If we are technically allowed to see parent?
-            // For Safety, root lock.
+            // Root lock
         }
     }
 
@@ -206,7 +225,6 @@ class FileManagerActivity : AppCompatActivity() {
         
         if (sources.isEmpty()) return
         
-        // Naive Sync Copy (TODO: Coroutines)
         var count = 0
         try {
             sources.forEach { src ->
@@ -231,8 +249,7 @@ class FileManagerActivity : AppCompatActivity() {
             Toast.makeText(this, "Error: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
-    
-    // Handle Back Press to exit selection or navigate up
+
     override fun onBackPressed() {
         if (adapter.isSelectionMode) {
             exitSelection()

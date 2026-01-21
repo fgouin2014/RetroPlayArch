@@ -16,7 +16,7 @@ import java.util.Locale
 
 class FileAdapter(
     private var items: MutableList<FileItem>,
-    private val onItemClick: (FileItem, Int) -> Unit,
+    private val onItemClick: (FileItem, Int, View) -> Unit,
     private val onItemLongClick: (FileItem, Int) -> Unit
 ) : RecyclerView.Adapter<FileAdapter.ViewHolder>() {
 
@@ -53,7 +53,6 @@ class FileAdapter(
             holder.icon.setBackgroundColor(Color.TRANSPARENT)
         } else {
             holder.icon.setImageResource(R.drawable.ic_save_24) // Generic File
-            // Check extension for specific logic?
             holder.icon.setColorFilter(Color.parseColor("#00E5FF")) // Cyan
             holder.icon.setBackgroundColor(Color.TRANSPARENT)
         }
@@ -74,7 +73,7 @@ class FileAdapter(
             if (isSelectionMode) {
                 toggleSelection(position)
             } else {
-                onItemClick(item, position)
+                onItemClick(item, position, holder.container)
             }
         }
 
@@ -99,8 +98,6 @@ class FileAdapter(
             selectedIndices.add(position)
         }
         notifyItemChanged(position)
-        
-        // Auto-exit selection properties checked by activity
     }
     
     fun enterSelectionMode(initialPosition: Int) {
@@ -125,8 +122,6 @@ class FileAdapter(
     fun updateData(newItems: List<FileItem>) {
         items.clear()
         items.addAll(newItems)
-        // exitSelectionMode() // Don't auto exit on update to allow refresh?
-        // Actually, if directory changes, we MUST exit selection mode
         exitSelectionMode()
         notifyDataSetChanged()
     }
