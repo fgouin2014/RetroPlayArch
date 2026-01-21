@@ -149,7 +149,24 @@ object SaveHelper {
             // addDirToScan(rootStateDir) // REMOVED: Do not always check root. Move to fallback.
             
             // Resolve Core Subdirectory Candidates
-            // 0. STRICT CORE MAPPING (New Priority)
+            // -1. CORE FILES from .info (Best Match)
+            // Use coreFileName to resolve coreKey
+            
+            // 0. VERIFIED MAPPING (New Priority 0)
+            val coreFileNameOnly = File(coreFileName).name
+            val verifiedDir = VerifiedCoreMapping.getVerifiedFolderName(context, coreFileNameOnly)
+            if (verifiedDir != null) {
+                log("Verified Mapping Match: '$verifiedDir'")
+                val verifiedFile = File(rootStateDir, verifiedDir)
+                if (verifiedFile.exists()) {
+                    addDirToScan(verifiedFile)
+                    // If we found a verified directory, we generally trust it.
+                    // But if the User has legacy saves in other folders, we might want to continue scanning?
+                    // The user said "1 seul state apparait and ignores the others".
+                    // This suggests they might have saves in Verified AND in Legacy spots.
+                    // So we should NOT return here. We should accumulate.
+                }
+            }
             // Clean filename to match keys (remove .so, _android, etc)
             val cleanName = File(coreFileName).name
                 .removeSuffix(".so")
@@ -191,7 +208,7 @@ object SaveHelper {
                 
                 if (targetDir.exists()) {
                     addDirToScan(targetDir)
-                    return dirsToScan // Return immediately, skip fuzzy logic
+                    // return dirsToScan // REMOVED: Continue scanning to find legacy saves or other variants
                 } else {
                     // Mapped directory doesn't exist yet. 
                     // Should we trigger creation? Or just fall back?
@@ -285,11 +302,10 @@ object SaveHelper {
                 }
             }
 
-            if (!foundSubDir) {
-                // FALLBACK: No specific core dir found. Scan Root.
-                log("No specific core subdir found (Strict or Fuzzy). Scanning root directory only and filtering by filename.")
-                addDirToScan(rootStateDir)
-            }
+            // ALWAYS scan Root for legacy saves (files in root)
+            // Even if we found a subdir, older saves might still be in the root.
+            log("Scanning root directory for legacy saves.")
+            addDirToScan(rootStateDir)
             
             return dirsToScan
         }
@@ -332,8 +348,10 @@ object SaveHelper {
                                 var slotString: String? = null
                                 
                                 // Case-Insensitive Extension Check
-                                if (suffix.equals(".state", ignoreCase = true)) {
+                                if (suffix.equals(".state.auto", ignoreCase = true) || suffix.equals(".stateauto", ignoreCase = true)) {
                                     slotString = "Auto"
+                                } else if (suffix.equals(".state", ignoreCase = true)) {
+                                    slotString = "Slot 0"
                                 } else if (suffix.matches(Regex("^\\.state\\d+$", RegexOption.IGNORE_CASE))) {
                                     val slotNum = suffix.drop(6) // ".state" is 6 chars
                                     slotString = "Slot $slotNum"
@@ -393,7 +411,18 @@ object SaveHelper {
 
         return Pair(
             GameSaves(
-                uniqueStates.sortedByDescending { it.date }, 
+                uniqueStates.sortedWith(Comparator { s1, s2 ->
+                    // Priority: Auto -> Slot 0 -> Slot 1...
+                    fun getRank(s: SaveState): Int {
+                        if (s.slotString == "Auto") return -1
+                        if (s.slotString == "Slot 0") return 0
+                        if (s.slotString.startsWith("Slot ")) {
+                            return s.slotString.substring(5).toIntOrNull() ?: 999
+                        }
+                        return 999
+                    }
+                    getRank(s1).compareTo(getRank(s2))
+                }), 
                 uniqueSaves.sortedByDescending { it.date }
             ), 
             debugLog
