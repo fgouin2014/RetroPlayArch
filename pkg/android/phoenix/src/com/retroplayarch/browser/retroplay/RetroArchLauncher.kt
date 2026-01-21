@@ -10,7 +10,8 @@ import java.io.File
 object RetroArchLauncher {
 
     private const val TAG = "RetroArchLauncher"
-    private const val AUTHORITY = "com.retroplayarch.fileprovider"
+    // Use dynamic Authority to match Manifest's ${applicationId}.fileprovider
+    private const val AUTHORITY = "${com.retroplayarch.BuildConfig.APPLICATION_ID}.fileprovider"
 
     // RetroArch specific Extras
     private const val EXTRA_ROM = "ROM"
