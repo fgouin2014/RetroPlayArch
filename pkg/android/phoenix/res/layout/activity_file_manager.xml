@@ -17,43 +17,6 @@
         app:title="File Commander"
         app:titleTextColor="#FFFFFF">
         
-        <!-- Selection Actions (Initially Hidden) -->
-        <LinearLayout
-            android:id="@+id/selection_actions"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_gravity="end"
-            android:orientation="horizontal"
-            android:visibility="gone">
-            
-            <ImageButton
-                android:id="@+id/btn_copy"
-                android:layout_width="48dp"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_content_copy_24"
-                android:background="?android:attr/selectableItemBackground"
-                app:tint="#FFFFFF"
-                android:contentDescription="Copy" />
-                
-            <ImageButton
-                android:id="@+id/btn_cut"
-                android:layout_width="48dp"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_content_cut_24"
-                android:background="?android:attr/selectableItemBackground"
-                app:tint="#FFFFFF"
-                android:contentDescription="Cut" />
-                
-            <ImageButton
-                android:id="@+id/btn_delete"
-                android:layout_width="48dp"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_delete_24"
-                android:background="?android:attr/selectableItemBackground"
-                app:tint="#FF5252"
-                android:contentDescription="Delete" />
-        </LinearLayout>
-        
         <!-- Paste Action (Visible when Clipboard has content) -->
         <ImageButton
             android:id="@+id/btn_paste"
@@ -67,6 +30,83 @@
             android:visibility="gone" />
 
     </androidx.appcompat.widget.Toolbar>
+
+    <!-- Selection Actions (Below Toolbar) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#444444"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/selection_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/btn_view"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_visibility_24"
+                android:background="?android:attr/selectableItemBackground"
+                app:tint="#FFFFFF"
+                android:contentDescription="View" />
+
+            <ImageButton
+                android:id="@+id/btn_edit"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_edit_24"
+                android:background="?android:attr/selectableItemBackground"
+                app:tint="#FFFFFF"
+                android:contentDescription="Edit" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="8dp"
+                android:background="#666666"/>
+            
+            <ImageButton
+                android:id="@+id/btn_copy"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_content_copy_24"
+                android:background="?android:attr/selectableItemBackground"
+                app:tint="#FFFFFF"
+                android:contentDescription="Copy" />
+                
+            <ImageButton
+                android:id="@+id/btn_cut"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_content_cut_24"
+                android:background="?android:attr/selectableItemBackground"
+                app:tint="#FFFFFF"
+                android:contentDescription="Cut" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="8dp"
+                android:background="#666666"/>
+                
+            <ImageButton
+                android:id="@+id/btn_delete"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_delete_24"
+                android:background="?android:attr/selectableItemBackground"
+                app:tint="#FF5252"
+                android:contentDescription="Delete" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <!-- Tabs (Internal / External) -->
     <com.google.android.material.tabs.TabLayout
