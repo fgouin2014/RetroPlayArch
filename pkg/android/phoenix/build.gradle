@@ -204,6 +204,9 @@ dependencies {
   // Coroutines & Lifecycle
   implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+  
+  // Material You - Palette API for Dynamic Theming
+  implementation 'androidx.palette:palette-ktx:1.0.0'
 }
 
 def dynamicFeatures = file("dynamic_features.gradle")

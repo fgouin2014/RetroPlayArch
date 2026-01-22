@@ -1,0 +1,256 @@
+package com.retroplayarch.browser.retroplay.util
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import androidx.palette.graphics.Palette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * ThemeManager - Material You Dynamic Theming System
+ * 
+ * Extracts color palettes from game artworks and generates dynamic color schemes
+ * that adapt the UI to match the game's visual identity.
+ * 
+ * Features:
+ * - Automatic palette extraction using Palette API
+ * - Color manipulation utilities (darken, lighten, desaturate)
+ * - Caching for performance optimization
+ * - Fallback to KITT red theme when extraction fails
+ * 
+ * @author RetroPlayArch Team
+ * @since 2026-01-22 (Material You Implementation)
+ */
+object ThemeManager {
+    
+    /**
+     * Dynamic color scheme extracted from artwork
+     */
+    data class DynamicColorScheme(
+        val primary: Int,              // Vibrant color - main accent
+        val primaryDark: Int,          // Dark vibrant - headers
+        val primaryLight: Int,         // Light vibrant - highlights
+        val secondary: Int,            // Muted color - secondary elements
+        val background: Int,           // Dark muted - backgrounds
+        val surface: Int,              // Dark muted with alpha - cards
+        val onPrimary: Int,            // Text on primary (auto contrast)
+        val onBackground: Int,         // Text on background
+        val accent: Int                // Extra vibrant for special highlights
+    )
+    
+    // Cache to avoid re-extracting palettes for the same artwork
+    private val paletteCache = mutableMapOf<String, DynamicColorScheme>()
+    
+    /**
+     * Extract color palette from game artwork
+     * 
+     * @param imagePath Absolute path to the artwork file
+     * @param fallbackColor Default color if extraction fails (KITT red)
+     * @param useCache Whether to use cached palette if available
+     * @return DynamicColorScheme with extracted colors
+     */
+    suspend fun extractPaletteFromArtwork(
+        imagePath: String,
+        fallbackColor: Int = Color.parseColor("#ff3333"),
+        useCache: Boolean = true
+    ): DynamicColorScheme = withContext(Dispatchers.IO) {
+        // Check cache first
+        if (useCache && paletteCache.containsKey(imagePath)) {
+            return@withContext paletteCache[imagePath]!!
+        }
+        
+        try {
+            val file = File(imagePath)
+            if (!file.exists() || !file.canRead()) {
+                return@withContext getDefaultScheme(fallbackColor)
+            }
+            
+            // Load bitmap with size constraints for performance
+            val options = BitmapFactory.Options().apply {
+                inSampleSize = 4  // Reduce size to 1/4 for speed
+                inPreferredConfig = Bitmap.Config.RGB_565  // Less memory
+            }
+            
+            val bitmap = BitmapFactory.decodeFile(imagePath, options)
+                ?: return@withContext getDefaultScheme(fallbackColor)
+            
+            // Generate palette with all swatch types
+            val palette = Palette.from(bitmap)
+                .maximumColorCount(16)  // Balance between quality and speed
+                .generate()
+            
+            bitmap.recycle()  // Free memory immediately
+            
+            // Extract swatches
+            val vibrant = palette.vibrantSwatch
+            val darkVibrant = palette.darkVibrantSwatch
+            val lightVibrant = palette.lightVibrantSwatch
+            val muted = palette.mutedSwatch
+            val darkMuted = palette.darkMutedSwatch
+            val lightMuted = palette.lightMutedSwatch
+            
+            // Build color scheme with fallbacks
+            val primaryColor = vibrant?.rgb ?: fallbackColor
+            
+            val scheme = DynamicColorScheme(
+                primary = primaryColor,
+                primaryDark = darkVibrant?.rgb ?: darken(primaryColor, 0.6f),
+                primaryLight = lightVibrant?.rgb ?: lighten(primaryColor, 1.4f),
+                secondary = muted?.rgb ?: desaturate(primaryColor, 0.5f),
+                background = darkMuted?.rgb ?: Color.BLACK,
+                surface = (darkMuted?.rgb ?: Color.parseColor("#1a0000")),
+                onPrimary = vibrant?.bodyTextColor ?: getContrastColor(primaryColor),
+                onBackground = lightMuted?.rgb ?: Color.parseColor("#cccccc"),
+                accent = lightVibrant?.rgb ?: lighten(primaryColor, 1.2f)
+            )
+            
+            // Cache the result
+            paletteCache[imagePath] = scheme
+            
+            scheme
+        } catch (e: Exception) {
+            e.printStackTrace()
+            getDefaultScheme(fallbackColor)
+        }
+    }
+    
+    /**
+     * Get default KITT red color scheme
+     */
+    private fun getDefaultScheme(baseColor: Int): DynamicColorScheme {
+        return DynamicColorScheme(
+            primary = baseColor,
+            primaryDark = darken(baseColor, 0.6f),
+            primaryLight = lighten(baseColor, 1.4f),
+            secondary = desaturate(baseColor, 0.5f),
+            background = Color.BLACK,
+            surface = Color.parseColor("#1a0000"),
+            onPrimary = Color.WHITE,
+            onBackground = Color.parseColor("#cccccc"),
+            accent = lighten(baseColor, 1.2f)
+        )
+    }
+    
+    /**
+     * Apply dynamic theme to Activity window
+     */
+    fun applyDynamicTheme(
+        activity: android.app.Activity,
+        colorScheme: DynamicColorScheme
+    ) {
+        activity.window?.apply {
+            statusBarColor = colorScheme.primaryDark
+            navigationBarColor = colorScheme.background
+        }
+    }
+    
+    /**
+     * Clear palette cache (call when memory is low)
+     */
+    fun clearCache() {
+        paletteCache.clear()
+    }
+    
+    /**
+     * Get cache size
+     */
+    fun getCacheSize(): Int = paletteCache.size
+    
+    // ========== Color Manipulation Utilities ==========
+    
+    /**
+     * Darken a color by reducing its value (brightness)
+     * @param color Original color
+     * @param factor Darkness factor (0.0 = black, 1.0 = original)
+     */
+    private fun darken(color: Int, factor: Float): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[2] *= factor.coerceIn(0f, 1f)  // Reduce value
+        return Color.HSVToColor(hsv)
+    }
+    
+    /**
+     * Lighten a color by increasing its value (brightness)
+     * @param color Original color
+     * @param factor Lightness factor (1.0 = original, >1.0 = lighter)
+     */
+    private fun lighten(color: Int, factor: Float): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[2] = (hsv[2] * factor).coerceAtMost(1.0f)  // Increase value
+        return Color.HSVToColor(hsv)
+    }
+    
+    /**
+     * Desaturate a color by reducing its saturation
+     * @param color Original color
+     * @param factor Saturation factor (0.0 = grayscale, 1.0 = original)
+     */
+    private fun desaturate(color: Int, factor: Float): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[1] *= factor.coerceIn(0f, 1f)  // Reduce saturation
+        return Color.HSVToColor(hsv)
+    }
+    
+    /**
+     * Get contrasting color (white or black) based on luminance
+     * @param color Background color
+     * @return White or black for maximum readability
+     */
+    private fun getContrastColor(color: Int): Int {
+        val luminance = (0.299 * Color.red(color) + 
+                        0.587 * Color.green(color) + 
+                        0.114 * Color.blue(color)) / 255
+        
+        return if (luminance > 0.5) Color.BLACK else Color.WHITE
+    }
+    
+    /**
+     * Convert color to hex string for debugging
+     */
+    fun colorToHex(color: Int): String {
+        return String.format("#%06X", 0xFFFFFF and color)
+    }
+    
+    /**
+     * Get readable color name for debugging
+     */
+    fun getColorName(color: Int): String {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        
+        val hue = hsv[0]
+        val saturation = hsv[1]
+        val value = hsv[2]
+        
+        // Determine color family
+        val colorFamily = when {
+            saturation < 0.1 -> when {
+                value < 0.2 -> "Black"
+                value > 0.8 -> "White"
+                else -> "Gray"
+            }
+            hue < 30 || hue >= 330 -> "Red"
+            hue < 60 -> "Orange"
+            hue < 90 -> "Yellow"
+            hue < 150 -> "Green"
+            hue < 210 -> "Cyan"
+            hue < 270 -> "Blue"
+            hue < 330 -> "Purple"
+            else -> "Unknown"
+        }
+        
+        val brightness = when {
+            value < 0.3 -> "Dark"
+            value > 0.7 -> "Light"
+            else -> ""
+        }
+        
+        return "$brightness $colorFamily".trim()
+    }
+}

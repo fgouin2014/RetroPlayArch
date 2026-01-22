@@ -13,11 +13,16 @@ import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AlertDialog
 import android.view.ContextThemeWrapper
 import androidx.lifecycle.lifecycleScope
+import android.content.res.ColorStateList
+import com.retroplayarch.browser.retroplay.util.ThemeManager
 
 class PhoenixGameDetailsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityGameDetailsModernBinding
     private var currentTheme: String? = null
+    
+    // Material You Dynamic Theming
+    private var dynamicColorScheme: ThemeManager.DynamicColorScheme? = null
     
     // Audit State Variables
     private var pendingAuditCore: String? = null
@@ -60,6 +65,12 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         val genre = intent.getStringExtra("EXTRA_GENRE") ?: "Unknown Genre"
         val released = intent.getStringExtra("EXTRA_RELEASED") ?: "Unknown Year"
         val players = intent.getStringExtra("EXTRA_PLAYERS") ?: "Unknown Players"
+        
+        // Material You: Load dynamic theme from artwork
+        val screenshotPath = intent.getStringExtra("EXTRA_SCREENSHOT_PATH") ?: ""
+        lifecycleScope.launch {
+            loadDynamicTheme(screenshotPath)
+        }
 
         binding.gameTitle.setText(title)
         // binding.gameSubtitle does not exist, mapping additional info to genre/players/released
@@ -1741,6 +1752,140 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             android.widget.Toast.makeText(this, "Overlay Applied: ${file.name}", android.widget.Toast.LENGTH_SHORT).show()
         } else {
             android.widget.Toast.makeText(this, "Failed to apply overlay", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    // ========== Material You Dynamic Theming ==========
+    
+    /**
+     * Extract color palette from game artwork and apply dynamic theme
+     */
+    private suspend fun loadDynamicTheme(artworkPath: String) {
+        if (artworkPath.isEmpty()) return
+        
+        // Extract palette in background
+        dynamicColorScheme = ThemeManager.extractPaletteFromArtwork(artworkPath)
+        
+        val scheme = dynamicColorScheme ?: return
+        
+        // Apply to window
+        ThemeManager.applyDynamicTheme(this, scheme)
+        
+        // Apply to views on main thread
+        withContext(Dispatchers.Main) {
+            applyColorsToViews(scheme)
+        }
+    }
+    
+    /**
+     * Apply dynamic color scheme to UI elements
+     */
+    private fun applyColorsToViews(scheme: ThemeManager.DynamicColorScheme) {
+        try {
+            // ===== HEADER =====
+            binding.detailsHeader.setBackgroundColor(scheme.primaryDark)
+            
+            // Header buttons
+            binding.headerBackButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            binding.gameInfoButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            binding.favoriteButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            binding.headerEditButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            binding.headerSettingsButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            // Header title
+            binding.headerTitle.setTextColor(scheme.primaryLight)
+            
+            // ===== CONTENT =====
+            
+            // Game title
+            binding.gameTitle.setTextColor(scheme.primary)
+            
+            // Metadata text
+            binding.gameGenre.setTextColor(scheme.primary)
+            binding.gamePlayers.setTextColor(scheme.primary)
+            binding.gameReleaseDate.setTextColor(scheme.primary)
+            binding.gameDeveloper.setTextColor(scheme.primary)
+            
+            // ===== CARDS =====
+            
+            // Core selector card
+            binding.coreSelectorCard.apply {
+                strokeColor = scheme.primary
+                setCardBackgroundColor(scheme.surface)
+            }
+            binding.textSelectedCore.setTextColor(scheme.primary)
+            
+            // Quick Save card
+            binding.quickSaveCard.apply {
+                strokeColor = scheme.primary
+                setCardBackgroundColor(scheme.surface)
+            }
+            binding.textQuickSaveTitle.setTextColor(scheme.primary)
+            
+            // ===== BUTTONS =====
+            
+            // Play button (primary action)
+            binding.playButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.primary)
+                setTextColor(scheme.onPrimary)
+                iconTint = ColorStateList.valueOf(scheme.onPrimary)
+                strokeColor = scheme.primary
+            }
+            
+            // Gallery button
+            binding.viewGalleryButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                setTextColor(scheme.primary)
+                iconTint = ColorStateList.valueOf(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            // Footer buttons
+            binding.footerLoadButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                setTextColor(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            binding.footerCodesButton.apply {
+                backgroundTintList = ColorStateList.valueOf(scheme.secondary)
+                setTextColor(scheme.primary)
+                strokeColor = scheme.primary
+            }
+            
+            // ===== PILL BUTTONS =====
+            
+            // Dual pill container
+            binding.pillNative.setBackgroundColor(scheme.primary)
+            binding.pillWasm.setBackgroundColor(scheme.accent)
+            
+        } catch (e: Exception) {
+            android.util.Log.e("RetroPlay", "Error applying dynamic colors: ${e.message}")
+            e.printStackTrace()
         }
     }
 }
