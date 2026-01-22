@@ -131,6 +131,37 @@ public final class UserPreferences {
 		config.setString("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
 		config.setString("savestate_directory", storagePath + "/retroplayarch/states");
 		config.setString("savefile_directory", storagePath + "/retroplayarch/saves");
+		config.setString("playlist_directory", storagePath + "/retroplayarch/playlists");
+
+		// --- INTERNAL PATHS (Private but faster/safer for system assets) ---
+		config.setString("libretro_info_path", dataDir + "/info");
+		config.setString("content_database_path", dataDir + "/database/rdb");
+		config.setString("cheat_database_path", dataDir + "/cheats");
+		config.setString("assets_directory", dataDir + "/assets");
+		config.setString("overlay_directory", dataDir + "/overlays");
+		config.setString("video_shader_dir", dataDir + "/shaders/shaders_glsl");
+		config.setString("video_filter_dir", dataDir + "/filters/video");
+		config.setString("audio_filter_dir", dataDir + "/filters/audio");
+		config.setString("joypad_autoconfig_dir", dataDir + "/autoconfig");
+
+		// --- BUILDBOT CONNECTIVITY ---
+		String arch = "arm64-v8a";
+		if (android.os.Build.SUPPORTED_ABIS.length > 0) {
+			String abi = android.os.Build.SUPPORTED_ABIS[0];
+			if (abi.contains("arm64"))
+				arch = "arm64-v8a";
+			else if (abi.contains("armeabi"))
+				arch = "armeabi-v7a";
+			else if (abi.contains("x86_64"))
+				arch = "x86_64";
+			else if (abi.contains("x86"))
+				arch = "x86";
+		}
+
+		config.setString("core_updater_buildbot_cores_url",
+				"https://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
+		config.setString("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/frontend/");
+
 		// CRITICAL: Force RetroArch to respect the directories above and NOT default to
 		// content dir
 		config.setBoolean("savefiles_in_content_dir", false);

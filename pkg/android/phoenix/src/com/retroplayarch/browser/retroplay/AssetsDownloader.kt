@@ -15,6 +15,7 @@ import java.util.zip.ZipInputStream
 object AssetsDownloader {
     
     private const val TAG = "AssetsDownloader"
+    private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     
     // BuildBot URLs
     private const val BUILDBOT_BASE = "https://buildbot.libretro.com/assets/frontend"
@@ -140,6 +141,7 @@ object AssetsDownloader {
             progressCallback(0, "Connecting to buildbot...")
             val url = URL(INFO_ZIP_URL)
             val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 15000
             connection.readTimeout = 15000
             
@@ -204,6 +206,7 @@ object AssetsDownloader {
             progressCallback(0, "Connecting to buildbot...")
             val url = URL("$BUILDBOT_BASE/database-rdb.zip")
             val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 30000
             connection.readTimeout = 90000 // Longer timeout for large ZIP
             
@@ -418,6 +421,7 @@ object AssetsDownloader {
             progressCallback(0, "Connecting to buildbot...")
             val url = URL(zipUrl)
             val connection = url.openConnection() as HttpURLConnection
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 30000
             connection.readTimeout = 120000 // 2 minutes for large files
             

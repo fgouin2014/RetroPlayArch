@@ -7,31 +7,11 @@ import java.io.File
 object ConfigFileHelper {
 
     /**
-     * Returns the path to the PUBLIC retroarch.cfg.
-     * Ensures the directory and file exist (copying from default if needed).
+     * Returns the path to the authoritative retroarch.cfg.
+     * Aligned with UserPreferences.getDefaultConfigPath()
      */
     fun getPublicConfigPath(context: Context): String {
-        val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-        val configDir = File("$externalRoot/retroplayarch/config")
-        if (!configDir.exists()) configDir.mkdirs()
-        
-        val publicConfig = File(configDir, "retroarch.cfg")
-        
-        // If missing, try to initialize it from internal defaults or create a minimal valid one
-        if (!publicConfig.exists()) {
-             // Logic to copy from internal or create new? 
-             // For now, let's just return the path. RetroArch might create it on save.
-             // Or better, copy the internal one if it exists to give them a head start.
-             val internalConfig = File(context.filesDir, "retroarch.cfg")
-             if (internalConfig.exists()) {
-                 try {
-                     internalConfig.copyTo(publicConfig)
-                 } catch (e: Exception) {
-                     e.printStackTrace()
-                 }
-             }
-        }
-        return publicConfig.absolutePath
+        return UserPreferences.getDefaultConfigPath(context)
     }
 
     /**
@@ -159,13 +139,11 @@ object ConfigFileHelper {
             if (coreName.isEmpty() || contentDirName.isEmpty()) return false
 
             // 1. Determine Paths
-            // TARGET: Public External Storage for Overrides
-            // Path: /storage/emulated/0/retroplayarch/config/<CoreName>/<ContentDir>.cfg
+            // TARGET: Public External Storage for Overrides (Kept for user accessibility)
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
             val configDir = File("$externalRoot/retroplayarch/config")
             
             // Source: App-Scoped Storage (retroarch-kiosk.cfg)
-            // Path: .../Android/data/.../files/retroarch-kiosk.cfg
             val appScopedFilesDir = context.getExternalFilesDir(null)?.absolutePath ?: return false
             
             val coreConfigDir = File(configDir, coreName)

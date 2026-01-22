@@ -37,6 +37,8 @@ object CoreDownloader {
         get() = "$BUILDBOT_BASE/.index-extended"
     private const val CACHE_FILE_INDEX = "index-extended.cache"
     private const val ASSET_FILE_INDEX = "index-extended"
+
+    private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     
     /**
      * All available cores with their metadata
@@ -290,6 +292,7 @@ object CoreDownloader {
             val url = URL(BUILDBOT_BASE)
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 10000
             connection.readTimeout = 10000
             
@@ -354,6 +357,7 @@ object CoreDownloader {
             val url = URL(EXTENDED_INDEX_URL)
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 10000
             connection.readTimeout = 10000
 
@@ -363,11 +367,41 @@ object CoreDownloader {
                 val cacheFile = File(context.filesDir, CACHE_FILE_INDEX)
                 cacheFile.writeText(content)
                 return@withContext true
+            } else if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
+                Log.w(TAG, ".index-extended not found, falling back to HTML scraping...")
+                return@withContext generateIndexFromHtml(context)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to update extended index", e)
         }
         false
+    }
+
+    /**
+     * Fallback for missing .index-extended. 
+     * Scrapes the HTML directory and generates a pseudo-index cache.
+     */
+    private suspend fun generateIndexFromHtml(context: Context): Boolean = withContext(Dispatchers.IO) {
+        val coreFiles = fetchRemoteCores()
+        if (coreFiles.isEmpty()) return@withContext false
+        
+        // Format: "Date Commit Filename"
+        // We use dummy Date and Commit as HTML scraping doesn't provide them easily
+        val builder = StringBuilder()
+        val dummyDate = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
+        
+        coreFiles.forEach { filename ->
+            builder.append("$dummyDate 0000000 $filename\n")
+        }
+        
+        try {
+            val cacheFile = File(context.filesDir, CACHE_FILE_INDEX)
+            cacheFile.writeText(builder.toString())
+            Log.i(TAG, "Generated pseudo-index from ${coreFiles.size} cores")
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun parseIndexContent(content: String): List<IndexEntry> {
@@ -737,6 +771,7 @@ object CoreDownloader {
             val url = URL(urlString)
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.connectTimeout = 30000
             connection.readTimeout = 30000
             connection.connect()
