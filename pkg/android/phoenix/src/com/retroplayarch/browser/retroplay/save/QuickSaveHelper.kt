@@ -10,7 +10,8 @@ object QuickSaveHelper {
         val file: File,
         val displayName: String,
         val date: Long,
-        val isAuto: Boolean
+        val isAuto: Boolean,
+        val screenshotPath: String? = null
     )
 
     /**
@@ -103,7 +104,11 @@ object QuickSaveHelper {
                             }
                         }
                         
-                        results.add(QuickSaveItem(file, displayName, file.lastModified(), isAuto))
+                        // Check for PNG screenshot
+                        val pngFile = File(dir, "$name.png")
+                        val screenPath = if (pngFile.exists()) pngFile.absolutePath else null
+                        
+                        results.add(QuickSaveItem(file, displayName, file.lastModified(), isAuto, screenPath))
                         seenPaths.add(file.absolutePath)
                     }
                 }

@@ -323,7 +323,7 @@ object ConfigFileHelper {
         try {
             // Get save directory using the same logic as SaveHelper
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val saveRoot = File("$externalRoot/RetroPlay/saves")
+            val saveRoot = File("$externalRoot/retroplayarch/states")
             val coreSaveDir = File(saveRoot, coreName)
             
             if (!coreSaveDir.exists()) return null

@@ -693,7 +693,8 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                     // Use the slot string computed by SaveHelper (e.g. "Auto", "Slot 0")
                     s.slotString ?: formatNameFallback(s.file), 
                     s.date, 
-                    s.slotString == "Auto"
+                    s.slotString == "Auto",
+                    s.screenshotPath  // Pass screenshot PNG path
                 )
             )
         }
@@ -768,7 +769,8 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
             val name: android.widget.TextView = view.findViewById(R.id.quick_save_name)
             val date: android.widget.TextView = view.findViewById(R.id.quick_save_date)
-            val icon: android.widget.ImageView = view.findViewById(R.id.quick_save_icon)
+            val thumbnail: android.widget.ImageView = view.findViewById(R.id.quick_save_thumbnail)
+            val iconOverlay: android.widget.ImageView = view.findViewById(R.id.quick_save_icon_overlay)
         }
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
@@ -781,11 +783,30 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             holder.name.text = item.displayName
             holder.date.text = java.text.SimpleDateFormat("MMM dd, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.date))
             
-            // Icon Logic
-            if (item.isAuto) {
-                holder.icon.setImageResource(R.drawable.ic_settings_24) // Gear/Robot equivalent
+            // ===== THUMBNAIL LOGIC =====
+            if (item.screenshotPath != null && java.io.File(item.screenshotPath).exists()) {
+                // Load PNG screenshot with Glide
+                holder.thumbnail.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                com.bumptech.glide.Glide.with(holder.itemView.context)
+                    .load(item.screenshotPath)
+                    .into(holder.thumbnail)
             } else {
-                holder.icon.setImageResource(R.drawable.ic_save_24) // Floppy
+                // Fallback: White Noise Animation
+                holder.thumbnail.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                holder.thumbnail.setImageResource(R.drawable.anim_tv_noise)
+                
+                // Start animation
+                val drawable = holder.thumbnail.drawable
+                if (drawable is android.graphics.drawable.AnimationDrawable) {
+                    drawable.start()
+                }
+            }
+            
+            // ===== ICON OVERLAY =====
+            if (item.isAuto) {
+                holder.iconOverlay.setImageResource(R.drawable.ic_settings_24) // Gear
+            } else {
+                holder.iconOverlay.setImageResource(R.drawable.ic_save_24) // Floppy
             }
             
             holder.itemView.setOnClickListener { onClick(item) }
