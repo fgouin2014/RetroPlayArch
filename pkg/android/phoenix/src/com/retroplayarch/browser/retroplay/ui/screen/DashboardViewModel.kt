@@ -1,7 +1,9 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.GameItem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,11 +24,11 @@ data class DashboardUiState(
 )
 
 /**
- * DashboardViewModel - Manages data for the Home Dashboard.
+ * DashboardViewModel - Manages real data for the Home Dashboard.
  * 
- * Future implementation will fetch data from PlaylistManager and SaveHelper.
+ * Uses GameDataManager to fetch playlists, favorites, and history.
  */
-class DashboardViewModel : ViewModel() {
+class DashboardViewModel(application: Application) : AndroidViewModel(application) {
     
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -36,49 +38,28 @@ class DashboardViewModel : ViewModel() {
     }
     
     private fun loadDashboardData() {
+        val context = getApplication<Application>().applicationContext
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             
             try {
-                // Provide realistic mock data for UI testing
-                val mockGames = listOf(
-                    GameItem(
-                        title = "Super Mario Bros.",
-                        description = "Platformer",
-                        path = "Super Mario Bros. (USA).nes",
-                        system = "NES",
-                        screenshotPath = "/sdcard/RetroArch/screenshots/smb.png"
-                    ),
-                    GameItem(
-                        title = "The Legend of Zelda",
-                        description = "Action-Adventure",
-                        path = "Legend of Zelda, The (USA).nes",
-                        system = "NES",
-                        screenshotPath = "/sdcard/RetroArch/screenshots/zelda.png"
-                    ),
-                    GameItem(
-                        title = "Sonic the Hedgehog",
-                        description = "Platformer",
-                        path = "Sonic the Hedgehog (USA).md",
-                        system = "Genesis",
-                        screenshotPath = "/sdcard/RetroArch/screenshots/sonic.png"
-                    ),
-                    GameItem(
-                        title = "Metroid Fusion",
-                        description = "Action-Adventure",
-                        path = "Metroid Fusion (USA).gba",
-                        system = "GBA",
-                        screenshotPath = "/sdcard/RetroArch/screenshots/metroid.png"
-                    )
-                )
+                // Load real systems (playlists)
+                val allGames = GameDataManager.loadAllGames(context)
+                val systems = allGames.map { it.system }.distinct().sorted()
+                
+                // Load real favorites
+                val favorites = GameDataManager.loadGamesByPlaylist(context, "content_favorites")
+                
+                // Load real history (Continue Playing)
+                val history = GameDataManager.loadContinuePlaying(context)
                 
                 _uiState.update { 
                     it.copy(
                         isLoading = false,
-                        continuePlayingGames = mockGames.take(3),
-                        favoriteGames = mockGames,
-                        recentGames = mockGames.asReversed(),
-                        systems = listOf("NES", "SNES", "N64", "Genesis", "Arcade", "PS1", "GBA", "PSP")
+                        continuePlayingGames = history,
+                        favoriteGames = favorites,
+                        recentGames = allGames.takeLast(10).asReversed(),
+                        systems = systems
                     )
                 }
             } catch (e: Exception) {
