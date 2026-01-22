@@ -326,10 +326,17 @@ object SaveHelper {
         val configPath = UserPreferences.getDefaultConfigPath(context)
         val config = ConfigFile(configPath)
         
-        val stateDirStr = config.getString("savestate_directory")
+        var stateDirStr = config.getString("savestate_directory")
         log("State Dir (Config): $stateDirStr")
         
-        if (!stateDirStr.isNullOrEmpty() && stateDirStr != "default") {
+        // --- FALLBACK: If config is missing or default, use standard RetroPlay path ---
+        if (stateDirStr.isNullOrEmpty() || stateDirStr == "default") {
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            stateDirStr = "$externalRoot/retroplayarch/states"
+            log("State Dir (Fallback): $stateDirStr")
+        }
+
+        if (!stateDirStr.isNullOrEmpty()) {
             val rootStateDir = File(stateDirStr)
             if (rootStateDir.exists()) {
                 log("Scanning STATES in: $stateDirStr")
@@ -376,10 +383,17 @@ object SaveHelper {
 
         // --- 2. SCAN SAVES (SRAM) ---
         val saves = mutableListOf<SaveFile>()
-        val saveDirStr = config.getString("savefile_directory")
+        var saveDirStr = config.getString("savefile_directory")
         log("Save Dir (Config): $saveDirStr")
         
-        if (!saveDirStr.isNullOrEmpty() && saveDirStr != "default") {
+        // --- FALLBACK: If config is missing or default, use standard RetroPlay path ---
+        if (saveDirStr.isNullOrEmpty() || saveDirStr == "default") {
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            saveDirStr = "$externalRoot/retroplayarch/saves"
+            log("Save Dir (Fallback): $saveDirStr")
+        }
+
+        if (!saveDirStr.isNullOrEmpty()) {
             val rootSaveDir = File(saveDirStr)
             if (rootSaveDir.exists()) {
                 log("Scanning SAVES (SRAM) in: $saveDirStr")
