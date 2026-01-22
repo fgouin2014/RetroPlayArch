@@ -30,9 +30,9 @@
             <!-- Demoted from Launcher -->
         </activity>
         
-        <!-- NEW: RetroPlay UI Main Launcher -->
-        <activity android:name="com.retroplayarch.browser.retroplay.PhoenixGameListActivity" 
-                  android:exported="true" 
+        <!-- MainActivity: The new Compose-based Home Dashboard Entry Point -->
+        <activity android:name="com.retroplayarch.browser.retroplay.MainActivity"
+                  android:exported="true"
                   android:screenOrientation="portrait"
                   android:theme="@style/Theme.KITT">
             <intent-filter>
@@ -40,6 +40,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        
+        <!-- PhoenixGameListActivity: Legacy Launcher (Demoted) -->
+        <activity android:name="com.retroplayarch.browser.retroplay.PhoenixGameListActivity" 
+                  android:exported="true" 
+                  android:screenOrientation="portrait"
+                  android:theme="@style/Theme.KITT" />
         
         <activity android:name="com.retroplayarch.browser.retroplay.PhoenixGameDetailsActivity"
                   android:exported="false"
