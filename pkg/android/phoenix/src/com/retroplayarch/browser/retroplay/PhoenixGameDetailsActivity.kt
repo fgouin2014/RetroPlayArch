@@ -1789,31 +1789,31 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             binding.headerBackButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             binding.gameInfoButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             binding.favoriteButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             binding.headerEditButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             binding.headerSettingsButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             // Header title
@@ -1834,14 +1834,14 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             
             // Core selector card
             binding.coreSelectorCard.apply {
-                strokeColor = scheme.primary
+                setStrokeColor(scheme.primary)
                 setCardBackgroundColor(scheme.surface)
             }
             binding.textSelectedCore.setTextColor(scheme.primary)
             
             // Quick Save card
             binding.quickSaveCard.apply {
-                strokeColor = scheme.primary
+                setStrokeColor(scheme.primary)
                 setCardBackgroundColor(scheme.surface)
             }
             binding.textQuickSaveTitle.setTextColor(scheme.primary)
@@ -1853,7 +1853,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 backgroundTintList = ColorStateList.valueOf(scheme.primary)
                 setTextColor(scheme.onPrimary)
                 iconTint = ColorStateList.valueOf(scheme.onPrimary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             // Gallery button
@@ -1861,20 +1861,20 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 setTextColor(scheme.primary)
                 iconTint = ColorStateList.valueOf(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             // Footer buttons
             binding.footerLoadButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 setTextColor(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             binding.footerCodesButton.apply {
                 backgroundTintList = ColorStateList.valueOf(scheme.secondary)
                 setTextColor(scheme.primary)
-                strokeColor = scheme.primary
+                strokeColor = ColorStateList.valueOf(scheme.primary)
             }
             
             // ===== PILL BUTTONS =====
