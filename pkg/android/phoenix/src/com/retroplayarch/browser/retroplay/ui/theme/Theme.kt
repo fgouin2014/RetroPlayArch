@@ -1,9 +1,15 @@
 package com.retroplayarch.browser.retroplay.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.retroplayarch.browser.retroplay.util.ThemeManager
 
 private val KITTColorScheme = darkColorScheme(
     primary = KittRed,
@@ -12,30 +18,95 @@ private val KITTColorScheme = darkColorScheme(
     onPrimaryContainer = KittRedLight,
     secondary = KittRedMuted,
     onSecondary = Black,
-    secondaryContainer = SurfaceVariant,
-    onSecondaryContainer = KittRedLight,
-    tertiary = White,
-    onTertiary = Black,
     background = Background,
-    onBackground = White,
     surface = Surface,
-    onSurface = White,
     surfaceVariant = SurfaceVariant,
     onSurfaceVariant = Gray300,
-    outline = KittRed,
-    error = Error,
-    onError = Black
+    outline = KittRed
+)
+
+private val KARRScheme = darkColorScheme(
+    primary = KarrAmber,
+    onPrimary = Black,
+    primaryContainer = KarrAmberDark,
+    onPrimaryContainer = KarrAmberLight,
+    secondary = KarrAmberMuted,
+    onSecondary = Black,
+    background = Background,
+    surface = Surface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = Gray300,
+    outline = KarrAmber
+)
+
+private val MatrixScheme = darkColorScheme(
+    primary = MatrixGreen,
+    onPrimary = Black,
+    primaryContainer = MatrixGreenDark,
+    onPrimaryContainer = MatrixGreenLight,
+    secondary = MatrixGreenMuted,
+    onSecondary = Black,
+    background = Background,
+    surface = Surface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = Gray300,
+    outline = MatrixGreen
+)
+
+private val GladosScheme = darkColorScheme(
+    primary = GladosGray,
+    onPrimary = Black,
+    primaryContainer = GladosGrayDark,
+    onPrimaryContainer = GladosGrayLight,
+    secondary = GladosGrayMuted,
+    onSecondary = Black,
+    background = Background,
+    surface = Surface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = Gray300,
+    outline = GladosGray
 )
 
 @Composable
 fun RetroPlayTheme(
-    darkTheme: Boolean = true, // Force dark theme for KITT aesthetics
+    themePreset: String = "red",
+    dynamicColorScheme: ThemeManager.DynamicColorScheme? = null,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = KITTColorScheme
-    
+    val baseScheme = when (themePreset) {
+        "amber" -> KARRScheme
+        "green" -> MatrixScheme
+        "gray" -> GladosScheme
+        else -> KITTColorScheme
+    }
+
+    val finalColorScheme = if (dynamicColorScheme != null) {
+        baseScheme.copy(
+            primary = Color(dynamicColorScheme.primary),
+            primaryContainer = Color(dynamicColorScheme.primaryDark),
+            onPrimary = Color(dynamicColorScheme.onPrimary),
+            secondary = Color(dynamicColorScheme.secondary),
+            background = Color(dynamicColorScheme.background),
+            surface = Color(dynamicColorScheme.surface),
+            onBackground = Color(dynamicColorScheme.onBackground),
+            outline = Color(dynamicColorScheme.primary)
+        )
+    } else {
+        baseScheme
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = finalColorScheme.background.toArgb()
+            window.navigationBarColor = finalColorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        }
+    }
+
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = finalColorScheme,
         typography = Typography,
         content = content
     )

@@ -1,35 +1,206 @@
 package com.retroplayarch.browser.retroplay
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.retroplayarch.browser.mainmenu.MainMenuActivity
+import com.retroplayarch.browser.retroplay.PhoenixGameDetailsActivity
+import com.retroplayarch.browser.retroplay.PhoenixGameListActivity
+import com.retroplayarch.browser.retroplay.PhoenixSettingsActivity
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardScreen
+import com.retroplayarch.browser.retroplay.ui.screen.DashboardViewModel
+import com.retroplayarch.browser.retroplay.ui.screen.GameDetailsScreen
+import com.retroplayarch.browser.retroplay.ui.screen.LibraryScreen
+import com.retroplayarch.browser.retroplay.ui.screen.LibraryViewModel
+import com.retroplayarch.browser.retroplay.ui.screen.SettingsScreen
+import com.retroplayarch.browser.retroplay.ui.screen.SettingsViewModel
+import com.retroplayarch.browser.retroplay.ui.screen.CoreManagerScreen
+import com.retroplayarch.browser.retroplay.ui.screen.CoreManagerViewModel
+import com.retroplayarch.browser.retroplay.ui.screen.OnlineUpdaterScreen
+import com.retroplayarch.browser.retroplay.ui.screen.OnlineUpdaterViewModel
+import com.retroplayarch.browser.filemanager.FileManagerScreen
+import com.retroplayarch.browser.filemanager.FileManagerViewModel
 
 /**
  * MainActivity - The new entry point for RetroPlayArch (Phoenix UI).
- * 
- * This activity hosts the Jetpack Compose-based Home Dashboard, transitioning
- * the project away from the legacy Multi-Activity XML architecture.
  */
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: DashboardViewModel by viewModels()
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions.all { it.value }) {
+            viewModel.refresh()
+        } else {
+            Toast.makeText(this, "Permissions required to load games and thumbnails", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        checkAndRequestPermissions()
+
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+
         setContent {
-            RetroPlayTheme {
-                // A surface container using the 'background' color from the theme
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+            val themePreset = androidx.compose.runtime.remember { 
+                androidx.compose.runtime.mutableStateOf(prefs.getString("selected_theme", "red") ?: "red") 
+            }
+
+            // Listener for theme changes (from Settings)
+            androidx.compose.runtime.DisposableEffect(Unit) {
+                val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+                    if (key == "selected_theme") {
+                        themePreset.value = p.getString(key, "red") ?: "red"
+                    }
+                }
+                prefs.registerOnSharedPreferenceChangeListener(listener)
+                onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+            }
+
+            RetroPlayTheme(themePreset = themePreset.value) {
+                val navController = rememberNavController()
+                
+                NavHost(
+                    navController = navController,
+                    startDestination = "dashboard",
+                    enterTransition = { fadeIn(animationSpec = tween(300)) },
+                    exitTransition = { fadeOut(animationSpec = tween(300)) },
+                    popEnterTransition = { fadeIn(animationSpec = tween(300)) },
+                    popExitTransition = { fadeOut(animationSpec = tween(300)) }
                 ) {
-                    DashboardScreen()
+                    composable("dashboard") {
+                        DashboardScreen(
+                            viewModel = viewModel,
+                            onSettingsClick = {
+                                navController.navigate("settings")
+                            },
+                            onSystemClick = { systemName ->
+                                navController.navigate("library/$systemName")
+                            },
+                            onGameClick = { game ->
+                                // Store game in ViewModel or pass via shared state
+                                viewModel.setSelectedGame(game)
+                                navController.navigate("game_details")
+                            }
+                        )
+                    }
+
+                    composable("library/{systemName}") { backStackEntry ->
+                        val systemName = backStackEntry.arguments?.getString("systemName") ?: ""
+                        LibraryScreen(
+                            systemName = systemName,
+                            onBackClick = { navController.popBackStack() },
+                            onGameClick = { game ->
+                                viewModel.setSelectedGame(game)
+                                navController.navigate("game_details")
+                            }
+                        )
+                    }
+                    
+                    composable("game_details") {
+                        val selectedGame = viewModel.selectedGame.collectAsState().value
+                        if (selectedGame != null) {
+                            GameDetailsScreen(
+                                game = selectedGame,
+                                onBackClick = { navController.popBackStack() },
+                                onLaunchGame = { game, statePath ->
+                                    launchGame(game, statePath)
+                                }
+                            )
+                        }
+                    }
+
+                    composable("settings") {
+                        SettingsScreen(
+                            onBackClick = { navController.popBackStack() },
+                            onNavigateToCores = { navController.navigate("cores") },
+                            onNavigateToFileManager = { navController.navigate("file_manager") },
+                            onNavigateToUpdater = { navController.navigate("online_updater") },
+                            onNavigate = { clazz ->
+                                startActivity(Intent(this@MainActivity, clazz))
+                            }
+                        )
+                    }
+
+                    composable("cores") {
+                        CoreManagerScreen(
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable("file_manager") {
+                        FileManagerScreen(
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable("online_updater") {
+                        OnlineUpdaterScreen(
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?) {
+        try {
+            val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
+            
+            com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
+                context = this,
+                romPath = game.path,
+                corePath = game.corePath,
+                statePath = statePath,
+                configFile = publicConfig
+            )
+        } catch (e: Exception) {
+            Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun checkAndRequestPermissions() {
+        val permissions = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Android 13+ permissions
+            // Note: RetroArch often needs broad storage access, but let's start with images/files
+        } else {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
+        }
+
+        if (permissions.isNotEmpty()) {
+            requestPermissionLauncher.launch(permissions.toTypedArray())
         }
     }
 }

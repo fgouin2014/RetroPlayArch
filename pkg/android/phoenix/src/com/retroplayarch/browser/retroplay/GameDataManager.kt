@@ -20,14 +20,18 @@ object GameDataManager {
      * Loads all available playlists and converts them to a flattened list of GameItems.
      */
     suspend fun loadAllGames(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
+        val startTime = System.currentTimeMillis()
         val playlists = PlaylistManager.loadPlaylists(context)
         val thumbnailsDir = getThumbnailsDirectory(context)
 
-        playlists.flatMap { playlist ->
+        val items = playlists.flatMap { playlist ->
             playlist.items.map { item ->
                 createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
             }
         }
+        val duration = System.currentTimeMillis() - startTime
+        android.util.Log.i("GameDataManager", "Loaded ${items.size} games from ${playlists.size} playlists in ${duration}ms")
+        items
     }
 
     /**
@@ -96,15 +100,47 @@ object GameDataManager {
             finalCoreName = defaultCoreName
         }
 
-        // Thumbnail resolution (simplified from PhoenixGameListActivity logic)
+        // Thumbnail resolution (Sync with PhoenixGameListActivity logic)
         val boxartCandidates = mutableListOf<String>()
         val snapCandidates = mutableListOf<String>()
 
-        // Check configured thumbnails directory
+        val romDir = romFile.parentFile
+        val extensions = listOf(".png", ".jpg", ".jpeg", ".PNG", ".JPG", ".JPEG")
+        val mediaFolders = listOf("media", "Media")
+        val boxFolders = listOf("box2d", "Box2D", "named_boxarts", "Named_Boxarts")
+        val snapFolders = listOf("screenshot", "screenshots", "snaps", "named_snaps")
+
+        // Priority 1: Check Local "media" folder
+        romDir?.let { dir ->
+            val searchDirs = listOfNotNull(dir, dir.parentFile)
+            searchDirs.forEach { d ->
+                mediaFolders.forEach { media ->
+                    boxFolders.forEach { box ->
+                        extensions.forEach { ext ->
+                            boxartCandidates.add("${d.absolutePath}/$media/$box/$romBaseName$ext")
+                        }
+                    }
+                    snapFolders.forEach { snap ->
+                        extensions.forEach { ext ->
+                            snapCandidates.add("${d.absolutePath}/$media/$snap/$romBaseName$ext")
+                        }
+                    }
+                }
+            }
+        }
+
+        // Priority 2: Check configured thumbnails directory
         val foldersToCheck = mutableListOf(playlistName)
         if (item.db_name.isNotEmpty()) {
             val dbFolderName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
             if (dbFolderName != playlistName) foldersToCheck.add(dbFolderName)
+        }
+
+        // Soft-Match for Arcade
+        val arcadeKeywords = listOf("Arcade", "MAME", "FBNeo", "CPS", "NeoGeo")
+        if (arcadeKeywords.any { playlistName.contains(it, ignoreCase = true) }) {
+            val commonFolders = listOf("MAME", "FinalBurn Neo", "Arcade")
+            foldersToCheck.addAll(commonFolders.filter { !foldersToCheck.contains(it) })
         }
 
         foldersToCheck.forEach { folder ->
@@ -114,20 +150,40 @@ object GameDataManager {
             snapCandidates.add("$thumbnailsDir/$folder/Named_Snaps/$safeLabel.png")
         }
 
+        // Return first candidates as "expected" paths, but keep full candidate list for UI retry logic
+        val finalImagePath = boxartCandidates.firstOrNull() ?: ""
+        val finalScreenshotPath = snapCandidates.firstOrNull() ?: ""
+        
+        // Resolve real system for special playlists (Favorites/History)
+        val resolvedSystem = if (playlistName.startsWith("content_") && item.db_name.isNotEmpty()) {
+            item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+        } else {
+            playlistName
+        }
+
+        // --- NEW: Local Gamelist Parser (Deep Metadata) ---
+        val xmlMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
+
         return GameItem(
             title = item.label,
-            description = item.path,
+            description = xmlMeta?.description ?: item.path,
             path = item.path,
-            system = playlistName,
+            system = resolvedSystem,
             corePath = finalCorePath,
             coreName = finalCoreName,
             crc32 = item.crc32,
             dbName = item.db_name,
             playlistName = playlistName,
-            imagePath = boxartCandidates.firstOrNull { File(it).exists() } ?: (boxartCandidates.firstOrNull() ?: ""),
-            screenshotPath = snapCandidates.firstOrNull { File(it).exists() } ?: (snapCandidates.firstOrNull() ?: ""),
+            imagePath = finalImagePath,
+            screenshotPath = finalScreenshotPath,
             thumbnailCandidates = boxartCandidates,
-            screenshotCandidates = snapCandidates
+            screenshotCandidates = snapCandidates,
+            // Rich Metadata from XML
+            developer = xmlMeta?.developer ?: "",
+            publisher = xmlMeta?.publisher ?: "",
+            genre = xmlMeta?.genre ?: "",
+            released = xmlMeta?.releaseDate ?: "",
+            players = xmlMeta?.players ?: ""
         )
     }
 }

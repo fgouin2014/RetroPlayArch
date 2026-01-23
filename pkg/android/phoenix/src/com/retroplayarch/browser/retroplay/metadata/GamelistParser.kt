@@ -7,48 +7,53 @@ import org.w3c.dom.NodeList
 
 object GamelistParser {
 
+    // Cache: ParentDir Path -> (ROM Name -> Metadata)
+    private val cache = mutableMapOf<String, Map<String, GameMetadata>>()
+
     fun findAndParseGamelist(romFile: File): GameMetadata? {
+        val parentDir = romFile.parentFile ?: return null
+        val parentPath = parentDir.absolutePath
+        
+        // Check if we already parsed this directory
+        val dirCache = cache[parentPath] ?: loadDirectoryMetadata(parentDir)
+        
+        return dirCache[romFile.name]
+    }
+
+    private fun loadDirectoryMetadata(parentDir: File): Map<String, GameMetadata> {
+        val metadataMap = mutableMapOf<String, GameMetadata>()
+        val gamelistFile = File(parentDir, "gamelist.xml")
+
+        if (!gamelistFile.exists()) {
+            cache[parentDir.absolutePath] = metadataMap
+            return metadataMap
+        }
+
         try {
-            // 1. Look for gamelist.xml in the same folder
-            val parentDir = romFile.parentFile ?: return null
-            val gamelistFile = File(parentDir, "gamelist.xml")
-
-            if (!gamelistFile.exists()) return null
-
-            // 2. Parse XML
             val dbFactory = DocumentBuilderFactory.newInstance()
             val dBuilder = dbFactory.newDocumentBuilder()
             val doc = dBuilder.parse(gamelistFile)
             doc.documentElement.normalize()
 
-            // 3. Find the <game> node that matches our ROM
             val gameNodes: NodeList = doc.getElementsByTagName("game")
-            val romName = romFile.name
-
             for (i in 0 until gameNodes.length) {
                 val gameNode = gameNodes.item(i) as Element
-                
-                // EmulationStation paths often use "./game.zip" or absolute paths.
-                // We check if the XML path ends with our ROM name.
                 val path = getTagValue("path", gameNode)?.trim() ?: ""
                 
-                // Normalization check: 
-                // XML Path: "./mario.zip" -> EndsWith "mario.zip"
-                // XML Path: "C:\Roms\mario.zip" -> EndsWith "mario.zip"
-                // This is a loose match but highly effective.
-                if (path.isNotEmpty() && path.endsWith(romName, ignoreCase = true)) {
-                    return parseGameNode(gameNode)
+                if (path.isNotEmpty()) {
+                    val fileName = File(path).name
+                    metadataMap[fileName] = parseGameNode(gameNode)
                 }
-                
-                // Optional: Fallback check by Name (risky if duplicates exist, but helpful if path is weird)
-                // val name = getTagValue("name", gameNode)
-                // if (name == romFile.nameWithoutExtension) ...
             }
+            
+            cache[parentDir.absolutePath] = metadataMap
+            return metadataMap
 
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return null
+        
+        return emptyMap()
     }
 
     private fun parseGameNode(element: Element): GameMetadata {

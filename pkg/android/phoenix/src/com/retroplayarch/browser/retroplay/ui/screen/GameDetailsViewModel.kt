@@ -1,0 +1,148 @@
+package com.retroplayarch.browser.retroplay.ui.screen
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.SaveStateItem
+import com.retroplayarch.browser.retroplay.save.SaveHelper
+import com.retroplayarch.browser.retroplay.util.ThemeManager
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
+
+data class GameDetailsUiState(
+    val game: GameItem? = null,
+    val saveStates: List<SaveStateItem> = emptyList(),
+    val dynamicTheme: ThemeManager.DynamicColorScheme? = null,
+    val isFavorite: Boolean = false,
+    val selectedCoreName: String = "",
+    val compatibleCores: List<String> = emptyList(),
+    val isLoading: Boolean = true
+)
+
+class GameDetailsViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(GameDetailsUiState())
+    val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
+
+    fun initialize(context: Context, game: GameItem) {
+        _uiState.update { it.copy(game = game, isLoading = true) }
+        
+        viewModelScope.launch {
+            // 1. Extract Dynamic Theme
+            val theme = ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
+            
+            // 2. Load Core Preference
+            val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+            val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+            val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) File(defaultCorePath).name else game.coreName
+            
+            // 3. Load Save States
+            val saves = loadSaveStates(context, game.path, effectiveCoreFile)
+            
+            // 4. Check Favorite Status
+            val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
+
+            // 5. Load Compatible Cores
+            val compatible = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
+
+            _uiState.update {
+                it.copy(
+                    dynamicTheme = theme,
+                    saveStates = saves,
+                    isFavorite = isFav,
+                    selectedCoreName = effectiveCoreFile,
+                    compatibleCores = compatible,
+                    isLoading = false
+                )
+            }
+        }
+    }
+
+    fun setCore(context: Context, corePath: String) {
+        val game = uiState.value.game ?: return
+        val coreFile = File(corePath)
+        val coreName = coreFile.name
+        
+        viewModelScope.launch {
+            val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("DEFAULT_CORE_${game.system}", corePath).apply()
+            
+            // Reload states for the new core
+            val saves = loadSaveStates(context, game.path, coreName)
+            
+            _uiState.update { 
+                it.copy(
+                    selectedCoreName = coreName,
+                    saveStates = saves
+                )
+            }
+        }
+    }
+
+    private suspend fun loadSaveStates(context: Context, gamePath: String, coreFileName: String): List<SaveStateItem> {
+        val scanRes = SaveHelper.scanGameSaves(context, gamePath, coreFileName)
+        val dateFormat = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
+        
+        return scanRes.first.states.map { state ->
+            SaveStateItem(
+                slot = try { state.slotString.filter { it.isDigit() }.toInt() } catch (e: Exception) { -1 },
+                title = state.slotString,
+                date = dateFormat.format(Date(state.date)),
+                path = state.file.absolutePath,
+                thumbnailPath = state.screenshotPath ?: "",
+                coreName = state.directoryLabel,
+                isAuto = state.slotString == "Auto"
+            )
+        }
+    }
+
+    fun toggleFavorite(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            val newStatus = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
+                context,
+                game.path,
+                game.title,
+                game.corePath,
+                game.coreName,
+                "DETECT",
+                "RetroPlay Favorites.lpl"
+            )
+            _uiState.update { it.copy(isFavorite = newStatus) }
+        }
+    }
+
+    fun downloadThumbnails(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
+            val config = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
+            var thumbDirRaw = config.getString("thumbnails_directory")
+            
+            val thumbDir = if (!thumbDirRaw.isNullOrEmpty()) {
+                thumbDirRaw.replace("\"", "").trim()
+            } else {
+                File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/thumbnails").absolutePath
+            }
+
+            val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
+                context = context,
+                consoleName = game.system,
+                gameName = File(game.path).nameWithoutExtension,
+                destinationDir = thumbDir,
+                fallbackGameName = game.title
+            )
+            
+            if (result.newlyDownloaded) {
+                // Re-initialize to pick up new images (candidates will be re-scanned if shared logic exists)
+                // Note: GameDataManager logic is usually used for initial creation.
+                // For simplicity, we just trigger a refresh of the current view.
+                initialize(context, game)
+            }
+        }
+    }
+}

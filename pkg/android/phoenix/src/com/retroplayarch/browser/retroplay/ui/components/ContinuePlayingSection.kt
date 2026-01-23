@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.GameItem
@@ -29,8 +30,10 @@ fun ContinuePlayingSection(
         )
         
         LazyRow(
+            modifier = Modifier.height(280.dp), // Increased height to accommodate restored titles safely
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(end = 16.dp)
+            contentPadding = PaddingValues(end = 16.dp),
+            verticalAlignment = Alignment.Bottom
         ) {
             items(games) { game ->
                 GameCard(

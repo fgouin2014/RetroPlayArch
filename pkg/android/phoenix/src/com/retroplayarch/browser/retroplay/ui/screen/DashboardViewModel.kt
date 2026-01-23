@@ -33,6 +33,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
     
+    private val _selectedGame = MutableStateFlow<GameItem?>(null)
+    val selectedGame: StateFlow<GameItem?> = _selectedGame.asStateFlow()
+    
+    fun setSelectedGame(game: GameItem) {
+        _selectedGame.value = game
+    }
+    
     init {
         loadDashboardData()
     }
@@ -43,15 +50,22 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(isLoading = true) }
             
             try {
-                // Load real systems (playlists)
-                val allGames = GameDataManager.loadAllGames(context)
-                val systems = allGames.map { it.system }.distinct().sorted()
-                
-                // Load real favorites
+                // 1. Load real favorites (PRIORITY)
                 val favorites = GameDataManager.loadGamesByPlaylist(context, "content_favorites")
                 
-                // Load real history (Continue Playing)
+                // 2. Load real history (PRIORITY - Continue Playing)
                 val history = GameDataManager.loadContinuePlaying(context)
+
+                // Emit partial state to show favorites/history immediately if possible
+                _uiState.update { it.copy(
+                    continuePlayingGames = history,
+                    favoriteGames = favorites,
+                    isLoading = history.isEmpty() && favorites.isEmpty() // Only stay loading if everything is empty
+                ) }
+
+                // 3. Load real systems (playlists) and recent games
+                val allGames = GameDataManager.loadAllGames(context)
+                val systems = allGames.map { it.system }.distinct().sorted()
                 
                 _uiState.update { 
                     it.copy(

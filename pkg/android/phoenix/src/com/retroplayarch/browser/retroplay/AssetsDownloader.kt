@@ -458,8 +458,8 @@ object AssetsDownloader {
                     }
                     
                     processedFiles++
-                    if (processedFiles % 10 == 0) { // Update progress every 10 files
-                        val progress = 10 + (processedFiles * 85 / 100).coerceAtMost(85)
+                    if (processedFiles % 100 == 0) { // Update progress every 100 files to avoid flooding UI
+                        val progress = 10 + (processedFiles * 85 / 5000).coerceAtMost(85) // Estimate 5k files for 85%
                         progressCallback(progress, "Extracted $processedFiles files...")
                     }
                 }

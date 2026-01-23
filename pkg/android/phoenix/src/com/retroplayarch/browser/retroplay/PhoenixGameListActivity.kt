@@ -407,7 +407,8 @@ class PhoenixGameListActivity : AppCompatActivity() {
                 binding.emptyState.visibility = View.GONE
                 
                 val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                val lastPlaylist = prefs.getString(KEY_LAST_PLAYLIST, null)
+                val intentPlaylist = intent.getStringExtra("EXTRA_PLAYLIST")
+                val lastPlaylist = intentPlaylist ?: prefs.getString(KEY_LAST_PLAYLIST, null)
                 val availablePlaylists = allGames.map { it.playlistName }.distinct().sorted()
                 
                 // Prefer non-builtin if possible, unless last was builtin

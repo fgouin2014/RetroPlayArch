@@ -16,7 +16,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = viewModel(),
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onSystemClick: (String) -> Unit = {},
+    onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     
@@ -66,7 +68,7 @@ fun DashboardScreen(
                 item {
                     com.retroplayarch.browser.retroplay.ui.components.ContinuePlayingSection(
                         games = uiState.continuePlayingGames,
-                        onGameClick = { /* Handle game selection */ }
+                        onGameClick = onGameClick
                     )
                 }
                 
@@ -74,7 +76,7 @@ fun DashboardScreen(
                 item {
                     com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
                         games = uiState.favoriteGames,
-                        onGameClick = { /* Handle game selection */ }
+                        onGameClick = onGameClick
                     )
                 }
                 
@@ -82,7 +84,7 @@ fun DashboardScreen(
                 item {
                     com.retroplayarch.browser.retroplay.ui.components.SystemsGrid(
                         systems = uiState.systems,
-                        onSystemClick = { /* Handle navigation to system */ }
+                        onSystemClick = onSystemClick
                     )
                 }
             }
