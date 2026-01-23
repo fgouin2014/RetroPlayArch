@@ -109,8 +109,8 @@ class GameDetailsViewModel : ViewModel() {
                 game.title,
                 game.corePath,
                 game.coreName,
-                "DETECT",
-                "RetroPlay Favorites.lpl"
+                game.crc32,
+                "${game.system}.lpl"
             )
             _uiState.update { it.copy(isFavorite = newStatus) }
         }

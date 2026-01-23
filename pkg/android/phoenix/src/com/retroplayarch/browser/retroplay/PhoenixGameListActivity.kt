@@ -940,26 +940,90 @@ class PhoenixGameListActivity : AppCompatActivity() {
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
-            } else {
-                 val displayNames = installedAndCompatible.map { it.displayName }.toTypedArray()
-                 
-                 android.app.AlertDialog.Builder(this@PhoenixGameListActivity)
-                    .setTitle("Default Core for $systemName")
-                    .setItems(displayNames) { _, which ->
-                        val selectedCore = installedAndCompatible[which]
-                        val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
-                        
-                        // NATIVE WRITE
-                        if (PlaylistManager.setPlaylistDefaultCore(this@PhoenixGameListActivity, systemName, absolutePath, selectedCore.displayName)) {
-                            Toast.makeText(this@PhoenixGameListActivity, "Updated Default Core: ${selectedCore.displayName}", Toast.LENGTH_SHORT).show()
-                            loadPlaylists() // Force Reload
-                        } else {
-                            Toast.makeText(this@PhoenixGameListActivity, "Error writing to playlist file", Toast.LENGTH_LONG).show()
+                // PHOENIX: Enhanced Selector with Search and Persistence
+                val dialogView = layoutInflater.inflate(R.layout.layout_core_selector_with_options, null)
+                val searchView = dialogView.findViewById<androidx.appcompat.widget.SearchView>(R.id.core_search)
+                val recyclerView = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.core_list_recycler)
+                val cbSystemDefault = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_set_default_system)
+                val cbGameOnly = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_save_for_game)
+
+                // In Playlist view, cbGameOnly is hidden as we are setting playlist default
+                cbGameOnly.visibility = android.view.View.GONE
+                cbSystemDefault.text = "Enregistrer comme défaut pour cette playlist"
+                cbSystemDefault.isChecked = true
+
+                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PhoenixGameListActivity)
+                    .setView(dialogView)
+                    .setNegativeButton("Annuler", null)
+                    .create()
+
+                val adapter = SimpleCoreSelectorAdapter(installedAndCompatible) { selectedCore ->
+                    val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
+                    val coreName = selectedCore.displayName
+
+                    if (cbSystemDefault.isChecked) {
+                        if (PlaylistManager.setPlaylistDefaultCore(this@PhoenixGameListActivity, systemName, absolutePath, coreName)) {
+                            Toast.makeText(this@PhoenixGameListActivity, "Playlist default updated", Toast.LENGTH_SHORT).show()
+                            loadPlaylists()
                         }
                     }
-                    .setNegativeButton("Cancel", null)
-                    .show()
+                    
+                    // Also update app prefs for consistency
+                    val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+                    prefs.edit().putString("DEFAULT_CORE_$systemName", absolutePath).apply()
+
+                    dialog.dismiss()
+                }
+
+                recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@PhoenixGameListActivity)
+                recyclerView.adapter = adapter
+
+                searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
+                    override fun onQueryTextSubmit(query: String?): Boolean = false
+                    override fun onQueryTextChange(newText: String?): Boolean {
+                        adapter.filter(newText ?: "")
+                        return true
+                    }
+                })
+
+                dialog.show()
             }
+        }
+    }
+
+    private class SimpleCoreSelectorAdapter(
+        private val allCores: List<CoreInfo>,
+        private val onSelected: (CoreInfo) -> Unit
+    ) : androidx.recyclerview.widget.RecyclerView.Adapter<SimpleCoreSelectorAdapter.ViewHolder>() {
+        
+        private var filteredCores = allCores
+
+        class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
+            val name: android.widget.TextView = view.findViewById(R.id.text_core_name)
+            val id: android.widget.TextView = view.findViewById(R.id.text_core_id)
+        }
+
+        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
+            val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_core_simple, parent, false)
+            return ViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            val core = filteredCores[position]
+            holder.name.text = core.displayName
+            holder.id.text = core.id
+            holder.itemView.setOnClickListener { onSelected(core) }
+        }
+
+        override fun getItemCount() = filteredCores.size
+
+        fun filter(query: String) {
+            filteredCores = if (query.isEmpty()) {
+                allCores
+            } else {
+                allCores.filter { it.displayName.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true) }
+            }
+            notifyDataSetChanged()
         }
     }
 }

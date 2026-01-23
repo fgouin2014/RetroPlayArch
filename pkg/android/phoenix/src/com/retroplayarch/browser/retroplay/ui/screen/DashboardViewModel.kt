@@ -67,11 +67,15 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val allGames = GameDataManager.loadAllGames(context)
                 val systems = allGames.map { it.system }.distinct().sorted()
                 
+                // 4. RE-ENRICH Special Lists now that we have the full map from loadAllGames
+                val enrichedFavorites = GameDataManager.enrichGames(favorites)
+                val enrichedHistory = GameDataManager.enrichGames(history)
+                
                 _uiState.update { 
                     it.copy(
                         isLoading = false,
-                        continuePlayingGames = history,
-                        favoriteGames = favorites,
+                        continuePlayingGames = enrichedHistory,
+                        favoriteGames = enrichedFavorites,
                         recentGames = allGames.takeLast(10).asReversed(),
                         systems = systems
                     )

@@ -386,7 +386,7 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                 val cbSystemDefault = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_set_default_system)
                 val cbGameOnly = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_save_for_game)
 
-                val dialog = android.app.AlertDialog.Builder(this@PhoenixGameDetailsActivity)
+                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PhoenixGameDetailsActivity)
                     .setView(dialogView)
                     .setNegativeButton("Annuler", null)
                     .create()

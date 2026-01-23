@@ -16,6 +16,9 @@ import java.io.File
  */
 object GameDataManager {
 
+    // Cache to resolve "real" systems for History/Favorites games
+    private val pathToSystemMap = mutableMapOf<String, String>()
+
     /**
      * Loads all available playlists and converts them to a flattened list of GameItems.
      */
@@ -24,14 +27,42 @@ object GameDataManager {
         val playlists = PlaylistManager.loadPlaylists(context)
         val thumbnailsDir = getThumbnailsDirectory(context)
 
+        // Clear and rebuild mapping
+        pathToSystemMap.clear()
+
         val items = playlists.flatMap { playlist ->
+            val isSpecial = playlist.name.startsWith("content_")
             playlist.items.map { item ->
-                createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                val game = createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                if (!isSpecial) {
+                    pathToSystemMap[item.path] = game.system
+                }
+                game
             }
         }
         val duration = System.currentTimeMillis() - startTime
         android.util.Log.i("GameDataManager", "Loaded ${items.size} games from ${playlists.size} playlists in ${duration}ms")
         items
+    }
+
+    /**
+     * Enriches a list of games with their true system names if missing.
+     */
+    fun enrichGames(games: List<GameItem>): List<GameItem> {
+        if (pathToSystemMap.isEmpty()) return games
+        
+        return games.map { game ->
+            if (game.playlistName.startsWith("content_")) {
+                val realSystem = pathToSystemMap[game.path]
+                if (realSystem != null && realSystem != game.system) {
+                    game.copy(system = realSystem)
+                } else {
+                    game
+                }
+            } else {
+                game
+            }
+        }
     }
 
     /**
@@ -42,9 +73,12 @@ object GameDataManager {
         val playlist = playlists.find { it.name == playlistName } ?: return@withContext emptyList()
         val thumbnailsDir = getThumbnailsDirectory(context)
 
-        playlist.items.map { item ->
+        val items = playlist.items.map { item ->
             createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
         }
+        
+        // Auto-enrich if possible
+        enrichGames(items)
     }
 
     /**
