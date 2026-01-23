@@ -296,7 +296,8 @@ object PlaylistManager {
 
             if (updated) {
                 val newPlaylist = playlist.copy(items = newItems)
-                val newJson = Gson().toJson(newPlaylist)
+                // Use GsonBuilder to keep formatting clean (pretty print)
+                val newJson = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
                 targetFile.writeText(newJson)
                 return true
             }

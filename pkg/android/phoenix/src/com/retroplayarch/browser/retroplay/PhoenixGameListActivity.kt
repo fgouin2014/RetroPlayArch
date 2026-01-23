@@ -663,6 +663,7 @@ class PhoenixGameListActivity : AppCompatActivity() {
                 putExtra("EXTRA_THUMBNAIL_CANDIDATES", ArrayList(game.thumbnailCandidates))
                 putExtra("EXTRA_SCREENSHOT_CANDIDATES", ArrayList(game.screenshotCandidates))
                 putExtra("EXTRA_SYSTEM", game.system)
+                putExtra("EXTRA_PLAYLIST_NAME", game.playlistName)
                 // Metadata
                 putExtra("EXTRA_DEVELOPER", developer)
                 putExtra("EXTRA_PUBLISHER", publisher)

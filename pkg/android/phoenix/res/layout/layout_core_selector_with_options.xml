@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="?attr/colorSurface">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CHOISIR LE CORE"
+        android:textSize="18sp"
+        android:fontFamily="monospace"
+        android:textStyle="bold"
+        android:textColor="?attr/colorPrimary"
+        android:layout_marginBottom="12dp"
+        android:gravity="center" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/core_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:queryHint="Filtrer..."
+        android:background="?attr/colorSecondaryContainer"
+        app:queryBackground="@android:color/transparent"
+        app:iconifiedByDefault="false" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/core_list_recycler"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_marginBottom="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorPrimary"
+        android:alpha="0.3"
+        android:layout_marginBottom="12dp" />
+
+    <CheckBox
+        android:id="@+id/checkbox_set_default_system"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Par défaut pour tout le système"
+        android:textSize="13sp"
+        android:fontFamily="monospace"
+        android:textColor="?attr/colorPrimary"
+        android:layout_marginBottom="4dp" />
+
+    <CheckBox
+        android:id="@+id/checkbox_save_for_game"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sauver dans la playlist pour ce jeu"
+        android:textSize="13sp"
+        android:fontFamily="monospace"
+        android:textColor="?attr/colorPrimary" />
+
+</LinearLayout>

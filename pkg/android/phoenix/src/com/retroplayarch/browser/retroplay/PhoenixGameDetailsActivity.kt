@@ -73,6 +73,10 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
 
         binding.gameTitle.setText(title)
+        
+        // Extract Playlist Name
+        playlistName = intent.getStringExtra("EXTRA_PLAYLIST_NAME")
+        
         // binding.gameSubtitle does not exist, mapping additional info to genre/players/released
         binding.gameGenre.setText(genre)
         binding.gameReleaseDate.setText(released)
@@ -201,12 +205,13 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
             showBrowserDialog(coreName)
         }
         
-        // Setup Core Selector Card
         binding.coreSelectorCard.setOnClickListener {
              showCoreSelectorDialog(systemName)
         }
         updateCoreSelectorUI(systemName)
     }
+
+    private var playlistName: String? = null
 
     override fun onResume() {
         super.onResume()
@@ -347,12 +352,6 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
     private fun showCoreSelectorDialog(systemName: String, onSelection: ((String) -> Unit)? = null) {
         if (systemName.isEmpty()) return
 
-        // Use CoreDownloader to find installed cores compatible with this system
-        // Running on UI thread but checking files is fast enough for small lists, 
-        // ideally should be async but keeping simple for now as CoreDownloader.getAvailableCores reads JSON.
-        // Actually, getAvailableCores might be slow. Let's do a quick Thread or simple scan.
-        // Using existing logic for now.
-        
         val progress = android.app.ProgressDialog.show(this, "Scanning Cores", "Please wait...", true)
         
         lifecycleScope.launch {
@@ -380,45 +379,65 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
                     .setNegativeButton("Cancel", null)
                     .show()
             } else {
-                val displayNames = installedAndCompatible.map { it.displayName }.toTypedArray()
-                
-                // Determine current selection index
-                val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-                val currentPath = prefs.getString("DEFAULT_CORE_$systemName", null)
-                var selectedIndex = -1
-                
-                if (currentPath != null) {
-                    selectedIndex = installedAndCompatible.indexOfFirst { core ->
-                        val path = java.io.File(coresDir, "${core.id}_libretro_android.so").absolutePath
-                        path == currentPath
+                // PHOENIX: Enhanced Selector with Search and Persistence
+                val dialogView = layoutInflater.inflate(R.layout.layout_core_selector_with_options, null)
+                val searchView = dialogView.findViewById<androidx.appcompat.widget.SearchView>(R.id.core_search)
+                val recyclerView = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.core_list_recycler)
+                val cbSystemDefault = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_set_default_system)
+                val cbGameOnly = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_save_for_game)
+
+                val dialog = android.app.AlertDialog.Builder(this@PhoenixGameDetailsActivity)
+                    .setView(dialogView)
+                    .setNegativeButton("Annuler", null)
+                    .create()
+
+                val adapter = SimpleCoreSelectorAdapter(installedAndCompatible) { selectedCore ->
+                    val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
+                    val coreName = selectedCore.displayName
+
+                    // 1. App Preference (Standard Phoenix behavior)
+                    val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+                    prefs.edit()
+                        .putString("DEFAULT_CORE_$systemName", absolutePath)
+                        .apply()
+
+                    // 2. Persistence to LPL (New)
+                    // Use resolved playlistName or fallback to system name
+                    val plName = playlistName ?: intent.getStringExtra("EXTRA_SYSTEM") ?: ""
+                    val gamePath = intent.getStringExtra("EXTRA_PATH") ?: ""
+
+                    if (cbSystemDefault.isChecked) {
+                        com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(
+                            this@PhoenixGameDetailsActivity, plName, absolutePath, coreName
+                        )
                     }
+
+                    if (cbGameOnly.isChecked) {
+                        com.retroplayarch.browser.retroplay.PlaylistManager.updateCoreForGame(
+                            this@PhoenixGameDetailsActivity, plName, gamePath, absolutePath, coreName
+                        )
+                    }
+
+                    updateCoreSelectorUI(systemName)
+                    
+                    onSelection?.invoke(absolutePath) ?: run {
+                        Toast.makeText(this@PhoenixGameDetailsActivity, "Core sélectionné : $coreName", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
                 }
 
-                android.app.AlertDialog.Builder(this@PhoenixGameDetailsActivity)
-                    .setTitle("Select Core for $systemName")
-                    .setSingleChoiceItems(displayNames, selectedIndex) { dialog, which ->
-                        val selectedCore = installedAndCompatible[which]
-                        val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
-                        
-                        // Save Preference
-                        prefs.edit()
-                            .putString("DEFAULT_CORE_$systemName", absolutePath)
-                            .apply()
-                            
-                        updateCoreSelectorUI(systemName)
-                        
-                        onSelection?.invoke(absolutePath) ?: run {
-                            Toast.makeText(this@PhoenixGameDetailsActivity, "Default Core set to: ${selectedCore.displayName}", Toast.LENGTH_SHORT).show()
-                        }
-                        dialog.dismiss()
+                recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@PhoenixGameDetailsActivity)
+                recyclerView.adapter = adapter
+
+                searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
+                    override fun onQueryTextSubmit(query: String?): Boolean = false
+                    override fun onQueryTextChange(newText: String?): Boolean {
+                        adapter.filter(newText ?: "")
+                        return true
                     }
-                    .setNeutralButton("Manage Cores...") { _, _ ->
-                         val intent = android.content.Intent(this@PhoenixGameDetailsActivity, CoreManagerActivity::class.java)
-                         intent.putExtra("EXTRA_SYSTEM_NAME", systemName)
-                         startActivity(intent)
-                    }
-                    .setNegativeButton("Cancel", null)
-                    .show()
+                })
+
+                dialog.show()
             }
         }
     }
@@ -824,6 +843,42 @@ class PhoenixGameDetailsActivity : AppCompatActivity() {
         }
 
         override fun getItemCount() = items.size
+    }
+
+    private class SimpleCoreSelectorAdapter(
+        private val allCores: List<CoreInfo>,
+        private val onSelected: (CoreInfo) -> Unit
+    ) : androidx.recyclerview.widget.RecyclerView.Adapter<SimpleCoreSelectorAdapter.ViewHolder>() {
+        
+        private var filteredCores = allCores
+
+        class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
+            val name: android.widget.TextView = view.findViewById(R.id.text_core_name)
+            val id: android.widget.TextView = view.findViewById(R.id.text_core_id)
+        }
+
+        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
+            val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_core_simple, parent, false)
+            return ViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            val core = filteredCores[position]
+            holder.name.text = core.displayName
+            holder.id.text = core.id
+            holder.itemView.setOnClickListener { onSelected(core) }
+        }
+
+        override fun getItemCount() = filteredCores.size
+
+        fun filter(query: String) {
+            filteredCores = if (query.isEmpty()) {
+                allCores
+            } else {
+                allCores.filter { it.displayName.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true) }
+            }
+            notifyDataSetChanged()
+        }
     }
 
     private fun showBrowserDialog(coreFileName: String) {
