@@ -46,8 +46,19 @@ class GameDetailsViewModel : ViewModel() {
             // 4. Check Favorite Status
             val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
 
-            // 5. Load Compatible Cores
-            val compatible = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
+            // 5. Load Compatible Cores (Robust Detection)
+            val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+            
+            // Filter by:
+            // a) Core claims to support this system in its .info
+            // b) App hardcoded mapping suggests this core ID for this system
+            val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
+            
+            val compatible = allLocalCores.filter { core ->
+                core.systems.any { it.contains(game.system, ignoreCase = true) } ||
+                suggestedByMapping.contains(core.id) ||
+                suggestedByMapping.contains(core.id.replace("_libretro", ""))
+            }.map { it.id }
 
             _uiState.update {
                 it.copy(
@@ -62,15 +73,31 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
-    fun setCore(context: Context, corePath: String) {
+    fun setCore(context: Context, corePath: String, applyToPlaylist: Boolean) {
         val game = uiState.value.game ?: return
         val coreFile = File(corePath)
         val coreName = coreFile.name
         
         viewModelScope.launch {
+            // 1. App Preference
             val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
             prefs.edit().putString("DEFAULT_CORE_${game.system}", corePath).apply()
             
+            // 2. Persistence to LPL
+            val plName = game.playlistName.ifEmpty { game.system }
+            
+            // Always update for this specific game (Remember)
+            com.retroplayarch.browser.retroplay.PlaylistManager.updateCoreForGame(
+                context, plName, game.path, corePath, coreName
+            )
+
+            // Optionally update for entire playlist
+            if (applyToPlaylist) {
+                com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(
+                    context, plName, corePath, coreName
+                )
+            }
+
             // Reload states for the new core
             val saves = loadSaveStates(context, game.path, coreName)
             

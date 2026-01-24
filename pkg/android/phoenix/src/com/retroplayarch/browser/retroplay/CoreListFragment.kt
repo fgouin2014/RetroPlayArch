@@ -36,6 +36,8 @@ class CoreListFragment : Fragment() {
     private var showLegacyCores: Boolean = false
     private var filterStatus: FilterStatus = FilterStatus.ALL
     private var currentSearchQuery: String = ""
+    
+    var onCoreSelected: ((CoreInfo) -> Unit)? = null
 
     companion object {
         private const val ARG_MODE = "mode"
@@ -87,7 +89,8 @@ class CoreListFragment : Fragment() {
         adapter = CoreListAdapter(
             onDownloadClick = { downloadCore(it) },
             onUpdateClick = { downloadCore(it) },
-            onDeleteClick = { deleteCore(it) }
+            onDeleteClick = { deleteCore(it) },
+            onSelectionClick = { onCoreSelected?.invoke(it) }
         )
 
         binding.coresRecycler.layoutManager = LinearLayoutManager(context)

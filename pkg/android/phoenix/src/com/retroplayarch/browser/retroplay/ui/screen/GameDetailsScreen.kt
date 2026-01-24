@@ -348,8 +348,8 @@ fun GameDetailsScreen(
     if (showCoreDialog) {
         CoreSelectorDialog(
             cores = uiState.compatibleCores,
-            onCoreSelected = { corePath -> 
-                viewModel.setCore(context, corePath)
+            onCoreSelected = { corePath, applyToPlaylist -> 
+                viewModel.setCore(context, corePath, applyToPlaylist)
                 showCoreDialog = false
             },
             onDismiss = { showCoreDialog = false }
@@ -360,29 +360,139 @@ fun GameDetailsScreen(
 @Composable
 fun CoreSelectorDialog(
     cores: List<String>,
-    onCoreSelected: (String) -> Unit,
+    onCoreSelected: (String, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    var selectedCoreId by remember { mutableStateOf<String?>(null) }
+    var applyToPlaylist by remember { mutableStateOf(false) }
+
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sélecteur de Cœur", fontWeight = FontWeight.Bold) },
+        title = { 
+            Text(
+                "SÉLECTION DU CORE", 
+                fontWeight = FontWeight.Bold,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                color = primaryColor
+            ) 
+        },
         text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(cores) { coreId ->
-                    val displayName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreId)
-                    ListItem(
-                        headlineContent = { Text(displayName) },
-                        supportingContent = { Text(coreId) },
-                        modifier = Modifier.clickable { 
-                            onCoreSelected("${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${coreId}_libretro_android.so")
+            Column(modifier = Modifier.fillMaxWidth()) {
+                if (cores.isEmpty()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Default.Info, 
+                            contentDescription = null, 
+                            modifier = Modifier.size(48.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "Aucun cœur installé trouvé pour ce système.",
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Button(
+                            onClick = { 
+                                // Direct Link to Core Manager
+                                val intent = android.content.Intent(context, com.retroplayarch.browser.retroplay.CoreManagerActivity::class.java)
+                                context.startActivity(intent)
+                                onDismiss()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                        ) {
+                            Text("TÉLÉCHARGER DES CŒURS")
                         }
-                    )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 300.dp)
+                    ) {
+                        items(cores) { coreId ->
+                            val displayName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreId)
+                            val isSelected = coreId == selectedCoreId
+                            
+                            Surface(
+                                onClick = { selectedCoreId = coreId },
+                                color = if (isSelected) primaryColor else Color.Transparent,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            ) {
+                                ListItem(
+                                    headlineContent = { 
+                                        Text(
+                                            displayName, 
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (isSelected) onPrimaryColor else MaterialTheme.colorScheme.onSurface
+                                        ) 
+                                    },
+                                    supportingContent = { 
+                                        Text(
+                                            coreId,
+                                            fontSize = 12.sp,
+                                            color = if (isSelected) onPrimaryColor.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                        ) 
+                                    },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { applyToPlaylist = !applyToPlaylist },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = applyToPlaylist,
+                            onCheckedChange = { applyToPlaylist = it },
+                            colors = CheckboxDefaults.colors(checkedColor = primaryColor)
+                        )
+                        Text(
+                            "Appliquer à toute la playlist",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = primaryColor,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                        )
+                    }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("ANNULER") }
+            Button(
+                onClick = { 
+                    selectedCoreId?.let { id ->
+                        val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
+                        onCoreSelected(path, applyToPlaylist)
+                    }
+                },
+                enabled = selectedCoreId != null,
+                colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+            ) {
+                Text("REMEMBER", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     )
 }

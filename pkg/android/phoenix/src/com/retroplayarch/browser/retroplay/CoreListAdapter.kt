@@ -12,7 +12,8 @@ import com.retroplayarch.R
 class CoreListAdapter(
     private val onDownloadClick: (CoreInfo) -> Unit,
     private val onUpdateClick: (CoreInfo) -> Unit,
-    private val onDeleteClick: (CoreInfo) -> Unit
+    private val onDeleteClick: (CoreInfo) -> Unit,
+    private val onSelectionClick: ((CoreInfo) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     sealed class ListItem {
@@ -87,7 +88,7 @@ class CoreListAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = items[position]) {
             is ListItem.Header -> (holder as HeaderViewHolder).bind(item)
-            is ListItem.Core -> (holder as CoreViewHolder).bind(item.info, onDownloadClick, onUpdateClick, onDeleteClick)
+            is ListItem.Core -> (holder as CoreViewHolder).bind(item.info, onDownloadClick, onUpdateClick, onDeleteClick, onSelectionClick)
         }
     }
 
@@ -110,6 +111,7 @@ class CoreListAdapter(
         private val deleteButton: Button = itemView.findViewById(R.id.delete_button)
         private val downloadProgress: ProgressBar = itemView.findViewById(R.id.download_progress)
         private val progressText: TextView = itemView.findViewById(R.id.progress_text)
+        private val selectButton: Button = itemView.findViewById(R.id.select_button)
         
         private val badgeContainer: View = itemView.findViewById(R.id.badge_container)
         private val badgeDetected: View = itemView.findViewById(R.id.badge_detected)
@@ -120,7 +122,8 @@ class CoreListAdapter(
             core: CoreInfo,
             onDownloadClick: (CoreInfo) -> Unit,
             onUpdateClick: (CoreInfo) -> Unit,
-            onDeleteClick: (CoreInfo) -> Unit
+            onDeleteClick: (CoreInfo) -> Unit,
+            onSelectionClick: ((CoreInfo) -> Unit)? = null
         ) {
             // User requested corename for title
             coreName.text = if (core.coreName.isNotEmpty()) core.coreName else core.displayName
@@ -193,6 +196,14 @@ class CoreListAdapter(
             downloadProgress.visibility = View.GONE
             progressText.visibility = View.GONE
             
+            // Selection Button logic
+            if (onSelectionClick != null && core.installed) {
+                selectButton.visibility = View.VISIBLE
+                selectButton.setOnClickListener { onSelectionClick(core) }
+            } else {
+                selectButton.visibility = View.GONE
+            }
+
             when {
                 !core.installed -> {
                     downloadButton.visibility = View.VISIBLE

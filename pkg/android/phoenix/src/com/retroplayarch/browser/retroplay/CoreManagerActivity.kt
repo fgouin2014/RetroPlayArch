@@ -19,6 +19,12 @@ class CoreManagerActivity : AppCompatActivity() {
     private val PREFS_NAME = "RetroPlayPrefs"
     private val KEY_THEME = "selected_theme"
 
+    // Selection Context
+    private var isSelectionMode = false
+    private var selectionSystemName: String? = null
+    private var selectionPlaylistName: String? = null
+    private var selectionGamePath: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         applyTheme()
         super.onCreate(savedInstanceState)
@@ -26,6 +32,25 @@ class CoreManagerActivity : AppCompatActivity() {
         setContentView(binding.root)
         
         setupUI()
+        handleSelectionIntent()
+    }
+    
+    private fun handleSelectionIntent() {
+        selectionSystemName = intent.getStringExtra("EXTRA_SYSTEM_NAME")
+        selectionPlaylistName = intent.getStringExtra("EXTRA_PLAYLIST_NAME") ?: selectionSystemName
+        selectionGamePath = intent.getStringExtra("EXTRA_GAME_PATH")
+        
+        if (selectionSystemName != null) {
+            isSelectionMode = true
+            binding.selectionOptionsContainer.visibility = View.VISIBLE
+            binding.textSystemSubtitle.visibility = View.VISIBLE
+            binding.textSystemSubtitle.text = "Select core for: $selectionSystemName"
+            
+            // If no game path, hide game-specific checkbox
+            if (selectionGamePath.isNullOrEmpty()) {
+                binding.checkboxSaveForGame.visibility = View.GONE
+            }
+        }
     }
     
     private fun setupUI() {
@@ -146,7 +171,38 @@ class CoreManagerActivity : AppCompatActivity() {
         supportFragmentManager.fragments.forEach { fragment ->
             if (fragment is CoreListFragment && fragment.isAdded) {
                 fragment.applyFilter(query)
+                // Also ensure selection callback is set (in case fragment was recreated)
+                if (isSelectionMode) {
+                    setupSelectionCallback(fragment)
+                }
             }
+        }
+    }
+
+    private fun setupSelectionCallback(fragment: CoreListFragment) {
+        fragment.onCoreSelected = { selectedCore ->
+            val coresDir = java.io.File(applicationInfo.dataDir, "cores")
+            val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
+            val coreName = selectedCore.displayName
+            val systemName = selectionSystemName ?: ""
+
+            // 1. App Preference
+            val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+            prefs.edit().putString("DEFAULT_CORE_$systemName", absolutePath).apply()
+
+            // 2. Persistence to LPL
+            val plName = selectionPlaylistName ?: systemName
+            
+            if (binding.checkboxSetDefaultSystem.isChecked) {
+                PlaylistManager.setPlaylistDefaultCore(this, plName, absolutePath, coreName)
+            }
+
+            if (binding.checkboxSaveForGame.isChecked && !selectionGamePath.isNullOrEmpty()) {
+                PlaylistManager.updateCoreForGame(this, plName, selectionGamePath!!, absolutePath, coreName)
+            }
+
+            android.widget.Toast.makeText(this, "Core selected: $coreName", android.widget.Toast.LENGTH_SHORT).show()
+            finish()
         }
     }
 
@@ -166,10 +222,10 @@ class CoreManagerActivity : AppCompatActivity() {
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> CoreListFragment.newInstance(CoreListFragment.Mode.CURATED)
-                1 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Emulator")
-                2 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Game engine")
-                3 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Utility")
+                0 -> CoreListFragment.newInstance(CoreListFragment.Mode.CURATED).apply { if (isSelectionMode) setupSelectionCallback(this) }
+                1 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Emulator").apply { if (isSelectionMode) setupSelectionCallback(this) }
+                2 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Game engine").apply { if (isSelectionMode) setupSelectionCallback(this) }
+                3 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Utility").apply { if (isSelectionMode) setupSelectionCallback(this) }
                 else -> throw IllegalStateException("Invalid position $position")
             }
         }

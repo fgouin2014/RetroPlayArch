@@ -136,11 +136,8 @@ class PhoenixGameListActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.consoleConfigButton.setOnClickListener { view ->
-            // Ensure Popup is Themed (Material Dark / KITT)
-            val wrapper = android.view.ContextThemeWrapper(this, com.retroplayarch.R.style.Theme_KITT)
-            val popup = android.widget.PopupMenu(wrapper, view)
+            val popup = android.widget.PopupMenu(this, view)
             
-            // Add Builtin Playlists (Favorites, History, etc.)
             val builtins = cachedAllGames.map { it.playlistName }
                 .distinct()
                 .filter { isBuiltinPlaylist(it) }
@@ -153,16 +150,12 @@ class PhoenixGameListActivity : AppCompatActivity() {
                 order++
             }
             
-            // Separator logic is implicit in groups or ordering
             popup.menu.add(0, 1, 10, "Settings")
             popup.menu.add(0, 2, 11, "Fix Playlists")
             popup.menu.add(0, 3, 12, "Select Overlay")
 
             popup.setOnMenuItemClickListener { menuItem ->
                 if (menuItem.groupId == 100) {
-                    // Builtin Selection
-                    // Find actual name based on title (reverse mapping or index)
-                    // Easier: map indexing
                     val name = builtins[menuItem.itemId]
                     filterByPlaylist(name)
                     true
@@ -904,79 +897,73 @@ class PhoenixGameListActivity : AppCompatActivity() {
 
         val progress = android.app.ProgressDialog.show(this, "Scanning Cores", "Please wait...", true)
         
-        // Use activityScope
         activityScope.launch {
             val allCores = withContext(Dispatchers.IO) {
                 com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(this@PhoenixGameListActivity)
             }
             
-            // Filter logic: Standard + Fallback (CoreMapping)
             var candidates = allCores.filter { core -> 
                 core.systems.any { it.contains(systemName, ignoreCase = true) }
             }
             
-            // Implementing Robust Fallback (Plan Step 1091)
             if (candidates.isEmpty()) {
                 val suggestedIds = CoreMapping.getCoresForConsole(systemName)
                 candidates = allCores.filter { core ->
                      suggestedIds.contains(core.id) || suggestedIds.contains(core.id.replace("_libretro", ""))
                 }
             }
-            // Distinct
             val installedAndCompatible = candidates.distinctBy { it.id }
-            
             val coresDir = java.io.File(applicationInfo.dataDir, "cores")
-            
             progress.dismiss()
             
             if (installedAndCompatible.isEmpty()) {
-                 android.app.AlertDialog.Builder(this@PhoenixGameListActivity)
+                 com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PhoenixGameListActivity)
                     .setTitle("No Cores Found")
-                    .setMessage("No installed cores found for $systemName.\n\nOpen Core Manager?")
-                    .setPositiveButton("Download") { _, _ -> 
+                    .setMessage("No installed cores found for $systemName.")
+                    .setPositiveButton("Open Manager") { _, _ -> 
                         val intent = Intent(this@PhoenixGameListActivity, CoreManagerActivity::class.java)
                         intent.putExtra("EXTRA_SYSTEM_NAME", systemName)
+                        intent.putExtra("EXTRA_PLAYLIST_NAME", systemName)
                         startActivity(intent)
                     }
                     .setNegativeButton("Cancel", null)
                     .show()
-                // PHOENIX: Enhanced Selector with Search and Persistence
+            } else {
                 val dialogView = layoutInflater.inflate(R.layout.layout_core_selector_with_options, null)
                 val searchView = dialogView.findViewById<androidx.appcompat.widget.SearchView>(R.id.core_search)
                 val recyclerView = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.core_list_recycler)
-                val cbSystemDefault = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_set_default_system)
-                val cbGameOnly = dialogView.findViewById<android.widget.CheckBox>(R.id.checkbox_save_for_game)
+                val cbPlaylist = dialogView.findViewById<com.google.android.material.checkbox.MaterialCheckBox>(R.id.checkbox_apply_to_playlist)
 
-                // In Playlist view, cbGameOnly is hidden as we are setting playlist default
-                cbGameOnly.visibility = android.view.View.GONE
-                cbSystemDefault.text = "Enregistrer comme défaut pour cette playlist"
-                cbSystemDefault.isChecked = true
+                // For playlist view, "Apply to playlist" is effectively always what we want if they click REMEMBER
+                cbPlaylist.text = "Enregistrer comme défaut pour cette playlist"
+                cbPlaylist.isChecked = true
 
-                val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PhoenixGameListActivity)
-                    .setView(dialogView)
-                    .setNegativeButton("Annuler", null)
-                    .create()
-
-                val adapter = SimpleCoreSelectorAdapter(installedAndCompatible) { selectedCore ->
-                    val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
-                    val coreName = selectedCore.displayName
-
-                    if (cbSystemDefault.isChecked) {
-                        if (PlaylistManager.setPlaylistDefaultCore(this@PhoenixGameListActivity, systemName, absolutePath, coreName)) {
-                            Toast.makeText(this@PhoenixGameListActivity, "Playlist default updated", Toast.LENGTH_SHORT).show()
-                            loadPlaylists()
-                        }
-                    }
-                    
-                    // Also update app prefs for consistency
-                    val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-                    prefs.edit().putString("DEFAULT_CORE_$systemName", absolutePath).apply()
-
-                    dialog.dismiss()
-                }
+                val adapter = SimpleCoreSelectorAdapter(installedAndCompatible) { _ -> }
 
                 recyclerView.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@PhoenixGameListActivity)
                 recyclerView.adapter = adapter
+
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PhoenixGameListActivity)
+                    .setView(dialogView)
+                    .setPositiveButton("REMEMBER") { _, _ ->
+                        val selectedCore = adapter.getSelectedCore()
+                        if (selectedCore != null) {
+                            val absolutePath = java.io.File(coresDir, "${selectedCore.id}_libretro_android.so").absolutePath
+                            val coreName = selectedCore.displayName
+
+                            if (cbPlaylist.isChecked) {
+                                if (PlaylistManager.setPlaylistDefaultCore(this@PhoenixGameListActivity, systemName, absolutePath, coreName)) {
+                                    Toast.makeText(this@PhoenixGameListActivity, "Playlist default updated", Toast.LENGTH_SHORT).show()
+                                    loadPlaylists()
+                                }
+                            }
+                            
+                            val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+                            prefs.edit().putString("DEFAULT_CORE_$systemName", absolutePath).apply()
+                        }
+                    }
+                    .setNegativeButton("Annuler", null)
+                    .show()
 
                 searchView.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String?): Boolean = false
@@ -985,45 +972,9 @@ class PhoenixGameListActivity : AppCompatActivity() {
                         return true
                     }
                 })
-
-                dialog.show()
             }
         }
     }
 
-    private class SimpleCoreSelectorAdapter(
-        private val allCores: List<CoreInfo>,
-        private val onSelected: (CoreInfo) -> Unit
-    ) : androidx.recyclerview.widget.RecyclerView.Adapter<SimpleCoreSelectorAdapter.ViewHolder>() {
-        
-        private var filteredCores = allCores
 
-        class ViewHolder(view: android.view.View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(view) {
-            val name: android.widget.TextView = view.findViewById(R.id.text_core_name)
-            val id: android.widget.TextView = view.findViewById(R.id.text_core_id)
-        }
-
-        override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
-            val view = android.view.LayoutInflater.from(parent.context).inflate(R.layout.item_core_simple, parent, false)
-            return ViewHolder(view)
-        }
-
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            val core = filteredCores[position]
-            holder.name.text = core.displayName
-            holder.id.text = core.id
-            holder.itemView.setOnClickListener { onSelected(core) }
-        }
-
-        override fun getItemCount() = filteredCores.size
-
-        fun filter(query: String) {
-            filteredCores = if (query.isEmpty()) {
-                allCores
-            } else {
-                allCores.filter { it.displayName.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true) }
-            }
-            notifyDataSetChanged()
-        }
-    }
 }
