@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
 /**
  * ViewModel for the Library Screen.
@@ -66,6 +67,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 allGames = games
                 filteredBySearch = games
                 
+                // 3. Load all systems for the header switcher
+                val allPlatformGames = GameDataManager.loadAllGames(context)
+                val systems = GameDataManager.extractSystems(allPlatformGames)
+                
                 // Determine available letters
                 val available = games.map { getGameLetter(it) }.toSet()
                 
@@ -77,6 +82,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                     displayGames = getPageItems(games, 0),
                     availableLetters = available,
                     alphabetOpen = isAlphabetOpen,
+                    availableSystems = systems,
                     totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE
                 )
             } catch (e: Exception) {
@@ -191,7 +197,8 @@ sealed class LibraryUiState {
         val searchQuery: String = "",
         val currentPage: Int = 0,
         val totalPages: Int = 0,
-        val alphabetOpen: Boolean = false
+        val alphabetOpen: Boolean = false,
+        val availableSystems: List<SystemItem> = emptyList()
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()
 }

@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.retroplayarch.browser.retroplay.GameDataManager
-import com.retroplayarch.browser.retroplay.ui.screen.SystemItem
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue

@@ -34,7 +34,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.retroplayarch.R
+import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +44,8 @@ fun LibraryScreen(
     systemName: String,
     viewModel: LibraryViewModel = viewModel(),
     onBackClick: () -> Unit = {},
+    onSystemSelected: (String) -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onGameClick: (GameItem) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -75,7 +79,78 @@ fun LibraryScreen(
                                 singleLine = true
                             )
                         } else {
-                            Text(systemName, fontWeight = FontWeight.Bold)
+                            // --- NEW: Console Switcher with Logo-First logic ---
+                            if (uiState is LibraryUiState.Success) {
+                                val state = uiState as LibraryUiState.Success
+                                var expanded by remember { mutableStateOf(false) }
+                                val currentSystem = state.availableSystems.find { it.name == systemName }
+                                
+                                Box {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { expanded = true }
+                                            .padding(4.dp)
+                                    ) {
+                                        if (currentSystem != null) {
+                                            val logoFile = GameDataManager.resolveConsoleLogo(context, currentSystem.logoHint, currentSystem.name)
+                                            if (logoFile != null) {
+                                                AsyncImage(
+                                                    model = logoFile,
+                                                    contentDescription = currentSystem.name,
+                                                    modifier = Modifier.height(28.dp),
+                                                    contentScale = ContentScale.Fit
+                                                )
+                                            } else {
+                                                Text(systemName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                            }
+                                        } else {
+                                            Text(systemName, fontWeight = FontWeight.Bold)
+                                        }
+                                        Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                                    }
+
+                                    DropdownMenu(
+                                        expanded = expanded,
+                                        onDismissRequest = { expanded = false }
+                                    ) {
+                                        state.availableSystems.forEach { system ->
+                                            DropdownMenuItem(
+                                                text = {
+                                                    val logoFile = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
+                                                    if (logoFile != null) {
+                                                        Box(
+                                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            AsyncImage(
+                                                                model = logoFile,
+                                                                contentDescription = system.name,
+                                                                modifier = Modifier.height(32.dp),
+                                                                contentScale = ContentScale.Fit
+                                                            )
+                                                        }
+                                                    } else {
+                                                        Text(
+                                                            text = system.name,
+                                                            modifier = Modifier.padding(8.dp),
+                                                            fontWeight = FontWeight.Bold,
+                                                            textAlign = TextAlign.Center
+                                                        )
+                                                    }
+                                                },
+                                                onClick = {
+                                                    expanded = false
+                                                    onSystemSelected(system.name)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
+                                Text(systemName, fontWeight = FontWeight.Bold)
+                            }
                         }
                     },
                     navigationIcon = {
@@ -114,6 +189,11 @@ fun LibraryScreen(
                             }
                         }) {
                             Icon(Icons.Default.Search, contentDescription = "Rechercher")
+                        }
+
+                        // Phoenix Settings Button
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(Icons.Default.Settings, contentDescription = "Paramètres Phoenix")
                         }
                     }
                 )

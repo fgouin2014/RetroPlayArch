@@ -115,6 +115,12 @@ class MainActivity : ComponentActivity() {
                         LibraryScreen(
                             systemName = systemName,
                             onBackClick = { navController.popBackStack() },
+                            onSystemSelected = { newSystem -> 
+                                navController.navigate("library/$newSystem") {
+                                    popUpTo("dashboard")
+                                }
+                            },
+                            onSettingsClick = { navController.navigate("settings") },
                             onGameClick = { game ->
                                 viewModel.setSelectedGame(game)
                                 navController.navigate("game_details")
@@ -130,6 +136,9 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = { navController.popBackStack() },
                                 onLaunchGame = { game, statePath ->
                                     launchGame(game, statePath)
+                                },
+                                onInstallCoreClick = {
+                                    navController.navigate("online_updater")
                                 }
                             )
                         }

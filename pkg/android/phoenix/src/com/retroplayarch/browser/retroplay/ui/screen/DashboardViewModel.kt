@@ -11,13 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * SystemItem - Represents a gaming system with its name and a hint for logo resolution.
- */
-data class SystemItem(
-    val name: String,
-    val logoHint: String? = null
-)
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
 /**
  * DashboardUiState - Represents the entire state of the Home Dashboard.
@@ -73,16 +67,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
                 // 3. Load real systems (playlists) and recent games
                 val allGames = GameDataManager.loadAllGames(context)
-                
-                // Group by system to extract logo hint (parent directory of the ROM)
-                val systems = allGames.groupBy { it.system }.map { (systemName, games) ->
-                    val firstGame = games.firstOrNull()
-                    val logoHint = if (firstGame != null && firstGame.path.contains("/")) {
-                        java.io.File(firstGame.path).parentFile?.name
-                    } else null
-                    
-                    SystemItem(name = systemName, logoHint = logoHint)
-                }.sortedBy { it.name }
+                val systems = GameDataManager.extractSystems(allGames)
                 
                 // 4. RE-ENRICH Special Lists now that we have the full map from loadAllGames
                 val enrichedFavorites = GameDataManager.enrichGames(favorites)

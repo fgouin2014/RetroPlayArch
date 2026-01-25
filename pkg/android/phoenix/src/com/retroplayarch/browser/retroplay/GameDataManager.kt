@@ -7,6 +7,7 @@ import com.retroplayarch.browser.retroplay.save.SaveHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -91,6 +92,20 @@ object GameDataManager {
         
         // Filter those that have at least one save state? (Optional refinement)
         historyGames.take(10)
+    }
+
+    /**
+     * Extracts available systems from a list of games.
+     */
+    fun extractSystems(games: List<GameItem>): List<SystemItem> {
+        return games.groupBy { it.system }.map { (systemName, systemGames) ->
+            val firstGame = systemGames.firstOrNull()
+            val logoHint = if (firstGame != null && (firstGame.path.contains("/") || firstGame.path.contains("\\"))) {
+                File(firstGame.path).parentFile?.name
+            } else null
+            
+            SystemItem(name = systemName, logoHint = logoHint)
+        }.sortedBy { it.name }
     }
 
     /**

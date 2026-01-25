@@ -35,7 +35,8 @@ fun GameDetailsScreen(
     game: GameItem,
     viewModel: GameDetailsViewModel = viewModel(),
     onBackClick: () -> Unit = {},
-    onLaunchGame: (GameItem, String?) -> Unit = { _, _ -> }
+    onLaunchGame: (GameItem, String?) -> Unit = { _, _ -> },
+    onInstallCoreClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -184,29 +185,6 @@ fun GameDetailsScreen(
                             MetadataBadge(game.players, primaryColor)
                             MetadataBadge(game.released, primaryColor)
                         }
-
-                        // Core Selector Badge
-                        Surface(
-                            onClick = { showCoreDialog = true },
-                            shape = RoundedCornerShape(12.dp),
-                            color = primaryColor.copy(alpha = 0.1f),
-                            border = BorderStroke(1.dp, primaryColor),
-                            modifier = Modifier.padding(top = 16.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = uiState.selectedCoreName.removeSuffix("_libretro_android.so").removeSuffix(".so"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = primaryColor,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
                     }
                 }
 
@@ -241,6 +219,33 @@ fun GameDetailsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
                         )
+                    }
+                }
+
+                // Core Selector Badge (Repositioned)
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+                        Surface(
+                            onClick = { showCoreDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = primaryColor.copy(alpha = 0.1f),
+                            border = BorderStroke(1.dp, primaryColor),
+                            modifier = Modifier.align(Alignment.CenterStart)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = uiState.selectedCoreName.removeSuffix("_libretro_android.so").removeSuffix(".so"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = primaryColor,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -359,6 +364,10 @@ fun GameDetailsScreen(
                 }
                 showCoreDialog = false
             },
+            onInstallCoreClick = {
+                showCoreDialog = false
+                onInstallCoreClick()
+            },
             onDismiss = { showCoreDialog = false }
         )
     }
@@ -368,6 +377,7 @@ fun GameDetailsScreen(
 fun CoreSelectorDialog(
     cores: List<String>,
     onCoreSelected: (String, Boolean, Boolean) -> Unit,
+    onInstallCoreClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -458,6 +468,19 @@ fun CoreSelectorDialog(
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
+                    
+                    // --- NEW: Install Core Button in the list ---
+                    OutlinedButton(
+                        onClick = onInstallCoreClick,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryColor),
+                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("INSTALLER UN CŒUR", style = MaterialTheme.typography.labelLarge)
+                    }
+
                     HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
                     Spacer(modifier = Modifier.height(8.dp))
 
