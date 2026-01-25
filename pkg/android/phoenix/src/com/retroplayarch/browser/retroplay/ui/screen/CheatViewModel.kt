@@ -18,8 +18,19 @@ data class CheatUiState(
     val userCheats: List<CheatManager.Cheat> = emptyList(),
     val availableVariants: List<File> = emptyList(),
     val isLoading: Boolean = true,
-    val error: String? = null
-)
+    val error: String? = null,
+    val searchQuery: String = ""
+) {
+    val filteredReference: List<CheatManager.Cheat>
+        get() = if (searchQuery.isEmpty()) referenceCheats else referenceCheats.filter { 
+            it.description.contains(searchQuery, ignoreCase = true) || it.code.contains(searchQuery, ignoreCase = true) 
+        }
+
+    val filteredUser: List<CheatManager.Cheat>
+        get() = if (searchQuery.isEmpty()) userCheats else userCheats.filter { 
+            it.description.contains(searchQuery, ignoreCase = true) || it.code.contains(searchQuery, ignoreCase = true) 
+        }
+}
 
 class CheatViewModel : ViewModel() {
 
@@ -34,6 +45,10 @@ class CheatViewModel : ViewModel() {
         currentGameName = gameName
         
         loadCheats(context)
+    }
+
+    fun search(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
     }
 
     private fun loadCheats(context: Context) {

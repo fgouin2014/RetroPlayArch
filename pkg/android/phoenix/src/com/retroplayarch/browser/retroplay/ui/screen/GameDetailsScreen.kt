@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -482,52 +483,74 @@ fun CoreSelectorDialog(
                     }
 
                     HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { applyToPlaylist = !applyToPlaylist },
-                        verticalAlignment = Alignment.CenterVertically
+                    // --- NEW: Custom Integrated Footer ---
+                    Surface(
+                        color = primaryColor.copy(alpha = 0.05f),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Checkbox(
-                            checked = applyToPlaylist,
-                            onCheckedChange = { applyToPlaylist = it },
-                            colors = CheckboxDefaults.colors(checkedColor = primaryColor)
-                        )
-                        Text(
-                            "Appliquer à toute la playlist",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = primaryColor,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        )
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            // Integrated Checkbox
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { applyToPlaylist = !applyToPlaylist }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = applyToPlaylist,
+                                    onCheckedChange = { applyToPlaylist = it },
+                                    colors = CheckboxDefaults.colors(checkedColor = primaryColor)
+                                )
+                                Text(
+                                    "Appliquer à toute la playlist",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = primaryColor,
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                )
+                            }
+                            
+                            Spacer(Modifier.height(8.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = onDismiss,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+                                ) {
+                                    Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+
+                                Button(
+                                    onClick = { 
+                                        selectedCoreId?.let { id ->
+                                            val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
+                                            onCoreSelected(path, applyToPlaylist, applyToPlaylist) 
+                                        }
+                                    },
+                                    enabled = selectedCoreId != null,
+                                    modifier = Modifier.weight(1.5f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                                ) {
+                                    Text("VALIDER", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
-        confirmButton = {
-            Button(
-                onClick = { 
-                    selectedCoreId?.let { id ->
-                        val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
-                        // If playlist is checked, it means we WANT persistence (true) 
-                        // If not, it depends on the "Remember" philosophy, but user asked for "Apply" only.
-                        // Let's make it persistent ONLY if checkbox is checked.
-                        onCoreSelected(path, applyToPlaylist, applyToPlaylist) 
-                    }
-                },
-                enabled = selectedCoreId != null,
-                colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text("APPLY", fontWeight = FontWeight.Bold)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        confirmButton = {},
+        dismissButton = {}
     )
 }
 

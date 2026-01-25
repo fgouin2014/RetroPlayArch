@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,7 +50,21 @@ fun CheatDialog(
             }
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().height(400.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().height(450.dp)) {
+                // --- NEW: Search Bar ---
+                OutlinedTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.search(it) },
+                    placeholder = { Text("Rechercher un code...") },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    colors = TextFieldDefaults.outlinedTextFieldColors(
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+                    )
+                )
+
                 TabRow(selectedTabIndex = selectedTab) {
                     Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
                         Text("BIBLIOTHÈQUE", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
@@ -107,13 +122,16 @@ fun ReferenceCheatTab(uiState: CheatUiState, viewModel: CheatViewModel) {
                     }
                 }
             }
-        } else if (uiState.referenceCheats.isEmpty()) {
+        } else if (uiState.referenceCheats.isEmpty() || (uiState.searchQuery.isNotEmpty() && uiState.filteredReference.isEmpty())) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Aucun code trouvé pour ce système.", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (uiState.searchQuery.isEmpty()) "Aucun code trouvé pour ce système." else "Aucun résultat pour \"${uiState.searchQuery}\"", 
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(uiState.referenceCheats) { cheat ->
+                items(uiState.filteredReference) { cheat ->
                     CheatRow(cheat, onToggle = { viewModel.toggleCheat(context, cheat) })
                 }
             }
@@ -142,9 +160,13 @@ fun UserCheatTab(uiState: CheatUiState, viewModel: CheatViewModel, onAddClick: (
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("Tes propres codes apparaîtront ici.", style = MaterialTheme.typography.bodySmall)
             }
+        } else if (uiState.searchQuery.isNotEmpty() && uiState.filteredUser.isEmpty()) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("Aucun résultat pour \"${uiState.searchQuery}\"", style = MaterialTheme.typography.bodySmall)
+            }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(uiState.userCheats) { cheat ->
+                items(uiState.filteredUser) { cheat ->
                     CheatRow(
                         cheat, 
                         onToggle = { viewModel.toggleCheat(context, cheat) },
