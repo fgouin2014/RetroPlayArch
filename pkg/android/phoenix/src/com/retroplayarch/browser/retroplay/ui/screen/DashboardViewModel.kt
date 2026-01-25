@@ -12,13 +12,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
+ * SystemItem - Represents a gaming system with its name and a hint for logo resolution.
+ */
+data class SystemItem(
+    val name: String,
+    val logoHint: String? = null
+)
+
+/**
  * DashboardUiState - Represents the entire state of the Home Dashboard.
  */
 data class DashboardUiState(
     val continuePlayingGames: List<GameItem> = emptyList(),
     val favoriteGames: List<GameItem> = emptyList(),
     val recentGames: List<GameItem> = emptyList(),
-    val systems: List<String> = emptyList(),
+    val systems: List<SystemItem> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -65,7 +73,16 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
                 // 3. Load real systems (playlists) and recent games
                 val allGames = GameDataManager.loadAllGames(context)
-                val systems = allGames.map { it.system }.distinct().sorted()
+                
+                // Group by system to extract logo hint (parent directory of the ROM)
+                val systems = allGames.groupBy { it.system }.map { (systemName, games) ->
+                    val firstGame = games.firstOrNull()
+                    val logoHint = if (firstGame != null && firstGame.path.contains("/")) {
+                        java.io.File(firstGame.path).parentFile?.name
+                    } else null
+                    
+                    SystemItem(name = systemName, logoHint = logoHint)
+                }.sortedBy { it.name }
                 
                 // 4. RE-ENRICH Special Lists now that we have the full map from loadAllGames
                 val enrichedFavorites = GameDataManager.enrichGames(favorites)

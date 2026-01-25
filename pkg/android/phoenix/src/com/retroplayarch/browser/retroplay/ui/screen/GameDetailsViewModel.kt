@@ -19,6 +19,7 @@ data class GameDetailsUiState(
     val dynamicTheme: ThemeManager.DynamicColorScheme? = null,
     val isFavorite: Boolean = false,
     val selectedCoreName: String = "",
+    val selectedCorePath: String = "",
     val compatibleCores: List<String> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -66,8 +67,28 @@ class GameDetailsViewModel : ViewModel() {
                     saveStates = saves,
                     isFavorite = isFav,
                     selectedCoreName = effectiveCoreFile,
+                    selectedCorePath = defaultCorePath ?: game.corePath,
                     compatibleCores = compatible,
                     isLoading = false
+                )
+            }
+        }
+    }
+
+    fun applyCore(context: Context, corePath: String) {
+        val game = uiState.value.game ?: return
+        val coreFile = File(corePath)
+        val coreName = coreFile.name
+
+        viewModelScope.launch {
+            // Reload states for the new core
+            val saves = loadSaveStates(context, game.path, coreName)
+            
+            _uiState.update { 
+                it.copy(
+                    selectedCoreName = coreName,
+                    selectedCorePath = corePath,
+                    saveStates = saves
                 )
             }
         }
@@ -98,15 +119,8 @@ class GameDetailsViewModel : ViewModel() {
                 )
             }
 
-            // Reload states for the new core
-            val saves = loadSaveStates(context, game.path, coreName)
-            
-            _uiState.update { 
-                it.copy(
-                    selectedCoreName = coreName,
-                    saveStates = saves
-                )
-            }
+            // Update UI
+            applyCore(context, corePath)
         }
     }
 

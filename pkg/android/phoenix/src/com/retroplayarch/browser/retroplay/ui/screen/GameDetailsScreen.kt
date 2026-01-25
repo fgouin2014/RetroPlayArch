@@ -66,7 +66,10 @@ fun GameDetailsScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Button(
-                            onClick = { onLaunchGame(game, null) },
+                            onClick = { 
+                                val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else game.corePath
+                                onLaunchGame(game.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
+                            },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(56.dp),
@@ -348,8 +351,12 @@ fun GameDetailsScreen(
     if (showCoreDialog) {
         CoreSelectorDialog(
             cores = uiState.compatibleCores,
-            onCoreSelected = { corePath, applyToPlaylist -> 
-                viewModel.setCore(context, corePath, applyToPlaylist)
+            onCoreSelected = { corePath, persistent, applyToPlaylist -> 
+                if (persistent) {
+                    viewModel.setCore(context, corePath, applyToPlaylist)
+                } else {
+                    viewModel.applyCore(context, corePath)
+                }
                 showCoreDialog = false
             },
             onDismiss = { showCoreDialog = false }
@@ -360,7 +367,7 @@ fun GameDetailsScreen(
 @Composable
 fun CoreSelectorDialog(
     cores: List<String>,
-    onCoreSelected: (String, Boolean) -> Unit,
+    onCoreSelected: (String, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -480,13 +487,17 @@ fun CoreSelectorDialog(
                 onClick = { 
                     selectedCoreId?.let { id ->
                         val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
-                        onCoreSelected(path, applyToPlaylist)
+                        // If playlist is checked, it means we WANT persistence (true) 
+                        // If not, it depends on the "Remember" philosophy, but user asked for "Apply" only.
+                        // Let's make it persistent ONLY if checkbox is checked.
+                        onCoreSelected(path, applyToPlaylist, applyToPlaylist) 
                     }
                 },
                 enabled = selectedCoreId != null,
-                colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
+                shape = RoundedCornerShape(8.dp)
             ) {
-                Text("REMEMBER", fontWeight = FontWeight.Bold)
+                Text("APPLY", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

@@ -14,17 +14,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.retroplayarch.browser.retroplay.GameDataManager
+import com.retroplayarch.browser.retroplay.ui.screen.SystemItem
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * SystemsGrid - A grid display of available gaming systems.
  */
 @Composable
 fun SystemsGrid(
-    systems: List<String>,
+    systems: List<SystemItem>,
     onSystemClick: (String) -> Unit = {}
 ) {
     Column {
@@ -49,9 +58,9 @@ fun SystemsGrid(
                 ) {
                     rowSystems.forEach { system ->
                         SystemCard(
-                            name = system,
+                            system = system,
                             modifier = Modifier.weight(1f),
-                            onClick = { onSystemClick(system) }
+                            onClick = { onSystemClick(system.name) }
                         )
                     }
                     
@@ -67,10 +76,14 @@ fun SystemsGrid(
 
 @Composable
 fun SystemCard(
-    name: String,
+    system: SystemItem,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val logoFile = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
+    var useTextFallback by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(logoFile == null) }
+
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -81,16 +94,31 @@ fun SystemCard(
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
         ) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                ),
-                color = MaterialTheme.colorScheme.primary
-            )
+            if (logoFile != null && !useTextFallback) {
+                AsyncImage(
+                    model = logoFile,
+                    contentDescription = system.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    onError = {
+                        useTextFallback = true
+                    }
+                )
+            } else {
+                Text(
+                    text = system.name,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

@@ -94,6 +94,42 @@ object GameDataManager {
     }
 
     /**
+     * Resolves a graphical logo for a system.
+     * Searches in retroplayarch/Colorlogos/ using logoHint (ROM folder) first, then sanitized systemName.
+     */
+    fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): File? {
+        val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
+        val logoDir = File(storagePath, "retroplayarch/Colorlogos")
+        
+        if (!logoDir.exists()) return null
+
+        // Candidates: logoHint (from ROM folder) or sanitized systemName
+        val internalNames = mutableListOf<String>()
+        if (!logoHint.isNullOrEmpty()) internalNames.add(logoHint)
+        
+        // Sanitize systemName (e.g., "Nintendo - NES" -> "nes" if it was formatted that way, but usually it's better to just use logoHint)
+        val sanitizedSystem = systemName.lowercase()
+            .replace("nintendo - ", "")
+            .replace("sega - ", "")
+            .replace("sony - ", "")
+            .replace(" ", "")
+            .replace("-", "")
+        
+        if (!internalNames.contains(sanitizedSystem)) internalNames.add(sanitizedSystem)
+
+        val extensions = listOf(".svg", ".png")
+        
+        for (name in internalNames) {
+            for (ext in extensions) {
+                val logoFile = File(logoDir, "$name$ext")
+                if (logoFile.exists()) return logoFile
+            }
+        }
+
+        return null
+    }
+
+    /**
      * Resolves the RetroArch thumbnails directory from config.
      */
     private fun getThumbnailsDirectory(context: Context): String {
