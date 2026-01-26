@@ -49,7 +49,6 @@ fun LibraryScreen(
     onGameClick: (GameItem) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
     var isSearchExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -62,11 +61,11 @@ fun LibraryScreen(
             Column {
                 TopAppBar(
                     title = {
-                        if (isSearchExpanded) {
+                        if (isSearchExpanded && uiState is LibraryUiState.Success) {
+                            val state = uiState as LibraryUiState.Success
                             TextField(
-                                value = searchQuery,
+                                value = state.searchQuery,
                                 onValueChange = { 
-                                    searchQuery = it
                                     viewModel.search(it)
                                 },
                                 placeholder = { Text("Rechercher dans $systemName...") },
@@ -94,17 +93,13 @@ fun LibraryScreen(
                                             .padding(4.dp)
                                     ) {
                                         if (currentSystem != null) {
-                                            val logoFile = GameDataManager.resolveConsoleLogo(context, currentSystem.logoHint, currentSystem.name)
-                                            if (logoFile != null) {
-                                                AsyncImage(
-                                                    model = logoFile,
-                                                    contentDescription = currentSystem.name,
-                                                    modifier = Modifier.height(28.dp),
-                                                    contentScale = ContentScale.Fit
-                                                )
-                                            } else {
-                                                Text(systemName, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                            }
+                                            val logo = GameDataManager.resolveConsoleLogo(context, currentSystem.logoHint, currentSystem.name)
+                                            AsyncImage(
+                                                model = logo,
+                                                contentDescription = currentSystem.name,
+                                                modifier = Modifier.height(28.dp),
+                                                contentScale = ContentScale.Fit
+                                            )
                                         } else {
                                             Text(systemName, fontWeight = FontWeight.Bold)
                                         }
@@ -118,25 +113,16 @@ fun LibraryScreen(
                                         state.availableSystems.forEach { system ->
                                             DropdownMenuItem(
                                                 text = {
-                                                    val logoFile = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
-                                                    if (logoFile != null) {
-                                                        Box(
-                                                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                                            contentAlignment = Alignment.Center
-                                                        ) {
-                                                            AsyncImage(
-                                                                model = logoFile,
-                                                                contentDescription = system.name,
-                                                                modifier = Modifier.height(32.dp),
-                                                                contentScale = ContentScale.Fit
-                                                            )
-                                                        }
-                                                    } else {
-                                                        Text(
-                                                            text = system.name,
-                                                            modifier = Modifier.padding(8.dp),
-                                                            fontWeight = FontWeight.Bold,
-                                                            textAlign = TextAlign.Center
+                                                    val logo = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
+                                                    Box(
+                                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        AsyncImage(
+                                                            model = logo,
+                                                            contentDescription = system.name,
+                                                            modifier = Modifier.height(32.dp),
+                                                            contentScale = ContentScale.Fit
                                                         )
                                                     }
                                                 },
@@ -172,28 +158,48 @@ fun LibraryScreen(
                         }
 
                         var showOverlayDialog by remember { mutableStateOf(false) }
-
-                        IconButton(onClick = { showOverlayDialog = true }) {
-                            Icon(Icons.Default.Layers, contentDescription = "Overlay")
-                        }
+                        var showSettingsMenu by remember { mutableStateOf(false) }
 
                         if (showOverlayDialog) {
                             OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
                         }
 
+                        // Search
                         IconButton(onClick = { 
                             isSearchExpanded = !isSearchExpanded 
                             if (!isSearchExpanded) {
-                                searchQuery = ""
                                 viewModel.search("")
                             }
                         }) {
                             Icon(Icons.Default.Search, contentDescription = "Rechercher")
                         }
 
-                        // Phoenix Settings Button
-                        IconButton(onClick = onSettingsClick) {
-                            Icon(Icons.Default.Settings, contentDescription = "Paramètres Phoenix")
+                        // --- UNIFIED SETTINGS MENU (Gear) ---
+                        Box {
+                            IconButton(onClick = { showSettingsMenu = true }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Réglages")
+                            }
+                            DropdownMenu(
+                                expanded = showSettingsMenu,
+                                onDismissRequest = { showSettingsMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Sélecteur d'Overlay") },
+                                    leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        showOverlayDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Paramètres Phoenix") },
+                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        onSettingsClick()
+                                    }
+                                )
+                            }
                         }
                     }
                 )
@@ -250,7 +256,11 @@ fun LibraryScreen(
                         items(state.displayGames) { game ->
                             LibraryGameCard(
                                 game = game,
-                                onClick = { onGameClick(game) }
+                                onClick = { 
+                                    viewModel.search("") // Clear search on game selection
+                                    isSearchExpanded = false
+                                    onGameClick(game) 
+                                }
                             )
                         }
                     }
@@ -278,9 +288,9 @@ fun AlphabetBanner(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(8.dp),
+            .padding(4.dp),
         horizontalArrangement = Arrangement.Center,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         maxItemsInEachRow = 13 // Roughly half the alphabet
     ) {
         allLetters.forEach { letter ->
@@ -290,12 +300,12 @@ fun AlphabetBanner(
             Surface(
                 onClick = { if (isAvailable) onLetterSelected(if (isSelected) "" else letter) },
                 enabled = isAvailable,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(6.dp),
                 color = if (isSelected) MaterialTheme.colorScheme.primary 
                         else if (isAvailable) MaterialTheme.colorScheme.surface
                         else Color.Transparent,
                 border = if (isAvailable && !isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(30.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(

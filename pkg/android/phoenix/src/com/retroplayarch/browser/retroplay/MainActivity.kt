@@ -139,6 +139,9 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onInstallCoreClick = {
                                     navController.navigate("online_updater")
+                                },
+                                onSettingsClick = {
+                                    navController.navigate("settings")
                                 }
                             )
                         }

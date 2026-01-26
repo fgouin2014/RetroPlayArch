@@ -98,27 +98,12 @@ fun SystemCard(
                 .fillMaxSize()
                 .padding(12.dp)
         ) {
-            if (logoFile != null && !useTextFallback) {
-                AsyncImage(
-                    model = logoFile,
-                    contentDescription = system.name,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
-                    onError = {
-                        useTextFallback = true
-                    }
-                )
-            } else {
-                Text(
-                    text = system.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
-            }
+            AsyncImage(
+                model = logoFile,
+                contentDescription = system.name,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit
+            )
         }
     }
 }

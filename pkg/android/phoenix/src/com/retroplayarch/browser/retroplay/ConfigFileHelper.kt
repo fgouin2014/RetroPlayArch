@@ -327,4 +327,60 @@ object ConfigFileHelper {
             return null
         }
     }
+
+    /**
+     * Performs a non-destructive update of a key-value configuration file.
+     * Preserves comments, whitespace, and formatting of untouched lines.
+     * 
+     * @param targetFile The file to update
+     * @param updates A map of key to new value (as string)
+     */
+    fun writeConfigSurgically(targetFile: File, updates: Map<String, String>) {
+        if (!targetFile.exists()) {
+            // Fresh creation
+            val content = updates.entries.joinToString("\n") { (k, v) -> 
+                if (v.startsWith("\"")) "$k = $v" else "$k = \"$v\"" 
+            }
+            targetFile.writeText(content + "\n")
+            return
+        }
+
+        val lines = targetFile.readLines().toMutableList()
+        val remainingUpdates = updates.toMutableMap()
+
+        // 1. Update existing keys
+        for (i in lines.indices) {
+            val line = lines[i].trim()
+            if (line.isEmpty() || line.startsWith("#")) continue
+            if (!line.contains("=")) continue
+
+            val key = line.substringBefore("=").trim()
+            if (remainingUpdates.containsKey(key)) {
+                val newValue = remainingUpdates.remove(key)
+                // Preserve quotes if they weren't passed in the update value
+                var finalValue = newValue ?: ""
+                if (!finalValue.startsWith("\"")) {
+                    finalValue = "\"$finalValue\""
+                }
+                
+                // Construct new line with original key (preserves case/spacing of key itself if possible, 
+                // but here we just align to RetroArch's "key = value" standard)
+                lines[i] = "$key = $finalValue"
+            }
+        }
+
+        // 2. Append new keys at the end
+        if (remainingUpdates.isNotEmpty()) {
+            if (lines.isNotEmpty() && lines.last().isNotBlank()) {
+                lines.add("") // Add newline before new section
+            }
+            remainingUpdates.forEach { (k, v) ->
+                val finalValue = if (v.startsWith("\"")) v else "\"$v\""
+                lines.add("$k = $finalValue")
+            }
+        }
+
+        // 3. Write back
+        targetFile.writeText(lines.joinToString("\n") + "\n")
+    }
 }

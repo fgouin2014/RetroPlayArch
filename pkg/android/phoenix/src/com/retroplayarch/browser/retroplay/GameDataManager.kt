@@ -90,8 +90,8 @@ object GameDataManager {
         // In a real implementation, we would query the history LPL first
         val historyGames = loadGamesByPlaylist(context, "content_history")
         
-        // Filter those that have at least one save state? (Optional refinement)
-        historyGames.take(10)
+        // Deduplicate: Keep only the first (most recent) entry for each unique game path
+        historyGames.distinctBy { it.path }.take(10)
     }
 
     /**
@@ -111,37 +111,77 @@ object GameDataManager {
     /**
      * Resolves a graphical logo for a system.
      * Searches in retroplayarch/Colorlogos/ using logoHint (ROM folder) first, then sanitized systemName.
+     * Returns: File (if image exists) or android.graphics.Bitmap (generated fallback).
      */
-    fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): File? {
+    fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): Any? {
         val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
         val logoDir = File(storagePath, "retroplayarch/Colorlogos")
         
-        if (!logoDir.exists()) return null
+        // 1. Try to find physical file
+        if (logoDir.exists()) {
+            val internalNames = mutableListOf<String>()
+            if (!logoHint.isNullOrEmpty()) internalNames.add(logoHint)
+            
+            val sanitizedSystem = systemName.lowercase()
+                .replace("nintendo - ", "")
+                .replace("sega - ", "")
+                .replace("sony - ", "")
+                .replace("nec - ", "")
+                .replace("atlantis - ", "")
+                .replace("bandai - ", "")
+                .replace("snk - ", "")
+                .replace(" ", "")
+                .replace("-", "")
+            
+            if (!internalNames.contains(sanitizedSystem)) internalNames.add(sanitizedSystem)
 
-        // Candidates: logoHint (from ROM folder) or sanitized systemName
-        val internalNames = mutableListOf<String>()
-        if (!logoHint.isNullOrEmpty()) internalNames.add(logoHint)
-        
-        // Sanitize systemName (e.g., "Nintendo - NES" -> "nes" if it was formatted that way, but usually it's better to just use logoHint)
-        val sanitizedSystem = systemName.lowercase()
-            .replace("nintendo - ", "")
-            .replace("sega - ", "")
-            .replace("sony - ", "")
-            .replace(" ", "")
-            .replace("-", "")
-        
-        if (!internalNames.contains(sanitizedSystem)) internalNames.add(sanitizedSystem)
-
-        val extensions = listOf(".svg", ".png")
-        
-        for (name in internalNames) {
-            for (ext in extensions) {
-                val logoFile = File(logoDir, "$name$ext")
-                if (logoFile.exists()) return logoFile
+            val extensions = listOf(".svg", ".png")
+            for (name in internalNames) {
+                for (ext in extensions) {
+                    val logoFile = File(logoDir, "$name$ext")
+                    if (logoFile.exists()) return logoFile
+                }
             }
         }
 
-        return null
+        // 2. Premium Fallback: Generate Image at runtime
+        return generateDynamicLogo(systemName)
+    }
+
+    private fun generateDynamicLogo(systemName: String): android.graphics.Bitmap {
+        val shortName = systemName.replace(Regex("Nintendo - |Sony - |Sega - |Atari - "), "")
+            .replace("Entertainment System", "ES")
+            .take(15) // Limit length
+
+        val width = 300
+        val height = 100
+        val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+        // Background: Subtle Gradient or Solid with Border
+        paint.color = 0xFF212121.toInt() // Dark grey background
+        val rect = android.graphics.RectF(4f, 4f, width.toFloat() - 4f, height.toFloat() - 4f)
+        canvas.drawRoundRect(rect, 12f, 12f, paint)
+
+        // Border
+        paint.style = android.graphics.Paint.Style.STROKE
+        paint.strokeWidth = 2f
+        paint.color = 0x88FFFFFF.toInt()
+        canvas.drawRoundRect(rect, 12f, 12f, paint)
+
+        // Text
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.color = android.graphics.Color.WHITE
+        paint.textSize = 32f
+        paint.textAlign = android.graphics.Paint.Align.CENTER
+        paint.typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+
+        val xPos = (canvas.width / 2).toFloat()
+        val yPos = (canvas.height / 2 - (paint.descent() + paint.ascent()) / 2)
+        canvas.drawText(shortName.uppercase(), xPos, yPos, paint)
+
+        return bitmap
     }
 
     /**
@@ -240,8 +280,31 @@ object GameDataManager {
         val finalScreenshotPath = snapCandidates.firstOrNull() ?: ""
         
         // Resolve real system for special playlists (Favorites/History)
-        val resolvedSystem = if (playlistName.startsWith("content_") && item.db_name.isNotEmpty()) {
-            item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+        val resolvedSystem = if (playlistName.startsWith("content_")) {
+            if (item.db_name.isNotEmpty()) {
+                item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+            } else {
+                // FALLBACK: Guess from path
+                val pathLower = cleanPath.lowercase()
+                when {
+                    pathLower.contains("/nes/") || pathLower.contains("/famicom/") -> "Nintendo - Nintendo Entertainment System"
+                    pathLower.contains("/sfc/") || pathLower.contains("/snes/") || pathLower.contains("/super famicom/") -> "Nintendo - Super Nintendo Entertainment System"
+                    pathLower.contains("/gba/") || pathLower.contains("/game boy advance/") -> "Nintendo - Game Boy Advance"
+                    pathLower.contains("/gbc/") || pathLower.contains("/game boy color/") -> "Nintendo - Game Boy Color"
+                    pathLower.contains("/gb/") || pathLower.contains("/game boy/") -> "Nintendo - Game Boy"
+                    pathLower.contains("/n64/") || pathLower.contains("/nintendo 64/") -> "Nintendo - Nintendo 64"
+                    pathLower.contains("/ms/") || pathLower.contains("/master system/") -> "Sega - Master System - Mark III"
+                    pathLower.contains("/md/") || pathLower.contains("/genesis/") || pathLower.contains("/mega drive/") -> "Sega - Mega Drive - Genesis"
+                    pathLower.contains("/gg/") || pathLower.contains("/game gear/") -> "Sega - Game Gear"
+                    pathLower.contains("/psx/") || pathLower.contains("/ps1/") || pathLower.contains("/playstation/") -> "Sony - PlayStation"
+                    pathLower.contains("/pce/") || pathLower.contains("/pc engine/") || pathLower.contains("/turbografx/") -> "NEC - PC Engine - TurboGrafx 16"
+                    pathLower.contains("/wsc/") || pathLower.contains("/wonderswan color/") -> "Bandai - WonderSwan Color"
+                    pathLower.contains("/ws/") || pathLower.contains("/wonderswan/") -> "Bandai - WonderSwan"
+                    pathLower.contains("/ngp/") || pathLower.contains("/neo geo pocket/") -> "SNK - Neo Geo Pocket"
+                    pathLower.contains("/ngpc/") || pathLower.contains("/neo geo pocket color/") -> "SNK - Neo Geo Pocket Color"
+                    else -> playlistName // Final fallback
+                }
+            }
         } else {
             playlistName
         }
@@ -268,7 +331,11 @@ object GameDataManager {
             publisher = xmlMeta?.publisher ?: "",
             genre = xmlMeta?.genre ?: "",
             released = xmlMeta?.releaseDate ?: "",
-            players = xmlMeta?.players ?: ""
+            players = xmlMeta?.players ?: "",
+            lastPlayed = item.last_played ?: "",
+            runtimeHours = item.runtime_hours ?: 0,
+            runtimeMinutes = item.runtime_minutes ?: 0,
+            runtimeSeconds = item.runtime_seconds ?: 0
         )
     }
 }

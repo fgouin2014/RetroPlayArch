@@ -106,7 +106,7 @@ public final class UserPreferences {
 	 */
 	public static void updateConfigFile(Context ctx) {
 		String path = getDefaultConfigPath(ctx);
-		ConfigFile config = new ConfigFile(path);
+		java.util.Map<String, String> updates = new java.util.HashMap<String, String>();
 
 		final String dataDir = ctx.getApplicationInfo().dataDir;
 		final String coreDir = dataDir + "/cores/";
@@ -115,34 +115,34 @@ public final class UserPreferences {
 
 		final SharedPreferences prefs = getPreferences(ctx);
 
-		config.setString("libretro_directory", coreDir);
+		updates.put("libretro_directory", coreDir);
 
 		int samplingRate = getOptimalSamplingRate(ctx);
 		if (samplingRate != -1) {
-			config.setInt("audio_out_rate", samplingRate);
+			updates.put("audio_out_rate", String.valueOf(samplingRate));
 		}
 
 		// Force standard menu toggle behavior to fix 'hold to show' issue
-		config.setInt("input_menu_toggle_gamepad_combo", 1);
-		config.setBoolean("input_autodetect_enable", true);
+		updates.put("input_menu_toggle_gamepad_combo", "1");
+		updates.put("input_autodetect_enable", "true");
 
 		// Force thumbnails to shared directory (LOWERCASE path as requested)
 		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
-		config.setString("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
-		config.setString("savestate_directory", storagePath + "/retroplayarch/states");
-		config.setString("savefile_directory", storagePath + "/retroplayarch/saves");
-		config.setString("playlist_directory", storagePath + "/retroplayarch/playlists");
+		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
+		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
+		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
+		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
 
 		// --- INTERNAL PATHS (Private but faster/safer for system assets) ---
-		config.setString("libretro_info_path", dataDir + "/info");
-		config.setString("content_database_path", dataDir + "/database/rdb");
-		config.setString("cheat_database_path", dataDir + "/cheats");
-		config.setString("assets_directory", dataDir + "/assets");
-		config.setString("overlay_directory", dataDir + "/overlays");
-		config.setString("video_shader_dir", dataDir + "/shaders/shaders_glsl");
-		config.setString("video_filter_dir", dataDir + "/filters/video");
-		config.setString("audio_filter_dir", dataDir + "/filters/audio");
-		config.setString("joypad_autoconfig_dir", dataDir + "/autoconfig");
+		updates.put("libretro_info_path", dataDir + "/info");
+		updates.put("content_database_path", dataDir + "/database/rdb");
+		updates.put("cheat_database_path", dataDir + "/cheats");
+		updates.put("assets_directory", dataDir + "/assets");
+		updates.put("overlay_directory", dataDir + "/overlays");
+		updates.put("video_shader_dir", dataDir + "/shaders/shaders_glsl");
+		updates.put("video_filter_dir", dataDir + "/filters/video");
+		updates.put("audio_filter_dir", dataDir + "/filters/audio");
+		updates.put("joypad_autoconfig_dir", dataDir + "/autoconfig");
 
 		// --- BUILDBOT CONNECTIVITY ---
 		String arch = "arm64-v8a";
@@ -158,62 +158,55 @@ public final class UserPreferences {
 				arch = "x86";
 		}
 
-		config.setString("core_updater_buildbot_cores_url",
+		updates.put("core_updater_buildbot_cores_url",
 				"https://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
-		config.setString("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/frontend/");
+		updates.put("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/frontend/");
 
 		// CRITICAL: Force RetroArch to respect the directories above and NOT default to
 		// content dir
-		config.setBoolean("savefiles_in_content_dir", false);
-		config.setBoolean("savestates_in_content_dir", false);
+		updates.put("savefiles_in_content_dir", "false");
+		updates.put("savestates_in_content_dir", "false");
+
 		// Enforce sorting by core name for strict path calculation
-		config.setBoolean("sort_savefiles_enable", true);
-		config.setBoolean("sort_savestates_enable", true);
+		updates.put("sort_savefiles_enable", "true");
+		updates.put("sort_savestates_enable", "true");
 
 		// Force base content directory for easier navigation
-		config.setString("rgui_browser_directory", storagePath + "/retroplayarch");
-		// base_content_directory is often for the menu root, but rgui_browser_directory
-		// is safer for "Load Content" start path
+		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
 
-		// Force Cheat Database Path to internal storage (where AssetsDownloader puts
-		// them)
-		// Force Cheat Database Path to internal storage
-		// config.setString("cheat_database_path", dataDir + "/cheats");
-		// Ensure cheats are applied automatically when the game loads if a matching
-		// file exists
-		config.setBoolean("apply_cheats_after_load", true);
+		// Ensure cheats are applied automatically
+		updates.put("apply_cheats_after_load", "true");
 
 		try {
 			int version = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionCode;
-			int last_version = config.keyExists("bundle_assets_extract_last_version")
-					? config.getInt("bundle_assets_extract_last_version")
+
+			// We still need to read current version to decide if we exit
+			ConfigFile currentConfig = new ConfigFile(path);
+			int last_version = currentConfig.keyExists("bundle_assets_extract_last_version")
+					? currentConfig.getInt("bundle_assets_extract_last_version")
 					: 0;
 
-			if (version == last_version)
-				return;
-
-			config.setString("bundle_assets_src_path", ctx.getApplicationInfo().sourceDir);
-			config.setString("bundle_assets_dst_path", dstPath);
-			config.setString("bundle_assets_dst_path_subdir", dstPathSubdir);
-			config.setInt("bundle_assets_extract_version_current", version);
+			if (version != last_version) {
+				updates.put("bundle_assets_src_path", ctx.getApplicationInfo().sourceDir);
+				updates.put("bundle_assets_dst_path", dstPath);
+				updates.put("bundle_assets_dst_path_subdir", dstPathSubdir);
+				updates.put("bundle_assets_extract_version_current", String.valueOf(version));
+			}
 		} catch (NameNotFoundException ignored) {
 		}
 
-		// Refactor this entire mess and make this usable for per-core config
 		if (Build.VERSION.SDK_INT >= 17 && prefs.getBoolean("audio_latency_auto", true)) {
 			int bufferSize = getLowLatencyBufferSize(ctx);
 			if (bufferSize != -1) {
-				config.setInt("audio_block_frames", bufferSize);
+				updates.put("audio_block_frames", String.valueOf(bufferSize));
 			}
 		}
 
 		try {
-			Log.i(TAG, "Writing config to: " + path);
-			Log.i(TAG, "dst dir is: " + dstPath);
-			Log.i(TAG, "dst subdir is: " + dstPathSubdir);
-			config.write(path);
+			Log.i(TAG, "Writing config surgically to: " + path);
+			ConfigFile.writeSurgically(path, updates);
 		} catch (IOException e) {
-			Log.e(TAG, "Failed to save config file to: " + path);
+			Log.e(TAG, "Failed to surgically save config file to: " + path);
 		}
 	}
 

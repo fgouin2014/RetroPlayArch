@@ -102,15 +102,10 @@ object CheatManager {
             if (cheatsDir.exists()) {
                  cheatsDir.walk().maxDepth(1).forEach { file ->
                      if (file.isFile && file.extension == "cht") {
-                         // Include ALL matching files as sources, even exact match
-                         if (file.name.startsWith(baseName, ignoreCase = true)) {
-                             // Avoid duplicates if same file exists in both (prioritize internal first? or just add all)
-                             // Since they are different paths, let's keep all but maybe use absolute path as key?
-                             // But we display just file name in UI. If duplicates exist, it might be confusing.
-                             // Let's add if not already in list by Name.
-                             if (variants.none { it.name == file.name }) {
-                                 variants.add(file)
-                             }
+                         // Add ALL files in the console directory (if not blank)
+                         val name = file.nameWithoutExtension
+                         if (name.isNotBlank() && variants.none { it.name == file.name }) {
+                             variants.add(file)
                          }
                      }
                  }
@@ -210,6 +205,13 @@ object CheatManager {
             Log.e(TAG, "Error parsing cheat stream", e)
         }
         return cheats
+    }
+
+    /**
+     * Returns the exact filename RetroArch expects for a given ROM path.
+     */
+    fun getNativeMatchedFilename(gamePath: String): String {
+        return File(gamePath).nameWithoutExtension + ".cht"
     }
 
     /**

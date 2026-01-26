@@ -1,5 +1,6 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.browser.retroplay.cheat.CheatManager
 import java.io.File
@@ -26,6 +29,7 @@ import java.io.File
 fun CheatDialog(
     systemName: String,
     gameName: String,
+    gamePath: String,
     onDismiss: () -> Unit,
     viewModel: CheatViewModel = viewModel()
 ) {
@@ -35,7 +39,7 @@ fun CheatDialog(
     var showAddDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.initialize(context, systemName, gameName)
+        viewModel.initialize(context, systemName, gameName, gamePath)
     }
 
     AlertDialog(
@@ -55,9 +59,18 @@ fun CheatDialog(
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = { viewModel.search(it) },
-                    placeholder = { Text("Rechercher un code...") },
+                    placeholder = { 
+                        Text(if (uiState.browsingVariants) "Rechercher un fichier (.cht)..." else "Rechercher un code...") 
+                    },
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (uiState.searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.search("") }) {
+                                Icon(Icons.Default.Close, contentDescription = "Clear")
+                            }
+                        }
+                    },
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
                     colors = TextFieldDefaults.outlinedTextFieldColors(
@@ -82,7 +95,7 @@ fun CheatDialog(
                     }
                 } else {
                     when (selectedTab) {
-                        0 -> ReferenceCheatTab(uiState, viewModel)
+                        0 -> ReferenceCheatTab(uiState, viewModel, gamePath)
                         1 -> UserCheatTab(uiState, viewModel, onAddClick = { showAddDialog = true })
                     }
                 }
@@ -102,23 +115,63 @@ fun CheatDialog(
 }
 
 @Composable
-fun ReferenceCheatTab(uiState: CheatUiState, viewModel: CheatViewModel) {
+fun ReferenceCheatTab(uiState: CheatUiState, viewModel: CheatViewModel, gamePath: String) {
     val context = LocalContext.current
     
     Column {
-        if (uiState.referenceCheats.isEmpty() && uiState.availableVariants.isNotEmpty()) {
-            Text(
-                "Aucun fichier actif. Choisissez un fichier dans la base de données RetroArch :",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            LazyColumn {
-                items(uiState.availableVariants) { variant ->
+        if (uiState.browsingVariants || (uiState.referenceCheats.isEmpty() && uiState.availableVariants.isNotEmpty())) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Choisissez un fichier (.cht) :",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f).padding(bottom = 8.dp)
+                )
+                if (uiState.referenceCheats.isNotEmpty()) {
+                    TextButton(onClick = { viewModel.showVariants(false) }) {
+                        Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("RETOUR", fontSize = 10.sp)
+                    }
+                }
+            }
+
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(uiState.filteredVariants) { variant ->
+                    val isNativeMatch = variant.name.equals(CheatManager.getNativeMatchedFilename(gamePath), ignoreCase = true)
+                    
                     OutlinedCard(
-                        onClick = { viewModel.installVariant(context, variant) },
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        onClick = { viewModel.installVariant(context, variant); viewModel.showVariants(false) },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        colors = CardDefaults.outlinedCardColors(
+                            containerColor = if (isNativeMatch) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surface
+                        ),
+                        border = if (isNativeMatch) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
-                        Text(variant.nameWithoutExtension, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                variant.nameWithoutExtension, 
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (isNativeMatch) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = RoundedCornerShape(4.dp)
+                                ) {
+                                    Text(
+                                        "MATCH NATIF / AUTO",
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -130,7 +183,22 @@ fun ReferenceCheatTab(uiState: CheatUiState, viewModel: CheatViewModel) {
                 )
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Active Cheat List
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Text(
+                    "Fichier actif :",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { viewModel.showVariants(true) }) {
+                   Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp))
+                   Spacer(Modifier.width(4.dp))
+                   Text("MODIFIER LA SOURCE", fontSize = 10.sp)
+                }
+            }
+
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(uiState.filteredReference) { cheat ->
                     CheatRow(cheat, onToggle = { viewModel.toggleCheat(context, cheat) })
                 }
@@ -165,7 +233,7 @@ fun UserCheatTab(uiState: CheatUiState, viewModel: CheatViewModel, onAddClick: (
                 Text("Aucun résultat pour \"${uiState.searchQuery}\"", style = MaterialTheme.typography.bodySmall)
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(uiState.filteredUser) { cheat ->
                     CheatRow(
                         cheat, 

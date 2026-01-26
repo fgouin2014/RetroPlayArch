@@ -19,5 +19,10 @@ data class GameItem(
     val publisher: String = "",
     val genre: String = "",
     val released: String = "",
-    val players: String = ""
+    val players: String = "",
+    // Play Statistics (RetroArch)
+    val lastPlayed: String = "",
+    val runtimeHours: Int = 0,
+    val runtimeMinutes: Int = 0,
+    val runtimeSeconds: Int = 0
 )

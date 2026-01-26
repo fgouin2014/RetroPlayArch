@@ -17,20 +17,14 @@ data class CheatUiState(
     val referenceCheats: List<CheatManager.Cheat> = emptyList(),
     val userCheats: List<CheatManager.Cheat> = emptyList(),
     val availableVariants: List<File> = emptyList(),
+    val filteredReference: List<CheatManager.Cheat> = emptyList(),
+    val filteredUser: List<CheatManager.Cheat> = emptyList(),
+    val filteredVariants: List<File> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null,
-    val searchQuery: String = ""
-) {
-    val filteredReference: List<CheatManager.Cheat>
-        get() = if (searchQuery.isEmpty()) referenceCheats else referenceCheats.filter { 
-            it.description.contains(searchQuery, ignoreCase = true) || it.code.contains(searchQuery, ignoreCase = true) 
-        }
-
-    val filteredUser: List<CheatManager.Cheat>
-        get() = if (searchQuery.isEmpty()) userCheats else userCheats.filter { 
-            it.description.contains(searchQuery, ignoreCase = true) || it.code.contains(searchQuery, ignoreCase = true) 
-        }
-}
+    val searchQuery: String = "",
+    val browsingVariants: Boolean = true
+)
 
 class CheatViewModel : ViewModel() {
 
@@ -39,16 +33,50 @@ class CheatViewModel : ViewModel() {
 
     private var currentSystemName: String = ""
     private var currentGameName: String = ""
+    private var currentGamePath: String = ""
 
-    fun initialize(context: Context, systemName: String, gameName: String) {
+    fun initialize(context: Context, systemName: String, gameName: String, gamePath: String) {
         currentSystemName = systemName
         currentGameName = gameName
+        currentGamePath = gamePath
         
         loadCheats(context)
     }
 
     fun search(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
+        _uiState.update { 
+            it.copy(searchQuery = query)
+        }
+        refreshFilteredLists()
+    }
+
+    fun showVariants(show: Boolean) {
+        _uiState.update { it.copy(browsingVariants = show) }
+    }
+
+    private fun refreshFilteredLists() {
+        _uiState.update { state ->
+            val query = state.searchQuery.trim()
+            if (query.isEmpty()) {
+                state.copy(
+                    filteredReference = state.referenceCheats,
+                    filteredUser = state.userCheats,
+                    filteredVariants = state.availableVariants
+                )
+            } else {
+                state.copy(
+                    filteredReference = state.referenceCheats.filter { 
+                        it.description.contains(query, ignoreCase = true) || it.code.contains(query, ignoreCase = true)
+                    },
+                    filteredUser = state.userCheats.filter { 
+                        it.description.contains(query, ignoreCase = true) || it.code.contains(query, ignoreCase = true)
+                    },
+                    filteredVariants = state.availableVariants.filter {
+                        it.nameWithoutExtension.contains(query, ignoreCase = true)
+                    }
+                )
+            }
+        }
     }
 
     private fun loadCheats(context: Context) {
@@ -83,9 +111,33 @@ class CheatViewModel : ViewModel() {
                         referenceCheats = refCheats,
                         userCheats = userCheats,
                         availableVariants = variants,
-                        isLoading = false
+                        isLoading = false,
+                        browsingVariants = when {
+                            // 1. Active cheats exist (already loaded or just installed) -> Show list
+                            refCheats.isNotEmpty() -> false
+                            
+                            // 2. No active cheats, check for "Native Match" auto-load
+                            variants.isNotEmpty() && it.browsingVariants -> {
+                                val target = CheatManager.getNativeMatchedFilename(currentGamePath)
+                                val exactMatch = variants.find { it.name.equals(target, ignoreCase = true) }
+                                
+                                if (exactMatch != null) {
+                                    // Auto-install and reload
+                                    viewModelScope.launch {
+                                        installVariant(context, exactMatch)
+                                    }
+                                    false // Will reload and hit case 1
+                                } else {
+                                    true // Stay in browser
+                                }
+                            }
+                            
+                            // 3. Fallback
+                            else -> it.browsingVariants
+                        }
                     )
                 }
+                refreshFilteredLists()
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
@@ -109,6 +161,7 @@ class CheatViewModel : ViewModel() {
             _uiState.update { it.copy(userCheats = updatedList) }
         }
 
+        refreshFilteredLists()
         saveAll(context)
     }
 
@@ -123,6 +176,7 @@ class CheatViewModel : ViewModel() {
         )
         
         _uiState.update { it.copy(userCheats = it.userCheats + newCheat) }
+        refreshFilteredLists()
         saveAll(context)
     }
 
@@ -130,6 +184,7 @@ class CheatViewModel : ViewModel() {
         _uiState.update { 
             it.copy(userCheats = it.userCheats.filterNot { cheat -> cheat.index == index }) 
         }
+        refreshFilteredLists()
         saveAll(context)
     }
 
@@ -146,9 +201,9 @@ class CheatViewModel : ViewModel() {
 
     fun installVariant(context: Context, variantFile: File) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isLoading = true, searchQuery = "") } // Resets search
             CheatManager.installVariant(context, currentSystemName, currentGameName, variantFile)
-            loadCheats(context) // Reload to sync state
+            loadCheats(context) // Reload to sync state, which also calls refreshFilteredLists
         }
     }
 }

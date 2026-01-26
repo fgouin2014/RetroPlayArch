@@ -26,7 +26,11 @@ object PlaylistManager {
         val core_path: String,
         val core_name: String,
         val crc32: String,
-        val db_name: String
+        val db_name: String,
+        val last_played: String? = "1970-01-01 00:00:00",
+        val runtime_hours: Int? = 0,
+        val runtime_minutes: Int? = 0,
+        val runtime_seconds: Int? = 0
     )
 
     fun loadPlaylists(context: Context): List<LplPlaylist> {

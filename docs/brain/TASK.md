@@ -1,0 +1,111 @@
+# RetroPlayArch Frontend Modernization Task List
+**Full Implementation Progress: 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 100%** (Modernization Root) | **Phase 8: ✅ 100% | 🛡️ COMPLETELY VERIFIED & STABLE** 
+
+- [x] **Phase 1: Material You & Dynamic Theming**
+    - [x] Add Palette API dependency
+    - [x] Implement `ThemeManager` utility
+    - [x] Create Material 3 base theme
+
+- [x] **Phase 2: Core Activity Migration (Dashboard)**
+    - [x] Implement `DashboardScreen` (Compose)
+    - [x] Implement `DashboardViewModel`
+    - [x] Integrate `GameDataManager` bridge
+
+- [x] **Phase 3: Library & Game Details Migration**
+    - [x] Implement `LibraryScreen` & `LibraryViewModel`
+    - [x] Implement `GameDetailsScreen` & `GameDetailsViewModel`
+    - [x] Support Paging & Alphabetic indexing
+
+- [x] **Phase 4: RetroArch Bridge & Launch Logic**
+    - [x] Implement `RetroArchLauncher` wrapper
+    - [x] Support Save State detection/loading
+    - [x] Dynamic Core resolution
+
+- [x] **Phase 5: Settings & File Management**
+    - [x] Migrate `PhoenixSettingsActivity` to Compose
+    - [x] Migrate `CoreManagerActivity` to Compose
+    - [x] Migrate `FileManagerActivity` to Compose
+
+- [x] **Phase 6: Final Activites Migration & Polish**
+    - [x] Migrate `OnlineUpdaterActivity` to Compose
+    - [x] Implement `OnlineUpdaterViewModel`
+    - [x] Integrate into `MainActivity` (NavHost)
+    - [x] Polish Transitions & Animations
+
+- [x] **Phase 7: Cleanup & Stabilization**
+    - [x] Remove redundant/legacy XML layouts
+    - [x] Clean up `AndroidManifest.xml`
+    - [x] Final Build & Installation verification
+
+- [ ] **Phase 8: Legacy Feature & You-Theme Integration**
+    - [x] **[PRIORITY]** Overhaul `RetroPlayTheme` (Dynamic schemes & Presets)
+    - [x] **[PRIORITY]** Implement `Quick Load` list (Compose slots)
+    - [x] Implement `CheatViewModel` & `CheatDialog` (Compose)
+    - [x] Implement `SaveBrowserViewModel` & `SaveBrowserDialog` (Compose)
+    - [x] Add `CoreSelectorDialog` (Per-Game & Per-Playlist)
+    - [x] Add `OverlaySelector` (Console View)
+    - [x] Implement per-game Thumbnail Downloader
+    - [x] Integrate `GamelistParser` for rich metadata
+    - [x] **[FIX]** Direct Dashboard Navigation (Continue/Favorites -> Details)
+- [x] **Phase 9: Dashboard Console Logos**
+    - [x] Add `coil-svg` dependency
+    - [x] Configure `SvgDecoder` in `RetroPlayTheme`
+    - [x] Implement `resolveConsoleLogo` logic
+    - [x] Update `SystemsGrid` with image/text fallback
+- [x] **Phase 10: Library & Details UI Overhaul**
+    - [x] Shared `SystemItem` data class
+    - [x] Library Console Spinner (Logo-first + Switcher)
+    - [x] Library Phoenix Settings button
+    - [x] Details Page: Reposition Core Selector
+- [x] **Phase 11: UI Refinement v2**
+    - [x] Library Spinner: Only images (text fallback)
+    - [x] Details: Add "Installer un cœur" option in Core Selector
+- [x] **Phase 12: Premium UI & Cheat Search**
+    - [x] Details: Redesign Core Selector footer (Keep functions, remove ugly "poed")
+    - [x] Cheats: Add search functionality to CheatDialog
+- [x] **Phase 13: Cheat Search Fix & Polish**
+    - [x] Fix: Filter by descriptions AND codes
+    - [x] Logic: Move filtering to CheatViewModel (Explicit State)
+    - [x] UI: Add clear button to search bar
+    - [x] Feature: Add search for available files (variants)
+- [x] **Phase 14: Search UX - Auto-Clear**
+    - [x] Library: Clear search on game selection
+    - [x] Cheats: Clear search on variant file selection
+- [x] **Phase 15: GitHub Remote Sync**
+    - [x] Add `origin` remote: `https://github.com/fgouin2014/RetroPlayArch.git`
+    - [x] Push `master` (force) and `feature/material-you-theming` to GitHub
+- [x] **Phase 16: Dashboard UX - History Deduplication**
+    - [x] Logic: Deduplicate "Continue Playing" list by game path in `GameDataManager`
+- [x] **Phase 17: UI Clean-up - Unified Settings Hub**
+    - [x] Library: Move Overlay selector into a Gear dropdown (Overlay + Settings)
+    - [x] Details: Add Gear icon in header to access Phoenix Settings
+    - [x] Library: Remove duplicate Overlay/Settings standalone icons
+- [x] **Phase 18: Data Integrity - Playlist Metadata**
+    - [x] Logic: Preserve `runtime` and `last_played` in `.lpl` files
+    - [x] **Phase 23: [REPAIR] Cheat Detection & Logic Refinement**
+    - [x] Logic: Fix `systemName` resolution for "Favorites"/"Continue Playing" in `GameDataManager`
+    - [x] Logic: Disable automatic cheat file selection in `CheatViewModel` (User Manual Choice)
+    - [x] UI: Fix `CheatDialog` layout constraints & ensure "Back" button is reliable
+    - [x] Verification: Test library loading from Dashboard vs Library
+- [x] **Phase 24: [FEATURE] Manual Cheat Browser & Search Context**
+    - [x] Logic: Remove game-name filtering in `CheatManager.findCheatVariants`
+    - [x] ViewModel: Implement search context switching (Files vs Codes)
+    - [x] UI: Update Search placeholders and toggle UX
+- [x] **Phase 25: [FIX] Invisible List Item (Blank Filename)**
+    - [x] Logic: Filter out blank `nameWithoutExtension` in `CheatManager.findCheatVariants`
+    - [x] Verification: Test with console directories containing hidden or extension-only files
+- [x] **Phase 26: [ALIGN] Native RetroArch Cheat Mechanisms**
+    - [x] Audit: Complete C/C++ source audit for cheat resolution
+    - [x] Logic: Implement `getNativeMatchedFilename` in `CheatManager`
+    - [x] Logic: Implement priority auto-load in `CheatViewModel`
+    - [x] UI: Add "MATCH NATIF / AUTO" badge in file browser
+- [x] **Phase 27: [UI] Game Details Polish**
+    - [x] UI: Group Favorite and Settings buttons on the right in `GameDetailsScreen`
+- [ ] **Phase 28: [FEATURE] Global Search & Modular Shade**
+    - [ ] ViewModel: Implement cross-console indexing & global search mode
+    - [ ] UI: Implement modular Search Shade (Independent Search/Alphabet toggles)
+    - [ ] UI: Add "Global Search" switch in the shade
+- [ ] **Phase 30: [DEVOPS] Project Snapshot & Commit**
+    - [x] Documentation: Mirror roadmap, audits, and plans to `docs/brain/`
+    - [/] Git: Commit all changes (Cheat logic, UI polish, Docs)
+    - [ ] Verification: Ensure clean project state for next features

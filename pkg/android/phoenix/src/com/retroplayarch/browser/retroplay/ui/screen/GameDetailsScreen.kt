@@ -37,7 +37,8 @@ fun GameDetailsScreen(
     viewModel: GameDetailsViewModel = viewModel(),
     onBackClick: () -> Unit = {},
     onLaunchGame: (GameItem, String?) -> Unit = { _, _ -> },
-    onInstallCoreClick: () -> Unit = {}
+    onInstallCoreClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -145,15 +146,58 @@ fun GameDetailsScreen(
                                 Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                             }
 
-                            SmallFloatingActionButton(
-                                onClick = { viewModel.toggleFavorite(context) },
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                                contentColor = if (uiState.isFavorite) Color.Red else Color.White
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = "Favorite"
-                                )
+                                SmallFloatingActionButton(
+                                    onClick = { viewModel.toggleFavorite(context) },
+                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+                                    contentColor = if (uiState.isFavorite) Color.Red else Color.White
+                                ) {
+                                    Icon(
+                                        if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                        contentDescription = "Favorite"
+                                    )
+                                }
+
+                                var showSettingsMenu by remember { mutableStateOf(false) }
+                                var showOverlayDialog by remember { mutableStateOf(false) }
+
+                                if (showOverlayDialog) {
+                                    com.retroplayarch.browser.retroplay.ui.screen.OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
+                                }
+
+                                Box {
+                                    SmallFloatingActionButton(
+                                        onClick = { showSettingsMenu = true },
+                                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+                                        contentColor = Color.White
+                                    ) {
+                                        Icon(Icons.Default.Settings, contentDescription = "Réglages")
+                                    }
+                                    DropdownMenu(
+                                        expanded = showSettingsMenu,
+                                        onDismissRequest = { showSettingsMenu = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text("Sélecteur d'Overlay") },
+                                            leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
+                                            onClick = {
+                                                showSettingsMenu = false
+                                                showOverlayDialog = true
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Paramètres Phoenix") },
+                                            leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                            onClick = {
+                                                showSettingsMenu = false
+                                                onSettingsClick()
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -323,6 +367,7 @@ fun GameDetailsScreen(
                         CheatDialog(
                             systemName = game.system,
                             gameName = game.title,
+                            gamePath = game.path,
                             onDismiss = { showCheatDialog = false }
                         )
                     }

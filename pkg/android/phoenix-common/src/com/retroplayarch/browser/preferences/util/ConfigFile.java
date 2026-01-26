@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.preferences.util;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.FileInputStream;
@@ -111,6 +112,76 @@ public final class ConfigFile {
 			writer.println(entry.getKey() + " = \"" + entry.getValue() + "\"");
 		}
 
+		writer.close();
+	}
+
+	/**
+	 * Performs a non-destructive update of a key-value configuration file.
+	 * Preserves comments, whitespace, and formatting of untouched lines.
+	 * 
+	 * @param path    The path to the file to update
+	 * @param updates A map of key to new value
+	 * @throws IOException
+	 */
+	public static void writeSurgically(String path, Map<String, String> updates) throws IOException {
+		File file = new File(path);
+		if (!file.exists()) {
+			ConfigFile config = new ConfigFile();
+			for (Map.Entry<String, String> entry : updates.entrySet()) {
+				config.setString(entry.getKey(), entry.getValue());
+			}
+			config.write(path);
+			return;
+		}
+
+		// Read all lines
+		java.util.List<String> lines = new java.util.ArrayList<String>();
+		BufferedReader reader = new BufferedReader(new java.io.FileReader(file));
+		String line;
+		while ((line = reader.readLine()) != null) {
+			lines.add(line);
+		}
+		reader.close();
+
+		java.util.Map<String, String> remainingUpdates = new java.util.HashMap<String, String>(updates);
+
+		// 1. Update existing keys
+		for (int i = 0; i < lines.size(); i++) {
+			String l = lines.get(i).trim();
+			if (l.isEmpty() || l.startsWith("#"))
+				continue;
+			if (!l.contains("="))
+				continue;
+
+			String key = l.substring(0, l.indexOf('=')).trim();
+			if (remainingUpdates.containsKey(key)) {
+				String newValue = remainingUpdates.remove(key);
+				if (!newValue.startsWith("\"")) {
+					newValue = "\"" + newValue + "\"";
+				}
+				lines.set(i, key + " = " + newValue);
+			}
+		}
+
+		// 2. Append new keys
+		if (!remainingUpdates.isEmpty()) {
+			if (!lines.isEmpty() && !lines.get(lines.size() - 1).trim().isEmpty()) {
+				lines.add("");
+			}
+			for (Map.Entry<String, String> entry : remainingUpdates.entrySet()) {
+				String val = entry.getValue();
+				if (!val.startsWith("\"")) {
+					val = "\"" + val + "\"";
+				}
+				lines.add(entry.getKey() + " = " + val);
+			}
+		}
+
+		// 3. Write back
+		PrintWriter writer = new PrintWriter(path);
+		for (String l : lines) {
+			writer.println(l);
+		}
 		writer.close();
 	}
 
