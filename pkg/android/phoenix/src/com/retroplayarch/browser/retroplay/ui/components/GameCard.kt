@@ -33,6 +33,7 @@ fun GameCard(
     game: GameItem,
     modifier: Modifier = Modifier,
     showTitle: Boolean = true,
+    titleOverride: String? = null,
     onClick: () -> Unit = {}
 ) {
     // State to track which candidate we are currently trying
@@ -96,11 +97,11 @@ fun GameCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp) // Room for exactly 2 lines
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .height(36.dp) // Room for exactly 2 lines (Compact)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = game.title,
+                        text = titleOverride ?: game.title,
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,

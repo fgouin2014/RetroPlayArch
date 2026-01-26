@@ -57,7 +57,18 @@ fun CoreManagerScreen(
                                 singleLine = true
                             )
                         } else {
-                            Text("Core Manager", fontWeight = FontWeight.Bold)
+                            Column {
+                                Text("Core Manager", fontWeight = FontWeight.Bold)
+                                uiState.systemFilter?.let { filter ->
+                                    if (filter.isNotEmpty()) {
+                                        Text(
+                                            text = "Filter: $filter",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+                            }
                         }
                     },
                     navigationIcon = {

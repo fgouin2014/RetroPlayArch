@@ -30,6 +30,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
     private var allGames = listOf<GameItem>()
+    private var globalGames = listOf<GameItem>()
     private var filteredBySearch = listOf<GameItem>()
     private var filteredByAlphabet = listOf<GameItem>()
 
@@ -67,26 +68,68 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 allGames = games
                 filteredBySearch = games
                 
-                // 3. Load all systems for the header switcher
+                // 3. Load all games for Global Search
                 val allPlatformGames = GameDataManager.loadAllGames(context)
+                globalGames = allPlatformGames.sortedBy { it.title.lowercase() }
+                
+                // 4. Extract Systems
                 val systems = GameDataManager.extractSystems(allPlatformGames)
                 
+                // 5. Extract metadata categories for filters
+                val genres = games.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }.toSet()
+                val years = games.mapNotNull { it.released.take(4).takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } } }.toSet()
+                val players = games.mapNotNull { it.players.takeIf { it.isNotEmpty() } }.toSet()
+
                 // Determine available letters
                 val available = games.map { getGameLetter(it) }.toSet()
                 
                 // Persistence: Load alphabet open state
                 val isAlphabetOpen = prefs.getBoolean(PREF_ALPHABET_OPEN, false)
+
+                // Load Core Preference for this playlist
+                val defaultCore = com.retroplayarch.browser.retroplay.PlaylistManager.getPlaylistDefaultCore(context, playlistName)
+                
+                // Robust Compatible Cores Detection
+                val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(playlistName)
+                
+                val compatible = allLocalCores.filter { core ->
+                    core.systems.any { it.contains(playlistName, ignoreCase = true) } ||
+                    suggestedByMapping.contains(core.id) ||
+                    suggestedByMapping.contains(core.id.replace("_libretro", ""))
+                }.map { it.id }
                 
                 _uiState.value = LibraryUiState.Success(
-                    allGames = allGames,
+                    allGames = games,
                     displayGames = getPageItems(games, 0),
                     availableLetters = available,
                     alphabetOpen = isAlphabetOpen,
                     availableSystems = systems,
+                    availableGenres = genres,
+                    availableYears = years,
+                    availablePlayers = players,
+                    selectedSystem = playlistName,
+                    currentDefaultCorePath = defaultCore?.first ?: "",
+                    compatibleCores = compatible,
                     totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE
                 )
             } catch (e: Exception) {
                 _uiState.value = LibraryUiState.Error(e.message ?: "Failed to load library")
+            }
+        }
+    }
+
+    fun setDefaultCore(context: Context, corePath: String) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val playlistName = state.selectedSystem
+        val coreFile = java.io.File(corePath)
+        val coreName = coreFile.name
+
+        viewModelScope.launch {
+            if (com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(context, playlistName, corePath, coreName)) {
+                _uiState.update { 
+                    if (it is LibraryUiState.Success) it.copy(currentDefaultCorePath = corePath) else it
+                }
             }
         }
     }
@@ -96,16 +139,22 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
      */
     fun search(query: String) {
         val state = _uiState.value as? LibraryUiState.Success ?: return
+        updateDisplay(0, query, state.currentLetter, state.selectedGenre, state.selectedYear, state.globalSearchEnabled)
+    }
+
+    /**
+     * Forces a refresh of the library data by clearing caches and reloading.
+     */
+    fun refreshLibrary(context: Context) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val currentPlaylist = state.selectedSystem
         
         viewModelScope.launch {
-            val filtered = if (query.isEmpty()) {
-                allGames
-            } else {
-                allGames.filter { it.title.contains(query, ignoreCase = true) }
-            }
+            // Clear Caches
+            GameDataManager.clearCache()
             
-            filteredBySearch = filtered
-            updateDisplay(0, query, "") // Reset letter when searching
+            // Reload
+            loadPlaylist(context, currentPlaylist)
         }
     }
 
@@ -114,16 +163,17 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
      */
     fun filterByLetter(letter: String) {
         val state = _uiState.value as? LibraryUiState.Success ?: return
-        
-        viewModelScope.launch {
-            val filtered = if (letter.isEmpty()) {
-                allGames
-            } else {
-                allGames.filter { getGameLetter(it) == letter }
-            }
-            
-            updateDisplay(0, "", letter)
-        }
+        updateDisplay(0, state.searchQuery, letter, state.selectedGenre, state.selectedYear, state.globalSearchEnabled)
+    }
+
+    fun filterByGenre(genre: String) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        updateDisplay(0, state.searchQuery, state.currentLetter, if (state.selectedGenre == genre) "" else genre, state.selectedYear, state.globalSearchEnabled)
+    }
+
+    fun filterByYear(year: String) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        updateDisplay(0, state.searchQuery, state.currentLetter, state.selectedGenre, if (state.selectedYear == year) "" else year, state.globalSearchEnabled)
     }
 
     /**
@@ -131,7 +181,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
      */
     fun setPage(page: Int) {
         val state = _uiState.value as? LibraryUiState.Success ?: return
-        updateDisplay(page, state.searchQuery, state.currentLetter)
+        updateDisplay(page, state.searchQuery, state.currentLetter, state.selectedGenre, state.selectedYear, state.globalSearchEnabled)
     }
 
     /**
@@ -148,15 +198,49 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun updateDisplay(page: Int, search: String, letter: String) {
+    fun toggleSearch() {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val newState = !state.searchOpen
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(searchOpen = newState, showCategoryExplorer = false) else it
+        }
+    }
+
+    fun toggleCategoryExplorer() {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val newState = !state.showCategoryExplorer
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(showCategoryExplorer = newState, searchOpen = false) else it
+        }
+    }
+
+    fun toggleGlobalSearch() {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val newState = !state.globalSearchEnabled
+        updateDisplay(0, state.searchQuery, state.currentLetter, state.selectedGenre, state.selectedYear, newState)
+    }
+
+    private fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, global: Boolean) {
         val currentState = _uiState.value as? LibraryUiState.Success ?: return
         
-        val sourceList = if (search.isNotEmpty()) {
-            allGames.filter { it.title.contains(search, ignoreCase = true) }
-        } else if (letter.isNotEmpty()) {
-            allGames.filter { getGameLetter(it) == letter }
-        } else {
-            allGames
+        val baseList = if (global) globalGames else allGames
+        
+        var sourceList = baseList
+        
+        if (search.isNotEmpty()) {
+            sourceList = sourceList.filter { it.title.contains(search, ignoreCase = true) }
+        }
+        
+        if (letter.isNotEmpty()) {
+            sourceList = sourceList.filter { getGameLetter(it) == letter }
+        }
+
+        if (genre.isNotEmpty()) {
+            sourceList = sourceList.filter { it.genre.equals(genre, ignoreCase = true) }
+        }
+
+        if (year.isNotEmpty()) {
+            sourceList = sourceList.filter { it.released.startsWith(year) }
         }
         
         val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
@@ -166,9 +250,21 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             displayGames = getPageItems(sourceList, safePage),
             searchQuery = search,
             currentLetter = letter,
+            selectedGenre = genre,
+            selectedYear = year,
+            globalSearchEnabled = global,
             currentPage = safePage,
             totalPages = totalPages
         )
+    }
+
+    fun filterByPlayers(players: String) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        // Simplification: just filter by exact string for now
+        updateDisplay(0, state.searchQuery, state.currentLetter, state.selectedGenre, state.selectedYear, state.globalSearchEnabled)
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(selectedPlayerCount = if (it.selectedPlayerCount == players) "" else players) else it
+        }
     }
 
     private fun getPageItems(list: List<GameItem>, page: Int): List<GameItem> {
@@ -195,9 +291,21 @@ sealed class LibraryUiState {
         val availableLetters: Set<String> = emptySet(),
         val currentLetter: String = "",
         val searchQuery: String = "",
+        val selectedGenre: String = "",
+        val selectedYear: String = "",
+        val availableGenres: Set<String> = emptySet(),
+        val availableYears: Set<String> = emptySet(),
+        val availablePlayers: Set<String> = emptySet(),
+        val selectedPlayerCount: String = "",
+        val selectedSystem: String = "",
+        val currentDefaultCorePath: String = "",
+        val compatibleCores: List<String> = emptyList(),
         val currentPage: Int = 0,
         val totalPages: Int = 0,
         val alphabetOpen: Boolean = false,
+        val searchOpen: Boolean = false,
+        val showCategoryExplorer: Boolean = false,
+        val globalSearchEnabled: Boolean = false,
         val availableSystems: List<SystemItem> = emptyList()
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()

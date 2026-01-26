@@ -17,14 +17,33 @@ import com.retroplayarch.browser.retroplay.ui.common.SystemItem
  */
 object GameDataManager {
 
+    // Memory Cache for All Games (Global Index)
+    private var cachedAllGames: List<GameItem>? = null
+    
+    // Per-Playlist Cache
+    private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
+
     // Cache to resolve "real" systems for History/Favorites games
     private val pathToSystemMap = mutableMapOf<String, String>()
 
+    fun clearCache() {
+        cachedAllGames = null
+        playlistCache.clear()
+        PlaylistManager.clearCache()
+    }
+
     /**
      * Loads all available playlists and converts them to a flattened list of GameItems.
+     * Uses memory caching to avoid re-parsing files on every call.
+     * Pass 'forceRefresh = true' to bypass cache.
      */
-    suspend fun loadAllGames(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
+    suspend fun loadAllGames(context: Context, forceRefresh: Boolean = false): List<GameItem> = withContext(Dispatchers.IO) {
+        if (!forceRefresh && cachedAllGames != null) {
+            return@withContext cachedAllGames!!
+        }
+
         val startTime = System.currentTimeMillis()
+        // Ensure PlaylistManager uses its cache too
         val playlists = PlaylistManager.loadPlaylists(context)
         val thumbnailsDir = getThumbnailsDirectory(context)
 
@@ -43,6 +62,8 @@ object GameDataManager {
         }
         val duration = System.currentTimeMillis() - startTime
         android.util.Log.i("GameDataManager", "Loaded ${items.size} games from ${playlists.size} playlists in ${duration}ms")
+        
+        cachedAllGames = items
         items
     }
 
@@ -70,6 +91,11 @@ object GameDataManager {
      * Loads games from a specific playlist.
      */
     suspend fun loadGamesByPlaylist(context: Context, playlistName: String): List<GameItem> = withContext(Dispatchers.IO) {
+        // Check Memory Cache
+        if (playlistCache.containsKey(playlistName)) {
+            return@withContext playlistCache[playlistName]!!
+        }
+
         val playlists = PlaylistManager.loadPlaylists(context)
         val playlist = playlists.find { it.name == playlistName } ?: return@withContext emptyList()
         val thumbnailsDir = getThumbnailsDirectory(context)
@@ -79,7 +105,11 @@ object GameDataManager {
         }
         
         // Auto-enrich if possible
-        enrichGames(items)
+        val finalItems = enrichGames(items)
+        
+        // Store in Cache
+        playlistCache[playlistName] = finalItems
+        finalItems
     }
 
     /**

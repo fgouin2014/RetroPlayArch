@@ -36,8 +36,18 @@ fun ContinuePlayingSection(
             verticalAlignment = Alignment.Bottom
         ) {
             items(games) { game ->
+                // Format Total Runtime string
+                val runtimeText = if (game.runtimeHours > 0) {
+                    "${game.runtimeHours}h ${game.runtimeMinutes}m"
+                } else if (game.runtimeMinutes > 0) {
+                    "${game.runtimeMinutes}m"
+                } else {
+                    "${game.runtimeSeconds}s"
+                }
+
                 GameCard(
                     game = game,
+                    titleOverride = "⏱ $runtimeText",
                     onClick = { onGameClick(game) }
                 )
             }

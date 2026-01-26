@@ -52,10 +52,10 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update { 
                     it.copy(
                         isLoading = false,
-                        recommendedCores = filterList(recommended, it.searchQuery, it.filterStatus, it.showLegacy),
-                        emulatorCores = filterList(advanced.filter { c -> !c.isGameEngine && !c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy),
-                        engineCores = filterList(advanced.filter { c -> c.isGameEngine }, it.searchQuery, it.filterStatus, it.showLegacy),
-                        utilityCores = filterList(advanced.filter { c -> c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy)
+                        recommendedCores = filterList(recommended, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        emulatorCores = filterList(advanced.filter { c -> !c.isGameEngine && !c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        engineCores = filterList(advanced.filter { c -> c.isGameEngine }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        utilityCores = filterList(advanced.filter { c -> c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter)
                     )
                 }
             } catch (e: Exception) {
@@ -87,15 +87,15 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
         val state = _uiState.value
         _uiState.update { 
             it.copy(
-                recommendedCores = filterList(allRecommendedCores, state.searchQuery, state.filterStatus, state.showLegacy),
-                emulatorCores = filterList(allAdvancedCores.filter { c -> !c.isGameEngine && !c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy),
-                engineCores = filterList(allAdvancedCores.filter { c -> c.isGameEngine }, state.searchQuery, state.filterStatus, state.showLegacy),
-                utilityCores = filterList(allAdvancedCores.filter { c -> c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy)
+                recommendedCores = filterList(allRecommendedCores, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                emulatorCores = filterList(allAdvancedCores.filter { c -> !c.isGameEngine && !c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                engineCores = filterList(allAdvancedCores.filter { c -> c.isGameEngine }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                utilityCores = filterList(allAdvancedCores.filter { c -> c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter)
             )
         }
     }
 
-    private fun filterList(list: List<CoreInfo>, query: String, status: FilterStatus, showLegacy: Boolean): List<CoreInfo> {
+    private fun filterList(list: List<CoreInfo>, query: String, status: FilterStatus, showLegacy: Boolean, systemFilter: String?): List<CoreInfo> {
         return list.filter { core ->
             val matchesSearch = if (query.isEmpty()) true else {
                 core.displayName.contains(query, ignoreCase = true) || 
@@ -111,9 +111,18 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
             }
             
             val matchesLegacy = showLegacy || !core.isLegacy
+
+            val matchesSystem = if (systemFilter == null || systemFilter.isEmpty()) true else {
+                core.systems.any { it.contains(systemFilter, ignoreCase = true) || systemFilter.contains(it, ignoreCase = true) }
+            }
             
-            matchesSearch && matchesStatus && matchesLegacy
+            matchesSearch && matchesStatus && matchesLegacy && matchesSystem
         }
+    }
+
+    fun setSystemFilter(system: String?) {
+        _uiState.update { it.copy(systemFilter = system) }
+        applyFilters()
     }
 
     /**
@@ -164,6 +173,7 @@ data class CoreManagerUiState(
     val engineCores: List<CoreInfo> = emptyList(),
     val utilityCores: List<CoreInfo> = emptyList(),
     val searchQuery: String = "",
+    val systemFilter: String? = null,
     val filterStatus: FilterStatus = FilterStatus.ALL,
     val showLegacy: Boolean = false,
     val installingCoreId: String? = null,

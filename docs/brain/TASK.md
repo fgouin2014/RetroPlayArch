@@ -101,11 +101,53 @@
     - [x] UI: Add "MATCH NATIF / AUTO" badge in file browser
 - [x] **Phase 27: [UI] Game Details Polish**
     - [x] UI: Group Favorite and Settings buttons on the right in `GameDetailsScreen`
-- [ ] **Phase 28: [FEATURE] Global Search & Modular Shade**
-    - [ ] ViewModel: Implement cross-console indexing & global search mode
-    - [ ] UI: Implement modular Search Shade (Independent Search/Alphabet toggles)
-    - [ ] UI: Add "Global Search" switch in the shade
-- [ ] **Phase 30: [DEVOPS] Project Snapshot & Commit**
-    - [x] Documentation: Mirror roadmap, audits, and plans to `docs/brain/`
-    - [/] Git: Commit all changes (Cheat logic, UI polish, Docs)
-    - [ ] Verification: Ensure clean project state for next features
+    - [x] UI: Restore **Direct Core Selector Access** (Stacked Dropdown + Play)
+- [x] **Phase 28: [FEATURE] Global Search & Modular Shade**
+    - [x] ViewModel: Implement cross-console indexing & global search mode
+    - [x] UI: Implement modular Search Shade (Independent Search/Alphabet toggles)
+    - [x] UI: Add "Global Search" switch in the shade
+    - [x] Logic: Optimize "Warm Up" cache in GameDataManager (Memory Caching)
+- [x] **Phase 29: [FEATURE] Category Explorer (You-Theme)**
+    - [x] UI: Implement visual "Category Cards" for Genres, Years, and Players
+    - [x] UI: Create Horizontal Scrolling explorer for metadata-driven collections
+    - [x] Logic: Dynamic category generation from unified metadata index
+- [x] **Phase 30: [UI] Pagination Polish**
+    - [x] UI: Implement "You-Theme" Pagination Footer (Centered, 5-button layout)
+    - [x] UI: Add First/Last page navigation
+    - [x] UI: Apply Material 3 styling to pagination controls
+- [x] **Phase 31: [UI] Page Selector**
+    - [x] UI: Make Page Indicator clickable
+    - [x] UI: Implement `PageJumpDialog` (Input + Slider)
+    - [x] Logic: Validate input bounds
+- [x] **Phase 32: [UI] Footer Scroll Selector**
+    - [x] UI: Simplify `PageJumpDialog` (Remove slider, keep input)
+    - [x] UI: Embed `Slider` (Seekbar) directly into `PaginationFooter`
+    - [x] Logic: Real-time page update on slider drag
+- [x] **Phase 33: [UI] Number Ribbon Pagination**
+    - [x] UI: Remove `Slider` and `Capsule` from Footer
+    - [x] UI: Implement `LazyRow` centered Scrollable Number List
+    - [x] UI: Highlight current page number
+    - [x] Logic: Auto-center selected page
+- [x] **Phase 34: [UI] Number Ribbon Spacing**
+    - [x] UI: Reduce spacing between buttons and number list
+    - [x] UI: Center `LazyRow` without `weight(1f)` stretching
+    - [x] Logic: Maintain auto-centering behavior
+- [x] **Phase 35: [UI] Dashboard Navigation**
+    - [x] UI: Update Dashboard Header (Clickable "RetroPlay" + Icon)
+    - [x] Logic: Implement scroll-to-system on header click
+- [x] **Phase 36: [UI] Number Ribbon Padding Fix**
+    - [x] UI: Remove `32dp` padding from `LazyRow`
+    - [x] UI: Ensure items are packed tightly against chevrons
+- [x] **Phase 37: [UI] Final Polish**
+    - [x] UI: Fix missing `>|` button in Ribbon
+    - [x] UI: Loading Title = Manufacturer Only (Clean Fallback)
+- [x] **Phase 38: [Core] Performance & Caching**
+    - [x] Logic: Cache `PlaylistManager` parsing results
+    - [x] Logic: Cache `GameDataManager` game lists
+    - [x] Logic: Implement Cache Invalidation (favorites, etc.)
+- [x] **Phase 39: [UI] Continue Playing Adjustments**
+    - [x] UI: Update `GameCard` to support Title Override
+    - [x] UI: Show Total Runtime in Continue Playing
+- [x] **Phase 40: [UI] GameCard Compact Adjustment**
+    - [x] UI: Reduce Text Area Height (44dp -> 36dp)
+    - [x] UI: Reduce Vertical Padding (4dp -> 2dp)

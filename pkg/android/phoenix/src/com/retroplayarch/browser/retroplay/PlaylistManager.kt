@@ -33,7 +33,19 @@ object PlaylistManager {
         val runtime_seconds: Int? = 0
     )
 
+    // Memory Cache
+    private var cachedPlaylists: List<LplPlaylist>? = null
+
+    fun clearCache() {
+        cachedPlaylists = null
+    }
+
     fun loadPlaylists(context: Context): List<LplPlaylist> {
+        // Return cache if available
+        if (cachedPlaylists != null) {
+            return cachedPlaylists!!
+        }
+
         val playlists = mutableListOf<LplPlaylist>()
         // FIX: Use ALL directories for console loading
         val dirs = getAllPlaylistDirectories(context)
@@ -54,6 +66,8 @@ object PlaylistManager {
             }
         }
 
+        // Update Cache
+        cachedPlaylists = playlists
         return playlists
     }
 
@@ -196,6 +210,7 @@ object PlaylistManager {
                     val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
                     foundInFile.writeText(json)
                 }
+                clearCache() // Invalidate cache
                 return false
             } else {
                 // ADD to TARGET
@@ -240,6 +255,7 @@ object PlaylistManager {
                 
                 val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
                 targetFile.writeText(json)
+                clearCache() // Invalidate cache
                 return true
             }
 
@@ -303,6 +319,7 @@ object PlaylistManager {
                 // Use GsonBuilder to keep formatting clean (pretty print)
                 val newJson = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
                 targetFile.writeText(newJson)
+                clearCache() // Invalidate cache
                 return true
             }
 
@@ -360,6 +377,7 @@ object PlaylistManager {
                 }
             }
         }
+        if (totalFixed > 0) clearCache()
         return totalFixed
     }
 
@@ -399,6 +417,7 @@ object PlaylistManager {
             // Use GsonBuilder to keep formatting clean (pretty print)
             val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
             targetFile.writeText(json)
+            clearCache()
             true
         } catch(e: Exception) {
             e.printStackTrace()

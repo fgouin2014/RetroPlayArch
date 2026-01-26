@@ -23,10 +23,11 @@ import androidx.compose.animation.core.tween
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.browser.mainmenu.MainMenuActivity
-import com.retroplayarch.browser.retroplay.PhoenixGameDetailsActivity
-import com.retroplayarch.browser.retroplay.PhoenixGameListActivity
-import com.retroplayarch.browser.retroplay.PhoenixSettingsActivity
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardScreen
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardViewModel
@@ -109,7 +110,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
-
+                    
                     composable("library/{systemName}") { backStackEntry ->
                         val systemName = backStackEntry.arguments?.getString("systemName") ?: ""
                         LibraryScreen(
@@ -124,6 +125,9 @@ class MainActivity : ComponentActivity() {
                             onGameClick = { game ->
                                 viewModel.setSelectedGame(game)
                                 navController.navigate("game_details")
+                            },
+                            onCoresClick = { consoleName ->
+                                navController.navigate("cores/$consoleName")
                             }
                         )
                     }
@@ -138,7 +142,7 @@ class MainActivity : ComponentActivity() {
                                     launchGame(game, statePath)
                                 },
                                 onInstallCoreClick = {
-                                    navController.navigate("online_updater")
+                                    navController.navigate("cores?system=${selectedGame.system}")
                                 },
                                 onSettingsClick = {
                                     navController.navigate("settings")
@@ -159,8 +163,20 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    composable("cores") {
+                    composable(
+                        "cores?system={system}",
+                        arguments = listOf(navArgument("system") { 
+                            type = NavType.StringType
+                            nullable = true 
+                        })
+                    ) { backStackEntry ->
+                        val system = backStackEntry.arguments?.getString("system")
+                        val coreViewModel: CoreManagerViewModel = viewModel()
+                        LaunchedEffect(system) {
+                            coreViewModel.setSystemFilter(system)
+                        }
                         CoreManagerScreen(
+                            viewModel = coreViewModel,
                             onBackClick = { navController.popBackStack() }
                         )
                     }
