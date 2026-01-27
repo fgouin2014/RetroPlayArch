@@ -64,48 +64,19 @@ fun GameDetailsScreen(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 8.dp
                 ) {
-                    Column(
+                    Row(
                         modifier = Modifier
                             .padding(16.dp)
                             .navigationBarsPadding(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Core Selector Dropdown Trigger (Full Width)
-                        OutlinedButton(
-                            onClick = { showCoreDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            border = BorderStroke(1.dp, primaryColor)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Cœur", style = MaterialTheme.typography.labelSmall, color = primaryColor)
-                                    Text(
-                                        text = uiState.selectedCoreName.ifEmpty { "Défaut" },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = primaryColor)
-                            }
-                        }
-
-                        // Play Button (Full Width)
                         Button(
                             onClick = { 
                                 val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else game.corePath
                                 onLaunchGame(game.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
                             },
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .weight(1f)
                                 .height(56.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryColor,
@@ -118,7 +89,6 @@ fun GameDetailsScreen(
                             Text("PLAY", fontWeight = FontWeight.Bold)
                         }
                     }
-
                 }
             }
         ) { padding ->
@@ -307,7 +277,32 @@ fun GameDetailsScreen(
                     }
                 }
 
-                // Removed old Core Selector badge
+                // Core Selector Badge (Repositioned back to list)
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+                        Surface(
+                            onClick = { showCoreDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = primaryColor.copy(alpha = 0.1f),
+                            border = BorderStroke(1.dp, primaryColor),
+                            modifier = Modifier.align(Alignment.CenterStart)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = uiState.selectedCoreName.removeSuffix("_libretro_android.so").removeSuffix(".so"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = primaryColor,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
 
                 // Quick Load / Save States section (Expandable)
                 if (uiState.saveStates.isNotEmpty()) {
@@ -361,53 +356,68 @@ fun GameDetailsScreen(
 
                 // Quick Actions (Cheats & Save Management)
                 item {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 24.dp, vertical = 8.dp)
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    Column(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                    var showCheatDialog by remember { mutableStateOf(false) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            var showCheatDialog by remember { mutableStateOf(false) }
 
-                    OutlinedButton(
-                        onClick = { showCheatDialog = true },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
-                    ) {
-                        Text("🛡️ CHEATS", color = primaryColor, style = MaterialTheme.typography.labelLarge)
-                    }
+                            OutlinedButton(
+                                onClick = { showCheatDialog = true },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                            ) {
+                                Text("🛡️ CHEATS", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                            }
 
-                    if (showCheatDialog) {
-                        CheatDialog(
-                            systemName = game.system,
-                            gameName = game.title,
-                            gamePath = game.path,
-                            onDismiss = { showCheatDialog = false }
-                        )
-                    }
+                            if (showCheatDialog) {
+                                CheatDialog(
+                                    systemName = game.system,
+                                    gameName = game.title,
+                                    gamePath = game.path,
+                                    onDismiss = { showCheatDialog = false }
+                                )
+                            }
 
-                    var showSaveDialog by remember { mutableStateOf(false) }
+                            var showSaveDialog by remember { mutableStateOf(false) }
 
-                    OutlinedButton(
-                        onClick = { showSaveDialog = true },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
-                    ) {
-                        Text("📂 SAVES", color = primaryColor, style = MaterialTheme.typography.labelLarge)
-                    }
+                            OutlinedButton(
+                                onClick = { showSaveDialog = true },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                            ) {
+                                Text("📂 SAVES", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                            }
 
-                    if (showSaveDialog) {
-                        SaveBrowserDialog(
-                            gamePath = game.path,
-                            gameTitle = game.title,
-                            coreFileName = uiState.selectedCoreName,
-                            onDismiss = { showSaveDialog = false }
-                        )
+                            if (showSaveDialog) {
+                                SaveBrowserDialog(
+                                    gamePath = game.path,
+                                    gameTitle = game.title,
+                                    coreFileName = uiState.selectedCoreName,
+                                    onDismiss = { showSaveDialog = false }
+                                )
+                            }
+                        }
+
+                        // Gallery Button (Full Width)
+                        OutlinedButton(
+                            onClick = { /* gallery logic */ },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                        ) {
+                            Icon(Icons.Default.Image, contentDescription = null, tint = primaryColor)
+                            Spacer(Modifier.width(8.dp))
+                            Text("🖼️ GALLERY", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                        }
                     }
                 }
-            }
 
                 item { Spacer(modifier = Modifier.height(100.dp)) }
             }
