@@ -1,5 +1,6 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,6 +57,11 @@ fun GameDetailsScreen(
 
     val theme = uiState.dynamicTheme
     
+    // Clear selection on back navigation (System Back)
+    BackHandler {
+        onBackClick()
+    }
+
     RetroPlayTheme(dynamicColorScheme = theme) {
         val primaryColor = MaterialTheme.colorScheme.primary
         val onPrimaryColor = MaterialTheme.colorScheme.onPrimary

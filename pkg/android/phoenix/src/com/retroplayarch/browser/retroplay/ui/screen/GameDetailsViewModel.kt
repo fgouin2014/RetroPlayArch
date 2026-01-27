@@ -33,36 +33,33 @@ class GameDetailsViewModel : ViewModel() {
         _uiState.update { it.copy(game = game, isLoading = true) }
         
         viewModelScope.launch {
-            // 1. Extract Dynamic Theme
-            val theme = ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
-            
-            // 2. Load Core Preference
-            val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
-            val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
-            val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) File(defaultCorePath).name else game.coreName
-            
-            // 3. Load Save States
-            val saves = loadSaveStates(context, game.path, effectiveCoreFile)
-            
-            // 4. Check Favorite Status
-            val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
+            val newState = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                // 1. Extract Dynamic Theme
+                val theme = ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
+                
+                // 2. Load Core Preference
+                val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+                val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+                val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) File(defaultCorePath).name else game.coreName
+                
+                // 3. Load Save States
+                val saves = loadSaveStates(context, game.path, effectiveCoreFile)
+                
+                // 4. Check Favorite Status
+                val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
 
-            // 5. Load Compatible Cores (Robust Detection)
-            val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-            
-            // Filter by:
-            // a) Core claims to support this system in its .info
-            // b) App hardcoded mapping suggests this core ID for this system
-            val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
-            
-            val compatible = allLocalCores.filter { core ->
-                core.systems.any { it.contains(game.system, ignoreCase = true) } ||
-                suggestedByMapping.contains(core.id) ||
-                suggestedByMapping.contains(core.id.replace("_libretro", ""))
-            }.map { it.id }
+                // 5. Load Compatible Cores (Robust Detection)
+                val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                
+                // Filter logic
+                val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
+                val compatible = allLocalCores.filter { core ->
+                    core.systems.any { it.contains(game.system, ignoreCase = true) } ||
+                    suggestedByMapping.contains(core.id) ||
+                    suggestedByMapping.contains(core.id.replace("_libretro", ""))
+                }.map { it.id }
 
-            _uiState.update {
-                it.copy(
+                uiState.value.copy(
                     dynamicTheme = theme,
                     saveStates = saves,
                     isFavorite = isFav,
@@ -72,6 +69,8 @@ class GameDetailsViewModel : ViewModel() {
                     isLoading = false
                 )
             }
+            
+            _uiState.value = newState
         }
     }
 

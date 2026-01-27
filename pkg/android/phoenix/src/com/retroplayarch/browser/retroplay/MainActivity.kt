@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,6 +63,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.d("PhoenixUI", "MainActivity onCreate")
+        
+        // Ensure RetroArch config has the correct paths for this package
+        com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this)
         
         checkAndRequestPermissions()
 
@@ -104,8 +109,11 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("library/$systemName")
                             },
                             onGameClick = { game ->
-                                // Store game in ViewModel or pass via shared state
+                                android.util.Log.d("PhoenixUI", "Game clicked: ${game.title} (Path: ${game.path})")
                                 viewModel.setSelectedGame(game)
+                                // Navigate to the library for this system FIRST (primes the backstack)
+                                navController.navigate("library/${game.system}")
+                                // Then navigate to the actual details
                                 navController.navigate("game_details")
                             }
                         )
@@ -133,16 +141,28 @@ class MainActivity : ComponentActivity() {
                     }
                     
                     composable("game_details") {
-                        val selectedGame = viewModel.selectedGame.collectAsState().value
+                        val selectedGame by viewModel.selectedGame.collectAsState()
+                        
+                        androidx.compose.runtime.LaunchedEffect(selectedGame) {
+                            if (selectedGame == null) {
+                                android.util.Log.w("PhoenixUI", "Restoring game_details but selectedGame is NULL. Popping backstack.")
+                                navController.popBackStack()
+                            }
+                        }
+
                         if (selectedGame != null) {
+                            val game = selectedGame!!
                             GameDetailsScreen(
-                                game = selectedGame,
-                                onBackClick = { navController.popBackStack() },
-                                onLaunchGame = { game, statePath ->
-                                    launchGame(game, statePath)
+                                game = game,
+                                onBackClick = { 
+                                    viewModel.clearSelectedGame()
+                                    navController.popBackStack() 
+                                },
+                                onLaunchGame = { g, statePath ->
+                                    launchGame(g, statePath)
                                 },
                                 onInstallCoreClick = {
-                                    navController.navigate("cores?system=${selectedGame.system}")
+                                    navController.navigate("cores?system=${game.system}")
                                 },
                                 onSettingsClick = {
                                     navController.navigate("settings")
@@ -198,8 +218,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?) {
+        android.util.Log.d("PhoenixUI", "Launching game: ${game.title}")
+        android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
+        android.util.Log.d("PhoenixUI", "  Core Path: ${game.corePath}")
+        android.util.Log.d("PhoenixUI", "  State Path: $statePath")
+        
         try {
             val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
+            android.util.Log.d("PhoenixUI", "  Config File: $publicConfig")
             
             com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
                 context = this,
@@ -209,8 +235,19 @@ class MainActivity : ComponentActivity() {
                 configFile = publicConfig
             )
         } catch (e: Exception) {
+            android.util.Log.e("PhoenixUI", "Launch failed with exception", e)
             Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        android.util.Log.d("PhoenixUI", "MainActivity onResume")
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        android.util.Log.d("PhoenixUI", "MainActivity onRestart")
     }
 
     private fun checkAndRequestPermissions() {
