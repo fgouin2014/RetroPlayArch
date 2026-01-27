@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -62,42 +65,14 @@ fun GameDetailsScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 8.dp
+                    tonalElevation = 8.dp,
+                    shadowElevation = 8.dp // Added for premium feel
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
                             .padding(16.dp)
-                            .navigationBarsPadding(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .navigationBarsPadding()
                     ) {
-                        // Core Selector Dropdown Trigger (Full Width)
-                        OutlinedButton(
-                            onClick = { showCoreDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            border = BorderStroke(1.dp, primaryColor)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Cœur", style = MaterialTheme.typography.labelSmall, color = primaryColor)
-                                    Text(
-                                        text = uiState.selectedCoreName.ifEmpty { "Défaut" },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = primaryColor)
-                            }
-                        }
-
                         // Play Button (Full Width)
                         Button(
                             onClick = { 
@@ -106,22 +81,28 @@ fun GameDetailsScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(56.dp),
+                                .height(56.dp)
+                                .graphicsLayer {
+                                    shadowElevation = 12f
+                                    spotShadowColor = primaryColor
+                                    ambientShadowColor = primaryColor
+                                },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = primaryColor,
                                 contentColor = onPrimaryColor
                             ),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("PLAY", fontWeight = FontWeight.Bold)
+                            Text("PLAY", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                         }
                     }
-
                 }
             }
-        ) { padding ->
+        )
+ { padding ->
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -245,6 +226,7 @@ fun GameDetailsScreen(
                 }
 
                 // Info Card
+                @OptIn(ExperimentalLayoutApi::class)
                 item {
                     Column(
                         modifier = Modifier
@@ -262,14 +244,17 @@ fun GameDetailsScreen(
                             textAlign = TextAlign.Center
                         )
 
-                        Row(
-                            modifier = Modifier.padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // Standard Badges (Genre, Players, Year)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            MetadataBadge(game.genre, primaryColor)
-                            MetadataBadge(game.players, primaryColor)
-                            MetadataBadge(game.released, primaryColor)
+                            MetadataBadge(text = game.genre, color = primaryColor)
+                            MetadataBadge(text = game.players, color = primaryColor)
+                            MetadataBadge(text = game.released, color = primaryColor)
                         }
                     }
                 }
@@ -278,7 +263,7 @@ fun GameDetailsScreen(
                 item {
                     Row(
                         modifier = Modifier
-                            .padding(24.dp)
+                            .padding(horizontal = 24.dp, vertical = 16.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -287,19 +272,22 @@ fun GameDetailsScreen(
                                 .width(120.dp)
                                 .height(180.dp),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, primaryColor)
+                            border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.5f)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
                             AsyncImage(
                                 model = game.imagePath,
                                 contentDescription = "Boxart",
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                error = painterResource(id = R.drawable.ic_gamepad_24)
                             )
                         }
-      Text(
+                        Text(
                             text = game.description.ifEmpty { "No data available." },
                             style = MaterialTheme.typography.bodyMedium.copy(
-                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                lineHeight = 20.sp
                             ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
@@ -307,9 +295,76 @@ fun GameDetailsScreen(
                     }
                 }
 
-                // Removed old Core Selector badge
-
-                // Quick Load / Save States section (Expandable)
+                // Unified Technical Metadata Section (Badges)
+                @OptIn(ExperimentalLayoutApi::class)
+                item {
+                    Column(
+                        modifier = Modifier
+                            .padding(horizontal = 24.dp)
+                            .fillMaxWidth()
+                    ) {
+                        val manufacturer = game.system.split(" - ").firstOrNull() ?: "Unknown"
+                        
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Manufacturer Badge
+                            MetadataBadge(
+                                text = manufacturer,
+                                color = primaryColor
+                            )
+                            
+                            // Developer Badge
+                            if (game.developer.isNotEmpty()) {
+                                MetadataBadge(
+                                    text = "Dev: ${game.developer}",
+                                    color = primaryColor
+                                )
+                            }
+                            
+                            // Publisher Badge
+                            if (game.publisher.isNotEmpty()) {
+                                MetadataBadge(
+                                    text = "Pub: ${game.publisher}",
+                                    color = primaryColor
+                                )
+                            }
+                            
+                            // INTERACTIVE CORE BADGE (Enlarged with Chevron)
+                            Surface(
+                                onClick = { showCoreDialog = true },
+                                color = primaryColor.copy(alpha = 0.1f),
+                                contentColor = primaryColor,
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.6f)),
+                                modifier = Modifier.padding(top = 4.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = "CORE: ${uiState.selectedCoreName.ifEmpty { "DEFAULT" }}".uppercase(),
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.ExtraBold,
+                                            letterSpacing = 1.sp
+                                        )
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.KeyboardArrowDown,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+                }
                 if (uiState.saveStates.isNotEmpty()) {
                     item {
                         Surface(
@@ -359,23 +414,52 @@ fun GameDetailsScreen(
                     }
                 }
 
-                // Quick Actions (Cheats & Save Management)
+                // Quick Actions (Gallery, Cheats & Save Management)
                 item {
+                    var showGallery by remember { mutableStateOf(false) }
+                    var showCheatDialog by remember { mutableStateOf(false) }
+                    var showSaveDialog by remember { mutableStateOf(false) }
+
                     Row(
                         modifier = Modifier
                             .padding(horizontal = 24.dp, vertical = 8.dp)
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                    var showCheatDialog by remember { mutableStateOf(false) }
+                        // Gallery Button
+                        OutlinedButton(
+                            onClick = { showGallery = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.5f))
+                        ) {
+                            Text("🖼️ GALLERY", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                        }
 
-                    OutlinedButton(
-                        onClick = { showCheatDialog = true },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
-                    ) {
-                        Text("🛡️ CHEATS", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                        OutlinedButton(
+                            onClick = { showCheatDialog = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.5f))
+                        ) {
+                            Text("🛡️ CHEATS", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                        }
+
+                        OutlinedButton(
+                            onClick = { showSaveDialog = true },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.5f))
+                        ) {
+                            Text("📂 SAVES", color = primaryColor, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+
+                    if (showGallery) {
+                        GalleryDialog(
+                            screenshots = (listOf(game.screenshotPath) + game.screenshotCandidates).filter { it.isNotEmpty() }.distinct(),
+                            onDismiss = { showGallery = false }
+                        )
                     }
 
                     if (showCheatDialog) {
@@ -387,17 +471,6 @@ fun GameDetailsScreen(
                         )
                     }
 
-                    var showSaveDialog by remember { mutableStateOf(false) }
-
-                    OutlinedButton(
-                        onClick = { showSaveDialog = true },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
-                    ) {
-                        Text("📂 SAVES", color = primaryColor, style = MaterialTheme.typography.labelLarge)
-                    }
-
                     if (showSaveDialog) {
                         SaveBrowserDialog(
                             gamePath = game.path,
@@ -407,7 +480,6 @@ fun GameDetailsScreen(
                         )
                     }
                 }
-            }
 
                 item { Spacer(modifier = Modifier.height(100.dp)) }
             }

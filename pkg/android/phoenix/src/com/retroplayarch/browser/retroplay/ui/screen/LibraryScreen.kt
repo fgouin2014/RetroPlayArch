@@ -258,6 +258,19 @@ fun LibraryScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.End
                 ) {
+                    // Small FAB for Random Game
+                    SmallFloatingActionButton(
+                        onClick = { 
+                            if (state.allGames.isNotEmpty()) {
+                                onGameClick(state.allGames.random())
+                            }
+                        },
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    ) {
+                        Icon(Icons.Default.Shuffle, contentDescription = "Jeu Aléatoire")
+                    }
+
                     // Small FAB for Alphabet Banner
                     SmallFloatingActionButton(
                         onClick = { viewModel.toggleAlphabet() },

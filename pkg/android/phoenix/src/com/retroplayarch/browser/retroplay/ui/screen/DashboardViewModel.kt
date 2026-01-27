@@ -22,7 +22,11 @@ data class DashboardUiState(
     val recentGames: List<GameItem> = emptyList(),
     val systems: List<SystemItem> = emptyList(),
     val isLoading: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val searchQuery: String = "",
+    val searchResults: List<GameItem> = emptyList(),
+    val totalGames: Int = 0,
+    val totalPlaytime: String = "0h"
 )
 
 /**
@@ -38,10 +42,33 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _selectedGame = MutableStateFlow<GameItem?>(null)
     val selectedGame: StateFlow<GameItem?> = _selectedGame.asStateFlow()
     
+    private var cachedAllGames: List<GameItem> = emptyList()
+
     fun setSelectedGame(game: GameItem) {
         _selectedGame.value = game
     }
-    
+
+    fun updateSearchQuery(query: String) {
+        _uiState.update { state ->
+            val results = if (query.length < 2) {
+                emptyList()
+            } else {
+                cachedAllGames.filter { 
+                    it.title.contains(query, ignoreCase = true) || 
+                    it.system.contains(query, ignoreCase = true)
+                }.take(20) // Limit results for performance
+            }
+            state.copy(searchQuery = query, searchResults = results)
+        }
+    }
+
+    fun shuffleAndLaunch() {
+        if (cachedAllGames.isNotEmpty()) {
+            val randomGame = cachedAllGames.random()
+            _selectedGame.value = randomGame
+        }
+    }
+
     init {
         loadDashboardData()
     }
@@ -67,6 +94,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
                 // 3. Load real systems (playlists) and recent games
                 val allGames = GameDataManager.loadAllGames(context)
+                cachedAllGames = allGames
                 val systems = GameDataManager.extractSystems(allGames)
                 
                 // 4. RE-ENRICH Special Lists now that we have the full map from loadAllGames
@@ -74,12 +102,17 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val enrichedHistory = GameDataManager.enrichGames(history)
                 
                 _uiState.update { 
+                    val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600 }
+                    val totalHours = totalSec / 3600
+                    
                     it.copy(
                         isLoading = false,
                         continuePlayingGames = enrichedHistory,
                         favoriteGames = enrichedFavorites,
-                        recentGames = allGames.takeLast(10).asReversed(),
-                        systems = systems
+                        recentGames = allGames.reversed().take(10),
+                        systems = systems,
+                        totalGames = allGames.size,
+                        totalPlaytime = "${totalHours}h"
                     )
                 }
             } catch (e: Exception) {

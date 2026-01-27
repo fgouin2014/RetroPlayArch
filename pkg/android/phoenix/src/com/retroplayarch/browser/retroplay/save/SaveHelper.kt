@@ -442,4 +442,10 @@ object SaveHelper {
             debugLog
         )
     }
+
+    fun hasAnySaveState(context: Context, gamePath: String, coreFileName: String): Boolean {
+        if (coreFileName.isEmpty()) return false
+        val (saves, _) = scanGameSaves(context, gamePath, coreFileName)
+        return saves.states.isNotEmpty() || saves.saves.isNotEmpty()
+    }
 }

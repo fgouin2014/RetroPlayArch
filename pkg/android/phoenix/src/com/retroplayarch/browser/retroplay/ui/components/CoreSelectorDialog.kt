@@ -202,17 +202,29 @@ fun CoreSelectorDialog(
 }
 
 @Composable
-fun MetadataBadge(text: String, color: Color) {
+fun MetadataBadge(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    if (text.isEmpty()) return
     Surface(
-        color = color.copy(alpha = 0.2f),
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        color = color.copy(alpha = 0.05f),
         contentColor = color,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, color)
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(0.5.dp, color.copy(alpha = 0.5f)),
+        modifier = modifier.padding(end = 6.dp, bottom = 4.dp)
     ) {
         Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+            text = text.uppercase(),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp
+            )
         )
     }
 }

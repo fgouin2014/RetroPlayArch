@@ -24,5 +24,6 @@ data class GameItem(
     val lastPlayed: String = "",
     val runtimeHours: Int = 0,
     val runtimeMinutes: Int = 0,
-    val runtimeSeconds: Int = 0
+    val runtimeSeconds: Int = 0,
+    val hasSaveState: Boolean = false
 )

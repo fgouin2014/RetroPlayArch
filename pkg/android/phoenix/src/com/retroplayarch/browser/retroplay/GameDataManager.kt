@@ -121,7 +121,12 @@ object GameDataManager {
         val historyGames = loadGamesByPlaylist(context, "content_history")
         
         // Deduplicate: Keep only the first (most recent) entry for each unique game path
-        historyGames.distinctBy { it.path }.take(10)
+        val recentGames = historyGames.distinctBy { it.path }.take(10)
+        
+        // Enrich with Save State status
+        recentGames.map { game ->
+            game.copy(hasSaveState = SaveHelper.hasAnySaveState(context, game.path, game.corePath))
+        }
     }
 
     /**
