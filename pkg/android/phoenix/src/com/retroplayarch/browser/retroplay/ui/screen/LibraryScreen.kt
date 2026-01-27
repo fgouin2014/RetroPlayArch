@@ -56,10 +56,6 @@ fun LibraryScreen(
     var showSettingsMenu by remember { mutableStateOf(false) }
     var actionsExpanded by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
-    
-    // --- PREMIUM: Integrated Search State ---
-    var isSearchExpanded by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(systemName) {
         viewModel.loadPlaylist(context, systemName)
@@ -70,23 +66,7 @@ fun LibraryScreen(
             Column {
                 TopAppBar(
                     title = {
-                        if (isSearchExpanded) {
-                            TextField(
-                                value = searchQuery,
-                                onValueChange = { 
-                                    searchQuery = it
-                                    viewModel.search(it)
-                                },
-                                placeholder = { Text("Rechercher dans $systemName...") },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = TextFieldDefaults.textFieldColors(
-                                    containerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent
-                                ),
-                                singleLine = true
-                            )
-                        } else if (uiState is LibraryUiState.Success) {
+                        if (uiState is LibraryUiState.Success) {
                             val state = uiState as LibraryUiState.Success
                             var expanded by remember { mutableStateOf(false) }
                             val currentSystem = state.availableSystems.find { it.name == state.selectedSystem }
@@ -142,59 +122,81 @@ fun LibraryScreen(
                                 }
                             }
                         } else {
+                            // Fallback Title (Manufacturer only for cleaner look)
                             val fallbackTitle = systemName.split(" - ").firstOrNull() ?: systemName
                             Text(fallbackTitle, fontWeight = FontWeight.Bold)
                         }
                     },
                     navigationIcon = {
-                        IconButton(onClick = {
-                            if (isSearchExpanded) {
-                                isSearchExpanded = false
-                                searchQuery = ""
-                                viewModel.search("")
-                            } else {
-                                onBackClick()
-                            }
-                        }) {
-                            Icon(if (isSearchExpanded) Icons.Default.Close else Icons.Default.ArrowBack, contentDescription = "Retour")
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Retour")
                         }
                     },
                     actions = {
-                        if (!isSearchExpanded) {
-                            // Alphabet Toggle
-                            if (uiState is LibraryUiState.Success) {
-                                val state = uiState as LibraryUiState.Success
-                                IconButton(onClick = { viewModel.toggleAlphabet() }) {
-                                    Icon(
-                                        imageVector = Icons.Default.SortByAlpha, 
-                                        contentDescription = "Index Alphabetique",
-                                        tint = if (state.alphabetOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
+                        IconButton(onClick = { actionsExpanded = !actionsExpanded }) {
+                            Icon(
+                                if (actionsExpanded) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
+                                contentDescription = "Actions",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
 
-                            // Category Explorer
-                            if (uiState is LibraryUiState.Success) {
-                                val state = uiState as LibraryUiState.Success
-                                IconButton(onClick = { viewModel.toggleCategoryExplorer() }) {
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = actionsExpanded,
+                            enter = androidx.compose.animation.expandHorizontally(),
+                            exit = androidx.compose.animation.shrinkHorizontally()
+                        ) {
+                            Row {
+                                // Alphabet Toggle
+                                if (uiState is LibraryUiState.Success) {
+                                    val state = uiState as LibraryUiState.Success
+                                    IconButton(onClick = { 
+                                        viewModel.toggleAlphabet()
+                                        actionsExpanded = false
+                                    }) {
+                                        Icon(
+                                            imageVector = Icons.Default.SortByAlpha, 
+                                            contentDescription = "Index Alphabetique",
+                                            tint = if (state.alphabetOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+
+                                if (showOverlayDialog) {
+                                    OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
+                                }
+
+                                // Category Explorer
+                                IconButton(onClick = { 
+                                    viewModel.toggleCategoryExplorer() 
+                                    actionsExpanded = false
+                                }) {
                                     Icon(
                                         imageVector = Icons.Default.Explore, 
-                                        contentDescription = "Explorer",
-                                        tint = if (state.showCategoryExplorer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        contentDescription = "Explorer les Catégories",
+                                        tint = if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).showCategoryExplorer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+
+                                // Search
+                                IconButton(onClick = { 
+                                    viewModel.toggleSearch() 
+                                    actionsExpanded = false
+                                }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Search, 
+                                        contentDescription = "Rechercher",
+                                        tint = if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).searchOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
+                        }
 
-                            // Search Toggle
-                            IconButton(onClick = { isSearchExpanded = true }) {
-                                Icon(Icons.Default.Search, contentDescription = "Rechercher")
+                        // --- UNIFIED SETTINGS MENU (Gear) ---
+                        Box {
+                            IconButton(onClick = { showSettingsMenu = true }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Réglages")
                             }
-
-                            // --- UNIFIED SETTINGS MENU (Gear) ---
-                            Box {
-                                IconButton(onClick = { showSettingsMenu = true }) {
-                                    Icon(Icons.Default.Settings, contentDescription = "Réglages")
-                                }
                                 DropdownMenu(
                                     expanded = showSettingsMenu,
                                     onDismissRequest = { showSettingsMenu = false }
@@ -204,62 +206,38 @@ fun LibraryScreen(
                                         leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
                                         onClick = {
                                             showSettingsMenu = false
+                                            actionsExpanded = false
                                             showCoreDialog = true
                                         }
                                     )
+                                    Divider()
                                     DropdownMenuItem(
                                         text = { Text("Sélecteur d'Overlay") },
                                         leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
                                         onClick = {
                                             showSettingsMenu = false
+                                            actionsExpanded = false
                                             showOverlayDialog = true
                                         }
                                     )
-                                    Divider()
-                                    DropdownMenuItem(
-                                        text = { Text("Paramètres Phoenix") },
-                                        leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            onSettingsClick()
-                                        }
-                                    )
-                                }
+                                DropdownMenuItem(
+                                    text = { Text("Paramètres Phoenix") },
+                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        actionsExpanded = false
+                                        onSettingsClick()
+                                    }
+                                )
                             }
                         }
                     }
                 )
 
-                if (showOverlayDialog) {
-                    OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
-                }
-
-                // Modular Filters (Category Explorer)
+                // Modular Search & Filter Shade
                 if (uiState is LibraryUiState.Success) {
                     val state = uiState as LibraryUiState.Success
-                    AnimatedVisibility(
-                        visible = state.showCategoryExplorer,
-                        enter = expandVertically(),
-                        exit = shrinkVertically()
-                    ) {
-                        CategoryExplorer(state, viewModel)
-                    }
-                }
-
-                // Retractable Alphabet Banner
-                if (uiState is LibraryUiState.Success) {
-                    val state = uiState as LibraryUiState.Success
-                    AnimatedVisibility(
-                        visible = state.alphabetOpen,
-                        enter = expandVertically(),
-                        exit = shrinkVertically()
-                    ) {
-                        AlphabetBanner(
-                            availableLetters = state.availableLetters,
-                            currentLetter = state.currentLetter,
-                            onLetterSelected = { viewModel.filterByLetter(it) }
-                        )
-                    }
+                    LibraryFilterShade(state, viewModel)
                 }
             }
         },

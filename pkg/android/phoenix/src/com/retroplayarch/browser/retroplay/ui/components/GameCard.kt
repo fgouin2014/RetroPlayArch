@@ -2,8 +2,6 @@ package com.retroplayarch.browser.retroplay.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -15,8 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,21 +41,11 @@ fun GameCard(
     val candidates = (game.thumbnailCandidates + game.screenshotCandidates).distinct()
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 
-    // --- NEW: Scale Animation ---
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (isPressed) 0.95f else 1f,
-        label = "ScaleAnimation"
-    )
-
     Card(
         onClick = onClick,
-        interactionSource = interactionSource,
         modifier = modifier
             .width(160.dp)
-            .wrapContentHeight()
-            .graphicsLayer(scaleX = scale, scaleY = scale),
+            .wrapContentHeight(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
@@ -104,32 +90,24 @@ fun GameCard(
                         fontWeight = FontWeight.Bold
                     )
                 }
+            }
 
-                // --- NEW: Glassmorphism Title Overlay ---
-                if (showTitle) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .align(Alignment.BottomCenter)
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))
-                                )
-                            )
-                    ) {
-                        Text(
-                            text = titleOverride ?: game.title,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            color = Color.White,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(horizontal = 8.dp)
-                        )
-                    }
+            if (showTitle) {
+                // Title Area with FIXED HEIGHT to prevent layout jumps
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(36.dp) // Room for exactly 2 lines (Compact)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = titleOverride ?: game.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
