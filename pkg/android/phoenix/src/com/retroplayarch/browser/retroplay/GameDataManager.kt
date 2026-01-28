@@ -50,10 +50,23 @@ object GameDataManager {
         // Clear and rebuild mapping
         pathToSystemMap.clear()
 
+        // 1. Pre-load needed RDBs (Parallel)
+        // Identify all unique db_names used in playlists
+        val dbNames = playlists.mapNotNull { pl -> 
+            // Most playlists have items with db_name. Or the playlist itself suggests a DB.
+            pl.items.firstOrNull()?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
+            // Fallback: If playlist name matches a known system, use that?
+            // For now, rely on item.db_name as it's the standard link.
+        }.distinct()
+
+        dbNames.forEach { db ->
+            com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
+        }
+
         val items = playlists.flatMap { playlist ->
             val isSpecial = playlist.name.startsWith("content_")
             playlist.items.map { item ->
-                val game = createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                val game = createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
                 if (!isSpecial) {
                     pathToSystemMap[item.path] = game.system
                 }
@@ -100,8 +113,14 @@ object GameDataManager {
         val playlist = playlists.find { it.name == playlistName } ?: return@withContext emptyList()
         val thumbnailsDir = getThumbnailsDirectory(context)
 
+        // Pre-load RDB if possible
+        val dbName = playlist.items.firstOrNull()?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
+        if (!dbName.isNullOrEmpty()) {
+             com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+        }
+
         val items = playlist.items.map { item ->
-            createGameItem(item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+            createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
         }
         
         // Auto-enrich if possible
@@ -238,6 +257,7 @@ object GameDataManager {
      * Creates a GameItem with resolved media paths.
      */
     private fun createGameItem(
+        context: Context,
         item: PlaylistManager.LplItem,
         playlistName: String,
         thumbnailsDir: String,
@@ -347,9 +367,32 @@ object GameDataManager {
         // --- NEW: Local Gamelist Parser (Deep Metadata) ---
         val xmlMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
 
+        // --- NEW: RDB Lookup ---
+        val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+        val rdbMeta = if (dbName.isNotEmpty()) {
+             com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32)
+        } else null
+
+        // Safe Defaults or XML overrides (RDB is primary for Global Data, XML is primary for Local Overrides?)
+        // Let's prioritize RDB for standard metadata, XML for local edits, then fallback.
+        // Actually, XML is "local", so it should overwrite generic RDB.
+        
+        val metaDeveloper = xmlMeta?.developer ?: rdbMeta?.get("developer") as? String ?: ""
+        val metaPublisher = xmlMeta?.publisher ?: rdbMeta?.get("publisher") as? String ?: ""
+        val metaGenre = xmlMeta?.genre ?: rdbMeta?.get("genre") as? String ?: ""
+        
+        // Release Date logic
+        val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
+        val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
+        val rdbRelease = if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
+        val metaReleased = xmlMeta?.releaseDate ?: rdbRelease
+
+        val metaPlayers = xmlMeta?.players ?: rdbMeta?.get("users")?.toString() ?: ""
+        val metaDescription = xmlMeta?.description ?: rdbMeta?.get("description") as? String ?: item.path
+
         return GameItem(
             title = item.label,
-            description = xmlMeta?.description ?: item.path,
+            description = metaDescription,
             path = item.path,
             system = resolvedSystem,
             corePath = finalCorePath,
@@ -361,12 +404,12 @@ object GameDataManager {
             screenshotPath = finalScreenshotPath,
             thumbnailCandidates = boxartCandidates,
             screenshotCandidates = snapCandidates,
-            // Rich Metadata from XML
-            developer = xmlMeta?.developer ?: "",
-            publisher = xmlMeta?.publisher ?: "",
-            genre = xmlMeta?.genre ?: "",
-            released = xmlMeta?.releaseDate ?: "",
-            players = xmlMeta?.players ?: "",
+            // Rich Metadata from RDB + XML
+            developer = metaDeveloper,
+            publisher = metaPublisher,
+            genre = metaGenre,
+            released = metaReleased,
+            players = metaPlayers,
             lastPlayed = item.last_played ?: "",
             playCount = item.play_count ?: 0,
             runtimeHours = item.runtime_hours ?: 0,

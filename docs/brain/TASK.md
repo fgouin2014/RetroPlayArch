@@ -18,17 +18,24 @@
 - [x] Implement Grouped Action Center (Quick Search, Surprise Me, Genres)
 - [x] Refine Action Card Symmetry & Visual Polish
 - [x] Optimize Action Center Height & Vertical Flow
-- [/] Fix Dashboard Playtime Badge & Advanced Aggregations
+- [x] Fix Dashboard Playtime Badge & Advanced Aggregations
     - [x] Research available metrics in `.lpl` and RetroArch core <!-- id: 14 -->
-    - [ ] Fix "Surprise Me" Navigation Bug (viewModel return + UI call) <!-- id: 20 -->
-    - [ ] Add `play_count` to `LplItem` and `GameItem` <!-- id: 15 -->
-    - [ ] Implement granular playtime calculation in `DashboardViewModel` <!-- id: 16 -->
-    - [ ] Calculate "Total Sessions" aggregation <!-- id: 17 -->
-    - [ ] Calculate "Most Played Console/Genre" aggregations <!-- id: 18 -->
-    - [ ] Update `StatsBanner` UI to display 3 key stats <!-- id: 19 -->
+    - [x] Fix "Surprise Me" Navigation Bug (viewModel return + UI call) <!-- id: 20 -->
+    - [x] Add `play_count` to `LplItem` and `GameItem` <!-- id: 15 -->
+    - [x] Implement granular playtime calculation in `DashboardViewModel` <!-- id: 16 -->
+    - [x] Calculate "Total Sessions" aggregation <!-- id: 17 -->
+    - [x] Calculate "Most Played Console/Genre" aggregations <!-- id: 18 -->
+    - [x] Update `StatsBanner` UI in `DashboardScreen.kt` <!-- id: 19 -->
 - [x] Phase 46: Universal Dynamic Theming (Library Logos + Game Artwork) <!-- id: 8 -->
-- [ ] Phase 47: Compact & Modern Premium Game Cards (Vertical Layout) <!-- id: 9 -->
-- [ ] Phase 48: Build Optimization & Metadata Enrichment (64-bit & Gallery) <!-- id: 12 -->
+- [ ] Phase 47: Compact & Modern Premium Game Cards (Vertical Layout) <!-- id: 9 --> (ON HOLD)
+- [x] Phase 48: Build Optimization & Metadata Enrichment (64-bit & Gallery) <!-- id: 12 -->
+    - [x] Enable 64-bit build (`arm64-v8a`) <!-- id: 21 -->
+    - [x] Integrate `RDBManager` for metadata lookup (`.rdb`) <!-- id: 22 -->
+    - [x] Populate `GameItem` fields (Developer, Genre, Description) <!-- id: 23 -->
+- [x] **Documentation Cleanup**
+    - [x] Prune stale subdirectories (`plans`, `audits`, `walkthroughs`) in `docs/brain`.
+    - [x] Prune stray `*.resolved` and `*.metadata.json` files.
+    - [x] Verify clean state.
 
 ## Completed
 - [x] Initial log analysis and UI audit <!-- id: 5 -->

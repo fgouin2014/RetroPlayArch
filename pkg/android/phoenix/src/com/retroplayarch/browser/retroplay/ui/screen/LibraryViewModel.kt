@@ -98,7 +98,10 @@ class LibraryViewModel(
                             game.copy(
                                 genre = metadata["genre"]?.toString() ?: "",
                                 players = metadata["users"]?.toString() ?: "",
-                                released = releasedStr
+                                released = releasedStr,
+                                developer = metadata["developer"]?.toString() ?: "",
+                                publisher = metadata["publisher"]?.toString() ?: "",
+                                description = metadata["description"]?.toString() ?: ""
                             )
                         } else {
                             game
