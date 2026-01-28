@@ -1,5 +1,3 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
 
 > Configure project :
 WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
@@ -52,11 +50,14 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :processAarch64DebugManifestForPackage
 > Task :processAarch64DebugResources
 
+> Task :compileAarch64DebugKotlin
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:335:2 Expecting '}'
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:234:25 Unresolved reference: StatsBanner
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:282:9 Unresolved reference: StatItem
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:288:9 Unresolved reference: StatItem
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:357:17 Expecting an expression
+
 > Task :compileAarch64DebugKotlin FAILED
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:60:14 Unresolved reference: graphicsLayer
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:114:33 Unresolved reference: Brush
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen_Premium.kt:325:29 No value passed for parameter 'gamePath'
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen_Premium.kt:268:1 Conflicting overloads: public fun AlphabetBanner(availableLetters: Set<String>, currentLetter: String, onLetterSelected: (String) -> Unit): Unit defined in com.retroplayarch.browser.retroplay.ui.screen in file LibraryScreen_Premium.kt, public fun AlphabetBanner(availableLetters: Set<String>, currentLetter: String, onLetterSelected: (String) -> Unit): Unit defined in com.retroplayarch.browser.retroplay.ui.screen
 
 FAILURE: Build failed with an exception.
 
@@ -71,5 +72,5 @@ Execution failed for task ':compileAarch64DebugKotlin'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10s
+BUILD FAILED in 4s
 35 actionable tasks: 10 executed, 25 up-to-date

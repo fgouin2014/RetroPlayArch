@@ -1,0 +1,38 @@
+    private fun getAllPlaylistDirectories(context: Context): List<File> {
+        val dirs = mutableListOf<File>()
+        
+        // 0. DYNAMIC: Read from retroarch.cfg
+        val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+        if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+             val f = File(configDirRaw)
+             dirs.add(f)
+             dirs.add(File(f, "builtin"))
+             return dirs  // STOP: Use only configured path to avoid duplicates
+        }
+
+        // Fallback paths (only used if no config found)
+        // 1. External Storage (RetroPlay - Legacy Default)
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"))
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
+        
+        return dirs
+    }
+
+    private fun getBuiltinPlaylistDirectories(context: Context): List<File> {
+        val dirs = mutableListOf<File>()
+        
+        // 0. DYNAMIC
+        val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+        if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+             dirs.add(File(configDirRaw, "builtin"))
+        }
+
+        // 1. External
+        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
+        // 2. Scoped
+        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"))
+        // 3. Data
+        dirs.add(File("/data/data/com.retroplayarch/files/playlists/builtin"))
+        
+        return dirs
+    }

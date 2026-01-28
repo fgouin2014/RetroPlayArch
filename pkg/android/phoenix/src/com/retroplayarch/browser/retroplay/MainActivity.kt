@@ -115,15 +115,46 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("library/${game.system}")
                                 // Then navigate to the actual details
                                 navController.navigate("game_details")
+                            },
+                            onGlobalSearch = { query ->
+                                navController.navigate("library/Any?search=$query&global=true&search_open=true")
+                            },
+                            onGenreClick = { genre ->
+                                navController.navigate("library/Any?global=true&genre=$genre")
                             }
                         )
                     }
                     
-                    composable("library/{systemName}") { backStackEntry ->
+                    composable(
+                        "library/{systemName}?search={search}&global={global}&search_open={search_open}&genre={genre}",
+                        arguments = listOf(
+                            navArgument("systemName") { type = NavType.StringType },
+                            navArgument("search") { 
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            },
+                            navArgument("global") {
+                                type = NavType.BoolType
+                                defaultValue = false
+                            },
+                            navArgument("search_open") {
+                                type = NavType.BoolType
+                                defaultValue = false
+                            },
+                            navArgument("genre") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
+                            }
+                        )
+                    ) { backStackEntry ->
                         val systemName = backStackEntry.arguments?.getString("systemName") ?: ""
                         LibraryScreen(
                             systemName = systemName,
-                            onBackClick = { navController.popBackStack() },
+                            onBackClick = { 
+                                navController.popBackStack("dashboard", inclusive = false) 
+                            },
                             onSystemSelected = { newSystem -> 
                                 navController.navigate("library/$newSystem") {
                                     popUpTo("dashboard")
@@ -144,8 +175,8 @@ class MainActivity : ComponentActivity() {
                         val selectedGame by viewModel.selectedGame.collectAsState()
                         
                         androidx.compose.runtime.LaunchedEffect(selectedGame) {
-                            if (selectedGame == null) {
-                                android.util.Log.w("PhoenixUI", "Restoring game_details but selectedGame is NULL. Popping backstack.")
+                            if (selectedGame == null && navController.currentDestination?.route == "game_details") {
+                                android.util.Log.w("PhoenixUI", "SelectedGame null while on Details. Closing details.")
                                 navController.popBackStack()
                             }
                         }
@@ -155,7 +186,6 @@ class MainActivity : ComponentActivity() {
                             GameDetailsScreen(
                                 game = game,
                                 onBackClick = { 
-                                    viewModel.clearSelectedGame()
                                     navController.popBackStack() 
                                 },
                                 onLaunchGame = { g, statePath ->

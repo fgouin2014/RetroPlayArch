@@ -28,6 +28,7 @@ object PlaylistManager {
         val crc32: String,
         val db_name: String,
         val last_played: String? = "1970-01-01 00:00:00",
+        val play_count: Int? = 0,
         val runtime_hours: Int? = 0,
         val runtime_minutes: Int? = 0,
         val runtime_seconds: Int? = 0
@@ -39,7 +40,15 @@ object PlaylistManager {
     fun clearCache() {
         cachedPlaylists = null
     }
-
+    private fun parseLplFile(file: File): LplPlaylist? {
+        return try {
+            val json = file.readText()
+            Gson().fromJson(json, LplPlaylist::class.java)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
     fun loadPlaylists(context: Context): List<LplPlaylist> {
         // Return cache if available
         if (cachedPlaylists != null) {
@@ -65,22 +74,10 @@ object PlaylistManager {
                 }
             }
         }
-
         // Update Cache
         cachedPlaylists = playlists
         return playlists
     }
-
-    private fun parseLplFile(file: File): LplPlaylist? {
-        return try {
-            val json = file.readText()
-            Gson().fromJson(json, LplPlaylist::class.java)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
-
     private fun getAllPlaylistDirectories(context: Context): List<File> {
         val dirs = mutableListOf<File>()
         
@@ -119,7 +116,6 @@ object PlaylistManager {
         
         return dirs
     }
-
     fun isFavorite(context: Context, gamePath: String): Boolean {
         try {
             // STRICT: Scan builtin only
@@ -151,7 +147,6 @@ object PlaylistManager {
         }
         return false
     }
-
     fun toggleFavorite(context: Context, gamePath: String, gameLabel: String, corePath: String, coreName: String, crc32: String, dbName: String): Boolean {
         try {
             // Target File Resolution
@@ -264,9 +259,6 @@ object PlaylistManager {
             return false
         }
     }
-
-
-
     fun updateCoreForGame(context: Context, playlistName: String, gamePath: String, corePath: String, coreName: String): Boolean {
         try {
             // Find the playlist file
@@ -283,7 +275,7 @@ object PlaylistManager {
                 val f2 = File(scopedDir, "$playlistName.lpl")
                 if (f2.exists()) targetFile = f2
             }
-            
+
             // 3. Check Data Dir (Root) - Unlikely writable but check logic
             if (targetFile == null) {
                 val dataDir = File("/data/data/com.retroplayarch/files/playlists")
@@ -365,7 +357,6 @@ object PlaylistManager {
                                 item
                             }
                         }
-
                         if (updated) {
                             val newPlaylist = playlist.copy(items = newItems)
                             val newJson = Gson().toJson(newPlaylist)

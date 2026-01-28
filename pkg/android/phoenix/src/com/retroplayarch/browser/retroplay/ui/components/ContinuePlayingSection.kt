@@ -30,8 +30,7 @@ import com.retroplayarch.browser.retroplay.GameItem
 @Composable
 fun ContinuePlayingSection(
     games: List<GameItem>,
-    onGameClick: (GameItem) -> Unit = {},
-    onShuffleClick: () -> Unit = {}
+    onGameClick: (GameItem) -> Unit = {}
 ) {
     if (games.isEmpty()) return
 
@@ -49,11 +48,6 @@ fun ContinuePlayingSection(
             contentPadding = PaddingValues(horizontal = 0.dp),
             verticalAlignment = Alignment.Bottom
         ) {
-            // "Surprise Me" Card
-            item {
-                ShuffleCard(onClick = onShuffleClick)
-            }
-
             items(games) { game ->
                 // Format Total Runtime string
                 val runtimeText = if (game.runtimeHours > 0) {
@@ -68,75 +62,6 @@ fun ContinuePlayingSection(
                     game = game,
                     titleOverride = "⏱ $runtimeText",
                     onClick = { onGameClick(game) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ShuffleCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
-    
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "ShuffleScale"
-    )
-
-    Card(
-        onClick = onClick,
-        interactionSource = interactionSource,
-        modifier = modifier
-            .width(160.dp)
-            .height(220.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f)),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.8f),
-                            secondaryColor.copy(alpha = 0.6f)
-                        )
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Casino,
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp),
-                    tint = Color.White
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "SURPRISE\nME",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 2.sp
-                    ),
-                    color = Color.White
                 )
             }
         }

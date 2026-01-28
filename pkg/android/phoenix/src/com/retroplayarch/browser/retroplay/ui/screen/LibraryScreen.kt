@@ -61,6 +61,12 @@ fun LibraryScreen(
         viewModel.loadPlaylist(context, systemName)
     }
 
+    val theme = (uiState as? LibraryUiState.Success)?.dynamicTheme
+
+    com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
+        val primaryColor = MaterialTheme.colorScheme.primary
+        val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+
     Scaffold(
         topBar = {
             Column {
@@ -291,11 +297,12 @@ fun LibraryScreen(
                 }
             }
         }
-    ) { padding ->
-        when (val state = uiState) {
+                ) { padding ->
+                    val primaryColor = MaterialTheme.colorScheme.primary
+                    when (val state = uiState) {
             is LibraryUiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = primaryColor)
                 }
             }
             is LibraryUiState.Success -> {
@@ -350,6 +357,7 @@ fun LibraryScreen(
             )
         }
     }
+}
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

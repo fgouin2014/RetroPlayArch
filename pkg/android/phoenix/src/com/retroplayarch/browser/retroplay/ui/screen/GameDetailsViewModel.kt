@@ -34,46 +34,67 @@ class GameDetailsViewModel : ViewModel() {
         _uiState.update { it.copy(game = game, isLoading = true) }
         
         viewModelScope.launch {
-            val newState = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                // 1. Extract Dynamic Theme
-                val theme = ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
-                
-                // 2. Load Core Preference
-                val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
-                val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
-                val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) File(defaultCorePath).name else game.coreName
-                
-                // 3. Load Save States
-                val saves = loadSaveStates(context, game.path, effectiveCoreFile)
-                
-                // 4. Check Favorite Status
-                val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
+            try {
+                // 1. Background Work (IO)
+                val (theme, saves, isFav, compatible) = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    // Extract Dynamic Theme (Safe guard for missing paths)
+                    val themeResult = if (game.screenshotPath.isNotEmpty()) {
+                        ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
+                    } else null
+                    
+                    // Load Core Preference
+                    val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+                    val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+                    val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) {
+                        File(defaultCorePath).name 
+                    } else {
+                        game.coreName
+                    }
+                    
+                    // Load Save States
+                    val savesResult = loadSaveStates(context, game.path, effectiveCoreFile)
+                    
+                    // Check Favorite Status
+                    val isFavResult = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
 
-                // 5. Load Compatible Cores (Robust Detection)
-                val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                
-                // Filter logic
-                val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
-                val compatible = allLocalCores.filter { core ->
-                    core.systems.any { it.contains(game.system, ignoreCase = true) } ||
-                    suggestedByMapping.contains(core.id) ||
-                    suggestedByMapping.contains(core.id.replace("_libretro", ""))
-                }.map { it.id }
+                    // Load Compatible Cores
+                    val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                    val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
+                    val compatibleResult = allLocalCores.filter { core ->
+                        core.systems.any { it.contains(game.system, ignoreCase = true) } ||
+                        suggestedByMapping.contains(core.id) ||
+                        suggestedByMapping.contains(core.id.replace("_libretro", ""))
+                    }.map { it.id }
 
-                uiState.value.copy(
-                    dynamicTheme = theme,
-                    saveStates = saves,
-                    isFavorite = isFav,
-                    selectedCoreName = effectiveCoreFile,
-                    selectedCorePath = defaultCorePath ?: game.corePath,
-                    compatibleCores = compatible,
-                    isLoading = false
-                )
+                    // Return as a tuple
+                    val coreInfo = Pair(effectiveCoreFile, defaultCorePath ?: game.corePath)
+                    
+                    Quad(themeResult, savesResult, isFavResult, compatibleResult to coreInfo)
+                }
+
+                val (compatibleResult, coreInfo) = compatible.first to compatible.second
+
+                // 2. Main Thread update
+                _uiState.update { 
+                    it.copy(
+                        dynamicTheme = theme,
+                        saveStates = saves,
+                        isFavorite = isFav,
+                        selectedCoreName = coreInfo.first,
+                        selectedCorePath = coreInfo.second,
+                        compatibleCores = compatibleResult,
+                        isLoading = false
+                    )
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Error initializing GameDetails for ${game.title}", e)
+                _uiState.update { it.copy(isLoading = false) }
             }
-            
-            _uiState.value = newState
         }
     }
+
+    // Helper for tuple-like return in initialize
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
     fun applyCore(context: Context, corePath: String) {
         val game = uiState.value.game ?: return

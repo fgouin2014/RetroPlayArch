@@ -1,0 +1,58 @@
+    fun setPlaylistDefaultCore(context: Context, playlistName: String, corePath: String, coreName: String): Boolean {
+        // Find the LPL file
+        val allDirs = getAllPlaylistDirectories(context)
+        var targetFile: File? = null
+        
+        for (dir in allDirs) {
+            val f = File(dir, "$playlistName.lpl")
+            if (f.exists()) {
+                targetFile = f
+                break
+            }
+        }
+        
+        if (targetFile == null) return false
+        
+        return try {
+            val playlist = parseLplFile(targetFile) ?: return false
+            // Create modified copy
+            val newPlaylist = playlist.copy(
+                default_core_path = corePath,
+                default_core_name = coreName
+            )
+            // Use GsonBuilder to keep formatting clean (pretty print)
+            val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
+            targetFile.writeText(json)
+            clearCache()
+            true
+        } catch(e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun getPlaylistDefaultCore(context: Context, playlistName: String): Pair<String, String>? {
+        val allDirs = getAllPlaylistDirectories(context)
+        for (dir in allDirs) {
+            val f = File(dir, "$playlistName.lpl")
+            if (f.exists()) {
+                parseLplFile(f)?.let {
+                    return Pair(it.default_core_path, it.default_core_name)
+                }
+            }
+        }
+        return null
+    }
+
+    /**
+     * Helper to get configured Playlist Directory for URI permissions or file operations
+     */
+    fun getConfiguredPlaylistDir(context: Context): File? {
+        val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+        if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+             return File(configDirRaw)
+        }
+        return null
+    }
+
+}

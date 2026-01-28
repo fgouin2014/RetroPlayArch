@@ -1,0 +1,51 @@
+                // ADD to TARGET
+                val playlist = if (targetFile.exists()) {
+                    parseLplFile(targetFile) ?: LplPlaylist(
+                        version = "1.5",
+                        default_core_path = "",
+                        default_core_name = "",
+                        label_display_mode = 0,
+                        right_thumbnail_mode = 0,
+                        left_thumbnail_mode = 0,
+                        sort_mode = 0,
+                        items = emptyList()
+                    )
+                } else {
+                    LplPlaylist(
+                        version = "1.5",
+                        default_core_path = "",
+                        default_core_name = "",
+                        label_display_mode = 0,
+                        right_thumbnail_mode = 0,
+                        left_thumbnail_mode = 0,
+                        sort_mode = 0,
+                        items = emptyList()
+                    )
+                }
+                
+                // Add new item
+                val newItem = LplItem(
+                    path = gamePath,
+                    label = gameLabel,
+                    core_path = corePath,
+                    core_name = coreName,
+                    crc32 = crc32,
+                    db_name = dbName
+                )
+                
+                // Need mutable list to add
+                val newItems = playlist.items.toMutableList()
+                newItems.add(newItem)
+                val newPlaylist = playlist.copy(items = newItems)
+                
+                val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
+                targetFile.writeText(json)
+                clearCache() // Invalidate cache
+                return true
+            }
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return false
+        }
+    }

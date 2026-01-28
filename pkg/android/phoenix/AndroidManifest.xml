@@ -25,6 +25,7 @@
         android:banner="@drawable/banner"
         android:extractNativeLibs="false"
         android:requestLegacyExternalStorage="true"
+        android:enableOnBackInvokedCallback="true"
         tools:ignore="UnusedAttribute">
         <activity android:name="com.retroplayarch.browser.mainmenu.MainMenuActivity" android:exported="true" android:launchMode="singleInstance">
             <!-- Demoted from Launcher -->

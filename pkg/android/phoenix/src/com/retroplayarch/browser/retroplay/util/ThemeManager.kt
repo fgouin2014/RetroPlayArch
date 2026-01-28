@@ -77,12 +77,31 @@ object ThemeManager {
             val bitmap = BitmapFactory.decodeFile(imagePath, options)
                 ?: return@withContext getDefaultScheme(fallbackColor)
             
+            val scheme = extractPaletteFromBitmap(bitmap, fallbackColor)
+            bitmap.recycle() // Free memory immediately
+            
+            // Cache the result
+            if (useCache) paletteCache[imagePath] = scheme
+            
+            scheme
+        } catch (e: Exception) {
+            e.printStackTrace()
+            getDefaultScheme(fallbackColor)
+        }
+    }
+
+    /**
+     * Extract color palette directly from a Bitmap
+     */
+    suspend fun extractPaletteFromBitmap(
+        bitmap: Bitmap,
+        fallbackColor: Int = Color.parseColor("#ff3333")
+    ): DynamicColorScheme = withContext(Dispatchers.Default) {
+        try {
             // Generate palette with all swatch types
             val palette = Palette.from(bitmap)
-                .maximumColorCount(16)  // Balance between quality and speed
+                .maximumColorCount(16)
                 .generate()
-            
-            bitmap.recycle()  // Free memory immediately
             
             // Extract swatches
             val vibrant = palette.vibrantSwatch
@@ -95,7 +114,7 @@ object ThemeManager {
             // Build color scheme with fallbacks
             val primaryColor = vibrant?.rgb ?: fallbackColor
             
-            val scheme = DynamicColorScheme(
+            DynamicColorScheme(
                 primary = primaryColor,
                 primaryDark = darkVibrant?.rgb ?: darken(primaryColor, 0.6f),
                 primaryLight = lightVibrant?.rgb ?: lighten(primaryColor, 1.4f),
@@ -106,13 +125,7 @@ object ThemeManager {
                 onBackground = lightMuted?.rgb ?: Color.parseColor("#cccccc"),
                 accent = lightVibrant?.rgb ?: lighten(primaryColor, 1.2f)
             )
-            
-            // Cache the result
-            paletteCache[imagePath] = scheme
-            
-            scheme
         } catch (e: Exception) {
-            e.printStackTrace()
             getDefaultScheme(fallbackColor)
         }
     }

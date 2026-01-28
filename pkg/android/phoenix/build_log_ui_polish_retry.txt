@@ -1,0 +1,76 @@
+> Task :preBuild UP-TO-DATE
+> Task :preAarch64DebugBuild UP-TO-DATE
+> Task :mergeAarch64DebugNativeDebugMetadata NO-SOURCE
+> Task :checkKotlinGradlePluginConfigurationErrors
+> Task :dataBindingMergeDependencyArtifactsAarch64Debug UP-TO-DATE
+> Task :generateAarch64DebugResValues UP-TO-DATE
+> Task :generateAarch64DebugResources UP-TO-DATE
+> Task :mergeAarch64DebugResources UP-TO-DATE
+> Task :packageAarch64DebugResources UP-TO-DATE
+> Task :parseAarch64DebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesAarch64Debug UP-TO-DATE
+> Task :generateAarch64DebugBuildConfig
+> Task :checkAarch64DebugAarMetadata UP-TO-DATE
+> Task :mapAarch64DebugSourceSetPaths UP-TO-DATE
+> Task :createAarch64DebugCompatibleScreenManifests
+> Task :extractDeepLinksAarch64Debug UP-TO-DATE
+
+> Task :processAarch64DebugMainManifest
+C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-42 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :processAarch64DebugManifest
+> Task :javaPreCompileAarch64Debug UP-TO-DATE
+> Task :mergeAarch64DebugShaders UP-TO-DATE
+> Task :compileAarch64DebugShaders NO-SOURCE
+> Task :generateAarch64DebugAssets UP-TO-DATE
+> Task :mergeAarch64DebugAssets UP-TO-DATE
+> Task :compressAarch64DebugAssets UP-TO-DATE
+> Task :checkAarch64DebugDuplicateClasses UP-TO-DATE
+> Task :desugarAarch64DebugFileDependencies UP-TO-DATE
+> Task :mergeAarch64DebugStartupProfile UP-TO-DATE
+> Task :mergeExtDexAarch64Debug UP-TO-DATE
+> Task :mergeLibDexAarch64Debug UP-TO-DATE
+> Task :configureNdkBuildDebug[arm64-v8a]
+> Task :buildNdkBuildDebug[arm64-v8a]
+> Task :mergeAarch64DebugJniLibFolders UP-TO-DATE
+> Task :mergeAarch64DebugNativeLibs UP-TO-DATE
+> Task :stripAarch64DebugDebugSymbols UP-TO-DATE
+> Task :validateSigningAarch64Debug UP-TO-DATE
+> Task :writeAarch64DebugAppMetadata UP-TO-DATE
+> Task :writeAarch64DebugSigningConfigVersions UP-TO-DATE
+> Task :processAarch64DebugManifestForPackage
+> Task :processAarch64DebugResources
+
+> Task :compileAarch64DebugKotlin
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/ContinuePlayingSection.kt:58:21 Variable 'runtimeText' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:133:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:214:37 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:385:52 'outlinedTextFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `OutlinedTextFieldDefaults.colors` with additional parameters tocontrol container color based on state.
+
+> Task :compileAarch64DebugJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :processAarch64DebugJavaRes
+> Task :dexBuilderAarch64Debug
+> Task :mergeAarch64DebugJavaResource
+> Task :mergeProjectDexAarch64Debug
+> Task :packageAarch64Debug
+> Task :createAarch64DebugApkListingFileRedirect
+> Task :assembleAarch64Debug
+
+BUILD SUCCESSFUL in 5s
+42 actionable tasks: 17 executed, 25 up-to-date

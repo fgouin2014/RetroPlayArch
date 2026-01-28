@@ -368,6 +368,7 @@ object GameDataManager {
             released = xmlMeta?.releaseDate ?: "",
             players = xmlMeta?.players ?: "",
             lastPlayed = item.last_played ?: "",
+            playCount = item.play_count ?: 0,
             runtimeHours = item.runtime_hours ?: 0,
             runtimeMinutes = item.runtime_minutes ?: 0,
             runtimeSeconds = item.runtime_seconds ?: 0

@@ -31,7 +31,11 @@ data class DashboardUiState(
     val searchQuery: String = "",
     val searchResults: List<GameItem> = emptyList(),
     val totalGames: Int = 0,
-    val totalPlaytime: String = "0h"
+    val totalPlaytime: String = "0h 0m",
+    val totalSessions: Int = 0,
+    val mostPlayedSystem: String = "",
+    val availableGenres: List<String> = emptyList(),
+    val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
 )
 
 /**
@@ -78,27 +82,24 @@ class DashboardViewModel(
         }
     }
 
-    fun shuffleAndLaunch() {
+    fun shuffleAndLaunch(): GameItem? {
         val state = _uiState.value
         val currentAllGames = cachedAllGames
         
-        // 1. Try full library
-        if (currentAllGames.isNotEmpty()) {
-            setSelectedGame(currentAllGames.random())
-            return
+        val chosen = when {
+            // 1. Try full library
+            currentAllGames.isNotEmpty() -> currentAllGames.random()
+            // 2. Fallback to History
+            state.continuePlayingGames.isNotEmpty() -> state.continuePlayingGames.random()
+            // 3. Fallback to Favorites
+            state.favoriteGames.isNotEmpty() -> state.favoriteGames.random()
+            else -> null
         }
-        
-        // 2. Fallback to History
-        if (state.continuePlayingGames.isNotEmpty()) {
-            setSelectedGame(state.continuePlayingGames.random())
-            return
+
+        if (chosen != null) {
+            setSelectedGame(chosen)
         }
-        
-        // 3. Fallback to Favorites
-        if (state.favoriteGames.isNotEmpty()) {
-            setSelectedGame(state.favoriteGames.random())
-            return
-        }
+        return chosen
     }
 
     init {
@@ -120,10 +121,18 @@ class DashboardViewModel(
                 val favorites = favoritesDeferred.await()
                 val history = historyDeferred.await()
 
+                // Extract Dynamic Theme from Latest Played Game
+                val latestGame = history.firstOrNull()
+                val themeResult = if (latestGame != null) {
+                    val path = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
+                    if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null
+                } else null
+
                 // Emit partial state to show favorites/history immediately
                 _uiState.update { it.copy(
                     continuePlayingGames = history,
                     favoriteGames = favorites,
+                    dynamicTheme = themeResult,
                     isLoading = history.isEmpty() && favorites.isEmpty() // Only stay loading if everything is empty
                 ) }
 
@@ -142,12 +151,34 @@ class DashboardViewModel(
                     val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
                     val totalHours = totalSec / 3600
                     
-                    Triple(systems, enrichedFavorites to enrichedHistory, totalHours)
+                    val genres = allGames.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }
+                        .groupBy { it }
+                        .mapValues { it.value.size }
+                        .toList()
+                        .sortedByDescending { it.second }
+                        .take(10)
+                        .map { it.first }
+
+                    Triple(systems, enrichedFavorites to enrichedHistory, totalHours to genres)
                 }
 
                 val systems = result.first
                 val enrichedLists = result.second
-                val totalHours = result.third
+                val stats = result.third
+
+                // Calculate most played console
+                val mostPlayedSys = allGames
+                    .filter { it.runtimeHours > 0 || it.runtimeMinutes > 0 || it.runtimeSeconds > 0 }
+                    .groupBy { it.system }
+                    .maxByOrNull { group -> group.value.sumOf { it.runtimeHours * 3600L + it.runtimeMinutes * 60 + it.runtimeSeconds } }
+                    ?.key ?: ""
+
+                val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
+                val totalHours = totalSec / 3600
+                val totalMins = (totalSec % 3600) / 60
+                val formattedPlaytime = if (totalHours > 0) "${totalHours}h ${totalMins}m" else "${totalMins}m"
+                
+                val totalSessions = allGames.sumOf { it.playCount }
 
                 _uiState.update { 
                     it.copy(
@@ -157,7 +188,10 @@ class DashboardViewModel(
                         recentGames = allGames.reversed().take(10),
                         systems = systems,
                         totalGames = allGames.size,
-                        totalPlaytime = "${totalHours}h"
+                        totalPlaytime = formattedPlaytime,
+                        totalSessions = totalSessions,
+                        mostPlayedSystem = mostPlayedSys,
+                        availableGenres = stats.second
                     )
                 }
             } catch (e: Exception) {

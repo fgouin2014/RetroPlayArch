@@ -1,0 +1,11 @@
+    fun loadPlaylists(context: Context): List<LplPlaylist> {
+        // Return cache if available
+        if (cachedPlaylists != null) {
+            return cachedPlaylists!!
+        }
+
+        val playlists = mutableListOf<LplPlaylist>()
+        // FIX: Use ALL directories for console loading
+        val dirs = getAllPlaylistDirectories(context)
+
+        dirs.forEach { dir ->

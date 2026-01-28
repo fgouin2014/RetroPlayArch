@@ -1,0 +1,14 @@
+            if (dir.exists()) {
+                dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
+                    // STRICT FILTER: content_favorites.lpl MUST be in a 'builtin' directory
+                    if (file.name == "content_favorites.lpl" && !file.parentFile.name.equals("builtin", ignoreCase = true)) {
+                        return@forEach
+                    }
+
+                    parseLplFile(file)?.let { 
+                        it.name = file.nameWithoutExtension
+                        playlists.add(it) 
+                    }
+                }
+            }
+        }

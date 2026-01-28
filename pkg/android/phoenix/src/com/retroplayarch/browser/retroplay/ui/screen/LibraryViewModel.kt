@@ -38,16 +38,16 @@ class LibraryViewModel(
     
     // State persistence via SavedStateHandle
     private var searchQuery: String
-        get() = savedStateHandle["search_query"] ?: ""
-        set(value) { savedStateHandle["search_query"] = value }
+        get() = savedStateHandle["search"] ?: ""
+        set(value) { savedStateHandle["search"] = value }
 
     private var currentLetter: String
         get() = savedStateHandle["current_letter"] ?: ""
         set(value) { savedStateHandle["current_letter"] = value }
 
     private var selectedGenre: String
-        get() = savedStateHandle["selected_genre"] ?: ""
-        set(value) { savedStateHandle["selected_genre"] = value }
+        get() = savedStateHandle["genre"] ?: ""
+        set(value) { savedStateHandle["genre"] = value }
 
     private var selectedYear: String
         get() = savedStateHandle["selected_year"] ?: ""
@@ -62,8 +62,8 @@ class LibraryViewModel(
         set(value) { savedStateHandle["current_page"] = value }
 
     private var globalSearchEnabled: Boolean
-        get() = savedStateHandle["global_search"] ?: false
-        set(value) { savedStateHandle["global_search"] = value }
+        get() = savedStateHandle["global"] ?: false
+        set(value) { savedStateHandle["global"] = value }
 
     private var alphabetOpen: Boolean
         get() = savedStateHandle["alphabet_open"] ?: getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(PREF_ALPHABET_OPEN, false)
@@ -139,6 +139,14 @@ class LibraryViewModel(
                     suggestedByMapping.contains(core.id.replace("_libretro", ""))
                 }.map { it.id }
                 
+                // Dynamic Theming: Derive colors from system logo
+                val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
+                val dynamicTheme = when (logo) {
+                    is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
+                    is android.graphics.Bitmap -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromBitmap(logo)
+                    else -> null
+                }
+
                 _uiState.value = LibraryUiState.Success(
                     allGames = games,
                     displayGames = emptyList(), // Will be updated by updateDisplay call
@@ -153,7 +161,8 @@ class LibraryViewModel(
                     selectedSystem = playlistName,
                     currentDefaultCorePath = defaultCore?.first ?: "",
                     compatibleCores = compatible,
-                    totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE
+                    totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE,
+                    dynamicTheme = dynamicTheme
                 )
                 
                 // Perform initial filtering based on restored state
@@ -358,7 +367,8 @@ sealed class LibraryUiState {
         val searchOpen: Boolean = false,
         val showCategoryExplorer: Boolean = false,
         val globalSearchEnabled: Boolean = false,
-        val availableSystems: List<SystemItem> = emptyList()
+        val availableSystems: List<SystemItem> = emptyList(),
+        val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()
 }

@@ -1,5 +1,9 @@
 package com.retroplayarch.browser.retroplay
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class GameItem(
     val title: String,
     val description: String,
@@ -22,8 +26,9 @@ data class GameItem(
     val players: String = "",
     // Play Statistics (RetroArch)
     val lastPlayed: String = "",
+    val playCount: Int = 0,
     val runtimeHours: Int = 0,
     val runtimeMinutes: Int = 0,
     val runtimeSeconds: Int = 0,
     val hasSaveState: Boolean = false
-)
+) : Parcelable

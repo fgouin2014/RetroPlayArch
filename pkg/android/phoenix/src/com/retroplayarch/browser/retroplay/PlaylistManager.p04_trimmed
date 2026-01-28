@@ -1,0 +1,4 @@
+        // Update Cache
+        cachedPlaylists = playlists
+        return playlists
+    }

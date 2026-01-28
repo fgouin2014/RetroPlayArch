@@ -1,153 +1,37 @@
-# RetroPlayArch Frontend Modernization Task List
-**Full Implementation Progress: 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 100%** (Modernization Root) | **Phase 8: ✅ 100% | 🛡️ COMPLETELY VERIFIED & STABLE** 
+# Task: Debugging Runtime Launch Failure
 
-- [x] **Phase 1: Material You & Dynamic Theming**
-    - [x] Add Palette API dependency
-    - [x] Implement `ThemeManager` utility
-    - [x] Create Material 3 base theme
+## Status
+- [x] Fix redundant navigation and state clearing race condition in `DashboardScreen` <!-- id: 0 -->
+- [x] Fix `selectedGame` state handling in `MainActivity` (prevent null value on transition) <!-- id: 1 -->
+- [x] Audit and fix potential hangs/crashes in `GameDetailsViewModel` initialization <!-- id: 2 -->
+- [x] Add explicit `Log.e` diagnostics for activity navigation and intent parameters <!-- id: 3 -->
+- [x] Implement Library backstack context for Dashboard game clicks (Fix Surprise Me back behavior) <!-- id: 7 -->
+- [x] Fix Black Screen on Exit (Implement State Persistence & Recovery) <!-- id: 5 -->
+- [x] Optimize Dashboard Startup Performance (Async Enrichment)
+- [x] Implement Library Filter Persistence (SavedStateHandle)
+- [x] Verify 60FPS UI during enrichment
+- [x] Verify State Recovery across Process Death
+- [x] Fix Navigation Backstack Loop (State Clearing)
+- [x] Fix `SavedStateHandle` Serialization Crash (Make `GameItem` Parcelable)
+- [x] Fix Dashboard Search Crash & UX (Persistence) <!-- id: 13 -->
+- [x] Implement Unified Global Search Navigation (Dashboard -> Library)
+- [x] Implement Grouped Action Center (Quick Search, Surprise Me, Genres)
+- [x] Refine Action Card Symmetry & Visual Polish
+- [x] Optimize Action Center Height & Vertical Flow
+- [/] Fix Dashboard Playtime Badge & Advanced Aggregations
+    - [x] Research available metrics in `.lpl` and RetroArch core <!-- id: 14 -->
+    - [ ] Fix "Surprise Me" Navigation Bug (viewModel return + UI call) <!-- id: 20 -->
+    - [ ] Add `play_count` to `LplItem` and `GameItem` <!-- id: 15 -->
+    - [ ] Implement granular playtime calculation in `DashboardViewModel` <!-- id: 16 -->
+    - [ ] Calculate "Total Sessions" aggregation <!-- id: 17 -->
+    - [ ] Calculate "Most Played Console/Genre" aggregations <!-- id: 18 -->
+    - [ ] Update `StatsBanner` UI to display 3 key stats <!-- id: 19 -->
+- [x] Phase 46: Universal Dynamic Theming (Library Logos + Game Artwork) <!-- id: 8 -->
+- [ ] Phase 47: Compact & Modern Premium Game Cards (Vertical Layout) <!-- id: 9 -->
+- [ ] Phase 48: Build Optimization & Metadata Enrichment (64-bit & Gallery) <!-- id: 12 -->
 
-- [x] **Phase 2: Core Activity Migration (Dashboard)**
-    - [x] Implement `DashboardScreen` (Compose)
-    - [x] Implement `DashboardViewModel`
-    - [x] Integrate `GameDataManager` bridge
-
-- [x] **Phase 3: Library & Game Details Migration**
-    - [x] Implement `LibraryScreen` & `LibraryViewModel`
-    - [x] Implement `GameDetailsScreen` & `GameDetailsViewModel`
-    - [x] Support Paging & Alphabetic indexing
-
-- [x] **Phase 4: RetroArch Bridge & Launch Logic**
-    - [x] Implement `RetroArchLauncher` wrapper
-    - [x] Support Save State detection/loading
-    - [x] Dynamic Core resolution
-
-- [x] **Phase 5: Settings & File Management**
-    - [x] Migrate `PhoenixSettingsActivity` to Compose
-    - [x] Migrate `CoreManagerActivity` to Compose
-    - [x] Migrate `FileManagerActivity` to Compose
-
-- [x] **Phase 6: Final Activites Migration & Polish**
-    - [x] Migrate `OnlineUpdaterActivity` to Compose
-    - [x] Implement `OnlineUpdaterViewModel`
-    - [x] Integrate into `MainActivity` (NavHost)
-    - [x] Polish Transitions & Animations
-
-- [x] **Phase 7: Cleanup & Stabilization**
-    - [x] Remove redundant/legacy XML layouts
-    - [x] Clean up `AndroidManifest.xml`
-    - [x] Final Build & Installation verification
-
-- [ ] **Phase 8: Legacy Feature & You-Theme Integration**
-    - [x] **[PRIORITY]** Overhaul `RetroPlayTheme` (Dynamic schemes & Presets)
-    - [x] **[PRIORITY]** Implement `Quick Load` list (Compose slots)
-    - [x] Implement `CheatViewModel` & `CheatDialog` (Compose)
-    - [x] Implement `SaveBrowserViewModel` & `SaveBrowserDialog` (Compose)
-    - [x] Add `CoreSelectorDialog` (Per-Game & Per-Playlist)
-    - [x] Add `OverlaySelector` (Console View)
-    - [x] Implement per-game Thumbnail Downloader
-    - [x] Integrate `GamelistParser` for rich metadata
-    - [x] **[FIX]** Direct Dashboard Navigation (Continue/Favorites -> Details)
-- [x] **Phase 9: Dashboard Console Logos**
-    - [x] Add `coil-svg` dependency
-    - [x] Configure `SvgDecoder` in `RetroPlayTheme`
-    - [x] Implement `resolveConsoleLogo` logic
-    - [x] Update `SystemsGrid` with image/text fallback
-- [x] **Phase 10: Library & Details UI Overhaul**
-    - [x] Shared `SystemItem` data class
-    - [x] Library Console Spinner (Logo-first + Switcher)
-    - [x] Library Phoenix Settings button
-    - [x] Details Page: Reposition Core Selector
-- [x] **Phase 11: UI Refinement v2**
-    - [x] Library Spinner: Only images (text fallback)
-    - [x] Details: Add "Installer un cœur" option in Core Selector
-- [x] **Phase 12: Premium UI & Cheat Search**
-    - [x] Details: Redesign Core Selector footer (Keep functions, remove ugly "poed")
-    - [x] Cheats: Add search functionality to CheatDialog
-- [x] **Phase 13: Cheat Search Fix & Polish**
-    - [x] Fix: Filter by descriptions AND codes
-    - [x] Logic: Move filtering to CheatViewModel (Explicit State)
-    - [x] UI: Add clear button to search bar
-    - [x] Feature: Add search for available files (variants)
-- [x] **Phase 14: Search UX - Auto-Clear**
-    - [x] Library: Clear search on game selection
-    - [x] Cheats: Clear search on variant file selection
-- [x] **Phase 15: GitHub Remote Sync**
-    - [x] Add `origin` remote: `https://github.com/fgouin2014/RetroPlayArch.git`
-    - [x] Push `master` (force) and `feature/material-you-theming` to GitHub
-- [x] **Phase 16: Dashboard UX - History Deduplication**
-    - [x] Logic: Deduplicate "Continue Playing" list by game path in `GameDataManager`
-- [x] **Phase 17: UI Clean-up - Unified Settings Hub**
-    - [x] Library: Move Overlay selector into a Gear dropdown (Overlay + Settings)
-    - [x] Details: Add Gear icon in header to access Phoenix Settings
-    - [x] Library: Remove duplicate Overlay/Settings standalone icons
-- [x] **Phase 18: Data Integrity - Playlist Metadata**
-    - [x] Logic: Preserve `runtime` and `last_played` in `.lpl` files
-    - [x] **Phase 23: [REPAIR] Cheat Detection & Logic Refinement**
-    - [x] Logic: Fix `systemName` resolution for "Favorites"/"Continue Playing" in `GameDataManager`
-    - [x] Logic: Disable automatic cheat file selection in `CheatViewModel` (User Manual Choice)
-    - [x] UI: Fix `CheatDialog` layout constraints & ensure "Back" button is reliable
-    - [x] Verification: Test library loading from Dashboard vs Library
-- [x] **Phase 24: [FEATURE] Manual Cheat Browser & Search Context**
-    - [x] Logic: Remove game-name filtering in `CheatManager.findCheatVariants`
-    - [x] ViewModel: Implement search context switching (Files vs Codes)
-    - [x] UI: Update Search placeholders and toggle UX
-- [x] **Phase 25: [FIX] Invisible List Item (Blank Filename)**
-    - [x] Logic: Filter out blank `nameWithoutExtension` in `CheatManager.findCheatVariants`
-    - [x] Verification: Test with console directories containing hidden or extension-only files
-- [x] **Phase 26: [ALIGN] Native RetroArch Cheat Mechanisms**
-    - [x] Audit: Complete C/C++ source audit for cheat resolution
-    - [x] Logic: Implement `getNativeMatchedFilename` in `CheatManager`
-    - [x] Logic: Implement priority auto-load in `CheatViewModel`
-    - [x] UI: Add "MATCH NATIF / AUTO" badge in file browser
-- [x] **Phase 27: [UI] Game Details Polish**
-    - [x] UI: Group Favorite and Settings buttons on the right in `GameDetailsScreen`
-    - [x] UI: Restore **Direct Core Selector Access** (Stacked Dropdown + Play)
-- [x] **Phase 28: [FEATURE] Global Search & Modular Shade**
-    - [x] ViewModel: Implement cross-console indexing & global search mode
-    - [x] UI: Implement modular Search Shade (Independent Search/Alphabet toggles)
-    - [x] UI: Add "Global Search" switch in the shade
-    - [x] Logic: Optimize "Warm Up" cache in GameDataManager (Memory Caching)
-- [x] **Phase 29: [FEATURE] Category Explorer (You-Theme)**
-    - [x] UI: Implement visual "Category Cards" for Genres, Years, and Players
-    - [x] UI: Create Horizontal Scrolling explorer for metadata-driven collections
-    - [x] Logic: Dynamic category generation from unified metadata index
-- [x] **Phase 30: [UI] Pagination Polish**
-    - [x] UI: Implement "You-Theme" Pagination Footer (Centered, 5-button layout)
-    - [x] UI: Add First/Last page navigation
-    - [x] UI: Apply Material 3 styling to pagination controls
-- [x] **Phase 31: [UI] Page Selector**
-    - [x] UI: Make Page Indicator clickable
-    - [x] UI: Implement `PageJumpDialog` (Input + Slider)
-    - [x] Logic: Validate input bounds
-- [x] **Phase 32: [UI] Footer Scroll Selector**
-    - [x] UI: Simplify `PageJumpDialog` (Remove slider, keep input)
-    - [x] UI: Embed `Slider` (Seekbar) directly into `PaginationFooter`
-    - [x] Logic: Real-time page update on slider drag
-- [x] **Phase 33: [UI] Number Ribbon Pagination**
-    - [x] UI: Remove `Slider` and `Capsule` from Footer
-    - [x] UI: Implement `LazyRow` centered Scrollable Number List
-    - [x] UI: Highlight current page number
-    - [x] Logic: Auto-center selected page
-- [x] **Phase 34: [UI] Number Ribbon Spacing**
-    - [x] UI: Reduce spacing between buttons and number list
-    - [x] UI: Center `LazyRow` without `weight(1f)` stretching
-    - [x] Logic: Maintain auto-centering behavior
-- [x] **Phase 35: [UI] Dashboard Navigation**
-    - [x] UI: Update Dashboard Header (Clickable "RetroPlay" + Icon)
-    - [x] Logic: Implement scroll-to-system on header click
-- [x] **Phase 36: [UI] Number Ribbon Padding Fix**
-    - [x] UI: Remove `32dp` padding from `LazyRow`
-    - [x] UI: Ensure items are packed tightly against chevrons
-- [x] **Phase 37: [UI] Final Polish**
-    - [x] UI: Fix missing `>|` button in Ribbon
-    - [x] UI: Loading Title = Manufacturer Only (Clean Fallback)
-- [x] **Phase 38: [Core] Performance & Caching**
-    - [x] Logic: Cache `PlaylistManager` parsing results
-    - [x] Logic: Cache `GameDataManager` game lists
-    - [x] Logic: Implement Cache Invalidation (favorites, etc.)
-- [x] **Phase 39: [UI] Continue Playing Adjustments**
-    - [x] UI: Update `GameCard` to support Title Override
-    - [x] UI: Show Total Runtime in Continue Playing
-- [x] **Phase 40: [UI] GameCard Compact Adjustment**
-    - [x] UI: Reduce Text Area Height (44dp -> 36dp)
-    - [x] UI: Reduce Vertical Padding (4dp -> 2dp)
+## Completed
+- [x] Initial log analysis and UI audit <!-- id: 5 -->
+- [x] Identified `selectedGame` race condition <!-- id: 6 -->
+- [x] Enforce KISS Back Navigation (Details -> Library -> Dashboard) <!-- id: 11 -->
+- [x] Fix `SavedStateHandle` Serialization Crash (Make `GameItem` Parcelable)
