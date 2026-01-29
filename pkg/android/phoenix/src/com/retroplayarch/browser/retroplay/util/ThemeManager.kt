@@ -116,13 +116,13 @@ object ThemeManager {
             
             DynamicColorScheme(
                 primary = primaryColor,
-                primaryDark = darkVibrant?.rgb ?: darken(primaryColor, 0.6f),
+                primaryDark = darkVibrant?.rgb ?: darken(primaryColor, 0.4f),
                 primaryLight = lightVibrant?.rgb ?: lighten(primaryColor, 1.4f),
-                secondary = muted?.rgb ?: desaturate(primaryColor, 0.5f),
-                background = darkMuted?.rgb ?: Color.BLACK,
-                surface = (darkMuted?.rgb ?: Color.parseColor("#1a0000")),
+                secondary = muted?.rgb ?: desaturate(primaryColor, 0.6f),
+                background = darkMuted?.rgb ?: darken(primaryColor, 0.1f),
+                surface = darkMuted?.rgb ?: darken(primaryColor, 0.15f),
                 onPrimary = vibrant?.bodyTextColor ?: getContrastColor(primaryColor),
-                onBackground = lightMuted?.rgb ?: Color.parseColor("#cccccc"),
+                onBackground = lightMuted?.rgb ?: Color.parseColor("#EEEEEE"),
                 accent = lightVibrant?.rgb ?: lighten(primaryColor, 1.2f)
             )
         } catch (e: Exception) {
@@ -131,18 +131,18 @@ object ThemeManager {
     }
     
     /**
-     * Get default KITT red color scheme
+     * Get default scheme based on a base color
      */
     private fun getDefaultScheme(baseColor: Int): DynamicColorScheme {
         return DynamicColorScheme(
             primary = baseColor,
-            primaryDark = darken(baseColor, 0.6f),
+            primaryDark = darken(baseColor, 0.4f),
             primaryLight = lighten(baseColor, 1.4f),
-            secondary = desaturate(baseColor, 0.5f),
-            background = Color.BLACK,
-            surface = Color.parseColor("#1a0000"),
-            onPrimary = Color.WHITE,
-            onBackground = Color.parseColor("#cccccc"),
+            secondary = desaturate(baseColor, 0.6f),
+            background = darken(baseColor, 0.1f),
+            surface = darken(baseColor, 0.15f),
+            onPrimary = getContrastColor(baseColor),
+            onBackground = Color.parseColor("#EEEEEE"),
             accent = lighten(baseColor, 1.2f)
         )
     }

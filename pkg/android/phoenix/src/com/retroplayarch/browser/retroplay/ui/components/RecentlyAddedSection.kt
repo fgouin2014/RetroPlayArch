@@ -37,8 +37,8 @@ fun RecentlyAddedSection(
             items(games) { game ->
                 GameCard(
                     game = game,
-                    modifier = Modifier.width(140.dp),
-                    variant = GameCardVariant.Fixed, // Dashboard Mode
+                    modifier = Modifier, // Let width adapt (Masonry)
+                    variant = GameCardVariant.Masonry,
                     onClick = { onGameClick(game) }
                 )
             }

@@ -61,9 +61,9 @@ fun ContinuePlayingSection(
 
                 GameCard(
                     game = game,
-                    modifier = Modifier.width(160.dp),
+                    modifier = Modifier, // Let width adapt to content (Masonry)
                     titleOverride = "⏱ $runtimeText",
-                    variant = GameCardVariant.Fixed,
+                    variant = GameCardVariant.Masonry,
                     onClick = { onGameClick(game) }
                 )
             }

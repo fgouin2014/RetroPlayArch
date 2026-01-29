@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.metadata
 
 data class GameMetadata(
+    val name: String = "",
     val description: String = "",
     val developer: String = "",
     val publisher: String = "",

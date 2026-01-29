@@ -16,6 +16,8 @@ import com.retroplayarch.browser.preferences.util.ConfigFile;
 import com.retroplayarch.browser.preferences.util.UserPreferences;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import android.window.OnBackInvokedDispatcher;
+import android.window.OnBackInvokedCallback;
 
 public final class RetroActivityFuture extends RetroActivityCamera {
 
@@ -58,29 +60,58 @@ public final class RetroActivityFuture extends RetroActivityCamera {
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    
+
     isRunning = true;
     mDecorView = getWindow().getDecorView();
 
-    // If QUITFOCUS parameter is provided then enable that Retroarch quits when focus is lost
+    // If QUITFOCUS parameter is provided then enable that Retroarch quits when
+    // focus is lost
     quitfocus = getIntent().hasExtra("QUITFOCUS");
+
+    // CRITICAL: Android 13+ (API 33) Predictive Back Gesture
+    // This callback takes precedence over onBackPressed and dispatchKeyEvent in
+    // some cases.
+    if (Build.VERSION.SDK_INT >= 33) {
+      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+          android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+          () -> {
+            Log.i("RetroActivityFuture", "OnBackInvokedCallback (API 33+) trapped Back Button - Preventing Exit");
+            // Do NOTHING.
+          });
+    }
+  }
+
+  // ... existing code ...
+
+  @Override
+  public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+    if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
+      Log.i("RetroActivityFuture", "Trapped Back Button (dispatchKeyEvent) - Preventing Exit/Crash");
+      return true; // Consume event completely
+    }
+    return super.dispatchKeyEvent(event);
+  }
+
+  @Override
+  public void onBackPressed() {
+    // Legacy trap
+    Log.i("RetroActivityFuture", "onBackPressed blocked to prevent exit.");
   }
 
   @Override
   public void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
-    
+
     // Extract game parameters from new intent
     String newRom = intent.getStringExtra("ROM");
     String newCore = intent.getStringExtra("LIBRETRO");
-    
+
     // Get current intent parameters for comparison
     Intent currentIntent = getIntent();
     String currentRom = currentIntent != null ? currentIntent.getStringExtra("ROM") : null;
     String currentCore = currentIntent != null ? currentIntent.getStringExtra("LIBRETRO") : null;
-    
-    
-    // Check if we're trying to launch different content  
+
+    // Check if we're trying to launch different content
     if ((newRom != null && !newRom.equals(currentRom)) ||
         (newCore != null && !newCore.equals(currentCore))) {
       // Different game content - exit cleanly and let launcher restart us
@@ -110,12 +141,14 @@ public final class RetroActivityFuture extends RetroActivityCamera {
       }
     }
 
-    // Checks if Android versions is above 9.0 (28) and enable the screen to write over notch if the user desires
+    // Checks if Android versions is above 9.0 (28) and enable the screen to write
+    // over notch if the user desires
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       ConfigFile configFile = new ConfigFile(UserPreferences.getDefaultConfigPath(this));
       try {
         if (configFile.getBoolean("video_notch_write_over_enable")) {
-          getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+          getWindow()
+              .getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
       } catch (Exception e) {
         Log.w("RetroActivityFuture", "Key doesn't exist yet: " + e.getMessage());
@@ -127,8 +160,10 @@ public final class RetroActivityFuture extends RetroActivityCamera {
   public void onStop() {
     super.onStop();
 
-    // If QUITFOCUS parameter was set then completely exit RetroArch when focus is lost
-    if (quitfocus) System.exit(0);
+    // If QUITFOCUS parameter was set then completely exit RetroArch when focus is
+    // lost
+    if (quitfocus)
+      System.exit(0);
   }
 
   @Override
@@ -173,16 +208,16 @@ public final class RetroActivityFuture extends RetroActivityCamera {
       try {
         if (state) {
           mDecorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            | View.SYSTEM_UI_FLAG_FULLSCREEN
-            | View.SYSTEM_UI_FLAG_LOW_PROFILE
-            | View.SYSTEM_UI_FLAG_IMMERSIVE);
+              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+              | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+              | View.SYSTEM_UI_FLAG_FULLSCREEN
+              | View.SYSTEM_UI_FLAG_LOW_PROFILE
+              | View.SYSTEM_UI_FLAG_IMMERSIVE);
         } else {
           mDecorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         }
       } catch (Exception e) {
         Log.w("RetroActivityFuture", "[attemptToggleImmersiveMode] exception thrown: " + e.getMessage());

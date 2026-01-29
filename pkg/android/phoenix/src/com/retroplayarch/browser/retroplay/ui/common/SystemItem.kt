@@ -5,5 +5,6 @@ package com.retroplayarch.browser.retroplay.ui.common
  */
 data class SystemItem(
     val name: String,
-    val logoHint: String? = null
+    val logoHint: String? = null,
+    val logo: Any? = null
 )

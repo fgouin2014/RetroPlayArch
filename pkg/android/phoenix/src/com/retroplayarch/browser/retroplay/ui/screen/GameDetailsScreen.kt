@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -18,8 +19,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +50,7 @@ fun GameDetailsScreen(
     onBackClick: () -> Unit = {},
     onLaunchGame: (GameItem, String?) -> Unit = { _, _ -> },
     onInstallCoreClick: () -> Unit = {},
+    onManageCheatsClick: (GameItem) -> Unit = {},
     onSettingsClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -130,91 +136,32 @@ fun GameDetailsScreen(
             )
         }
 
-        LazyColumn(
+        // PARALLAX IMPLEMENTATION
+        val scrollState = rememberLazyListState()
+        val headerHeight = 420.dp
+        val titleHeight = 100.dp // Estimated height reserved for title
+
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(bottom = 24.dp)
+                .background(MaterialTheme.colorScheme.background) // Base color for over-scroll
         ) {
-            // 1. TOP BAR & TITLE
-            item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .statusBarsPadding()
-                ) {
-                    // Back & Actions Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = onBackClick) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
-                        }
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { viewModel.toggleFavorite(context) }) {
-                                Icon(
-                                    if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = "Favorite",
-                                    tint = if (uiState.isFavorite) Color.Red else MaterialTheme.colorScheme.onBackground
-                                )
-                            }
-                            
-                            var showSettingsMenu by remember { mutableStateOf(false) }
-                                    var showOverlayDialog by remember { mutableStateOf(false) }
-
-                                    if (showOverlayDialog) {
-                                        com.retroplayarch.browser.retroplay.ui.screen.OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
-                                    }
-
-                                    Box {
-                                        IconButton(onClick = { showSettingsMenu = true }) {
-                                            Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onBackground)
-                                        }
-                                        DropdownMenu(
-                                            expanded = showSettingsMenu,
-                                            onDismissRequest = { showSettingsMenu = false }
-                                        ) {
-                                            DropdownMenuItem(
-                                                text = { Text("Paramètres Phoenix") },
-                                                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                                onClick = {
-                                                    showSettingsMenu = false
-                                                    onSettingsClick()
-                                                }
-                                            )
-                                        }
-                                    }
-                        }
+            // LAYER 1: SCREENSHOT (Background, moves slower)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(headerHeight)
+                    .graphicsLayer {
+                        translationY = -scrollState.firstVisibleItemScrollOffset * 0.5f 
+                        alpha = 1f - (scrollState.firstVisibleItemScrollOffset / (headerHeight.toPx() * 1.5f)).coerceIn(0f, 1f)
                     }
-                    
-                    Spacer(modifier = Modifier.height(8.dp))
-                    
-                    // TITLE (Large, Centered/Left)
-                    Text(
-                        text = game.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Black,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            // 2. SCREENSHOT (Large Display)
-            item {
+                    // No padding on top, fill the whole area behind title
+            ) {
+                 // SCREENSHOT
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp) // Large visual area
-                        .padding(vertical = 8.dp)
+                        .fillMaxSize()
                         .clickable {
                                     val idx = viewerImages.indexOf(game.screenshotPath)
                                     if (idx >= 0) {
@@ -228,287 +175,401 @@ fun GameDetailsScreen(
                         contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color.Black), // Letterbox background
-                        contentScale = ContentScale.Fit, // Fit to show full screenshot
+                            .background(Color.Transparent),
+                        contentScale = ContentScale.Crop, // Full Bleed
                         error = painterResource(id = R.drawable.ic_image_24)
                     )
                     
-                     // Missing Media Helper
-                        if (game.imagePath.isEmpty()) {
-                            Button(
-                                onClick = { viewModel.downloadThumbnails(context) },
-                                modifier = Modifier.align(Alignment.Center),
-                                colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.8f))
-                            ) {
-                                Icon(Icons.Default.Download, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text("TÉLÉCHARGER MÉDIAS")
-                            }
-                        }
-                }
-            }
-
-            // 3. BADGES BAR (Genre | Players | Date)
-
-            item {
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MetadataBadge(text = game.genre, color = primaryColor)
-                    MetadataBadge(text = game.players, color = primaryColor)
-                    MetadataBadge(text = game.released, color = primaryColor)
-                }
-                Divider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f))
-            }
-
-            // 4. MEDIA CARD (Boxart Left | Description Right)
-            item {
-                 OutlinedCard(
+                    // Gradient Scrim for text readability
+                    Box(
                         modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(12.dp)
-                                .height(IntrinsicSize.Min),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Boxart (Clickable -> Viewer)
-                            Card(
-                                modifier = Modifier
-                                    .width(100.dp)
-                                    .aspectRatio(0.7f)
-                                    .clickable {
-                                        val idx = viewerImages.indexOf(game.imagePath)
-                                        if (idx >= 0) {
-                                            initialViewerIndex = idx
-                                            showMediaViewer = true
-                                        }
-                                    },
-                                shape = RoundedCornerShape(8.dp),
-                                elevation = CardDefaults.cardElevation(4.dp)
-                            ) {
-                                AsyncImage(
-                                    model = game.imagePath,
-                                    contentDescription = "Boxart",
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.FillBounds,
-                                    error = painterResource(id = R.drawable.ic_gamepad_24)
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Black.copy(alpha = 0.3f),
+                                        Color.Transparent,
+                                        Color.Black.copy(alpha = 0.6f) // Darker at bottom for potential future text
+                                    )
                                 )
-                            }
-                            
-                            // Description
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "SYNOPSIS",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = primaryColor
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = game.description.ifEmpty { "No description available." },
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                        lineHeight = 16.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 8,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-            }
-
-            // 5. METADATA ROW (Dev / Pub)
-            item {
-                Row(
-                   modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 4.dp),
-                   horizontalArrangement = Arrangement.Center,
-                   verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "${game.developer} / ${game.publisher}".replace(" / ", " • "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                            )
                     )
+
+                    if (game.imagePath.isEmpty()) {
+                         Button(
+                             onClick = { viewModel.downloadThumbnails(context) },
+                             modifier = Modifier.align(Alignment.Center),
+                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.8f))
+                         ) {
+                             Icon(Icons.Default.Download, contentDescription = null)
+                             Spacer(Modifier.width(8.dp))
+                             Text("TÉLÉCHARGER MÉDIAS")
+                         }
+                     }
                 }
             }
 
-            // 6. CORE SELECTOR (Separated)
-            item {
-                 Surface(
-                    onClick = { showCoreDialog = true },
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(12.dp),
+            // LAYER 2: TITLE & CONTROLS (Foreground, moves even slower/sticky)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(headerHeight)
+                    .graphicsLayer {
+                        translationY = -scrollState.firstVisibleItemScrollOffset * 0.2f 
+                        alpha = 1f - (scrollState.firstVisibleItemScrollOffset / (headerHeight.toPx())).coerceIn(0f, 1f)
+                    }
+            ) {
+                // Header Buttons moved to Overlay
+            
+            
+                // TITLE & BADGES CONTAINER
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
-                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f)), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 24.dp, vertical = 16.dp) 
+                        .align(Alignment.BottomStart)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Memory, contentDescription = null, tint = primaryColor)
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text("EMULATION CORE", style = MaterialTheme.typography.labelSmall, color = primaryColor)
-                                Text(
-                                    text = uiState.selectedCoreName.ifEmpty { "DEFAULT (Auto)" },
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                    Column(modifier = Modifier.padding(bottom = 0.dp)) { // Adjust spacing
+                        Text(
+                            text = game.title,
+                            style = MaterialTheme.typography.headlineLarge.merge(
+                                androidx.compose.ui.text.TextStyle(
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                    color = Color.White,
+                                    shadow = Shadow(
+                                        color = Color.Black.copy(alpha = 1f),
+                                        offset = Offset(4f, 4f),
+                                        blurRadius = 8f
+                                    )
                                 )
-                            }
-                        }
-                        Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            ),
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.fillMaxWidth(0.65f) // Limit width to allow badges on right
+                        )
+                    }
+
+                    // BADGES (Moved to Header Bottom-End)
+                    FlowRow(
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                        horizontalArrangement = Arrangement.End,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        maxItemsInEachRow = 2
+                    ) {
+                        // Genre
+                        val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else "N/A"
+                        DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
+
+                        // Players
+                        val playersText = if (game.players.isNotEmpty()) {
+                             val count = game.players.filter { it.isDigit() || it == '-' }
+                             if (count.isNotEmpty()) "${count}P" else "N/A"
+                        } else "N/A"
+                        DetailBadge(icon = Icons.Default.Person, text = playersText, color = primaryColor)
+
+                        // Released
+                        val yearText = if (game.released.isNotEmpty()) game.released.take(4) else "N/A"
+                        DetailBadge(icon = Icons.Default.CalendarToday, text = yearText, color = primaryColor)
                     }
                 }
             }
 
-            // 7. QUICK LOAD (Existing)
-            if (uiState.saveStates.isNotEmpty()) {
-                    item {
-                        ElevatedCard(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .fillMaxWidth(),
-                             colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-                        ) {
-                             Column {
-                                 // Header (Toggle)
-                                 Row(
-                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { isQuickLoadExpanded = !isQuickLoadExpanded }
-                                        .padding(16.dp),
-                                     verticalAlignment = Alignment.CenterVertically,
-                                     horizontalArrangement = Arrangement.SpaceBetween
-                                 ) {
+            // 2. SCROLLABLE BODY
+            LazyColumn(
+                state = scrollState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+                // Transparent Window for Header
+                item { Spacer(modifier = Modifier.height(headerHeight)) }
+
+                // Main Content (Opaque Surface)
+                item {
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        modifier = Modifier.fillMaxWidth(),
+                        // Add shadow or rounded top corners for visual separation
+                        shadowElevation = 0.dp
+                    ) {
+                        Column {
+                            // 3. BADGES
+                            // 3. BADGES (Removed from here, moved to Header)
+                            Spacer(Modifier.height(16.dp))
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f))
+
+                            // 4. MEDIA CARD
+                             OutlinedCard(
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .fillMaxWidth(),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(12.dp)
+                                            .height(IntrinsicSize.Min),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        // Boxart
+                                        Card(
+                                            modifier = Modifier
+                                                .width(100.dp)
+                                                .aspectRatio(0.7f)
+                                                .clickable {
+                                                    val idx = viewerImages.indexOf(game.imagePath)
+                                                    if (idx >= 0) {
+                                                        initialViewerIndex = idx
+                                                        showMediaViewer = true
+                                                    }
+                                                },
+                                            shape = RoundedCornerShape(8.dp),
+                                            elevation = CardDefaults.cardElevation(4.dp)
+                                        ) {
+                                            AsyncImage(
+                                                model = game.imagePath,
+                                                contentDescription = "Boxart",
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.FillBounds,
+                                                error = painterResource(id = R.drawable.ic_gamepad_24)
+                                            )
+                                        }
+                                        
+                                        // Description
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("SYNOPSIS", style = MaterialTheme.typography.labelMedium, color = primaryColor)
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = game.description.ifEmpty { "No description available." },
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                                    lineHeight = 16.sp
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 8,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            
+                            // 5. METADATA ROW
+                            Row(
+                               modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp, vertical = 4.dp),
+                               horizontalArrangement = Arrangement.Center,
+                               verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = "${game.developer} / ${game.publisher}".replace(" / ", " • "),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            // 6. CORE SELECTOR
+                             Surface(
+                                onClick = { showCoreDialog = true },
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f)), RoundedCornerShape(12.dp))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
                                      Row(verticalAlignment = Alignment.CenterVertically) {
-                                         Icon(Icons.Default.Save, contentDescription = null, tint = primaryColor)
-                                         Spacer(Modifier.width(8.dp))
-                                         Text("QUICK LOAD", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                                         Spacer(Modifier.width(8.dp))
-                                         Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
-                                            Text(uiState.saveStates.size.toString())
-                                         }
-                                     }
-                                     Icon(
-                                         imageVector = if (isQuickLoadExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                         contentDescription = null
-                                     )
-                                 }
-                                 
-                                 // Content
-                                 if (isQuickLoadExpanded) {
-                                     Divider()
-                                     Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                                         uiState.saveStates.forEach { state ->
-                                             SaveStateCard(
-                                                 saveState = state,
-                                                 modifier = Modifier.padding(vertical = 4.dp),
-                                                 onClick = { onLaunchGame(game, state.path) }
+                                        Icon(Icons.Default.Memory, contentDescription = null, tint = primaryColor)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column {
+                                            Text("EMULATION CORE", style = MaterialTheme.typography.labelSmall, color = primaryColor)
+                                            Text(
+                                                text = uiState.selectedCoreName.ifEmpty { "DEFAULT (Auto)" },
+                                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                            )
+                                        }
+                                    }
+                                    Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+
+                            // 7. QUICK LOAD
+                            if (uiState.saveStates.isNotEmpty()) {
+                                ElevatedCard(
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                        .fillMaxWidth(),
+                                     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                ) {
+                                     Column {
+                                         Row(
+                                             modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { isQuickLoadExpanded = !isQuickLoadExpanded }
+                                                .padding(16.dp),
+                                             verticalAlignment = Alignment.CenterVertically,
+                                             horizontalArrangement = Arrangement.SpaceBetween
+                                         ) {
+                                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                                 Icon(Icons.Default.Save, contentDescription = null, tint = primaryColor)
+                                                 Spacer(Modifier.width(8.dp))
+                                                 Text("QUICK LOAD", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                                                 Spacer(Modifier.width(8.dp))
+                                                 Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+                                                    Text(uiState.saveStates.size.toString())
+                                                 }
+                                             }
+                                             Icon(
+                                                 imageVector = if (isQuickLoadExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                 contentDescription = null
                                              )
                                          }
+                                         
+                                         if (isQuickLoadExpanded) {
+                                             HorizontalDivider()
+                                             Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                                                 uiState.saveStates.forEach { state ->
+                                                     SaveStateCard(
+                                                         saveState = state,
+                                                         modifier = Modifier.padding(vertical = 4.dp),
+                                                         onClick = { onLaunchGame(game, state.path) }
+                                                     )
+                                                 }
+                                             }
+                                         }
                                      }
-                                 }
-                             }
+                                }
+                            }
+
+                            // 8. ACTIONS CARD
+                            var showGallery by remember { mutableStateOf(false) }
+                            // showCheatDialog removed (Phase 53)
+                            var showSaveDialog by remember { mutableStateOf(false) }
+
+                            Row(
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                                    .fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                     FilledTonalButton(
+                                        onClick = { showGallery = true },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                                            Text("GALLERY", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                    
+                                     FilledTonalButton(
+                                        onClick = { onManageCheatsClick(game) },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Icon(Icons.Default.Build, contentDescription = null)
+                                            Text("CHEATS", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                    
+                                     FilledTonalButton(
+                                        onClick = { showSaveDialog = true },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Icon(Icons.Default.FolderOpen, contentDescription = null)
+                                            Text("SAVES", style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                            }
+
+                                if (showGallery) {
+                                    GalleryDialog(
+                                        screenshots = (listOf(game.screenshotPath) + game.screenshotCandidates).filter { it.isNotEmpty() }.distinct(),
+                                        onDismiss = { showGallery = false }
+                                    )
+                                }
+
+                                // Removed Legacy CheatDialog - Now uses Full Screen Manager
+                                // if (showCheatDialog) { ... }
+
+                                if (showSaveDialog) {
+                                     SaveBrowserDialog(
+                                        gamePath = game.path,
+                                        gameTitle = game.title,
+                                        coreFileName = uiState.selectedCoreName,
+                                        onDismiss = { showSaveDialog = false }
+                                    )
+                                }
+                            
+                            Spacer(modifier = Modifier.height(100.dp))
                         }
                     }
-            }
+                }
+            } // End LazyColumn
 
-            // 8. ACTIONS CARD (Buttons)
-            item {
-                var showGallery by remember { mutableStateOf(false) }
-                var showCheatDialog by remember { mutableStateOf(false) }
-                var showSaveDialog by remember { mutableStateOf(false) }
-
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                        // Gallery
-                         FilledTonalButton(
-                            onClick = { showGallery = true },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                                Text("GALLERY", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                        
-                        // Cheats
-                         FilledTonalButton(
-                            onClick = { showCheatDialog = true },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.Build, contentDescription = null)
-                                Text("CHEATS", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                        
-                        // Saves
-                         FilledTonalButton(
-                            onClick = { showSaveDialog = true },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.FolderOpen, contentDescription = null)
-                                Text("SAVES", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
+            // Z-INDEX FIX: Overlay Buttons (Top of everything)
+            // Back & Actions Row (Top Aligned, Floating)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 0.dp)
+                    .statusBarsPadding()
+                    .align(Alignment.TopCenter), // Explicit alignment in Root Box
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.shadow(8.dp))
                 }
 
-                    if (showGallery) {
-                        GalleryDialog(
-                            screenshots = (listOf(game.screenshotPath) + game.screenshotCandidates).filter { it.isNotEmpty() }.distinct(),
-                            onDismiss = { showGallery = false }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { viewModel.toggleFavorite(context) }) {
+                        Icon(
+                            if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (uiState.isFavorite) Color.Red else Color.White,
+                            modifier = Modifier.shadow(8.dp)
                         )
                     }
-
-                    if (showCheatDialog) {
-                         CheatDialog(
-                            systemName = game.system,
-                            gameName = game.title,
-                            gamePath = game.path,
-                            onDismiss = { showCheatDialog = false }
-                        )
+                    
+                    var showSettingsMenu by remember { mutableStateOf(false) }
+                    
+                    Box {
+                        IconButton(onClick = { showSettingsMenu = true }) {
+                            Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.shadow(8.dp))
+                        }
+                        DropdownMenu(
+                            expanded = showSettingsMenu,
+                            onDismissRequest = { showSettingsMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Paramètres Phoenix") },
+                                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    onSettingsClick()
+                                }
+                            )
+                        }
                     }
-
-                    if (showSaveDialog) {
-                         SaveBrowserDialog(
-                            gamePath = game.path,
-                            gameTitle = game.title,
-                            coreFileName = uiState.selectedCoreName,
-                            onDismiss = { showSaveDialog = false }
-                        )
-                    }
+                }
             }
-            
-            item { Spacer(modifier = Modifier.height(100.dp)) }
-        }
-    }
-    
+        } // End Root Box
+        } // End Scaffold Content
+    } // End Scaffold
+    // Removed extra brace (Theme/GameDetails remains open correctly)
+
     if (showCoreDialog) {
             CoreSelectorDialog(
                 compatibleCores = uiState.compatibleCores,
@@ -526,4 +587,44 @@ fun GameDetailsScreen(
             )
     }
 }
+// Removed extra brace
+
+@Composable
+private fun DetailBadge(
+    icon: ImageVector,
+    text: String,
+    color: Color
+) {
+    Surface(
+        color = color.copy(alpha = 0.95f), // High visibility background (Start-of-the-art opaque glass)
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.6f)) // Defined border
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary, // Force readable icon
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 12.sp, 
+                    fontWeight = FontWeight.Bold,
+                    shadow = Shadow(
+                        color = Color.Black.copy(alpha = 0.2f),
+                        offset = Offset(1f, 1f),
+                        blurRadius = 2f
+                    )
+                ),
+                color = MaterialTheme.colorScheme.onPrimary, // Force readable text
+                maxLines = 1
+            )
+        }
+    }
 }

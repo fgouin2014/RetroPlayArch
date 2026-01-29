@@ -23,7 +23,11 @@ data class CheatUiState(
     val isLoading: Boolean = true,
     val error: String? = null,
     val searchQuery: String = "",
-    val browsingVariants: Boolean = true
+    val browsingVariants: Boolean = true,
+    
+    // Selection State (Phase 53)
+    val selectedIndices: Set<Int> = emptySet(),
+    val isSelectionMode: Boolean = false
 )
 
 class CheatViewModel : ViewModel() {
@@ -53,6 +57,79 @@ class CheatViewModel : ViewModel() {
     fun showVariants(show: Boolean) {
         _uiState.update { it.copy(browsingVariants = show) }
     }
+
+    // --- Selection Logic (Phase 53) ---
+
+    fun toggleSelection(index: Int) {
+        _uiState.update { state ->
+            val newSelection = if (state.selectedIndices.contains(index)) {
+                state.selectedIndices - index
+            } else {
+                state.selectedIndices + index
+            }
+            state.copy(
+                selectedIndices = newSelection,
+                isSelectionMode = newSelection.isNotEmpty()
+            )
+        }
+    }
+
+    fun selectAll() {
+        _uiState.update { state ->
+            val allIndices = (state.referenceCheats.map { it.index } + state.userCheats.map { it.index }).toSet()
+            state.copy(
+                selectedIndices = allIndices,
+                isSelectionMode = true
+            )
+        }
+    }
+
+    fun deselectAll() {
+        _uiState.update { 
+            it.copy(
+                selectedIndices = emptySet(),
+                isSelectionMode = false
+            )
+        }
+    }
+
+    fun batchToggle(context: Context, enable: Boolean) {
+        val selected = _uiState.value.selectedIndices
+        if (selected.isEmpty()) return
+
+        val updatedRef = _uiState.value.referenceCheats.map { 
+            if (selected.contains(it.index)) it.copy(enabled = enable) else it 
+        }
+        val updatedUser = _uiState.value.userCheats.map { 
+             if (selected.contains(it.index)) it.copy(enabled = enable) else it 
+        }
+
+        _uiState.update { it.copy(referenceCheats = updatedRef, userCheats = updatedUser) }
+        
+        // Clear selection after action? Ideally keeps it for review
+        // deselectAll() 
+        
+        refreshFilteredLists()
+        saveAll(context)
+    }
+
+    fun batchDelete(context: Context) {
+        val selected = _uiState.value.selectedIndices
+        if (selected.isEmpty()) return
+
+        // Only delete USER cheats
+        val updatedUser = _uiState.value.userCheats.filterNot { selected.contains(it.index) }
+        
+        // Cannot delete REF cheats, so we just deselect them or ignore
+        val survivingRef = _uiState.value.referenceCheats // Unchaned
+        
+        _uiState.update { it.copy(userCheats = updatedUser, selectedIndices = emptySet(), isSelectionMode = false) }
+        
+        refreshFilteredLists()
+        saveAll(context)
+    }
+
+    // --------------------------------
 
     private fun refreshFilteredLists() {
         _uiState.update { state ->
@@ -173,11 +250,21 @@ class CheatViewModel : ViewModel() {
             code = code,
             enabled = true,
             type = CheatManager.CheatType.USER
+            // Default params for new fields are null
         )
         
         _uiState.update { it.copy(userCheats = it.userCheats + newCheat) }
         refreshFilteredLists()
         saveAll(context)
+    }
+
+    fun updateCustomCheat(context: Context, index: Int, description: String, code: String) {
+         val updatedUser = _uiState.value.userCheats.map { 
+             if (it.index == index) it.copy(description = description, code = code) else it
+         }
+         _uiState.update { it.copy(userCheats = updatedUser) }
+         refreshFilteredLists()
+         saveAll(context)
     }
 
     fun deleteUserCheat(context: Context, index: Int) {
@@ -202,7 +289,9 @@ class CheatViewModel : ViewModel() {
     fun installVariant(context: Context, variantFile: File) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, searchQuery = "") } // Resets search
-            CheatManager.installVariant(context, currentSystemName, currentGameName, variantFile)
+            withContext(Dispatchers.IO) {
+                CheatManager.installVariant(context, currentSystemName, currentGameName, variantFile)
+            }
             loadCheats(context) // Reload to sync state, which also calls refreshFilteredLists
         }
     }

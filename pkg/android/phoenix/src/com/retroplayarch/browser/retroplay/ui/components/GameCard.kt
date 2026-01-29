@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
@@ -68,20 +69,24 @@ fun GameCard(
     )
 
     // Layout Logic based on Variant
-    val sizeModifier = if (variant == GameCardVariant.Fixed) {
-        Modifier.aspectRatio(0.8f) // Retro Style (Dashboard)
-    } else {
-        Modifier.wrapContentHeight() // Waterfall Style (Library)
+    val sizeModifier = when (variant) {
+        GameCardVariant.Fixed -> Modifier.aspectRatio(0.8f) // Retro Style (Dashboard - Fixed)
+        GameCardVariant.Masonry -> Modifier.fillMaxHeight().wrapContentWidth() // Dashboard - Variable Width
+        else -> Modifier.wrapContentHeight() // Waterfall Style (Library)
     }
 
     val contentAlignment = if (variant == GameCardVariant.Fixed) Alignment.Center else Alignment.TopCenter
-    val contentScale = if (variant == GameCardVariant.Fixed) ContentScale.Fit else ContentScale.FillWidth
+    val contentScale = when (variant) {
+        GameCardVariant.Fixed -> ContentScale.Crop // Crop to fill 0.8 aspect ratio
+        GameCardVariant.Masonry -> ContentScale.FillHeight // Scale by height, let width adjust
+        else -> ContentScale.FillWidth // Waterfall
+    }
 
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (variant != GameCardVariant.Masonry) Modifier.fillMaxWidth() else Modifier) // Only fill width if NOT masonry
             .then(sizeModifier)
             .graphicsLayer {
                 scaleX = scale
@@ -126,8 +131,7 @@ fun GameCard(
                 model = imageRequest,
                 contentDescription = game.title,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (variant == GameCardVariant.Unlocked) Modifier.wrapContentHeight() else Modifier.fillMaxHeight())
+                    .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
                     .padding(bottom = if (showTitle) 48.dp else 0.dp), // Space for text
                 contentScale = contentScale,
                 alignment = contentAlignment,
@@ -164,24 +168,44 @@ fun GameCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        // Year Badge
-                        if (game.released.isNotEmpty() && game.released.length >= 4) {
-                            MetadataBadge(
-                                icon = Icons.Default.CalendarToday,
-                                text = game.released.take(4),
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
+                        // Players Badge
+                        val playersText = if (game.players.isNotEmpty()) {
+                            // Clean up players text (e.g. "1-2" -> "1-2P")
+                            val count = game.players.filter { it.isDigit() || it == '-' }
+                            if (count.isNotEmpty()) "${count}P" else "N/A"
+                        } else {
+                            "N/A"
                         }
                         
-                        // Genre Badge (Shortened)
-                        if (game.genre.isNotEmpty()) {
-                             val shortGenre = game.genre.split(",").first().trim()
-                             MetadataBadge(
-                                icon = Icons.Default.Category,
-                                text = shortGenre,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
+                        MetadataBadge(
+                            icon = Icons.Default.Person,
+                            text = playersText,
+                            color = MaterialTheme.colorScheme.error
+                        )
+
+                        // Year Badge
+                        val yearText = if (game.released.isNotEmpty() && game.released.length >= 4) {
+                            game.released.take(4)
+                        } else {
+                            "N/A"
                         }
+                        MetadataBadge(
+                            icon = Icons.Default.CalendarToday,
+                            text = yearText,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                        
+                        // Genre Badge (Shortened)
+                        val genreText = if (game.genre.isNotEmpty()) {
+                             game.genre.split(",").first().trim()
+                        } else {
+                            "N/A"
+                        }
+                        MetadataBadge(
+                            icon = Icons.Default.Category,
+                            text = genreText,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
 
                         // Playtime Badge
                         if (game.runtimeMinutes > 0 || game.playCount > 0) {
@@ -250,7 +274,7 @@ fun GameCard(
     }
 }
 
-enum class GameCardVariant { Unlocked, Fixed }
+enum class GameCardVariant { Unlocked, Fixed, Masonry }
 
 @Composable
 private fun MetadataBadge(
@@ -271,13 +295,13 @@ private fun MetadataBadge(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary, // Force readable icon
-                modifier = Modifier.size(10.dp)
+                modifier = Modifier.size(12.dp)
             )
-            Spacer(modifier = Modifier.width(2.dp))
+            Spacer(modifier = Modifier.width(3.dp))
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 9.sp, 
+                    fontSize = 10.sp, 
                     fontWeight = FontWeight.Bold
                 ),
                 color = MaterialTheme.colorScheme.onPrimary, // Force readable text

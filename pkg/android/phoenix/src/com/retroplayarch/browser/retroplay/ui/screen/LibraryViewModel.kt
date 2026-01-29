@@ -93,13 +93,20 @@ class LibraryViewModel(
                 // Ensure context is valid, though Application context is safe
                 if (playlistName.isEmpty()) throw IllegalArgumentException("Playlist name cannot be empty")
 
+                // Map clean names to internal file names (Phase 52)
+                val targetPlaylist = when(playlistName) {
+                    "Favorites" -> "content_favorites"
+                    "History" -> "content_history"
+                    else -> playlistName
+                }
+
                 val games = withContext(Dispatchers.IO) {
-                    val basicGames = GameDataManager.loadGamesByPlaylist(context, playlistName)
-                    RDBManager.loadSystem(context, playlistName)
+                    val basicGames = GameDataManager.loadGamesByPlaylist(context, targetPlaylist)
+                    RDBManager.loadSystem(context, targetPlaylist)
                     
                     basicGames.map { game ->
                         try {
-                            val metadata = RDBManager.getMetadata(context, playlistName, game.title, game.crc32)
+                            val metadata = RDBManager.getMetadata(context, targetPlaylist, game.title, game.crc32)
                             if (metadata != null) {
                                 val year = metadata["releaseyear"]?.toString() ?: ""
                                 val month = metadata["releasemonth"]?.toString() ?: ""
@@ -132,8 +139,17 @@ class LibraryViewModel(
                 }
                 globalGames = allPlatformGames.sortedBy { it.title.lowercase() }
                 
-                // 4. Extract Systems
-                val systems = GameDataManager.extractSystems(allPlatformGames)
+                // 4. Extract Systems and Append Favorites/History (Phase 52)
+                val systems = GameDataManager.extractSystems(context, allPlatformGames).toMutableList()
+                
+                // Check if we actually have favorites/history before adding? 
+                // User requirement implies usually seeing them. Let's add them at the end.
+                // We use clean names ("Favorites") because resolveConsoleLogo uses that to generate strict fallback text.
+                val favoritesLogo = GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")
+                systems.add(SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
+                
+                val historyLogo = GameDataManager.resolveConsoleLogo(context, "history", "History")
+                systems.add(SystemItem("History", logoHint = "history", logo = historyLogo))
                 
                 // 5. Extract metadata categories for filters
                 val genres = games.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }.toSet()
@@ -162,6 +178,7 @@ class LibraryViewModel(
                 // Dynamic Theming: Derive colors from system logo
                 val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
                 val dynamicTheme = try {
+                    // For Favorites/History (which might use generated bitmaps), or normal systems
                     when (logo) {
                         is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
                         is android.graphics.Bitmap -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromBitmap(logo)

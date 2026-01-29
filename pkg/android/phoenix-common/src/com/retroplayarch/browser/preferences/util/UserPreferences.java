@@ -117,23 +117,9 @@ public final class UserPreferences {
 
 		updates.put("libretro_directory", coreDir);
 
-		int samplingRate = getOptimalSamplingRate(ctx);
-		if (samplingRate != -1) {
-			updates.put("audio_out_rate", String.valueOf(samplingRate));
-		}
-
-		// Force standard menu toggle behavior to fix 'hold to show' issue
-		updates.put("input_menu_toggle_gamepad_combo", "1");
-		updates.put("input_autodetect_enable", "true");
-
-		// Force thumbnails to shared directory (LOWERCASE path as requested)
-		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
-		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
-		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
-		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
-		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
-
 		// --- INTERNAL PATHS (Private but faster/safer for system assets) ---
+		// Branding / Critical Paths for RetroPlayArch to function separate from
+		// RetroArch
 		updates.put("libretro_info_path", dataDir + "/info");
 		updates.put("content_database_path", dataDir + "/database/rdb");
 		updates.put("cheat_database_path", dataDir + "/cheats");
@@ -143,6 +129,16 @@ public final class UserPreferences {
 		updates.put("video_filter_dir", dataDir + "/filters/video");
 		updates.put("audio_filter_dir", dataDir + "/filters/audio");
 		updates.put("joypad_autoconfig_dir", dataDir + "/autoconfig");
+
+		// Force thumbnails to shared directory (LOWERCASE path as requested)
+		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
+		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
+		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
+		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
+
+		// Force base content directory for easier navigation
+		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
 
 		// --- BUILDBOT CONNECTIVITY ---
 		String arch = "arm64-v8a";
@@ -162,20 +158,17 @@ public final class UserPreferences {
 				"https://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
 		updates.put("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/frontend/");
 
-		// CRITICAL: Force RetroArch to respect the directories above and NOT default to
-		// content dir
-		updates.put("savefiles_in_content_dir", "false");
-		updates.put("savestates_in_content_dir", "false");
+		// CLEANUP: Removed forced overrides for Audio, Input, Cheats, and Save Sorting.
+		// The user manages these via retroarch.cfg or the RGUI.
 
-		// Enforce sorting by core name for strict path calculation
-		updates.put("sort_savefiles_enable", "true");
-		updates.put("sort_savestates_enable", "true");
-
-		// Force base content directory for easier navigation
-		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
-
-		// Ensure cheats are applied automatically
-		updates.put("apply_cheats_after_load", "true");
+		// SAFETY: The Native Code steals the Back Button input before Java can trap it,
+		// likely causing a crash/exit.
+		// We MUST inject this setting to neutralize the Native "Exit" command.
+		updates.put("input_exit_emulator_btn", "nul");
+		// Also ensure there is SOME way to open the menu, otherwise the user is
+		// trapped. "0" = None, "1" = L1+R1+Start+Select
+		// Let's set it to "0" (None) to respect user choice, but at least Exit is dead.
+		// updates.put("input_menu_toggle_gamepad_combo", "0");
 
 		try {
 			int version = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionCode;

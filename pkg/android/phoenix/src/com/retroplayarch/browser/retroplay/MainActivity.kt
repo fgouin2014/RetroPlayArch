@@ -109,11 +109,15 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("library/$systemName")
                             },
                             onGameClick = { game ->
-                                android.util.Log.d("PhoenixUI", "Game clicked: ${game.title} (Path: ${game.path})")
+                                android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.title}")
                                 viewModel.setSelectedGame(game)
-                                // Navigate to the library for this system FIRST (primes the backstack)
-                                navController.navigate("library/${game.system}")
-                                // Then navigate to the actual details
+                                // Direct Launch as requested (Recents/Favorites)
+                                launchGame(game, null)
+                            },
+                            onShowGameDetails = { game ->
+                                android.util.Log.d("PhoenixUI", "Show Details Request (Surprise Me): ${game.title}")
+                                viewModel.setSelectedGame(game)
+                                // Open Details as requested
                                 navController.navigate("game_details")
                             },
                             onGlobalSearch = { query ->
@@ -194,6 +198,12 @@ class MainActivity : ComponentActivity() {
                                 onInstallCoreClick = {
                                     navController.navigate("cores?system=${game.system}")
                                 },
+                                onManageCheatsClick = { g ->
+                                    val sys = android.net.Uri.encode(g.system)
+                                    val title = android.net.Uri.encode(g.title)
+                                    val path = android.net.Uri.encode(g.path)
+                                    navController.navigate("cheat_manager/$sys/$title?path=$path")
+                                },
                                 onSettingsClick = {
                                     navController.navigate("settings")
                                 }
@@ -240,6 +250,32 @@ class MainActivity : ComponentActivity() {
                     composable("online_updater") {
                         OnlineUpdaterScreen(
                             onBackClick = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(
+                        "cheat_manager/{system}/{game}?path={path}",
+                        arguments = listOf(
+                            navArgument("system") { type = NavType.StringType },
+                            navArgument("game") { type = NavType.StringType },
+                            navArgument("path") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val system = backStackEntry.arguments?.getString("system") ?: ""
+                        val game = backStackEntry.arguments?.getString("game") ?: ""
+                        val path = backStackEntry.arguments?.getString("path") ?: ""
+                        
+                        val cheatInput = com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel()
+                        // Manual scope/init since we don't use Hilt
+                        val cheatViewModel: com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel = viewModel()
+                        
+                        LaunchedEffect(system, game, path) {
+                            cheatViewModel.initialize(this@MainActivity, system, game, path)
+                        }
+                        
+                        com.retroplayarch.browser.retroplay.ui.screen.CheatManagerScreen(
+                            viewModel = cheatViewModel,
+                            onNavigateBack = { navController.popBackStack() }
                         )
                     }
                 }

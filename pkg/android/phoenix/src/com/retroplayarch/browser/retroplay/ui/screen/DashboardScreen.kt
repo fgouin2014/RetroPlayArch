@@ -39,6 +39,7 @@ fun DashboardScreen(
     onSettingsClick: () -> Unit = {},
     onSystemClick: (String) -> Unit = {},
     onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
+    onShowGameDetails: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
     onGlobalSearch: (String) -> Unit = {},
     onGenreClick: (String) -> Unit = {}
 ) {
@@ -50,22 +51,36 @@ fun DashboardScreen(
     val infiniteTransition = rememberInfiniteTransition(label = "BgTransition")
     val bgColor1 by infiniteTransition.animateColor(
         initialValue = MaterialTheme.colorScheme.surface,
-        targetValue = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f),
+        targetValue = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f),
         animationSpec = infiniteRepeatable(
-            animation = tween(8000, easing = LinearEasing),
+            animation = tween(10000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "BgColor1"
     )
     val bgColor2 by infiniteTransition.animateColor(
         initialValue = MaterialTheme.colorScheme.surface,
-        targetValue = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.1f),
+        targetValue = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.12f),
         animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearEasing),
+            animation = tween(15000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "BgColor2"
     )
+    
+    // Auto-Refresh on Resume (Phase 52)
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current 
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                viewModel.refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val theme = uiState.dynamicTheme
 
@@ -141,7 +156,8 @@ fun DashboardScreen(
                     onSearchClick = { onGlobalSearch("") },
                     onShuffleClick = { 
                         viewModel.shuffleAndLaunch()?.let { game ->
-                            onGameClick(game)
+                            // IMPLICIT REQ: "Surprise Me" MUST open Details Page
+                            onShowGameDetails(game)
                         }
                     },
                     onGenreClick = onGenreClick,

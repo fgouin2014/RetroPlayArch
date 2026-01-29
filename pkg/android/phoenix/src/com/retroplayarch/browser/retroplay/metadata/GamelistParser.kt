@@ -58,6 +58,7 @@ object GamelistParser {
 
     private fun parseGameNode(element: Element): GameMetadata {
         return GameMetadata(
+            name = getTagValue("name", element) ?: "",
             description = getTagValue("desc", element) ?: "",
             developer = getTagValue("developer", element) ?: "",
             publisher = getTagValue("publisher", element) ?: "",

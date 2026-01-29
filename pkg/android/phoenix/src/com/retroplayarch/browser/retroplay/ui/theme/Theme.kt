@@ -91,9 +91,15 @@ fun RetroPlayTheme(
             primaryContainer = Color(dynamicColorScheme.primaryDark),
             onPrimary = Color(dynamicColorScheme.onPrimary),
             secondary = Color(dynamicColorScheme.secondary),
+            secondaryContainer = Color(dynamicColorScheme.secondary).copy(alpha = 0.2f),
+            tertiary = Color(dynamicColorScheme.accent),
+            tertiaryContainer = Color(dynamicColorScheme.primaryLight).copy(alpha = 0.15f),
             background = Color(dynamicColorScheme.background),
             surface = Color(dynamicColorScheme.surface),
+            surfaceVariant = Color(dynamicColorScheme.surface).copy(alpha = 0.8f),
+            onSurfaceVariant = Color(dynamicColorScheme.onBackground).copy(alpha = 0.7f),
             onBackground = Color(dynamicColorScheme.onBackground),
+            onSurface = Color(dynamicColorScheme.onBackground),
             outline = Color(dynamicColorScheme.primary)
         )
     } else {

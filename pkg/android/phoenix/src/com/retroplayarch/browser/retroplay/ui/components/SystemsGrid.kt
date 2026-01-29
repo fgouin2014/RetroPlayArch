@@ -85,7 +85,7 @@ fun SystemCard(
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val logoFile = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
+    val logoFile = system.logo
     val primaryColor = MaterialTheme.colorScheme.primary
     
     val interactionSource = remember { MutableInteractionSource() }

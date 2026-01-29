@@ -202,8 +202,38 @@ class GameDetailsViewModel : ViewModel() {
             if (result.newlyDownloaded) {
                 // Re-initialize to pick up new images (candidates will be re-scanned if shared logic exists)
                 // Note: GameDataManager logic is usually used for initial creation.
-                // For simplicity, we just trigger a refresh of the current view.
+                // For simplicity, we just trigger a refresh
                 initialize(context, game)
+                // Lazy Load Metadata (Fix for missing descriptions)
+                refreshMetadata(context, game)
+            }
+        }
+    }
+
+    fun refreshMetadata(context: Context, game: GameItem) {
+        // Optimization: Only refresh if description is empty or generic path
+        if (game.description.isNotEmpty() && game.description != game.path) return
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val romFile = File(game.path)
+            
+            // 1. Try Local XML
+            val localMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
+            
+            // 2. Try RDB
+            val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
+            val rdbMeta = if (dbName.isNotEmpty()) {
+                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.title, game.crc32)
+            } else null
+
+            // 3. Extract New Description
+            val newDesc = localMeta?.description.takeIf { !it.isNullOrEmpty() } 
+                ?: (rdbMeta?.get("description") as? String) 
+                ?: ""
+
+            if (newDesc.isNotEmpty() && newDesc != game.description) {
+                val updatedGame = game.copy(description = newDesc)
+                _uiState.update { it.copy(game = updatedGame) }
             }
         }
     }

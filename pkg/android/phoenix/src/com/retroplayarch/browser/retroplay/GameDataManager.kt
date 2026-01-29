@@ -52,12 +52,14 @@ object GameDataManager {
 
         // 1. Pre-load needed RDBs (Parallel)
         // Identify all unique db_names used in playlists
-        val dbNames = playlists.mapNotNull { pl -> 
-            // Most playlists have items with db_name. Or the playlist itself suggests a DB.
-            pl.items.firstOrNull()?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
-            // Fallback: If playlist name matches a known system, use that?
-            // For now, rely on item.db_name as it's the standard link.
-        }.distinct()
+        // 1. Pre-load needed RDBs (Parallel)
+        // Identify all unique db_names used across ALL playlists and items.
+        // Critical for "Favorites" and "History" which contain mixed systems.
+        val dbNames = playlists.flatMap { pl -> pl.items }
+            .map { it.db_name }
+            .filter { it.isNotEmpty() }
+            .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
+            .distinct()
 
         dbNames.forEach { db ->
             com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
@@ -113,10 +115,15 @@ object GameDataManager {
         val playlist = playlists.find { it.name == playlistName } ?: return@withContext emptyList()
         val thumbnailsDir = getThumbnailsDirectory(context)
 
-        // Pre-load RDB if possible
-        val dbName = playlist.items.firstOrNull()?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
-        if (!dbName.isNullOrEmpty()) {
-             com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+        // Pre-load ALL RDBs used in this playlist (Critical for Favorites/History)
+        val dbNames = playlist.items
+            .map { it.db_name }
+            .filter { it.isNotEmpty() }
+            .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
+            .distinct()
+
+        dbNames.forEach { db ->
+             com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
         }
 
         val items = playlist.items.map { item ->
@@ -161,21 +168,28 @@ object GameDataManager {
                 File(firstItem.path).parentFile?.name
             } else null
             
-            SystemItem(name = pl.name, logoHint = logoHint)
+            val logo = resolveConsoleLogo(context, logoHint, pl.name)
+            
+            SystemItem(name = pl.name, logoHint = logoHint, logo = logo)
         }.sortedBy { it.name }
     }
 
     /**
      * Extracts available systems from a list of games.
      */
-    fun extractSystems(games: List<GameItem>): List<SystemItem> {
+    /**
+     * Extracts available systems from a list of games.
+     */
+    fun extractSystems(context: Context, games: List<GameItem>): List<SystemItem> {
         return games.groupBy { it.system }.map { (systemName, systemGames) ->
             val firstGame = systemGames.firstOrNull()
             val logoHint = if (firstGame != null && (firstGame.path.contains("/") || firstGame.path.contains("\\"))) {
                 File(firstGame.path).parentFile?.name
             } else null
             
-            SystemItem(name = systemName, logoHint = logoHint)
+            val logo = resolveConsoleLogo(context, logoHint, systemName)
+            
+            SystemItem(name = systemName, logoHint = logoHint, logo = logo)
         }.sortedBy { it.name }
     }
 
@@ -355,27 +369,45 @@ object GameDataManager {
         }
 
         // --- LIGHTWEIGHT METADATA ---
-        // Skip Heavy XML Parsing for pure listing. Only parse if user opens "Details".
-        // Use RDB if available (fast lookup map), otherwise defaults.
-        
+        // Priority 1: Local Skraper Metadata (DISABLED FOR ISOLATION TESTING)
+        val localMeta: com.retroplayarch.browser.retroplay.metadata.GameMetadata? = null // com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
+
+        // Priority 2: RDB (Internal Database)
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val rdbMeta = if (dbName.isNotEmpty()) {
              com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32)
         } else null
         
-        val metaDeveloper = (rdbMeta?.get("developer") as? String ?: "").intern()
-        val metaPublisher = (rdbMeta?.get("publisher") as? String ?: "").intern()
-        val metaGenre = (rdbMeta?.get("genre") as? String ?: "").intern()
-        
-        val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
-        val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
-        val metaReleased = if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
+        // Merge Metadata (Local > RDB > Default)
+        val metaDeveloper = (localMeta?.developer.takeIf { !it.isNullOrEmpty() } 
+            ?: rdbMeta?.get("developer") as? String ?: "").intern()
 
-        val metaPlayers = (rdbMeta?.get("users")?.toString() ?: "").intern()
-        val metaDescription = (rdbMeta?.get("description") as? String ?: item.path) // Don't intern description (too unique)
+        val metaPublisher = (localMeta?.publisher.takeIf { !it.isNullOrEmpty() } 
+            ?: rdbMeta?.get("publisher") as? String ?: "").intern()
+
+        val metaGenre = (localMeta?.genre.takeIf { !it.isNullOrEmpty() } 
+            ?: rdbMeta?.get("genre") as? String ?: "").intern()
+        
+        val metaReleased = localMeta?.releaseDate.takeIf { !it.isNullOrEmpty() } ?: run {
+            val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
+            val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
+            if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
+        }
+
+        val metaPlayers = (localMeta?.players.takeIf { !it.isNullOrEmpty() } 
+            ?: rdbMeta?.get("users")?.toString() ?: "").intern()
+
+        // Description: Prioritize Local, then RDB, then Path (fallback)
+        val metaDescription = localMeta?.description.takeIf { !it.isNullOrEmpty() } 
+            ?: (rdbMeta?.get("description") as? String) 
+            ?: item.path
+            
+        // Title: Prioritize Local XML Name (if present) over Playlist Label
+        // This allows "Clean Names" from Skraper to override raw filenames.
+        val finalTitle = localMeta?.name.takeIf { !it.isNullOrEmpty() } ?: item.label
 
         return GameItem(
-            title = item.label,
+            title = finalTitle,
             description = metaDescription,
             path = item.path,
             system = resolvedSystem,
