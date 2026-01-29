@@ -3,6 +3,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -36,7 +37,7 @@ import com.retroplayarch.browser.retroplay.ui.components.MetadataBadge
 import com.retroplayarch.browser.retroplay.ui.components.SaveStateCard
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GameDetailsScreen(
     game: GameItem,
@@ -67,136 +68,103 @@ fun GameDetailsScreen(
         val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
     Scaffold(
-            bottomBar = {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 8.dp,
-                    shadowElevation = 8.dp 
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp,
+                shadowElevation = 8.dp
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .navigationBarsPadding()
                 ) {
-                    Box(
+                    Button(
+                        onClick = { 
+                            val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else game.corePath
+                            onLaunchGame(game.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
+                        },
                         modifier = Modifier
-                            .padding(16.dp)
-                            .navigationBarsPadding()
-                    ) {
-                        Button(
-                            onClick = { 
-                                val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else game.corePath
-                                onLaunchGame(game.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .graphicsLayer {
+                                shadowElevation = 12f
+                                spotShadowColor = primaryColor
+                                ambientShadowColor = primaryColor
                             },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .graphicsLayer {
-                                    shadowElevation = 12f
-                                    spotShadowColor = primaryColor
-                                    ambientShadowColor = primaryColor
-                                },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = primaryColor,
-                                contentColor = onPrimaryColor
-                            ),
-                            shape = RoundedCornerShape(16.dp),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
-                        ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("PLAY", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                        }
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = primaryColor,
+                            contentColor = onPrimaryColor
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("PLAY", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
-        )
- { padding ->
-            // Viewer State
-            var showMediaViewer by remember { mutableStateOf(false) }
-            var initialViewerIndex by remember { mutableStateOf(0) }
-            
-            // Build Image List for Viewer
-            val viewerImages = remember(game) {
-                val list = mutableListOf<String>()
-                if (game.imagePath.isNotEmpty()) list.add(game.imagePath) // Boxart
-                if (game.screenshotPath.isNotEmpty()) list.add(game.screenshotPath) // Screenshot
-                list.addAll(game.screenshotCandidates.filter { it.isNotEmpty() && it != game.screenshotPath })
-                list
-            }
+        }
+    ) { padding ->
+        // Viewer State
+        var showMediaViewer by remember { mutableStateOf(false) }
+        var initialViewerIndex by remember { mutableStateOf(0) }
+        
+        // Build Image List for Viewer
+        val viewerImages = remember(game) {
+            val list = mutableListOf<String>()
+            if (game.imagePath.isNotEmpty()) list.add(game.imagePath) // Boxart
+            if (game.screenshotPath.isNotEmpty()) list.add(game.screenshotPath) // Screenshot
+            list.addAll(game.screenshotCandidates.filter { it.isNotEmpty() && it != game.screenshotPath })
+            list
+        }
 
-            if (showMediaViewer && viewerImages.isNotEmpty()) {
-                com.retroplayarch.browser.retroplay.ui.components.MediaViewer(
-                    images = viewerImages,
-                    initialIndex = initialViewerIndex,
-                    onDismiss = { showMediaViewer = false }
-                )
-            }
+        if (showMediaViewer && viewerImages.isNotEmpty()) {
+            com.retroplayarch.browser.retroplay.ui.components.MediaViewer(
+                images = viewerImages,
+                initialIndex = initialViewerIndex,
+                onDismiss = { showMediaViewer = false }
+            )
+        }
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .background(MaterialTheme.colorScheme.background),
-                contentPadding = PaddingValues(bottom = 24.dp)
-            ) {
-                // Parallax Header (Clickable -> Opens Viewer at Screenshot index)
-                item {
-                    Box(modifier = Modifier.height(300.dp)) {
-                        AsyncImage(
-                            model = game.screenshotPath,
-                            contentDescription = "Game Screenshot",
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clickable {
-                                    val idx = viewerImages.indexOf(game.screenshotPath)
-                                    if (idx >= 0) {
-                                        initialViewerIndex = idx
-                                        showMediaViewer = true
-                                    }
-                                },
-                            contentScale = ContentScale.Crop,
-                            error = painterResource(id = R.drawable.ic_image_24)
-                        )
-                        // Gradient Overlay
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, MaterialTheme.colorScheme.background)
-                                    )
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(bottom = 24.dp)
+        ) {
+            // 1. TOP BAR & TITLE
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .statusBarsPadding()
+                ) {
+                    // Back & Actions Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onBackClick) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { viewModel.toggleFavorite(context) }) {
+                                Icon(
+                                    if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = "Favorite",
+                                    tint = if (uiState.isFavorite) Color.Red else MaterialTheme.colorScheme.onBackground
                                 )
-                        )
-
-                        // Back & Favorite Buttons
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .statusBarsPadding(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            SmallFloatingActionButton(
-                                onClick = onBackClick,
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                                contentColor = Color.White
-                            ) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                             }
-
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    SmallFloatingActionButton(
-                                        onClick = { viewModel.toggleFavorite(context) },
-                                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                                        contentColor = if (uiState.isFavorite) Color.Red else Color.White
-                                    ) {
-                                        Icon(
-                                            if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                            contentDescription = "Favorite"
-                                        )
-                                    }
-
-                                    var showSettingsMenu by remember { mutableStateOf(false) }
+                            
+                            var showSettingsMenu by remember { mutableStateOf(false) }
                                     var showOverlayDialog by remember { mutableStateOf(false) }
 
                                     if (showOverlayDialog) {
@@ -204,12 +172,8 @@ fun GameDetailsScreen(
                                     }
 
                                     Box {
-                                        SmallFloatingActionButton(
-                                            onClick = { showSettingsMenu = true },
-                                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-                                            contentColor = Color.White
-                                        ) {
-                                            Icon(Icons.Default.Settings, contentDescription = "Réglages")
+                                        IconButton(onClick = { showSettingsMenu = true }) {
+                                            Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onBackground)
                                         }
                                         DropdownMenu(
                                             expanded = showSettingsMenu,
@@ -225,69 +189,101 @@ fun GameDetailsScreen(
                                             )
                                         }
                                     }
-                                }
                         }
                     }
+                    
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    // TITLE (Large, Centered/Left)
+                    Text(
+                        text = game.title,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
+            }
 
-                // 1. HEADER CARD (Title & Badges)
-                item {
-                    ElevatedCard(
+            // 2. SCREENSHOT (Large Display)
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp) // Large visual area
+                        .padding(vertical = 8.dp)
+                        .clickable {
+                                    val idx = viewerImages.indexOf(game.screenshotPath)
+                                    if (idx >= 0) {
+                                        initialViewerIndex = idx
+                                        showMediaViewer = true
+                                    }
+                        }
+                ) {
+                   AsyncImage(
+                        model = game.screenshotPath,
+                        contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 0.dp) // Pull up slightly over gradient? No, keep clean.
-                            .fillMaxWidth(),
-                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = game.title,
-                                style = MaterialTheme.typography.headlineSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                                ),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            
-                            @OptIn(ExperimentalLayoutApi::class)
-                            FlowRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .fillMaxSize()
+                            .background(Color.Black), // Letterbox background
+                        contentScale = ContentScale.Fit, // Fit to show full screenshot
+                        error = painterResource(id = R.drawable.ic_image_24)
+                    )
+                    
+                     // Missing Media Helper
+                        if (game.imagePath.isEmpty()) {
+                            Button(
+                                onClick = { viewModel.downloadThumbnails(context) },
+                                modifier = Modifier.align(Alignment.Center),
+                                colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.8f))
                             ) {
-                                MetadataBadge(text = game.genre, color = primaryColor)
-                                MetadataBadge(text = game.players, color = primaryColor)
-                                MetadataBadge(text = game.released, color = primaryColor)
+                                Icon(Icons.Default.Download, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text("TÉLÉCHARGER MÉDIAS")
                             }
                         }
-                    }
                 }
+            }
 
-                // 2. MEDIA CARD (Boxart Left | Desc Right)
-                item {
-                    OutlinedCard(
+            // 3. BADGES BAR (Genre | Players | Date)
+
+            item {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MetadataBadge(text = game.genre, color = primaryColor)
+                    MetadataBadge(text = game.players, color = primaryColor)
+                    MetadataBadge(text = game.released, color = primaryColor)
+                }
+                Divider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f))
+            }
+
+            // 4. MEDIA CARD (Boxart Left | Description Right)
+            item {
+                 OutlinedCard(
                         modifier = Modifier
-                            .padding(16.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
                             .fillMaxWidth(),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Row(
                             modifier = Modifier
                                 .padding(12.dp)
-                                .height(IntrinsicSize.Min), // Match height
+                                .height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             // Boxart (Clickable -> Viewer)
                             Card(
                                 modifier = Modifier
                                     .width(100.dp)
-                                    .aspectRatio(0.7f) // Standard Box Art aspect
+                                    .aspectRatio(0.7f)
                                     .clickable {
                                         val idx = viewerImages.indexOf(game.imagePath)
                                         if (idx >= 0) {
@@ -312,7 +308,7 @@ fun GameDetailsScreen(
                                 Text(
                                     text = "SYNOPSIS",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = primaryColor
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
@@ -322,68 +318,72 @@ fun GameDetailsScreen(
                                         lineHeight = 16.sp
                                     ),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 8, // Limit height
+                                    maxLines = 8,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
                         }
                     }
-                }
+            }
 
-                // 3. TECH CARD (Core & Dev)
-                item {
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            // 5. METADATA ROW (Dev / Pub)
+            item {
+                Row(
+                   modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                   horizontalArrangement = Arrangement.Center,
+                   verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "${game.developer} / ${game.publisher}".replace(" / ", " • "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            // 6. CORE SELECTOR (Separated)
+            item {
+                 Surface(
+                    onClick = { showCoreDialog = true },
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f)), RoundedCornerShape(12.dp))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            // Developer / Publisher Row
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
-                                Spacer(Modifier.width(8.dp))
+                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Memory, contentDescription = null, tint = primaryColor)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text("EMULATION CORE", style = MaterialTheme.typography.labelSmall, color = primaryColor)
                                 Text(
-                                    text = "${game.developer} / ${game.publisher}".replace(" / ", " • "),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = uiState.selectedCoreName.ifEmpty { "DEFAULT (Auto)" },
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
-                            
-                            Divider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                            
-                            // Core Selector (Clickable Row)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { showCoreDialog = true }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
-                                    Spacer(Modifier.width(8.dp))
-                                    Column {
-                                        Text("EMULATION CORE", style = MaterialTheme.typography.labelSmall, color = primaryColor)
-                                        Text(
-                                            text = uiState.selectedCoreName.ifEmpty { "DEFAULT (Auto)" },
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                                        )
-                                    }
-                                }
-                                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = primaryColor)
-                            }
                         }
+                        Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                
-                // 4. SAVE STATES (Accordion style, but cleaner)
-                if (uiState.saveStates.isNotEmpty()) {
+            }
+
+            // 7. QUICK LOAD (Existing)
+            if (uiState.saveStates.isNotEmpty()) {
                     item {
                         ElevatedCard(
                             modifier = Modifier
-                                .padding(16.dp)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
                                 .fillMaxWidth(),
                              colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
@@ -428,20 +428,20 @@ fun GameDetailsScreen(
                              }
                         }
                     }
-                }
+            }
 
-                // 5. ACTIONS CARD (Bottom Tools)
-                item {
-                    var showGallery by remember { mutableStateOf(false) }
-                    var showCheatDialog by remember { mutableStateOf(false) }
-                    var showSaveDialog by remember { mutableStateOf(false) }
+            // 8. ACTIONS CARD (Buttons)
+            item {
+                var showGallery by remember { mutableStateOf(false) }
+                var showCheatDialog by remember { mutableStateOf(false) }
+                var showSaveDialog by remember { mutableStateOf(false) }
 
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp)
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                         // Gallery
                          FilledTonalButton(
                             onClick = { showGallery = true },
@@ -477,7 +477,7 @@ fun GameDetailsScreen(
                                 Text("SAVES", style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                    }
+                }
 
                     if (showGallery) {
                         GalleryDialog(
@@ -487,7 +487,7 @@ fun GameDetailsScreen(
                     }
 
                     if (showCheatDialog) {
-                        CheatDialog(
+                         CheatDialog(
                             systemName = game.system,
                             gameName = game.title,
                             gamePath = game.path,
@@ -496,21 +496,20 @@ fun GameDetailsScreen(
                     }
 
                     if (showSaveDialog) {
-                        SaveBrowserDialog(
+                         SaveBrowserDialog(
                             gamePath = game.path,
                             gameTitle = game.title,
                             coreFileName = uiState.selectedCoreName,
                             onDismiss = { showSaveDialog = false }
                         )
                     }
-                }
-                
-                item { Spacer(modifier = Modifier.height(100.dp)) }
             }
+            
+            item { Spacer(modifier = Modifier.height(100.dp)) }
         }
     }
-
-        if (showCoreDialog) {
+    
+    if (showCoreDialog) {
             CoreSelectorDialog(
                 compatibleCores = uiState.compatibleCores,
                 currentCore = uiState.selectedCorePath,
@@ -525,5 +524,6 @@ fun GameDetailsScreen(
                 },
                 showApplyToPlaylist = true
             )
-        }
     }
+}
+}

@@ -12,9 +12,13 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.geometry.Offset
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,11 +59,13 @@ fun MediaViewer(
                 .background(Color.Black)
         ) {
             val pagerState = rememberPagerState(initialPage = initialIndex) { images.size }
+            val scope = rememberCoroutineScope()
             
-            // PAGER (Swipe Navigation)
+            // PAGER (Swipe Disabled, Programmatic Only)
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = false // Disabled per user request
             ) { page ->
                 ZoomableImage(
                     imageUrl = images[page],
@@ -68,7 +74,45 @@ fun MediaViewer(
             }
 
             // CONTROLS OVERLAY
-            // 1. Close Button (Top-Right)
+            
+            // 1. Navigation Chevrons (Left / Right)
+            if (images.size > 1) {
+                // Previous
+                if (pagerState.currentPage > 0) {
+                     IconButton(
+                        onClick = { 
+                            scope.launch { 
+                                pagerState.animateScrollToPage(pagerState.currentPage - 1) 
+                            } 
+                        },
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(16.dp)
+                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                     ) {
+                         Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "Prev", tint = Color.White)
+                     }
+                }
+                
+                // Next
+                if (pagerState.currentPage < images.size - 1) {
+                     IconButton(
+                        onClick = { 
+                            scope.launch { 
+                                pagerState.animateScrollToPage(pagerState.currentPage + 1) 
+                            } 
+                        },
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(16.dp)
+                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                     ) {
+                         Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Next", tint = Color.White)
+                     }
+                }
+            }
+
+            // 2. Close Button (Top-Right)
             IconButton(
                 onClick = onDismiss,
                 modifier = Modifier
