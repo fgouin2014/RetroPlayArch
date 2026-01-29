@@ -11,6 +11,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +40,7 @@ import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog
+import com.retroplayarch.browser.retroplay.ui.components.GameCard
 import com.retroplayarch.browser.retroplay.ui.components.PaginationFooter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -285,6 +289,22 @@ fun LibraryScreen(
                     ) {
                         Icon(Icons.Default.SortByAlpha, contentDescription = "Index Alphabetique")
                     }
+
+                    // Grid Density Toggle FAB
+                    SmallFloatingActionButton(
+                        onClick = { viewModel.cycleGridColumns() },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Icon(
+                            imageVector = when(state.gridColumns) {
+                                1 -> Icons.Default.ViewList
+                                2 -> Icons.Default.Dashboard // 2 Columns
+                                else -> Icons.Default.ViewModule // 3 Columns (Dense)
+                            },
+                            contentDescription = "Changer l'affichage"
+                        )
+                    }
                     
                     // Main FAB for Search Shade
                     FloatingActionButton(
@@ -311,21 +331,21 @@ fun LibraryScreen(
                         Text("Aucun jeu trouvé", style = MaterialTheme.typography.bodyLarge)
                     }
                 } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(160.dp),
+                    LazyVerticalStaggeredGrid(
+                        columns = StaggeredGridCells.Fixed(state.gridColumns), // User-Controlled Grid
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(padding),
-                        contentPadding = PaddingValues(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        contentPadding = PaddingValues(16.dp),
+                        verticalItemSpacing = 16.dp,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(state.displayGames) { game ->
-                            LibraryGameCard(
+                            GameCard(
                                 game = game,
                                 showSystemBadge = state.globalSearchEnabled,
-                                onClick = { 
-                                    onGameClick(game) 
+                                onClick = {
+                                    onGameClick(game)
                                 }
                             )
                         }
@@ -556,107 +576,7 @@ fun CategoryRow(title: String, items: List<String>, selectedItem: String, onItem
     }
 }
 
-@Composable
-fun LibraryGameCard(
-    game: GameItem,
-    showSystemBadge: Boolean = false,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        modifier = Modifier.width(160.dp)
-    ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-                    .background(Color.Black)
-            ) {
-                AsyncImage(
-                    model = game.imagePath,
-                    contentDescription = game.title,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit,
-                    placeholder = painterResource(id = R.drawable.ic_gamepad_24),
-                    error = painterResource(id = R.drawable.ic_gamepad_24)
-                )
 
-                if (showSystemBadge) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.9f),
-                        shape = RoundedCornerShape(bottomEnd = 8.dp),
-                        modifier = Modifier.align(Alignment.TopStart)
-                    ) {
-                        Text(
-                            text = game.system.uppercase(),
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                    }
-                }
-                
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(8.dp)
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_play_arrow_24),
-                        contentDescription = "Play",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text = game.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.heightIn(min = 40.dp)
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (game.genre.isNotEmpty()) game.genre else "Inconnu",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    
-                    if (game.released.isNotEmpty()) {
-                        Text(
-                            text = game.released,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

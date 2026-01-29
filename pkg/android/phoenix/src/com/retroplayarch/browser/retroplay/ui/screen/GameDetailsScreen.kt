@@ -276,7 +276,7 @@ fun GameDetailsScreen(
                         Card(
                             modifier = Modifier
                                 .width(120.dp)
-                                .height(180.dp),
+                                .wrapContentHeight(), // Restored: Natural Aspect Ratio
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.5f)),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -284,8 +284,8 @@ fun GameDetailsScreen(
                             AsyncImage(
                                 model = game.imagePath,
                                 contentDescription = "Boxart",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentScale = ContentScale.FillWidth, // Restored: No Crop
                                 error = painterResource(id = R.drawable.ic_gamepad_24)
                             )
                         }

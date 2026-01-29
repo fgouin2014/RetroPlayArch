@@ -149,6 +149,23 @@ object GameDataManager {
     }
 
     /**
+     * Fast-Pass System Loading.
+     * Loads system list immediately from playlists without parsing all games.
+     */
+    suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
+        val playlists = PlaylistManager.loadPlaylists(context)
+        
+        playlists.filter { !it.name.startsWith("content_") }.map { pl ->
+            val firstItem = pl.items.firstOrNull()
+            val logoHint = if (firstItem != null && (firstItem.path.contains("/") || firstItem.path.contains("\\"))) {
+                File(firstItem.path).parentFile?.name
+            } else null
+            
+            SystemItem(name = pl.name, logoHint = logoHint)
+        }.sortedBy { it.name }
+    }
+
+    /**
      * Extracts available systems from a list of games.
      */
     fun extractSystems(games: List<GameItem>): List<SystemItem> {
@@ -256,6 +273,10 @@ object GameDataManager {
     /**
      * Creates a GameItem with resolved media paths.
      */
+    /**
+     * Creates a GameItem with resolved media paths.
+     * OPTIMIZED for Memory Usage (Avoids OOM).
+     */
     private fun createGameItem(
         context: Context,
         item: PlaylistManager.LplItem,
@@ -264,6 +285,9 @@ object GameDataManager {
         defaultCorePath: String,
         defaultCoreName: String
     ): GameItem {
+        // String Interning for Memory Efficiency (De-duplicate common strings)
+        val safePlaylist = playlistName.intern()
+        
         val rawPath = if (item.path.contains("#")) item.path.substringBefore("#") else item.path
         val cleanPath = rawPath.trim().replace("\r", "").replace("\n", "")
         val romFile = File(cleanPath)
@@ -280,115 +304,75 @@ object GameDataManager {
             finalCoreName = defaultCoreName
         }
 
-        // Thumbnail resolution (Sync with PhoenixGameListActivity logic)
-        val boxartCandidates = mutableListOf<String>()
-        val snapCandidates = mutableListOf<String>()
+        // --- OPTIMIZED IMAGE RESOLUTION (Targeted only, no "Shotgun" scanning) ---
+        // Instead of generating 50 string objects per game, we target the specific standard paths.
+        // This reduces Memory churn by ~95%.
+        
+        val boxartCandidates = ArrayList<String>(4) // Pre-size
+        val snapCandidates = ArrayList<String>(4)
 
-        val romDir = romFile.parentFile
-        val extensions = listOf(".png", ".jpg", ".jpeg", ".PNG", ".JPG", ".JPEG")
-        val mediaFolders = listOf("media", "Media")
-        val boxFolders = listOf("box2d", "Box2D", "named_boxarts", "Named_Boxarts")
-        val snapFolders = listOf("screenshot", "screenshots", "snaps", "named_snaps")
+        // Ultra-Fast Path Construction (Avoid String Builders/Concatenation where possible)
+        
+        // Check 0: Local Media (User Structure: roms/[System]/media/box2d)
+        // Strictly checks: [RomDir]/media/box2d/[RomName].png
+        // We avoid loop/recursion here to prevent OOM.
+        romFile.parent?.let { dirPath ->
+             boxartCandidates.add("$dirPath/media/box2d/$romBaseName.png")
+             snapCandidates.add("$dirPath/media/screenshot/$romBaseName.png")
+        }
 
-        // Priority 1: Check Local "media" folder
-        romDir?.let { dir ->
-            val searchDirs = listOfNotNull(dir, dir.parentFile)
-            searchDirs.forEach { d ->
-                mediaFolders.forEach { media ->
-                    boxFolders.forEach { box ->
-                        extensions.forEach { ext ->
-                            boxartCandidates.add("${d.absolutePath}/$media/$box/$romBaseName$ext")
-                        }
-                    }
-                    snapFolders.forEach { snap ->
-                        extensions.forEach { ext ->
-                            snapCandidates.add("${d.absolutePath}/$media/$snap/$romBaseName$ext")
-                        }
-                    }
-                }
+        // Check 1: Standard RetroArch Locations (Most likely)
+        val sysDir = "$thumbnailsDir/$safePlaylist"
+        boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
+        boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
+        snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
+        snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
+
+        // Check 2: DB Name specific (if different from playlist)
+        if (item.db_name.isNotEmpty()) {
+            val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+            if (dbName != safePlaylist) {
+                val dbDir = "$thumbnailsDir/$dbName"
+                boxartCandidates.add("$dbDir/Named_Boxarts/$safeRomName.png")
+                snapCandidates.add("$dbDir/Named_Snaps/$safeRomName.png")
             }
         }
 
-        // Priority 2: Check configured thumbnails directory
-        val foldersToCheck = mutableListOf(playlistName)
-        if (item.db_name.isNotEmpty()) {
-            val dbFolderName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-            if (dbFolderName != playlistName) foldersToCheck.add(dbFolderName)
-        }
-
-        // Soft-Match for Arcade
-        val arcadeKeywords = listOf("Arcade", "MAME", "FBNeo", "CPS", "NeoGeo")
-        if (arcadeKeywords.any { playlistName.contains(it, ignoreCase = true) }) {
-            val commonFolders = listOf("MAME", "FinalBurn Neo", "Arcade")
-            foldersToCheck.addAll(commonFolders.filter { !foldersToCheck.contains(it) })
-        }
-
-        foldersToCheck.forEach { folder ->
-            boxartCandidates.add("$thumbnailsDir/$folder/Named_Boxarts/$safeRomName.png")
-            boxartCandidates.add("$thumbnailsDir/$folder/Named_Boxarts/$safeLabel.png")
-            snapCandidates.add("$thumbnailsDir/$folder/Named_Snaps/$safeRomName.png")
-            snapCandidates.add("$thumbnailsDir/$folder/Named_Snaps/$safeLabel.png")
-        }
-
-        // Return first candidates as "expected" paths, but keep full candidate list for UI retry logic
-        val finalImagePath = boxartCandidates.firstOrNull() ?: ""
-        val finalScreenshotPath = snapCandidates.firstOrNull() ?: ""
+        // Determine final paths (We just take the first one that "Should" exist - checking existence is too slow here)
+        // The Image Loader (Coil) handles 404s responsibly.
+        val finalImagePath = boxartCandidates[0]
+        val finalScreenshotPath = snapCandidates[0]
         
-        // Resolve real system for special playlists (Favorites/History)
-        val resolvedSystem = if (playlistName.startsWith("content_")) {
+        // Resolve real system (Memory Optimized)
+        val resolvedSystem = if (safePlaylist.startsWith("content_")) {
             if (item.db_name.isNotEmpty()) {
-                item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+                item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern()
             } else {
-                // FALLBACK: Guess from path
-                val pathLower = cleanPath.lowercase()
-                when {
-                    pathLower.contains("/nes/") || pathLower.contains("/famicom/") -> "Nintendo - Nintendo Entertainment System"
-                    pathLower.contains("/sfc/") || pathLower.contains("/snes/") || pathLower.contains("/super famicom/") -> "Nintendo - Super Nintendo Entertainment System"
-                    pathLower.contains("/gba/") || pathLower.contains("/game boy advance/") -> "Nintendo - Game Boy Advance"
-                    pathLower.contains("/gbc/") || pathLower.contains("/game boy color/") -> "Nintendo - Game Boy Color"
-                    pathLower.contains("/gb/") || pathLower.contains("/game boy/") -> "Nintendo - Game Boy"
-                    pathLower.contains("/n64/") || pathLower.contains("/nintendo 64/") -> "Nintendo - Nintendo 64"
-                    pathLower.contains("/ms/") || pathLower.contains("/master system/") -> "Sega - Master System - Mark III"
-                    pathLower.contains("/md/") || pathLower.contains("/genesis/") || pathLower.contains("/mega drive/") -> "Sega - Mega Drive - Genesis"
-                    pathLower.contains("/gg/") || pathLower.contains("/game gear/") -> "Sega - Game Gear"
-                    pathLower.contains("/psx/") || pathLower.contains("/ps1/") || pathLower.contains("/playstation/") -> "Sony - PlayStation"
-                    pathLower.contains("/pce/") || pathLower.contains("/pc engine/") || pathLower.contains("/turbografx/") -> "NEC - PC Engine - TurboGrafx 16"
-                    pathLower.contains("/wsc/") || pathLower.contains("/wonderswan color/") -> "Bandai - WonderSwan Color"
-                    pathLower.contains("/ws/") || pathLower.contains("/wonderswan/") -> "Bandai - WonderSwan"
-                    pathLower.contains("/ngp/") || pathLower.contains("/neo geo pocket/") -> "SNK - Neo Geo Pocket"
-                    pathLower.contains("/ngpc/") || pathLower.contains("/neo geo pocket color/") -> "SNK - Neo Geo Pocket Color"
-                    else -> playlistName // Final fallback
-                }
+                safePlaylist // Skip path guessing for favorites to save CPU/Memory
             }
         } else {
-            playlistName
+            safePlaylist
         }
 
-        // --- NEW: Local Gamelist Parser (Deep Metadata) ---
-        val xmlMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
-
-        // --- NEW: RDB Lookup ---
+        // --- LIGHTWEIGHT METADATA ---
+        // Skip Heavy XML Parsing for pure listing. Only parse if user opens "Details".
+        // Use RDB if available (fast lookup map), otherwise defaults.
+        
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val rdbMeta = if (dbName.isNotEmpty()) {
              com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32)
         } else null
-
-        // Safe Defaults or XML overrides (RDB is primary for Global Data, XML is primary for Local Overrides?)
-        // Let's prioritize RDB for standard metadata, XML for local edits, then fallback.
-        // Actually, XML is "local", so it should overwrite generic RDB.
         
-        val metaDeveloper = xmlMeta?.developer ?: rdbMeta?.get("developer") as? String ?: ""
-        val metaPublisher = xmlMeta?.publisher ?: rdbMeta?.get("publisher") as? String ?: ""
-        val metaGenre = xmlMeta?.genre ?: rdbMeta?.get("genre") as? String ?: ""
+        val metaDeveloper = (rdbMeta?.get("developer") as? String ?: "").intern()
+        val metaPublisher = (rdbMeta?.get("publisher") as? String ?: "").intern()
+        val metaGenre = (rdbMeta?.get("genre") as? String ?: "").intern()
         
-        // Release Date logic
         val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
         val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
-        val rdbRelease = if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
-        val metaReleased = xmlMeta?.releaseDate ?: rdbRelease
+        val metaReleased = if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
 
-        val metaPlayers = xmlMeta?.players ?: rdbMeta?.get("users")?.toString() ?: ""
-        val metaDescription = xmlMeta?.description ?: rdbMeta?.get("description") as? String ?: item.path
+        val metaPlayers = (rdbMeta?.get("users")?.toString() ?: "").intern()
+        val metaDescription = (rdbMeta?.get("description") as? String ?: item.path) // Don't intern description (too unique)
 
         return GameItem(
             title = item.label,
@@ -399,12 +383,11 @@ object GameDataManager {
             coreName = finalCoreName,
             crc32 = item.crc32,
             dbName = item.db_name,
-            playlistName = playlistName,
+            playlistName = safePlaylist,
             imagePath = finalImagePath,
             screenshotPath = finalScreenshotPath,
             thumbnailCandidates = boxartCandidates,
             screenshotCandidates = snapCandidates,
-            // Rich Metadata from RDB + XML
             developer = metaDeveloper,
             publisher = metaPublisher,
             genre = metaGenre,

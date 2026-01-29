@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
@@ -77,6 +78,10 @@ class LibraryViewModel(
         get() = savedStateHandle["category_explorer"] ?: false
         set(value) { savedStateHandle["category_explorer"] = value }
 
+    private var gridColumns: Int
+        get() = savedStateHandle["grid_columns"] ?: 2
+        set(value) { savedStateHandle["grid_columns"] = value }
+
     /**
      * Loads games for a specific playlist and enriches them with metadata from RDB.
      */
@@ -85,25 +90,33 @@ class LibraryViewModel(
             _uiState.value = LibraryUiState.Loading
             
             try {
+                // Ensure context is valid, though Application context is safe
+                if (playlistName.isEmpty()) throw IllegalArgumentException("Playlist name cannot be empty")
+
                 val games = withContext(Dispatchers.IO) {
                     val basicGames = GameDataManager.loadGamesByPlaylist(context, playlistName)
                     RDBManager.loadSystem(context, playlistName)
                     
                     basicGames.map { game ->
-                        val metadata = RDBManager.getMetadata(context, playlistName, game.title, game.crc32)
-                        if (metadata != null) {
-                            val year = metadata["releaseyear"]?.toString() ?: ""
-                            val month = metadata["releasemonth"]?.toString() ?: ""
-                            val releasedStr = if (year.isNotEmpty() && month.isNotEmpty()) "$year-$month" else year
-                            game.copy(
-                                genre = metadata["genre"]?.toString() ?: "",
-                                players = metadata["users"]?.toString() ?: "",
-                                released = releasedStr,
-                                developer = metadata["developer"]?.toString() ?: "",
-                                publisher = metadata["publisher"]?.toString() ?: "",
-                                description = metadata["description"]?.toString() ?: ""
-                            )
-                        } else {
+                        try {
+                            val metadata = RDBManager.getMetadata(context, playlistName, game.title, game.crc32)
+                            if (metadata != null) {
+                                val year = metadata["releaseyear"]?.toString() ?: ""
+                                val month = metadata["releasemonth"]?.toString() ?: ""
+                                val releasedStr = if (year.isNotEmpty() && month.isNotEmpty()) "$year-$month" else year
+                                game.copy(
+                                    genre = metadata["genre"]?.toString() ?: "",
+                                    players = metadata["users"]?.toString() ?: "",
+                                    released = releasedStr,
+                                    developer = metadata["developer"]?.toString() ?: "",
+                                    publisher = metadata["publisher"]?.toString() ?: "",
+                                    description = metadata["description"]?.toString() ?: ""
+                                )
+                            } else {
+                                game
+                            }
+                        } catch (e: Exception) {
+                            // Recover from metadata error per game
                             game
                         }
                     }.sortedBy { it.title.lowercase() }
@@ -111,8 +124,12 @@ class LibraryViewModel(
                 
                 allGames = games
                 
-                // 3. Load all games for Global Search
-                val allPlatformGames = GameDataManager.loadAllGames(context)
+                // 3. Load all games for Global Search (Safe call)
+                val allPlatformGames = try {
+                    GameDataManager.loadAllGames(context)
+                } catch (e: Exception) {
+                    emptyList()
+                }
                 globalGames = allPlatformGames.sortedBy { it.title.lowercase() }
                 
                 // 4. Extract Systems
@@ -144,10 +161,14 @@ class LibraryViewModel(
                 
                 // Dynamic Theming: Derive colors from system logo
                 val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
-                val dynamicTheme = when (logo) {
-                    is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
-                    is android.graphics.Bitmap -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromBitmap(logo)
-                    else -> null
+                val dynamicTheme = try {
+                    when (logo) {
+                        is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
+                        is android.graphics.Bitmap -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromBitmap(logo)
+                        else -> null
+                    }
+                } catch (e: Exception) {
+                    null
                 }
 
                 _uiState.value = LibraryUiState.Success(
@@ -164,13 +185,16 @@ class LibraryViewModel(
                     selectedSystem = playlistName,
                     currentDefaultCorePath = defaultCore?.first ?: "",
                     compatibleCores = compatible,
+                    gridColumns = gridColumns,
                     totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE,
                     dynamicTheme = dynamicTheme
                 )
                 
-                // Perform initial filtering based on restored state
+                // Perform initial filtering based on restored state (Instant Load)
                 updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+
             } catch (e: Exception) {
+                e.printStackTrace()
                 _uiState.value = LibraryUiState.Error(e.message ?: "Failed to load library")
             }
         }
@@ -274,6 +298,12 @@ class LibraryViewModel(
         updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, !globalSearchEnabled)
     }
 
+    fun cycleGridColumns() {
+        val next = if (gridColumns >= 3) 1 else gridColumns + 1
+        gridColumns = next
+        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+    }
+
     private fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, global: Boolean) {
         val currentState = _uiState.value as? LibraryUiState.Success ?: return
         
@@ -320,6 +350,7 @@ class LibraryViewModel(
             selectedYear = year,
             selectedPlayerCount = selectedPlayerCount,
             globalSearchEnabled = global,
+            gridColumns = gridColumns,
             currentPage = safePage,
             totalPages = totalPages
         )
@@ -370,6 +401,7 @@ sealed class LibraryUiState {
         val searchOpen: Boolean = false,
         val showCategoryExplorer: Boolean = false,
         val globalSearchEnabled: Boolean = false,
+        val gridColumns: Int = 2,
         val availableSystems: List<SystemItem> = emptyList(),
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
     ) : LibraryUiState()

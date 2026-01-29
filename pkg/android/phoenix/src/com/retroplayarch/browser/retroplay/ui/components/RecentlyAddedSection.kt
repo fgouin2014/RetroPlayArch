@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ui.components.GameCardVariant
 
 /**
  * RecentlyAddedSection - A horizontally scrollable row of recently added games.
@@ -36,6 +37,8 @@ fun RecentlyAddedSection(
             items(games) { game ->
                 GameCard(
                     game = game,
+                    modifier = Modifier.width(140.dp),
+                    variant = GameCardVariant.Fixed, // Dashboard Mode
                     onClick = { onGameClick(game) }
                 )
             }

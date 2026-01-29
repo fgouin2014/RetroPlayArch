@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ui.components.GameCardVariant
 
 /**
  * ContinuePlayingSection - A horizontally scrollable row of recently played games.
@@ -60,7 +61,9 @@ fun ContinuePlayingSection(
 
                 GameCard(
                     game = game,
+                    modifier = Modifier.width(160.dp),
                     titleOverride = "⏱ $runtimeText",
+                    variant = GameCardVariant.Fixed,
                     onClick = { onGameClick(game) }
                 )
             }

@@ -8,36 +8,37 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.GameItem
 
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import com.retroplayarch.R
-
-/**
- * GameCard - A standardized card representing a game in a grid or list.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GameCard(
     game: GameItem,
     modifier: Modifier = Modifier,
     showTitle: Boolean = true,
+    showSystemBadge: Boolean = true,
+    variant: GameCardVariant = GameCardVariant.Unlocked, // Default: Waterfall
     titleOverride: String? = null,
     onClick: () -> Unit = {}
 ) {
@@ -47,7 +48,7 @@ fun GameCard(
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 
     // Dynamic Color Extraction
-    val initialColor = Color.Transparent
+    val initialColor = MaterialTheme.colorScheme.surfaceVariant
     var dynamicColor by remember { mutableStateOf(initialColor) }
     LaunchedEffect(model) {
         if (model != null) {
@@ -66,107 +67,222 @@ fun GameCard(
         label = "GameCardScale"
     )
 
+    // Layout Logic based on Variant
+    val sizeModifier = if (variant == GameCardVariant.Fixed) {
+        Modifier.aspectRatio(0.8f) // Retro Style (Dashboard)
+    } else {
+        Modifier.wrapContentHeight() // Waterfall Style (Library)
+    }
+
+    val contentAlignment = if (variant == GameCardVariant.Fixed) Alignment.Center else Alignment.TopCenter
+    val contentScale = if (variant == GameCardVariant.Fixed) ContentScale.Fit else ContentScale.FillWidth
+
     Card(
         onClick = onClick,
         interactionSource = interactionSource,
         modifier = modifier
-            .width(160.dp)
-            .wrapContentHeight()
+            .fillMaxWidth()
+            .then(sizeModifier)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-                shadowElevation = if (isPressed) 2f else 8f
+                shadowElevation = if (isPressed) 4f else 12f
                 spotShadowColor = dynamicColor
                 ambientShadowColor = dynamicColor
             },
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            containerColor = dynamicColor.copy(alpha = 0.15f) // Subtle tint of game color
         ),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(0.6.dp, dynamicColor.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, dynamicColor.copy(alpha = 0.3f)),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 4.dp,
-            pressedElevation = 1.dp
+            defaultElevation = 8.dp,
+            pressedElevation = 2.dp
         )
     ) {
-        Column {
-            // Game Artwork - Fixed width, dynamic height based on aspect ratio
+        Box(modifier = Modifier.fillMaxSize()) {
+            
+            // 1. Dynamic Background Fill (Gradient)
             Box(
                 modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                dynamicColor.copy(alpha = 0.3f),
+                                Color.Black
+                            )
+                        )
+                    )
+            )
+
+            // 2. Main Artwork
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val imageRequest = androidx.compose.runtime.remember(model) {
+                buildImageRequest(context, model)
+            }
+
+            AsyncImage(
+                model = imageRequest,
+                contentDescription = game.title,
+                modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentHeight()
-                    .background(Color.Black)
+                    .then(if (variant == GameCardVariant.Unlocked) Modifier.wrapContentHeight() else Modifier.fillMaxHeight())
+                    .padding(bottom = if (showTitle) 48.dp else 0.dp), // Space for text
+                contentScale = contentScale,
+                alignment = contentAlignment,
+                placeholder = painterResource(id = R.drawable.ic_gamepad_24),
+                error = painterResource(id = R.drawable.ic_gamepad_24),
+                onError = {
+                    if (candidateIndex < candidates.size - 1) {
+                        candidateIndex++
+                    }
+                }
+            )
+
+            // 3. Information Overlay (Glassmorphism Gradient)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.6f),
+                                Color.Black.copy(alpha = 0.9f)
+                            )
+                        )
+                    )
             ) {
-                AsyncImage(
-                    model = model,
-                    contentDescription = game.title,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight(),
-                    contentScale = ContentScale.FillWidth,
-                    placeholder = painterResource(id = R.drawable.ic_gamepad_24),
-                    error = painterResource(id = R.drawable.ic_gamepad_24),
-                    onError = {
-                        if (candidateIndex < candidates.size - 1) {
-                            candidateIndex++
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
+                    // Metadata Row (Badges) - NOW USES FLOWROW
+                    FlowRow(
+                        modifier = Modifier.padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        // Year Badge
+                        if (game.released.isNotEmpty() && game.released.length >= 4) {
+                            MetadataBadge(
+                                icon = Icons.Default.CalendarToday,
+                                text = game.released.take(4),
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                        
+                        // Genre Badge (Shortened)
+                        if (game.genre.isNotEmpty()) {
+                             val shortGenre = game.genre.split(",").first().trim()
+                             MetadataBadge(
+                                icon = Icons.Default.Category,
+                                text = shortGenre,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+
+                        // Playtime Badge
+                        if (game.runtimeMinutes > 0 || game.playCount > 0) {
+                            val timeText = if (game.runtimeHours > 0) "${game.runtimeHours}h" else "${game.runtimeMinutes}m"
+                            MetadataBadge(
+                                icon = Icons.Default.Schedule,
+                                text = timeText,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
-                )
-                
-                // System Badge
-                Surface(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    shape = RoundedCornerShape(bottomEnd = 8.dp),
-                    modifier = Modifier.align(Alignment.TopStart)
-                ) {
-                    Text(
-                        text = game.system.replace("Nintendo - ", "").replace("Sega - ", ""),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                if (showTitle) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
-                    ) {
+
+                    // Title
+                    if (showTitle) {
                         Text(
                             text = titleOverride ?: game.title,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 0.2.sp
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                shadow = androidx.compose.ui.graphics.Shadow(
+                                    color = Color.Black,
+                                    blurRadius = 4f
+                                )
                             ),
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-                
-                // Save State Indicator (Badge Top-Right)
-                if (game.hasSaveState) {
-                    Surface(
-                        color = Color(0xFF4CAF50).copy(alpha = 0.9f),
-                        shape = RoundedCornerShape(bottomStart = 8.dp),
-                        modifier = Modifier.align(Alignment.TopEnd)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Save,
-                            contentDescription = "Has Save State",
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .padding(4.dp)
+                            color = Color.White
                         )
                     }
                 }
             }
+
+            // 4. System Badge (Top Left - Floating)
+            if (showSystemBadge) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                    shape = RoundedCornerShape(bottomEnd = 12.dp),
+                    modifier = Modifier.align(Alignment.TopStart)
+                ) {
+                    Text(
+                        text = game.system.replace("Nintendo - ", "").replace("Sega - ", ""),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            // 5. Save State Indicator (Top Right - Floating)
+            if (game.hasSaveState) {
+                Surface(
+                    color = Color(0xFF4CAF50).copy(alpha = 0.9f),
+                    shape = RoundedCornerShape(bottomStart = 12.dp),
+                    modifier = Modifier.align(Alignment.TopEnd)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Save,
+                        contentDescription = "Has Save State",
+                        tint = Color.White,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .padding(6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+enum class GameCardVariant { Unlocked, Fixed }
+
+@Composable
+private fun MetadataBadge(
+    icon: ImageVector,
+    text: String,
+    color: Color
+) {
+    Surface(
+        color = color.copy(alpha = 0.9f), // High visibility background
+        shape = RoundedCornerShape(4.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f)) // Crisp border
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary, // Force readable icon
+                modifier = Modifier.size(10.dp)
+            )
+            Spacer(modifier = Modifier.width(2.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.sp, 
+                    fontWeight = FontWeight.Bold
+                ),
+                color = MaterialTheme.colorScheme.onPrimary, // Force readable text
+                maxLines = 1
+            )
         }
     }
 }

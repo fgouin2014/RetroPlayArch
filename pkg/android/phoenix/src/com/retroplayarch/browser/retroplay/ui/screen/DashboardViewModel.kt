@@ -112,12 +112,13 @@ class DashboardViewModel(
             _uiState.update { it.copy(isLoading = true) }
             
             try {
-                // 1. Parallel Load: Favorites, History and the full AllGames index
+                // 1. Parallel Load: Systems (Fast), Favorites, History
+                val systemsDeferred = async { GameDataManager.loadFastSystems(context) }
                 val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
                 val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
-                val allGamesDeferred = async { GameDataManager.loadAllGames(context) }
-
-                // Wait for Priority Lists (Favorites/History) to show something fast
+                
+                // Wait for Fast UI Elements (Systems, Favs, Recents)
+                val fastSystems = systemsDeferred.await()
                 val favorites = favoritesDeferred.await()
                 val history = historyDeferred.await()
 
@@ -128,21 +129,24 @@ class DashboardViewModel(
                     if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null
                 } else null
 
-                // Emit partial state to show favorites/history immediately
+                // Emit STATE 1: Fast Content (Show Systems Immediately)
                 _uiState.update { it.copy(
+                    systems = fastSystems,
                     continuePlayingGames = history,
                     favoriteGames = favorites,
                     dynamicTheme = themeResult,
-                    isLoading = history.isEmpty() && favorites.isEmpty() // Only stay loading if everything is empty
+                    isLoading = history.isEmpty() && favorites.isEmpty() && fastSystems.isEmpty()
                 ) }
 
-                // Now wait for the heavy full index
-                val allGames = allGamesDeferred.await()
+                // 2. Heavy Load: Global Index (Async Background)
+                // We do NOT block UI here. We launch a new coroutine or just continue async.
+                val allGames = GameDataManager.loadAllGames(context)
                 cachedAllGames = allGames
                 
                 // Offload heavy computations to Default dispatcher
                 val result = withContext(Dispatchers.Default) {
-                    val systems = GameDataManager.extractSystems(allGames)
+                    // Re-calculate systems purely to ensure consistency (optional, effectively matches fast systems)
+                    // But we keep fastSystems for now.
                     
                     // RE-ENRICH Special Lists now that we have the full map from loadAllGames
                     val enrichedFavorites = GameDataManager.enrichGames(favorites)
@@ -159,11 +163,10 @@ class DashboardViewModel(
                         .take(10)
                         .map { it.first }
 
-                    Triple(systems, enrichedFavorites to enrichedHistory, totalHours to genres)
+                    Triple(enrichedFavorites, enrichedHistory, totalHours to genres)
                 }
 
-                val systems = result.first
-                val enrichedLists = result.second
+                val enrichedLists = result.first to result.second
                 val stats = result.third
 
                 // Calculate most played console
@@ -186,7 +189,7 @@ class DashboardViewModel(
                         continuePlayingGames = enrichedLists.second,
                         favoriteGames = enrichedLists.first,
                         recentGames = allGames.reversed().take(10),
-                        systems = systems,
+                        systems = fastSystems,
                         totalGames = allGames.size,
                         totalPlaytime = formattedPlaytime,
                         totalSessions = totalSessions,

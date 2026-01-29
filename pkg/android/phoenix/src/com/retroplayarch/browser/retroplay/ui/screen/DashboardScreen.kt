@@ -87,8 +87,8 @@ fun DashboardScreen(
                     Row(
                         modifier = Modifier.clickable {
                             scope.launch {
-                                // Scroll to Systems Grid (Item index 2: Continue=0, Favorites=1, Systems=2)
-                                listState.animateScrollToItem(2)
+                                // Scroll to Systems Grid (Item index 3: Stats=0, Continue=1, Favorites=2, Systems=3)
+                                listState.animateScrollToItem(3)
                             }
                         },
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically

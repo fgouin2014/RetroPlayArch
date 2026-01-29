@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ui.components.GameCardVariant
 
 /**
  * FavoritesSection - A horizontally scrollable row of game cards marked as favorites.
@@ -38,6 +39,8 @@ fun FavoritesSection(
             items(games) { game ->
                 GameCard(
                     game = game,
+                    modifier = Modifier.width(140.dp),
+                    variant = GameCardVariant.Fixed,
                     onClick = { onGameClick(game) }
                 )
             }
