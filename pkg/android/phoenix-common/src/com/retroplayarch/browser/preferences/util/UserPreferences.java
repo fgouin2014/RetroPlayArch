@@ -200,9 +200,10 @@ public final class UserPreferences {
 			Log.i(TAG, "Writing config surgically to: " + path);
 			ConfigFile.writeSurgically(path, updates);
 
-			// PHOENIX: Apply Kiosk Fusion logic after standard updates
-			// This ensures restrictions from retroarch-kiosk.cfg are permanently fused
-			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.applyKioskFusion(ctx);
+			// PHOENIX: Removed applyKioskFusion from here.
+			// Kiosk mode will now be applied on-the-fly during game launch
+			// to keep "Advanced Settings" unlocked.
+			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig(ctx);
 
 		} catch (IOException e) {
 			Log.e(TAG, "Failed to surgically save config file to: " + path);

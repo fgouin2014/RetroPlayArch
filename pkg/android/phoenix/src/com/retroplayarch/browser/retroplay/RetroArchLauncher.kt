@@ -68,10 +68,16 @@ object RetroArchLauncher {
                 }
             }
             
-            // 4. Handle Config Overrides
-            if (configFile != null) {
-                intent.putExtra(EXTRA_CONFIGFILE, configFile)
+            // 4. Handle Config Overrides & Kiosk Runtime Fusion
+            val finalConfig = if (configFile != null) {
+                // If a specific config was passed (e.g. from Java code), use it
+                configFile
+            } else {
+                // Otherwise, generate a fused runtime config (Kiosk + Main)
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context)
             }
+            intent.putExtra(EXTRA_CONFIGFILE, finalConfig)
+            Log.d(TAG, "Using Config: $finalConfig")
 
             // 5. Standard Environment Extras (Required for Path Detection)
             val appInfo = context.applicationInfo

@@ -297,8 +297,7 @@ class MainActivity : ComponentActivity() {
                 context = this,
                 romPath = game.path,
                 corePath = game.corePath,
-                statePath = statePath,
-                configFile = publicConfig
+                statePath = statePath
             )
         } catch (e: Exception) {
             android.util.Log.e("PhoenixUI", "Launch failed with exception", e)

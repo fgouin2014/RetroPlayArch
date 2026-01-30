@@ -48,89 +48,110 @@ object ConfigFileHelper {
     }
 
     /**
-     * Applies Kiosk mode fusion by permanently appending retroarch-kiosk.cfg to retroarch.cfg
-     * This is done once and uses markers to prevent duplicate application.
+     * Generates a temporary fused configuration file for a game launch.
+     * This combines the main retroarch.cfg with the Kiosk restrictions.
      * 
      * @param context Android context
-     * @return true if fusion was applied or already exists, false on error
+     * @return Path to the temporary fused config file
      */
-    fun applyKioskFusion(context: Context): Boolean {
+    fun generateRuntimeConfig(context: Context): String {
         try {
-            // 1. Get main config path
-            val configPath = UserPreferences.getDefaultConfigPath(context)
-            val configFile = File(configPath)
+            // 0. Ensure source exists on device
+            ensureKioskSource(context)
+
+            val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
+            val mainFile = File(mainConfigPath)
             
-            if (!configFile.exists()) {
-                android.util.Log.w("ConfigFileHelper", "Main config does not exist: $configPath")
-                return false
-            }
+            // 1. Read main config (the "unlocked" one)
+            var content = if (mainFile.exists()) mainFile.readText() else ""
             
-            // 2. Read existing content
-            var content = configFile.readText()
-            
-            // 3. CLEANUP: Remove ANY existing Kiosk block (to ensure we re-apply cleanly at the end)
-            // This handles the case where RetroArch kept the markers but maybe messed up the order or values.
-            // We want our Kiosk config to ALWAYS be the last thing in the file (highest priority).
-            val startMarker = "# === PHOENIX KIOSK MODE START ==="
-            val endMarker = "# === PHOENIX KIOSK MODE END ==="
-            
-            if (content.contains(startMarker) && content.contains(endMarker)) {
-                try {
-                    val startIndex = content.indexOf(startMarker)
-                    // Find end of the block (after the end marker)
-                    val endIndex = content.indexOf(endMarker) + endMarker.length
-                    
-                    if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
-                        // Remove the block including markers and potentially surrounding newlines
-                        val before = content.substring(0, startIndex).trimEnd()
-                        val after = content.substring(endIndex).trimStart()
-                        content = if (after.isNotEmpty()) "$before\n$after" else before
-                        android.util.Log.i("ConfigFileHelper", "Removed existing Kiosk block for clean re-application")
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.w("ConfigFileHelper", "Failed to clean existing Kiosk block", e)
-                }
-            }
-            
-            // 4. Get kiosk config path (app-scoped storage)
+            // 2. Identify Kiosk source
             val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
             val kioskFile = File(kioskPath)
             
             if (!kioskFile.exists()) {
-                android.util.Log.w("ConfigFileHelper", "Kiosk config not found: $kioskPath")
-                return false
+                android.util.Log.w("ConfigFileHelper", "Kiosk config not found for runtime fusion. Using main config.")
+                return mainConfigPath
             }
             
-            // 5. Read kiosk config
             val kioskContent = kioskFile.readText().trim()
             
-            // 6. Append kiosk config (Clean Fresh Append at the VERY END)
+            // 3. Create Fused Content
+            val startMarker = "# === PHOENIX KIOSK MODE START ==="
+            val endMarker = "# === PHOENIX KIOSK MODE END ==="
+            
             val fusedContent = buildString {
                 append(content)
                 if (content.isNotEmpty() && !content.endsWith("\n")) append("\n")
                 append("\n$startMarker\n")
-                append("# This section was automatically added to enable Kiosk restrictions\n")
-                append("# DO NOT REMOVE these markers\n")
+                append("# Runtime Kiosk Injection (Temporary)\n")
                 append(kioskContent)
                 append("\n$endMarker\n")
             }
             
-            // 7. Write fused config (Surgically to preserve RA format/comments)
-            val updates = mapOf(
-                "PHOENIX_KIOSK_FUSION" to "true" // Dummy key to trigger rewrite if needed, 
-                                                 // but we actually want the block logic.
-            )
-            // Note: ConfigFile.writeSurgically handles the Map-based updates.
-            // Since our Kiosk logic is block-based (markers), we still use writeText for the final merge
-            // but we use buildString for the fusion.
-            configFile.writeText(fusedContent)
+            // 4. Save to a temporary "runtime" file in app-scoped storage
+            // We don't overwrite the main config!
+            val runtimeFile = File(context.getExternalFilesDir(null), "retroarch-runtime.cfg")
+            runtimeFile.writeText(fusedContent)
             
-            android.util.Log.i("ConfigFileHelper", "Kiosk fusion applied successfully (Clean & Append)")
-            return true
+            android.util.Log.i("ConfigFileHelper", "Generated runtime config: ${runtimeFile.absolutePath}")
+            return runtimeFile.absolutePath
             
         } catch (e: Exception) {
-            android.util.Log.e("ConfigFileHelper", "Error applying Kiosk fusion", e)
-            return false
+            android.util.Log.e("ConfigFileHelper", "Error generating runtime config", e)
+            return UserPreferences.getDefaultConfigPath(context) // Fallback to main
+        }
+    }
+
+    /**
+     * Ensures the retroarch-kiosk.cfg file is extracted from assets to the files directory.
+     */
+    fun ensureKioskSource(context: Context) {
+        val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
+        val kioskFile = File(kioskPath)
+        
+        if (!kioskFile.exists()) {
+            try {
+                context.assets.open("retroarch-kiosk.cfg").use { input ->
+                    kioskFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                android.util.Log.i("ConfigFileHelper", "Extracted retroarch-kiosk.cfg from assets")
+            } catch (e: Exception) {
+                android.util.Log.e("ConfigFileHelper", "Failed to extract kiosk asset", e)
+            }
+        }
+    }
+
+    /**
+     * Removes Kiosk markers and restricted settings from the main retroarch.cfg.
+     * Use this to "unlock" the config after moving to runtime fusion.
+     */
+    fun cleanMainConfig(context: Context) {
+        try {
+            val path = UserPreferences.getDefaultConfigPath(context)
+            val file = File(path)
+            if (!file.exists()) return
+            
+            var content = file.readText()
+            val startMarker = "# === PHOENIX KIOSK MODE START ==="
+            val endMarker = "# === PHOENIX KIOSK MODE END ==="
+            
+            if (content.contains(startMarker) && content.contains(endMarker)) {
+                val startIndex = content.indexOf(startMarker)
+                val endIndex = content.indexOf(endMarker) + endMarker.length
+                
+                if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
+                    val before = content.substring(0, startIndex).trimEnd()
+                    val after = content.substring(endIndex).trimStart()
+                    val cleaned = if (after.isNotEmpty()) "$before\n$after" else before
+                    file.writeText(cleaned)
+                    android.util.Log.i("ConfigFileHelper", "Cleaned Kiosk markers from main config")
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Failed to clean main config", e)
         }
     }
 
