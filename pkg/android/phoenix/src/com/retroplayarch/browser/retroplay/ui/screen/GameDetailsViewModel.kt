@@ -61,12 +61,12 @@ class GameDetailsViewModel : ViewModel() {
 
                     // Load Compatible Cores
                     val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                    val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system)
-                    val compatibleResult = allLocalCores.filter { core ->
-                        core.systems.any { it.contains(game.system, ignoreCase = true) } ||
-                        suggestedByMapping.contains(core.id) ||
-                        suggestedByMapping.contains(core.id.replace("_libretro", ""))
-                    }.map { it.id }
+                    val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system).toSet()
+                    
+                    // Filter to only include suggested (recommended) cores that are actually installed
+                    val compatibleResult = allLocalCores
+                        .filter { suggestedByMapping.contains(it.id) }
+                        .map { it.id }
 
                     // Determine final path to use
                     val usePref = defaultCorePath != null && File(defaultCorePath).exists()

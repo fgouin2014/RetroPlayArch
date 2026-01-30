@@ -65,12 +65,18 @@ class CoreManagerActivity : AppCompatActivity() {
         TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
             tab.text = when(position) {
                 0 -> "Recommended"
-                1 -> "Emulators"
-                2 -> "Engines"
-                3 -> "Utilities"
+                1 -> "Consoles"
+                2 -> "Handhelds"
+                3 -> "Arcade"
+                4 -> "Engines"
+                5 -> "Utilities"
                 else -> "Tab $position"
             }
         }.attach()
+
+        if (isSelectionMode) {
+            binding.tabLayout.visibility = View.GONE
+        }
 
         // Search Logic
         binding.btnClearSearch.setOnClickListener {
@@ -218,14 +224,23 @@ class CoreManagerActivity : AppCompatActivity() {
     }
     
     private inner class CorePagerAdapter(activity: AppCompatActivity) : FragmentStateAdapter(activity) {
-        override fun getItemCount(): Int = 4
+        override fun getItemCount(): Int = if (isSelectionMode) 1 else 6
 
         override fun createFragment(position: Int): Fragment {
+            if (isSelectionMode) {
+                return CoreListFragment.newInstance(
+                    CoreListFragment.Mode.CURATED,
+                    systemFilter = selectionSystemName
+                ).apply { setupSelectionCallback(this) }
+            }
+            
             return when (position) {
-                0 -> CoreListFragment.newInstance(CoreListFragment.Mode.CURATED).apply { if (isSelectionMode) setupSelectionCallback(this) }
-                1 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Emulator").apply { if (isSelectionMode) setupSelectionCallback(this) }
-                2 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Game engine").apply { if (isSelectionMode) setupSelectionCallback(this) }
-                3 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, "Utility").apply { if (isSelectionMode) setupSelectionCallback(this) }
+                0 -> CoreListFragment.newInstance(CoreListFragment.Mode.CURATED)
+                1 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, CoreType.CONSOLE.name)
+                2 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, CoreType.HANDHELD.name)
+                3 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, CoreType.ARCADE.name)
+                4 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, CoreType.ENGINE.name)
+                5 -> CoreListFragment.newInstance(CoreListFragment.Mode.ADVANCED, CoreType.UTILITY.name)
                 else -> throw IllegalStateException("Invalid position $position")
             }
         }

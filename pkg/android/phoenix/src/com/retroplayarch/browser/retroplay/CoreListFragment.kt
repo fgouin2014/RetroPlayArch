@@ -33,6 +33,7 @@ class CoreListFragment : Fragment() {
     private var allCores: List<CoreInfo> = emptyList()
     private var mode: Mode = Mode.CURATED
     private var categoryFilter: String? = null
+    private var systemFilter: String? = null
     private var showLegacyCores: Boolean = false
     private var filterStatus: FilterStatus = FilterStatus.ALL
     private var currentSearchQuery: String = ""
@@ -42,12 +43,14 @@ class CoreListFragment : Fragment() {
     companion object {
         private const val ARG_MODE = "mode"
         private const val ARG_CATEGORY_FILTER = "category_filter"
+        private const val ARG_SYSTEM_FILTER = "system_filter"
 
-        fun newInstance(mode: Mode, categoryFilter: String? = null): CoreListFragment {
+        fun newInstance(mode: Mode, categoryFilter: String? = null, systemFilter: String? = null): CoreListFragment {
             val fragment = CoreListFragment()
             val args = Bundle()
             args.putSerializable(ARG_MODE, mode)
             args.putString(ARG_CATEGORY_FILTER, categoryFilter)
+            args.putString(ARG_SYSTEM_FILTER, systemFilter)
             fragment.arguments = args
             return fragment
         }
@@ -58,6 +61,7 @@ class CoreListFragment : Fragment() {
         arguments?.let {
             mode = it.getSerializable(ARG_MODE) as Mode
             categoryFilter = it.getString(ARG_CATEGORY_FILTER)
+            systemFilter = it.getString(ARG_SYSTEM_FILTER)
         }
         setHasOptionsMenu(true) // Enable menu for Legacy Toggle
     }
@@ -104,7 +108,12 @@ class CoreListFragment : Fragment() {
         
         // 1. Filter by Mode/Category first
         val baseFiltered = if (mode == Mode.CURATED) {
-            allCores
+            if (systemFilter != null) {
+                val suggestedIds = CoreMapping.getCoresForConsole(systemFilter!!).toSet()
+                allCores.filter { suggestedIds.contains(it.id) }
+            } else {
+                allCores
+            }
         } else {
              allCores.filter { core ->
                  // Legacy Filter
@@ -119,12 +128,7 @@ class CoreListFragment : Fragment() {
                  
                  // Category Filter
                  if (categoryFilter != null) {
-                     when (categoryFilter) {
-                         "Emulator" -> !core.isGameEngine && !core.isUtility
-                         "Game engine" -> core.isGameEngine
-                         "Utility" -> core.isUtility
-                         else -> true
-                     }
+                     core.type.name == categoryFilter
                  } else {
                      true
                  }

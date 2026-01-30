@@ -1,6 +1,13 @@
 package com.retroplayarch.browser.retroplay
 
 /**
+ * Enum representing the broad category of a core for UX organization
+ */
+enum class CoreType {
+    CONSOLE, HANDHELD, ARCADE, ENGINE, UTILITY, RECOMMENDED
+}
+
+/**
  * Data class representing a LibRetro core with its metadata
  */
 data class CoreInfo(
@@ -15,11 +22,12 @@ data class CoreInfo(
     var remoteVersion: Long = 0L,        // Remote file timestamp (ms)
     var fileSize: Long = 0L,             // File size in bytes
     var isDetected: Boolean = false,     // Whether core matches user's systems
-    val systemName: String = "",         // New: Main system name for grouping (e.g. "Super Nintendo")
-    val manufacturer: String = "",       // New: Manufacturer for grouping (e.g. "Nintendo")
-    val category: String = "Emulator",   // New: Category (e.g. "Emulator", "Game")
-    val isLegacy: Boolean = false,       // New: True if core has a year suffix (e.g. 2010)
-    val coreName: String = ""            // New: Strict core name from .info (e.g. "Snes9x")
+    val systemName: String = "",         // Main system name for grouping (e.g. "Super Nintendo")
+    val manufacturer: String = "",       // Manufacturer for grouping (e.g. "Nintendo")
+    val category: String = "Emulator",   // Category (e.g. "Emulator", "Game")
+    val isLegacy: Boolean = false,       // True if core has a year suffix (e.g. 2010)
+    val coreName: String = "",            // Strict core name from .info (e.g. "Snes9x")
+    val type: CoreType = CoreType.CONSOLE // Broad classification
 ) {
     val isGameEngine: Boolean
         get() = category.contains("Game engine", ignoreCase = true) || category.contains("Game", ignoreCase = true)

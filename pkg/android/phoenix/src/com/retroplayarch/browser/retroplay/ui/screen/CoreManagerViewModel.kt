@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.CoreDownloader
 import com.retroplayarch.browser.retroplay.CoreInfo
+import com.retroplayarch.browser.retroplay.CoreType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,9 +54,11 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
                     it.copy(
                         isLoading = false,
                         recommendedCores = filterList(recommended, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
-                        emulatorCores = filterList(advanced.filter { c -> !c.isGameEngine && !c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
-                        engineCores = filterList(advanced.filter { c -> c.isGameEngine }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
-                        utilityCores = filterList(advanced.filter { c -> c.isUtility }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter)
+                        consoleCores = filterList(advanced.filter { c -> c.type == CoreType.CONSOLE }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        handheldCores = filterList(advanced.filter { c -> c.type == CoreType.HANDHELD }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        arcadeCores = filterList(advanced.filter { c -> c.type == CoreType.ARCADE }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        engineCores = filterList(advanced.filter { c -> c.type == CoreType.ENGINE }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter),
+                        utilityCores = filterList(advanced.filter { c -> c.type == CoreType.UTILITY }, it.searchQuery, it.filterStatus, it.showLegacy, it.systemFilter)
                     )
                 }
             } catch (e: Exception) {
@@ -88,9 +91,11 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { 
             it.copy(
                 recommendedCores = filterList(allRecommendedCores, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
-                emulatorCores = filterList(allAdvancedCores.filter { c -> !c.isGameEngine && !c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
-                engineCores = filterList(allAdvancedCores.filter { c -> c.isGameEngine }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
-                utilityCores = filterList(allAdvancedCores.filter { c -> c.isUtility }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter)
+                consoleCores = filterList(allAdvancedCores.filter { c -> c.type == CoreType.CONSOLE }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                handheldCores = filterList(allAdvancedCores.filter { c -> c.type == CoreType.HANDHELD }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                arcadeCores = filterList(allAdvancedCores.filter { c -> c.type == CoreType.ARCADE }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                engineCores = filterList(allAdvancedCores.filter { c -> c.type == CoreType.ENGINE }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter),
+                utilityCores = filterList(allAdvancedCores.filter { c -> c.type == CoreType.UTILITY }, state.searchQuery, state.filterStatus, state.showLegacy, state.systemFilter)
             )
         }
     }
@@ -169,7 +174,9 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
 data class CoreManagerUiState(
     val isLoading: Boolean = false,
     val recommendedCores: List<CoreInfo> = emptyList(),
-    val emulatorCores: List<CoreInfo> = emptyList(),
+    val consoleCores: List<CoreInfo> = emptyList(),
+    val handheldCores: List<CoreInfo> = emptyList(),
+    val arcadeCores: List<CoreInfo> = emptyList(),
     val engineCores: List<CoreInfo> = emptyList(),
     val utilityCores: List<CoreInfo> = emptyList(),
     val searchQuery: String = "",

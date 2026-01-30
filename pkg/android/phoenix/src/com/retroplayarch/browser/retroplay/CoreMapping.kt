@@ -210,4 +210,56 @@ object CoreMapping {
     fun getConsoleNames(): Set<String> {
         return consoleToCoreMappings.keys
     }
+
+    /**
+     * Determine CoreType from console name or core ID
+     */
+    fun getCoreType(coreId: String, systemName: String?, category: String): CoreType {
+        val id = coreId.lowercase()
+        val sysName = systemName ?: ""
+        val cat = category.lowercase()
+
+        // 1. Utility check
+        if (cat.contains("utility") || cat.contains("test") || id.contains("benchmark")) {
+            return CoreType.UTILITY
+        }
+
+        // 2. Engine check
+        if (cat.contains("game engine") || cat.contains("game") || 
+            id.contains("engine") || id.contains("quake") || id.contains("doom") || id.contains("scummvm")) {
+            return CoreType.ENGINE
+        }
+
+        // 3. Arcade check
+        val arcadeKeywords = listOf("mame", "fbneo", "fba", "fbalpha", "cps", "neogeo", "arcade", "finalburn")
+        if (arcadeKeywords.any { sysName.contains(it, ignoreCase = true) } || 
+            arcadeKeywords.any { id.contains(it) }) {
+            return CoreType.ARCADE
+        }
+
+        // 4. Handheld check
+        val handheldSystems = setOf(
+            "Nintendo - Game Boy",
+            "Nintendo - Game Boy Advance",
+            "Nintendo - Game Boy Color",
+            "Nintendo - Nintendo DS",
+            "Sega - Game Gear",
+            "Sony - PlayStation Portable",
+            "Atari - Lynx",
+            "Bandai - WonderSwan",
+            "Bandai - WonderSwan Color",
+            "SNK - Neo Geo Pocket",
+            "SNK - Neo Geo Pocket Color"
+        )
+        val handheldKeywords = listOf("game boy", "gba", "gbc", "handheld", "psp", "wonderswan", "pocket", "gear", "lynx", "ngp", "ds")
+        
+        if (handheldSystems.contains(sysName) || 
+            handheldKeywords.any { sysName.contains(it, ignoreCase = true) } || 
+            handheldKeywords.any { id.contains(it) }) {
+            return CoreType.HANDHELD
+        }
+
+        // Default to Console
+        return CoreType.CONSOLE
+    }
 }

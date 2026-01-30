@@ -36,7 +36,7 @@ fun CoreManagerScreen(
     var showFilterMenu by remember { mutableStateOf(false) }
     var isSearchExpanded by remember { mutableStateOf(false) }
 
-    val tabs = listOf("All Cores", "Emulators", "Engines", "Utilities")
+    val tabs = listOf("Recommended", "Consoles", "Handhelds", "Arcade", "Engines", "Utilities")
 
     Scaffold(
         topBar = {
@@ -164,9 +164,11 @@ fun CoreManagerScreen(
             } else {
                 val currentList = when (selectedTab) {
                     0 -> uiState.recommendedCores
-                    1 -> uiState.emulatorCores
-                    2 -> uiState.engineCores
-                    3 -> uiState.utilityCores
+                    1 -> uiState.consoleCores
+                    2 -> uiState.handheldCores
+                    3 -> uiState.arcadeCores
+                    4 -> uiState.engineCores
+                    5 -> uiState.utilityCores
                     else -> emptyList()
                 }
 
