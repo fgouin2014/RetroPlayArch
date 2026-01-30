@@ -34,6 +34,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import coil.compose.AsyncImage
 import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.GameItem
@@ -400,7 +405,91 @@ fun GameDetailsScreen(
                                 }
                             }
 
-                            // 7. QUICK LOAD
+                            // 7. GAME OPTIONS (Overrides)
+                             Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 0.dp)
+                                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f)), RoundedCornerShape(12.dp))
+                            ) {
+                                Column {
+                                    // 7a. Auto-Save Toggle
+                                    Row(
+                                        modifier = Modifier.padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                            Icon(Icons.Default.Save, contentDescription = null, tint = primaryColor)
+                                            Spacer(Modifier.width(12.dp))
+                                            Column {
+                                                Text("GAME OVERRIDES", style = MaterialTheme.typography.labelSmall, color = primaryColor)
+                                                Text(
+                                                    text = "Auto-save on Exit",
+                                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                                )
+                                                Text(
+                                                    text = "Automatically save state when closing",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                        Switch(
+                                            checked = uiState.isAutoSaveEnabled,
+                                            onCheckedChange = { viewModel.toggleAutoSave(context) },
+                                            colors = SwitchDefaults.colors(
+                                                checkedThumbColor = primaryColor,
+                                                checkedTrackColor = primaryColor.copy(alpha = 0.5f)
+                                            )
+                                        )
+                                    }
+
+                                    // 7b. Auto-Load Toggle (Conditional)
+                                    AnimatedVisibility(
+                                        visible = uiState.isAutoSaveEnabled,
+                                        enter = expandVertically() + fadeIn(),
+                                        exit = shrinkVertically() + fadeOut()
+                                    ) {
+                                        Column {
+                                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                                            Row(
+                                                modifier = Modifier.padding(16.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                                    Icon(Icons.Default.SettingsBackupRestore, contentDescription = null, tint = primaryColor)
+                                                    Spacer(Modifier.width(12.dp))
+                                                    Column {
+                                                        Text(
+                                                            text = "Auto-load Save State",
+                                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                                                        )
+                                                        Text(
+                                                            text = "Always resume from last session",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                }
+                                                Switch(
+                                                    checked = uiState.isAutoLoadEnabled,
+                                                    onCheckedChange = { viewModel.toggleAutoLoad(context) },
+                                                    colors = SwitchDefaults.colors(
+                                                        checkedThumbColor = primaryColor,
+                                                        checkedTrackColor = primaryColor.copy(alpha = 0.5f)
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // 8. QUICK LOAD (Was 7)
                             if (uiState.saveStates.isNotEmpty()) {
                                 ElevatedCard(
                                     modifier = Modifier

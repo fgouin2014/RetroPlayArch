@@ -136,6 +136,7 @@ public final class UserPreferences {
 		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
 		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
 		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
+		updates.put("screenshot_directory", storagePath + "/retroplayarch/screenshots");
 
 		// Force base content directory for easier navigation
 		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
@@ -198,6 +199,11 @@ public final class UserPreferences {
 		try {
 			Log.i(TAG, "Writing config surgically to: " + path);
 			ConfigFile.writeSurgically(path, updates);
+
+			// PHOENIX: Apply Kiosk Fusion logic after standard updates
+			// This ensures restrictions from retroarch-kiosk.cfg are permanently fused
+			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.applyKioskFusion(ctx);
+
 		} catch (IOException e) {
 			Log.e(TAG, "Failed to surgically save config file to: " + path);
 		}

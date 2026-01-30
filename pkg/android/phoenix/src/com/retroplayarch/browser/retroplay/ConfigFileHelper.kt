@@ -115,8 +115,16 @@ object ConfigFileHelper {
                 append("\n$endMarker\n")
             }
             
-            // 7. Write fused config
+            // 7. Write fused config (Surgically to preserve RA format/comments)
+            val updates = mapOf(
+                "PHOENIX_KIOSK_FUSION" to "true" // Dummy key to trigger rewrite if needed, 
+                                                 // but we actually want the block logic.
+            )
+            // Note: ConfigFile.writeSurgically handles the Map-based updates.
+            // Since our Kiosk logic is block-based (markers), we still use writeText for the final merge
+            // but we use buildString for the fusion.
             configFile.writeText(fusedContent)
+            
             android.util.Log.i("ConfigFileHelper", "Kiosk fusion applied successfully (Clean & Append)")
             return true
             
@@ -208,66 +216,58 @@ object ConfigFileHelper {
      * @param romName Base name of ROM file (e.g. "Super Mario World")
      * @param enable If true, enables auto-load with slot -1. If false, disables auto-load.
      */
-    fun setGameAutoLoad(context: Context, coreName: String, romName: String, enable: Boolean): Boolean {
+    fun setGameAutoLoad(context: Context, coreName: String, romPath: String, enable: Boolean): Boolean {
+        return updateGameOverride(coreName, romPath, mapOf(
+            "savestate_auto_load" to "\"$enable\"",
+            "state_slot" to "\"-1\""
+        ))
+    }
+
+    /**
+     * Configure per-game auto-save behavior
+     */
+    fun setGameAutoSave(context: Context, coreName: String, romPath: String, enable: Boolean): Boolean {
+        return updateGameOverride(coreName, romPath, mapOf(
+            "savestate_auto_save" to "\"$enable\""
+        ))
+    }
+
+    fun getRetroArchGameName(path: String): String {
+        val fileName = File(path).name
+        val subPath = if (fileName.contains("#")) {
+            fileName.substringAfterLast("#")
+        } else {
+            fileName
+        }
+        return if (subPath.contains(".")) {
+            subPath.substringBeforeLast(".")
+        } else {
+            subPath
+        }
+    }
+
+    private fun updateGameOverride(coreName: String, romPath: String, updates: Map<String, String>): Boolean {
         try {
-            if (coreName.isEmpty() || romName.isEmpty()) return false
-            
-            // 1. Construct path to game override
+            val romName = getRetroArchGameName(romPath)
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
             val configDir = File("$externalRoot/retroplayarch/config")
             val coreConfigDir = File(configDir, coreName)
-            
             if (!coreConfigDir.exists()) coreConfigDir.mkdirs()
             
             val gameConfigFile = File(coreConfigDir, "$romName.cfg")
             
-            // 2. Read existing content (or start empty)
-            var content = if (gameConfigFile.exists()) gameConfigFile.readText() else ""
-            
-            // 3. Define target lines
-            val autoLoadLine = if (enable) "savestate_auto_load = \"true\"" else "savestate_auto_load = \"false\""
-            val slotLine = "state_slot = \"-1\""
-            
-            // 4. Replace or append lines using regex
-            val autoLoadRegex = Regex("^savestate_auto_load\\s*=.*$", RegexOption.MULTILINE)
-            val slotRegex = Regex("^state_slot\\s*=.*$", RegexOption.MULTILINE)
-            
-            var updated = content
-            
-            // Replace auto_load line
-            if (autoLoadRegex.containsMatchIn(updated)) {
-                updated = autoLoadRegex.replace(updated, autoLoadLine)
-            } else {
-                // Append if not found
-                if (updated.isNotEmpty() && !updated.endsWith("\n")) updated += "\n"
-                updated += "$autoLoadLine\n"
-            }
-            
-            // Replace slot line (always set to -1)
-            if (slotRegex.containsMatchIn(updated)) {
-                updated = slotRegex.replace(updated, slotLine)
-            } else {
-                // Append if not found
-                if (updated.isNotEmpty() && !updated.endsWith("\n")) updated += "\n"
-                updated += "$slotLine\n"
-            }
-            
-            // 5. Write back
-            gameConfigFile.writeText(updated)
-            android.util.Log.i("ConfigFileHelper", "Game auto-load set to $enable: ${gameConfigFile.absolutePath}")
+            // Use common surgical writer
+            com.retroplayarch.browser.preferences.util.ConfigFile.writeSurgically(gameConfigFile.absolutePath, updates)
+            android.util.Log.i("ConfigFileHelper", "Updated override: ${gameConfigFile.absolutePath}")
             return true
-            
         } catch (e: Exception) {
-            android.util.Log.e("ConfigFileHelper", "Error setting game auto-load", e)
+            android.util.Log.e("ConfigFileHelper", "Error updating game override: $coreName", e)
             return false
         }
     }
 
     /**
      * Copy a save state file to .state.auto
-     * 
-     * @param sourcePath Path to the source save state (e.g. /path/to/game.state1)
-     * @param autoPath Path to the auto save (e.g. /path/to/game.state.auto)
      */
     fun copySlotToAuto(sourcePath: String, autoPath: String): Boolean {
         try {
@@ -291,96 +291,23 @@ object ConfigFileHelper {
 
     /**
      * Check if an auto-save exists for a given ROM
-     * 
-     * @param context App context
-     * @param romPath Full path to the ROM file
-     * @param coreName Display name of the core
-     * @return Path to .state.auto if it exists, null otherwise
      */
     fun getAutoSavePath(context: Context, romPath: String, coreName: String): String? {
         try {
-            // Get save directory using the same logic as SaveHelper
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
             val saveRoot = File("$externalRoot/retroplayarch/states")
             val coreSaveDir = File(saveRoot, coreName)
             
             if (!coreSaveDir.exists()) return null
             
-            // Extract ROM base name (without extension)
-            val romFile = File(romPath)
-            var baseName = romFile.nameWithoutExtension
+            val romName = getRetroArchGameName(romPath)
             
-            // Handle .zip#file syntax
-            if (baseName.contains("#")) {
-                baseName = baseName.substringAfter("#")
-                if (baseName.contains(".")) {
-                    baseName = baseName.substringBeforeLast(".")
-                }
-            }
-            
-            // Check for auto save
-            val autoFile = File(coreSaveDir, "$baseName.state.auto")
+            val autoFile = File(coreSaveDir, "$romName.state.auto")
             return if (autoFile.exists()) autoFile.absolutePath else null
             
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Error checking auto-save path", e)
             return null
         }
-    }
-
-    /**
-     * Performs a non-destructive update of a key-value configuration file.
-     * Preserves comments, whitespace, and formatting of untouched lines.
-     * 
-     * @param targetFile The file to update
-     * @param updates A map of key to new value (as string)
-     */
-    fun writeConfigSurgically(targetFile: File, updates: Map<String, String>) {
-        if (!targetFile.exists()) {
-            // Fresh creation
-            val content = updates.entries.joinToString("\n") { (k, v) -> 
-                if (v.startsWith("\"")) "$k = $v" else "$k = \"$v\"" 
-            }
-            targetFile.writeText(content + "\n")
-            return
-        }
-
-        val lines = targetFile.readLines().toMutableList()
-        val remainingUpdates = updates.toMutableMap()
-
-        // 1. Update existing keys
-        for (i in lines.indices) {
-            val line = lines[i].trim()
-            if (line.isEmpty() || line.startsWith("#")) continue
-            if (!line.contains("=")) continue
-
-            val key = line.substringBefore("=").trim()
-            if (remainingUpdates.containsKey(key)) {
-                val newValue = remainingUpdates.remove(key)
-                // Preserve quotes if they weren't passed in the update value
-                var finalValue = newValue ?: ""
-                if (!finalValue.startsWith("\"")) {
-                    finalValue = "\"$finalValue\""
-                }
-                
-                // Construct new line with original key (preserves case/spacing of key itself if possible, 
-                // but here we just align to RetroArch's "key = value" standard)
-                lines[i] = "$key = $finalValue"
-            }
-        }
-
-        // 2. Append new keys at the end
-        if (remainingUpdates.isNotEmpty()) {
-            if (lines.isNotEmpty() && lines.last().isNotBlank()) {
-                lines.add("") // Add newline before new section
-            }
-            remainingUpdates.forEach { (k, v) ->
-                val finalValue = if (v.startsWith("\"")) v else "\"$v\""
-                lines.add("$k = $finalValue")
-            }
-        }
-
-        // 3. Write back
-        targetFile.writeText(lines.joinToString("\n") + "\n")
     }
 }

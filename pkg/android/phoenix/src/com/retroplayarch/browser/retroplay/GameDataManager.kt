@@ -207,21 +207,36 @@ object GameDataManager {
             val internalNames = mutableListOf<String>()
             if (!logoHint.isNullOrEmpty()) internalNames.add(logoHint)
             
+            // Standardize: If it's a LibRetro long name, sanitize it properly for Colorlogos
             val sanitizedSystem = systemName.lowercase()
                 .replace("nintendo - ", "")
                 .replace("sega - ", "")
                 .replace("sony - ", "")
                 .replace("nec - ", "")
-                .replace("atlantis - ", "")
                 .replace("bandai - ", "")
                 .replace("snk - ", "")
+                .replace("entertainment system", "")
+                .replace("portable", "")
+                .replace("professional", "")
+                .replace("system", "")
+                .replace("color", "")
+                .replace("pocket", "")
                 .replace(" ", "")
                 .replace("-", "")
+                .trim()
             
             if (!internalNames.contains(sanitizedSystem)) internalNames.add(sanitizedSystem)
+            
+            // Additional fallback for common short names
+            if (sanitizedSystem == "gameboy") internalNames.add("gb")
+            if (sanitizedSystem == "gameboyadvance") internalNames.add("gba")
+            if (sanitizedSystem == "gameboycolor") internalNames.add("gbc")
+            if (sanitizedSystem == "supernintendo") internalNames.add("snes")
+            if (sanitizedSystem.contains("megadrive") || sanitizedSystem.contains("genesis")) internalNames.add("genesis")
 
             val extensions = listOf(".svg", ".png")
             for (name in internalNames) {
+                if (name.isEmpty()) continue
                 for (ext in extensions) {
                     val logoFile = File(logoDir, "$name$ext")
                     if (logoFile.exists()) return logoFile
@@ -341,6 +356,12 @@ object GameDataManager {
         boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
+        
+        // Check 1.5: Global Screenshots Directory (as requested)
+        val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
+        val screenshotsDir = "$storagePath/retroplayarch/screenshots"
+        snapCandidates.add("$screenshotsDir/$safePlaylist/$safeRomName.png")
+        snapCandidates.add("$screenshotsDir/$safeRomName.png")
 
         // Check 2: DB Name specific (if different from playlist)
         if (item.db_name.isNotEmpty()) {

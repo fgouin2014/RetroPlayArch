@@ -68,7 +68,7 @@ object RetroArchLauncher {
                 }
             }
             
-            // 4. Handle Config
+            // 4. Handle Config Overrides
             if (configFile != null) {
                 intent.putExtra(EXTRA_CONFIGFILE, configFile)
             }

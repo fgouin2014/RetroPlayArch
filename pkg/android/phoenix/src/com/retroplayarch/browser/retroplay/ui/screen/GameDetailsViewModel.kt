@@ -22,6 +22,8 @@ data class GameDetailsUiState(
     val selectedCoreName: String = "",
     val selectedCorePath: String = "",
     val compatibleCores: List<String> = emptyList(),
+    val isAutoLoadEnabled: Boolean = false,
+    val isAutoSaveEnabled: Boolean = false,
     val isLoading: Boolean = true
 )
 
@@ -83,6 +85,8 @@ class GameDetailsViewModel : ViewModel() {
                         selectedCoreName = coreInfo.first,
                         selectedCorePath = coreInfo.second,
                         compatibleCores = compatibleResult,
+                        isAutoLoadEnabled = checkConfigValue(context, game, coreInfo.first, "savestate_auto_load"),
+                        isAutoSaveEnabled = checkConfigValue(context, game, coreInfo.first, "savestate_auto_save"),
                         isLoading = false
                     )
                 }
@@ -142,6 +146,53 @@ class GameDetailsViewModel : ViewModel() {
 
             // Update UI
             applyCore(context, corePath)
+            
+            // Refresh Auto-Load/Save status for new core
+            _uiState.update { 
+                it.copy(
+                    isAutoLoadEnabled = checkConfigValue(context, game, coreName, "savestate_auto_load"),
+                    isAutoSaveEnabled = checkConfigValue(context, game, coreName, "savestate_auto_save")
+                ) 
+            }
+        }
+    }
+
+    private fun checkConfigValue(context: Context, game: GameItem, coreName: String, key: String): Boolean {
+        val coreKey = coreName.substringBeforeLast("_libretro")
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+        val overrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$romName.cfg")
+        
+        if (overrideFile.exists()) {
+            val content = overrideFile.readText()
+            return content.contains("$key = \"true\"")
+        }
+        return false
+    }
+
+    fun toggleAutoLoad(context: Context) {
+        val game = uiState.value.game ?: return
+        val coreName = uiState.value.selectedCoreName
+        val coreKey = coreName.substringBeforeLast("_libretro")
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val newState = !uiState.value.isAutoLoadEnabled
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.setGameAutoLoad(context, coreKey, romName, newState)
+            _uiState.update { it.copy(isAutoLoadEnabled = newState) }
+        }
+    }
+
+    fun toggleAutoSave(context: Context) {
+        val game = uiState.value.game ?: return
+        val coreName = uiState.value.selectedCoreName
+        val coreKey = coreName.substringBeforeLast("_libretro")
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val newState = !uiState.value.isAutoSaveEnabled
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.setGameAutoSave(context, coreKey, romName, newState)
+            _uiState.update { it.copy(isAutoSaveEnabled = newState) }
         }
     }
 
