@@ -68,8 +68,13 @@ class GameDetailsViewModel : ViewModel() {
                         suggestedByMapping.contains(core.id.replace("_libretro", ""))
                     }.map { it.id }
 
+                    // Determine final path to use
+                    val usePref = defaultCorePath != null && File(defaultCorePath).exists()
+                    val finalPath = if (usePref) defaultCorePath!! else game.corePath
+                    val finalName = if (usePref) File(defaultCorePath).name else game.coreName
+
                     // Return as a tuple
-                    val coreInfo = Pair(effectiveCoreFile, defaultCorePath ?: game.corePath)
+                    val coreInfo = Pair(finalName, finalPath)
                     
                     Quad(themeResult, savesResult, isFavResult, compatibleResult to coreInfo)
                 }

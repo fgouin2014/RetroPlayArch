@@ -49,6 +49,13 @@ object CoreMapping {
         // Arcade
         "MAME" to listOf("mame", "mame2003_plus", "mame2010", "fbneo"),
         "FBNeo - Arcade Games" to listOf("fbneo"),
+
+        // Irem
+        "Irem" to listOf("mame", "fbneo"),
+        "Irem - M72" to listOf("mame", "fbneo"),
+        "Irem - M92" to listOf("mame", "fbneo"),
+        "Irem - M107" to listOf("mame", "fbneo"),
+        "Irem - Classics" to listOf("mame", "fbneo"),
         
         // Microsoft
         "Microsoft - MSX - MSX2 - MSX2P - MSX Turbo R" to listOf("fmsx", "bluemsx"),
@@ -143,7 +150,14 @@ object CoreMapping {
         "Sony - PlayStation" to "pcsx_rearmed",
         "Atari - 2600" to "stella",
         "Atari - 7800" to "prosystem",
-        "Atari - Lynx" to "handy"
+        "Atari - Lynx" to "handy",
+        "MAME" to "mame",
+        "FBNeo - Arcade Games" to "fbneo",
+        "Irem" to "mame",
+        "Irem - M72" to "mame",
+        "Irem - M92" to "mame",
+        "Irem - M107" to "mame",
+        "Irem - Classics" to "mame"
     )
     
     /**

@@ -156,8 +156,9 @@ public final class UserPreferences {
 		}
 
 		updates.put("core_updater_buildbot_cores_url",
-				"https://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
-		updates.put("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/frontend/");
+				"http://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
+		updates.put("core_updater_buildbot_assets_url", "http://buildbot.libretro.com/assets/");
+		updates.put("core_updater_show_experimental_cores", "false");
 
 		// CLEANUP: Removed forced overrides for Audio, Input, Cheats, and Save Sorting.
 		// The user manages these via retroarch.cfg or the RGUI.

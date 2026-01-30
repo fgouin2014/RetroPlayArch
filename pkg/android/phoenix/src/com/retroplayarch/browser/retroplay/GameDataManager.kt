@@ -328,9 +328,36 @@ object GameDataManager {
         // Core resolution
         var finalCorePath = item.core_path
         var finalCoreName = item.core_name
-        if ((finalCorePath == "DETECT" || finalCorePath.isEmpty()) && defaultCorePath != "DETECT" && defaultCorePath.isNotEmpty()) {
-            finalCorePath = defaultCorePath
-            finalCoreName = defaultCoreName
+        
+        // Validation: If default core path doesn't exist (e.g. cross-device playlist), FAIL HARD and use Recommended
+        val coreFile = File(finalCorePath)
+        val isDefaultInvalid = (finalCorePath == "DETECT") || 
+                               (finalCorePath.isNotEmpty() && !coreFile.exists())
+                               
+        if (isDefaultInvalid) {
+            // 1. Try Playlist/System Recommended Core (STRICT USER REQUEST)
+            // We ignore the item.core_name because it might be "MAME 2003" while we want "MAME Current"
+            val recommendedId = CoreMapping.getRecommendedCore(safePlaylist)
+            
+            if (recommendedId != null) {
+                // Construct path for recommended core
+                // We need the data directory. Context is available.
+                val coresDir = context.applicationInfo.dataDir + "/cores" // Standard path
+                val recFile = File(coresDir, "${recommendedId}_libretro_android.so")
+                
+                // FORCE ASSIGNMENT: Even if not installed, we want the UI to show "MNAME" (and allow install)
+                finalCorePath = recFile.absolutePath
+                finalCoreName = CoreMapping.getCoreDisplayName(recommendedId)
+            }
+        }
+        
+        // Legacy override (if playlist had valid default) - FIX: Restore support for "DETECT" fallback
+        if ((finalCorePath.isEmpty() || finalCorePath == "DETECT") && defaultCorePath != "DETECT" && defaultCorePath.isNotEmpty()) {
+             // Validate Default too
+             if (File(defaultCorePath).exists()) {
+                 finalCorePath = defaultCorePath
+                 finalCoreName = defaultCoreName
+             }
         }
 
         // --- OPTIMIZED IMAGE RESOLUTION (Targeted only, no "Shotgun" scanning) ---

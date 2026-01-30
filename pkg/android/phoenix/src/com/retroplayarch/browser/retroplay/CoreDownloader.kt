@@ -30,9 +30,9 @@ object CoreDownloader {
                  abi.contains("x86") -> "x86"
                  else -> "arm64-v8a"
              }
-             return "https://buildbot.libretro.com/nightly/android/latest/$arch"
+             return "http://buildbot.libretro.com/nightly/android/latest/$arch"
         }
-    private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/frontend/info.zip"
+    private const val INFO_ZIP_URL = "http://buildbot.libretro.com/assets/info.zip"
     private val EXTENDED_INDEX_URL: String
         get() = "$BUILDBOT_BASE/.index-extended"
     private const val CACHE_FILE_INDEX = "index-extended.cache"
@@ -264,6 +264,17 @@ object CoreDownloader {
             coreName = "melonDS",
             manufacturer = "Nintendo",
             systemName = "DS"
+        ),
+        CoreInfo(
+            id = "mame",
+            displayName = "MAME (Current)",
+            description = "Arcade (MAME Current)",
+            systems = listOf("MAME", "Arcade"),
+            fileName = "mame_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/mame_libretro_android.so.zip",
+            coreName = "MAME",
+            manufacturer = "MAME Dev",
+            systemName = "Arcade"
         )
     )
     
@@ -475,11 +486,18 @@ object CoreDownloader {
         val baseList = if (remoteCores.isEmpty()) {
             coreDefinitions
         } else {
-            // Filter remote cores: Only show if it's "supported" OR it is already installed
+            // Filter remote cores: Show ALL except explicitly "experimental" or junk
             val filteredRemoteCores = remoteCores.filter { filename ->
                 val id = filename.substringBefore("_libretro_android.so.zip")
                     .substringBefore(".so.zip")
-                CoreMapping.isCoreSupported(id) || installedCores.contains(id)
+                
+                // User Request: "All Cores sans les experimentals"
+                // We exclude test/experimental cores but allow everything else (even if not in CoreMapping)
+                val isExperimental = id.contains("experimental", ignoreCase = true) || 
+                                     id.contains("test", ignoreCase = true) || 
+                                     id.contains("dummy", ignoreCase = true)
+                                     
+                !isExperimental
             }
             
             if (filteredRemoteCores.isEmpty()) {
@@ -656,6 +674,13 @@ object CoreDownloader {
             // Add raw info system name as fallback/auxiliary
             if (systemName != "Unknown System" && !systemsList.contains(systemName)) {
                 systemsList.add(systemName)
+            }
+            
+            // MANUAL OVERRIDE: Force Arcade Tag for MAME/FBNeo to ensure visibility in filtered lists
+            if (id.contains("mame") || id.contains("fbneo")) {
+                if (!systemsList.any { it.contains("Arcade", ignoreCase = true) }) {
+                   systemsList.add("Arcade")
+                }
             }
             
             val coreFile = File(coresPath, "${id}_libretro_android.so")

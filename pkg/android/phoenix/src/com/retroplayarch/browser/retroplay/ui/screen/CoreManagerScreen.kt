@@ -36,7 +36,7 @@ fun CoreManagerScreen(
     var showFilterMenu by remember { mutableStateOf(false) }
     var isSearchExpanded by remember { mutableStateOf(false) }
 
-    val tabs = listOf("Curated", "Emulators", "Engines", "Utilities")
+    val tabs = listOf("All Cores", "Emulators", "Engines", "Utilities")
 
     Scaffold(
         topBar = {
@@ -61,11 +61,27 @@ fun CoreManagerScreen(
                                 Text("Core Manager", fontWeight = FontWeight.Bold)
                                 uiState.systemFilter?.let { filter ->
                                     if (filter.isNotEmpty()) {
-                                        Text(
-                                            text = "Filter: $filter",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier
+                                                .padding(top = 2.dp)
+                                                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(4.dp))
+                                                .clickable { viewModel.setSystemFilter(null) }
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = "Filter: $filter",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Icon(
+                                                Icons.Default.Close,
+                                                contentDescription = "Clear Filter",
+                                                modifier = Modifier.size(12.dp),
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -161,6 +177,13 @@ fun CoreManagerScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        
+                        if (uiState.systemFilter != null) {
+                            Spacer(Modifier.height(16.dp))
+                            Button(onClick = { viewModel.setSystemFilter(null) }) {
+                                Text("Show All Cores")
+                            }
+                        }
                     }
                 } else {
                     LazyColumn(

@@ -59,33 +59,46 @@ object ConfigFileHelper {
             // 0. Ensure source exists on device
             ensureKioskSource(context)
 
+            // 1. Read main config (for PATHS ONLY)
             val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
             val mainFile = File(mainConfigPath)
             
-            // 1. Read main config (the "unlocked" one)
-            var content = if (mainFile.exists()) mainFile.readText() else ""
+            // Extract ONLY directory/path settings from main config to ensure they work
+            val mainLines = if (mainFile.exists()) mainFile.readLines() else emptyList()
+            val validPaths = mainLines.filter { line ->
+                val key = line.substringBefore("=").trim()
+                (key.endsWith("_directory") || key.endsWith("_path") || key == "libretro_directory") && !key.startsWith("#")
+            }.joinToString("\n")
             
             // 2. Identify Kiosk source
             val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
             val kioskFile = File(kioskPath)
             
+            // Auto-recovery: If missing, try to re-extract
             if (!kioskFile.exists()) {
-                android.util.Log.w("ConfigFileHelper", "Kiosk config not found for runtime fusion. Using main config.")
+                android.util.Log.w("ConfigFileHelper", "Kiosk config missing, attempting re-extraction...")
+                ensureKioskSource(context)
+            }
+            
+            if (!kioskFile.exists()) {
+                android.util.Log.e("ConfigFileHelper", "Kiosk config still missing. Aborting fusion.")
                 return mainConfigPath
             }
             
             val kioskContent = kioskFile.readText().trim()
             
-            // 3. Create Fused Content
+            // 3. Create Fused Content (Kiosk Base + Valid Paths)
+            // We put Kiosk content FIRST, then override paths to match device specifics
             val startMarker = "# === PHOENIX KIOSK MODE START ==="
             val endMarker = "# === PHOENIX KIOSK MODE END ==="
             
             val fusedContent = buildString {
-                append(content)
-                if (content.isNotEmpty() && !content.endsWith("\n")) append("\n")
-                append("\n$startMarker\n")
-                append("# Runtime Kiosk Injection (Temporary)\n")
+                append("# PHOENIX KIOSK RUNTIME\n")
                 append(kioskContent)
+                append("\n\n")
+                append("$startMarker\n")
+                append("# INJECTED PATHS FROM MAIN CONFIG\n")
+                append(validPaths)
                 append("\n$endMarker\n")
             }
             
