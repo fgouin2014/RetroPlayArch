@@ -294,6 +294,54 @@ object CoreDownloader {
             manufacturer = "MAME Dev",
             systemName = "Arcade",
             type = CoreType.ARCADE
+        ),
+        CoreInfo(
+            id = "fbalpha2012_cps1",
+            displayName = "FB Alpha 2012 CPS-1",
+            description = "Arcade (Capcom Play System 1)",
+            systems = listOf("Capcom - CP System I", "Arcade"),
+            fileName = "fbalpha2012_cps1_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/fbalpha2012_cps1_libretro_android.so.zip",
+            coreName = "FB Alpha 2012 CPS-1",
+            manufacturer = "Capcom",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
+        ),
+        CoreInfo(
+            id = "fbalpha2012_cps2",
+            displayName = "FB Alpha 2012 CPS-2",
+            description = "Arcade (Capcom Play System 2)",
+            systems = listOf("Capcom - CP System II", "Arcade"),
+            fileName = "fbalpha2012_cps2_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/fbalpha2012_cps2_libretro_android.so.zip",
+            coreName = "FB Alpha 2012 CPS-2",
+            manufacturer = "Capcom",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
+        ),
+        CoreInfo(
+            id = "fbalpha2012_cps3",
+            displayName = "FB Alpha 2012 CPS-3",
+            description = "Arcade (Capcom Play System 3)",
+            systems = listOf("Capcom - CP System III", "Arcade"),
+            fileName = "fbalpha2012_cps3_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/fbalpha2012_cps3_libretro_android.so.zip",
+            coreName = "FB Alpha 2012 CPS-3",
+            manufacturer = "Capcom",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
+        ),
+        CoreInfo(
+            id = "fbalpha2012_neogeo",
+            displayName = "FB Alpha 2012 Neo Geo",
+            description = "Arcade (SNK Neo Geo)",
+            systems = listOf("SNK - Neo Geo", "Arcade"),
+            fileName = "fbalpha2012_neogeo_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/fbalpha2012_neogeo_libretro_android.so.zip",
+            coreName = "FB Alpha 2012 Neo Geo",
+            manufacturer = "SNK",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
         )
     )
     

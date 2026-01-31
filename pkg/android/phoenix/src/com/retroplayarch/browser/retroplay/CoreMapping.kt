@@ -48,7 +48,11 @@ object CoreMapping {
         
         // Arcade
         "MAME" to listOf("mame", "mame2003_plus", "mame2010", "fbneo"),
-        "FBNeo - Arcade Games" to listOf("fbneo"),
+        "FBNeo - Arcade Games" to listOf("fbneo", "fbalpha2012"),
+        "Capcom - CP System I" to listOf("fbneo", "fbalpha2012_cps1"),
+        "Capcom - CP System II" to listOf("fbneo", "fbalpha2012_cps2"),
+        "Capcom - CP System III" to listOf("fbneo", "fbalpha2012_cps3"),
+        "SNK - Neo Geo" to listOf("fbneo", "fbalpha2012_neogeo"),
 
         // Irem
         "Irem" to listOf("mame", "fbneo"),
@@ -126,6 +130,11 @@ object CoreMapping {
         "mame2003_plus" to "MAME 2003-Plus",
         "mame2010" to "MAME 2010",
         "fbneo" to "FBNeo",
+        "fbalpha2012" to "FB Alpha 2012",
+        "fbalpha2012_cps1" to "FB Alpha 2012 CPS-1",
+        "fbalpha2012_cps2" to "FB Alpha 2012 CPS-2",
+        "fbalpha2012_cps3" to "FB Alpha 2012 CPS-3",
+        "fbalpha2012_neogeo" to "FB Alpha 2012 Neo Geo",
         
         // Microsoft
         "fmsx" to "fMSX",
