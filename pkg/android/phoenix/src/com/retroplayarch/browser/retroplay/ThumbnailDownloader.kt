@@ -32,6 +32,15 @@ object ThumbnailDownloader {
     }
     
     /**
+     * Internal status for a specific file download attempt
+     */
+    private enum class InternalDownloadStatus {
+        DOWNLOADED, // New file saved to disk
+        SKIPPED,    // File already exists and overwrite is off
+        FAILED      // Network error or file not found on server
+    }
+    
+    /**
      * Result of a download operation
      */
     data class DownloadResult(
@@ -146,6 +155,7 @@ object ThumbnailDownloader {
         consoleName: String,
         gameName: String,
         destinationDir: String,
+        thumbnailsBaseDir: String, // Base dir to check for aliases
         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
         fallbackGameName: String? = null,
         overwrite: Boolean = false,
@@ -175,20 +185,22 @@ object ThumbnailDownloader {
         
         // Helper function (local)
         suspend fun downloadType(type: ThumbnailType, typeName: String, primary: String, variants: List<String>): Boolean {
-            // 1. Try Primary (ROM Name)
-            val primaryFile = File(destinationDir, "${type.folder}/$primary.png")
-            
-            // Check existence first
-            if (!overwrite && primaryFile.exists()) {
-                return true
+            // Check all candidates across known folders before downloading
+            if (!overwrite) {
+                if (findExistingThumbnail(thumbnailsBaseDir, consoleName, gameName, fallbackGameName ?: gameName, type) != null) {
+                    return true
+                }
             }
 
-            progressCallback("Downloading $typeName...")
+            progressCallback("Téléchargement $typeName...")
             
             try {
-                if (downloadThumbnail(playlist, primary, type, primaryFile, overwrite)) {
+                val status = downloadThumbnail(playlist, primary, type, File(destinationDir, "${type.folder}/$primary.png"), overwrite)
+                if (status == InternalDownloadStatus.DOWNLOADED) {
                     Log.i(TAG, "Downloaded $typeName (Primary): $primary")
                     anyNewDownload = true
+                    return true
+                } else if (status == InternalDownloadStatus.SKIPPED) {
                     return true
                 }
             } catch (e: Exception) {
@@ -201,16 +213,20 @@ object ThumbnailDownloader {
                 if (variant == primary) continue // Skip if same as primary
                 
                 val variantFile = File(destinationDir, "${type.folder}/$variant.png")
+                
                 if (!overwrite && variantFile.exists()) {
                     return true
                 }
 
-                progressCallback("Trying $typeName match: $variant...")
+                progressCallback("Essai de correspondance : $variant...")
                 
                 try {
-                    if (downloadThumbnail(playlist, variant, type, variantFile, overwrite)) {
+                    val status = downloadThumbnail(playlist, variant, type, variantFile, overwrite)
+                    if (status == InternalDownloadStatus.DOWNLOADED) {
                         Log.i(TAG, "Downloaded $typeName (Variant): $variant")
                         anyNewDownload = true
+                        return true
+                    } else if (status == InternalDownloadStatus.SKIPPED) {
                         return true
                     }
                 } catch (e: Exception) {
@@ -299,7 +315,9 @@ object ThumbnailDownloader {
         consoleName: String,
         games: List<String>,
         destinationDir: String,
+        thumbnailsBaseDir: String,
         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
+        overwrite: Boolean = false,
         progressCallback: (Int, Int, String) -> Unit = { _, _, _ -> }
     ): Map<String, DownloadResult> = withContext(Dispatchers.IO) {
         
@@ -314,7 +332,9 @@ object ThumbnailDownloader {
                 consoleName = consoleName,
                 gameName = gameName,
                 destinationDir = destinationDir,
-                types = types
+                thumbnailsBaseDir = thumbnailsBaseDir,
+                types = types,
+                overwrite = overwrite
             ) { /* No individual progress for batch */ }
             
             results[gameName] = result
@@ -332,15 +352,14 @@ object ThumbnailDownloader {
         type: ThumbnailType,
         destinationFile: File,
         overwrite: Boolean = false
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): InternalDownloadStatus = withContext(Dispatchers.IO) {
         
         // Create parent directory
         destinationFile.parentFile?.mkdirs()
         
-        
         // If file already exists, check skipped upstream, but double check here just in case of race/direct calls
         if (!overwrite && destinationFile.exists()) {
-            return@withContext true // Changed to true so direct calls also report success
+            return@withContext InternalDownloadStatus.SKIPPED 
         }
         
         val encodedName = URLEncoder.encode("$gameName.png", "UTF-8").replace("+", "%20")
@@ -349,16 +368,16 @@ object ThumbnailDownloader {
         // Try primary URL first
         val primaryUrl = "$PRIMARY_URL$encodedPlaylist/${type.folder}/$encodedName"
         if (tryDownload(primaryUrl, destinationFile)) {
-            return@withContext true
+            return@withContext InternalDownloadStatus.DOWNLOADED
         }
         
         // Fallback to alternative URL
         val fallbackUrl = "$FALLBACK_URL$encodedPlaylist/${type.folder}/$encodedName"
         if (tryDownload(fallbackUrl, destinationFile)) {
-            return@withContext true
+            return@withContext InternalDownloadStatus.DOWNLOADED
         }
         
-        false
+        InternalDownloadStatus.FAILED
     }
     
     /**
@@ -410,5 +429,38 @@ object ThumbnailDownloader {
      */
     fun getPlaylistName(consoleName: String): String? {
         return PLAYLIST_MAPPING[consoleName]
+    }
+
+    /**
+     * Finds if any of the candidate paths actually exist on disk across custom and official folders.
+     */
+    fun findExistingThumbnail(
+        thumbnailsBaseDir: String,
+        playlistName: String,
+        gameName: String,
+        label: String,
+        type: ThumbnailType
+    ): String? {
+        val safeRomName = sanitizeGameName(gameName)
+        val safeLabel = sanitizeGameName(label)
+        
+        // 1. Direct Playlist Folder (User's custom name)
+        val sysDir = "$thumbnailsBaseDir/$playlistName"
+        val path1 = "$sysDir/${type.folder}/$safeRomName.png"
+        if (File(path1).exists()) return path1
+        val path2 = "$sysDir/${type.folder}/$safeLabel.png"
+        if (File(path2).exists()) return path2
+        
+        // 2. Resolved System Folder (Alias)
+        val resolvedName = resolveLibretroSystemName(playlistName)
+        if (resolvedName != playlistName) {
+            val resolvedDir = "$thumbnailsBaseDir/$resolvedName"
+            val path3 = "$resolvedDir/${type.folder}/$safeRomName.png"
+            if (File(path3).exists()) return path3
+            val path4 = "$resolvedDir/${type.folder}/$safeLabel.png"
+            if (File(path4).exists()) return path4
+        }
+        
+        return null
     }
 }

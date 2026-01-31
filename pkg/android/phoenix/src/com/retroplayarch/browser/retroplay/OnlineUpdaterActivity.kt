@@ -322,6 +322,7 @@ class OnlineUpdaterActivity : AppCompatActivity() {
                      consoleName = consoleName,
                      gameName = romBaseName,
                      destinationDir = gameThumbnailsDir,
+                     thumbnailsBaseDir = thumbnailsDir, // Pass the base directory
                      types = setOf(
                         ThumbnailDownloader.ThumbnailType.BOXART,
                         ThumbnailDownloader.ThumbnailType.SCREENSHOT

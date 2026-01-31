@@ -251,7 +251,8 @@ class GameDetailsViewModel : ViewModel() {
                 context = context,
                 consoleName = game.system,
                 gameName = File(game.path).nameWithoutExtension,
-                destinationDir = thumbDir,
+                destinationDir = "$thumbDir/${game.system}", // Correct subfolder
+                thumbnailsBaseDir = thumbDir,                // Root directory
                 fallbackGameName = game.title
             )
             

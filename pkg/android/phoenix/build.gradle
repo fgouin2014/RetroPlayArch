@@ -34,7 +34,7 @@ android {
   namespace "com.retroplayarch"
   compileSdkVersion 34
   // buildToolsVersion "30.0.3" 
-  // ndkVersion "22.0.7026061"
+  ndkVersion "21.4.7075529"
 
   compileOptions {
       sourceCompatibility JavaVersion.VERSION_1_8
@@ -78,27 +78,8 @@ android {
 
       dimension "variant"
       ndk {
-        abiFilters 'arm64-v8a'
-      }
-    }
-    aarch64 {
-      applicationIdSuffix '.aarch64'
-      resValue "string", "app_name", "RetroArch (AArch64)"
-      buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
-
-      dimension "variant"
-      ndk {
-        abiFilters 'arm64-v8a'
-      }
-    }
-    ra32 {
-      applicationIdSuffix '.ra32'
-      resValue "string", "app_name", "RetroArch (32-bit)"
-      buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
-
-      dimension "variant"
-      ndk {
-        abiFilters 'armeabi-v7a', 'x86'
+        // Unified 32/64-bit support (standard distribution)
+        abiFilters 'armeabi-v7a', 'arm64-v8a'
       }
     }
     playStoreNormal {
@@ -127,7 +108,7 @@ android {
 
       dimension "variant"
       ndk {
-        abiFilters 'arm64-v8a'
+        abiFilters 'arm64-v8a', 'x86_64'
       }
     }
   }
@@ -142,13 +123,6 @@ android {
       res.srcDirs = ['res', '../phoenix-common/res']
     }
     normal {
-      java.srcDirs += ['../play-core-stub']
-    }
-    aarch64 {
-      java.srcDirs += ['../play-core-stub']
-      res.srcDirs = ['res64']
-    }
-    ra32 {
       java.srcDirs += ['../play-core-stub']
     }
     playStoreNormal {

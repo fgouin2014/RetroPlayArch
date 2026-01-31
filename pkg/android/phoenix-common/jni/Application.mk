@@ -12,11 +12,7 @@ else
    endif
 endif
 
-ifndef TARGET_ABIS
-   APP_ABI := arm64-v8a
-else
-   APP_ABI := $(TARGET_ABIS)
-endif
+APP_ABI := armeabi-v7a arm64-v8a x86 x86_64
 
 # Run $NDK/toolchains/llvm-3.6/prebuilt/linux-x86_64/bin/asan_device_setup once
 # for each AVD you use, replacing llvm-3.6 with the latest you have and

@@ -166,6 +166,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         consoleName = resolvedSystem, // Use the RESOLVED name for remote lookup
                         gameName = romBaseName,
                         destinationDir = gameThumbnailsDir,
+                        thumbnailsBaseDir = thumbnailsDir, // ADDED: New parameter for cross-folder existence check
                         types = setOf(
                             ThumbnailDownloader.ThumbnailType.BOXART,
                             ThumbnailDownloader.ThumbnailType.SCREENSHOT
@@ -178,7 +179,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         if (result.newlyDownloaded) successCount++ else existingCount++
                     } else {
                         failCount++
-                        errorLog.add("$label: Not found in Libretro database")
+                        errorLog.add("$label : Introuvable sur le serveur")
                     }
                 }
 
@@ -187,8 +188,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         isBusy = false,
                         activeTask = null,
                         lastResult = UpdateResult(
-                            title = "Thumbnail Update Complete",
-                            message = "New Downloads: $successCount\nAlready Existed: $existingCount\nMissing/Failed: $failCount",
+                            title = "Mise à jour des miniatures terminée",
+                            message = "Nouveaux téléchargements : $successCount\nIgnorés (déjà présents) : $existingCount\nÉchecs/Introuvables : $failCount",
                             details = if (errorLog.isNotEmpty()) errorLog else null
                         )
                     )
