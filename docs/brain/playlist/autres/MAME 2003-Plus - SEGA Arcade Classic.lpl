@@ -1,0 +1,396 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/mame2003_plus_libretro_android.so",
+  "default_core_name": "Arcade (MAME 2003-Plus)",
+  "base_content_directory": "/storage/emulated/0/GameLibrary-Data_/roms/",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/mame/MAME 2003-Plus XML.xml",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": false,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/aburner2.zip",
+      "label": "After Burner II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/astorm.zip",
+      "label": "Alien Storm",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/aliensyn.zip",
+      "label": "Alien Syndrome (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/alien3.zip",
+      "label": "Alien3: The Gun",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/alien3u.zip",
+      "label": "alien3u",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/altbeast.zip",
+      "label": "Altered Beast (Version 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/arabfgt.zip",
+      "label": "Arabian Fight",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/buckrog.zip",
+      "label": "Buck Rogers - Planet of Zoom",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/brival.zip",
+      "label": "Burning Rival (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/columns2.zip",
+      "label": "Columns II - The Voyage Through Time (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/congo.zip",
+      "label": "Congo Bongo (Rev C, 2 board stack)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/dduxbl.zip",
+      "label": "Dynamite Dux (bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/eswat.zip",
+      "label": "E-Swat - Cyber Police",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/endurobl.zip",
+      "label": "Enduro Racer (bootleg set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/f1en.zip",
+      "label": "F1 Exhaust Note",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/fantzone.zip",
+      "label": "Fantasy Zone (Japan New Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/goldnaxe.zip",
+      "label": "Golden Axe (Version 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/ga2.zip",
+      "label": "Golden Axe - The Revenge of Death Adder (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/hangon.zip",
+      "label": "Hang-On",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/hangonjr.zip",
+      "label": "Hang-On Jr.",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/harddunk.zip",
+      "label": "Hard Dunk (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/hwchamp.zip",
+      "label": "Heavyweight Champ",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/myhero.zip",
+      "label": "My Hero (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/outrun.zip",
+      "label": "Out Run (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/passsht.zip",
+      "label": "Passing Shot (2 Players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/pdrift.zip",
+      "label": "pdrift",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/pengo.zip",
+      "label": "Pengo (set 1 rev c)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/pbillrd.zip",
+      "label": "Perfect Billiard",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/pitfall2.zip",
+      "label": "Pitfall II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/quartet.zip",
+      "label": "Quartet (Rev A, 8751 315-5194)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/rachero.zip",
+      "label": "rachero",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/radm.zip",
+      "label": "Rad Mobile",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/riotcity.zip",
+      "label": "Riot City",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/seganinj.zip",
+      "label": "Sega Ninja",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/shdancer.zip",
+      "label": "Shadow Dancer (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/shinobi.zip",
+      "label": "Shinobi (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/sharrier.zip",
+      "label": "Space Harrier",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/shangon.zip",
+      "label": "Super Hang-On",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/svf.zip",
+      "label": "Super Visual Football - European Sega Cup",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/thndrbld.zip",
+      "label": "Thunder Blade",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/tfrceac.zip",
+      "label": "ThunderForce AC",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/toutrun.zip",
+      "label": "Turbo Out Run (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/wboy.zip",
+      "label": "Wonder Boy (set 1, new encryption)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/wb3.zip",
+      "label": "Wonder Boy III - Monster Lair (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/wbml.zip",
+      "label": "Wonder Boy in Monster Land (Japan New Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/wrestwar.zip",
+      "label": "Wrestle War",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/MAME 2003-Plus - SEGA Arcade Classic/zaxxon.zip",
+      "label": "Zaxxon (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "MAME 2003-Plus.lpl"
+    }
+  ]
+}

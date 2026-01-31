@@ -1,0 +1,51 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fceumm_libretro_android.so",
+  "default_core_name": "Nintendo - NES / Famicom (FCEUmm)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/famicom",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": true,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/famicom/Chiller (usa).nes",
+      "label": "Chiller (usa)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Family Computer Disk System.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/famicom/Final Fantasy II (J) [TEng].nes",
+      "label": "Final Fantasy II (J) [TEng]",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Family Computer Disk System.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/famicom/Final Fantasy III (J) [TEng3.1_AkIlLa].nes",
+      "label": "Final Fantasy III (J) [TEng3.1_AkIlLa]",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Family Computer Disk System.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/famicom/Sweet Home.nes",
+      "label": "Sweet Home",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Family Computer Disk System.lpl"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fbalpha2012_cps2_libretro_android.so",
+  "default_core_name": "Arcade (FB Alpha 2012 CPS-2)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/fbneo-split/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": true,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/1944.zip",
+      "label": "1944 - the loop master (000620 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/19xx.zip",
+      "label": "19XX - the war against destiny (960104 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/avsp.zip",
+      "label": "Alien vs Predator (940520 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/armwar.zip",
+      "label": "Armored Warriors (941024 Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/batcir.zip",
+      "label": "Battle Circuit (970319 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/csclub.zip",
+      "label": "Capcom Sports Club (971017 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/cybots.zip",
+      "label": "Cyberbots - fullmetal madness (950424 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/dstlk.zip",
+      "label": "Darkstalkers - the night warriors (940705 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/dimahoo.zip",
+      "label": "Dimahoo (000121 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ddsom.zip",
+      "label": "Dungeons & Dragons - shadow over mystara (960619 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ddtod.zip",
+      "label": "Dungeons & Dragons - tower of doom (940412 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ecofghtr.zip",
+      "label": "Eco Fighters (931203 etc)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/gigawing.zip",
+      "label": "Giga Wing (990222 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/hsf2.zip",
+      "label": "Hyper Street Fighter II: The Anniversary Edition (040202 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/mmatrix.zip",
+      "label": "Mars Matrix (000412 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/msh.zip",
+      "label": "Marvel Super Heroes (951024 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/mshvsf.zip",
+      "label": "Marvel Super Heroes vs Street Fighter (970625 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/mvsc.zip",
+      "label": "Marvel vs Capcom - clash of super heroes (980123 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/megaman2.zip",
+      "label": "Mega Man 2 - the power fighters (960708 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/mpang.zip",
+      "label": "Mighty! Pang (001010 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/nwarr.zip",
+      "label": "Night Warriors - darkstalkers' revenge (950316 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/progear.zip",
+      "label": "Progear (010117 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/pzloop2.zip",
+      "label": "Puzz Loop 2 (010302 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ringdest.zip",
+      "label": "Ring of Destruction - slammasters II (940902 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/sfa.zip",
+      "label": "Street Fighter Alpha - warriors' dreams (950727 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/sfa2.zip",
+      "label": "Street Fighter Alpha 2 (960229 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/sfa3.zip",
+      "label": "Street Fighter Alpha 3 (980904 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/sgemf.zip",
+      "label": "Super Gem Fighter Mini Mix (970904 USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/spf2t.zip",
+      "label": "Super Puzzle Fighter II Turbo (Super Puzzle Fighter 2 Turbo 960529 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ssf2.zip",
+      "label": "Super Street Fighter II - the new challengers (super street fighter 2 931005 etc)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/ssf2t.zip",
+      "label": "Super Street Fighter II Turbo (super street fighter 2 X 940223 etc)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/vsav.zip",
+      "label": "Vampire Savior - the lord of vampire (970519 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/vsav2.zip",
+      "label": "Vampire Savior 2 - the lord of vampire (970913 Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/xmcota.zip",
+      "label": "X-Men - children of the atom (950331 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/CPS-II/xmvsf.zip",
+      "label": "X-Men vs Street Fighter (961004 Euro)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    }
+  ]
+}

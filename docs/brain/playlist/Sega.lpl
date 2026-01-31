@@ -1,0 +1,419 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fbneo_libretro_android.so",
+  "default_core_name": "Arcade (FinalBurn Neo)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/fbneo-split/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": true,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/4dwarrio.zip",
+      "label": "4-D Warriors (315-5162)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/abcop.zip",
+      "label": "A.B. Cop (World, FD1094 317-0169b)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/afighter.zip",
+      "label": "Action Fighter, FD1089A 317-0018",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/aburner2.zip",
+      "label": "After Burner II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/alexkidd.zip",
+      "label": "Alex Kidd: The Lost Stars (set 2, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/aliensyn.zip",
+      "label": "Alien Syndrome (set 4, System 16B, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/aurail.zip",
+      "label": "Aurail (set 3, US, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/bankp.zip",
+      "label": "Bank Panic",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/bayroute.zip",
+      "label": "Bay Route (set 3, World, FD1094 317-0116)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/blockgal.zip",
+      "label": "Block Gal (MC-8123B, 317-0029)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/bodyslam.zip",
+      "label": "Body Slam (8751 317-0015)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/brain.zip",
+      "label": "Brain",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/bullfgt.zip",
+      "label": "Bullfight (315-5065)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/cltchitr.zip",
+      "label": "Clutch Hitter (set 2, US, FD1094 317-0176)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/combh.zip",
+      "label": "Combat Hawk",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/cotton.zip",
+      "label": "Cotton (set 3, World, FD1094 317-0181a)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/desertbr.zip",
+      "label": "Desert Breaker (World, FD1094 317-0196)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/dunkshot.zip",
+      "label": "Dunk Shot (Rev C, FD1089 317-0022)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/ddux.zip",
+      "label": "Dynamite Dux (set 2, FD1094 317-0096)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/eswat.zip",
+      "label": "E-Swat - Cyber Police (set 4, World, FD1094 317-0130)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/fantzone.zip",
+      "label": "Fantasy Zone (Rev A, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/fantzn2x.zip",
+      "label": "Fantasy Zone II - The Tears of Opa-Opa (System 16C)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/fpoint.zip",
+      "label": "Flash Point (set 2, Japan, FD1094 317-0127A)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/flicky.zip",
+      "label": "Flicky (128k Version, 315-5051)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/gardia.zip",
+      "label": "Gardia (317-0006)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/goldnaxe.zip",
+      "label": "Golden Axe (set 6, US, 8751 317-123A)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/hangon.zip",
+      "label": "Hang-On (rev A)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/imsorry.zip",
+      "label": "I'm Sorry (315-5110, US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/mrviking.zip",
+      "label": "Mister Viking (315-5041)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/mvp.zip",
+      "label": "MVP (set 2, US, FD1094 317-0143)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/myhero.zip",
+      "label": "My Hero (US, not encrypted)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/outrun.zip",
+      "label": "Out Run (sitdown/upright, Rev B)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/passsht.zip",
+      "label": "Passing Shot (World, 2 Players, FD1094 317-0080)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/pitfall2.zip",
+      "label": "Pitfall II (315-5093)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/raflesia.zip",
+      "label": "Rafflesia (315-5162)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/regulus.zip",
+      "label": "Regulus (315-5033, rev. A)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/riotcity.zip",
+      "label": "Riot City (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/seganinj.zip",
+      "label": "Sega Ninja (315-5102)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/shdancer.zip",
+      "label": "Shadow Dancer (set 3, US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/shinobi.zip",
+      "label": "Shinobi (set 6, System 16A, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/snapper.zip",
+      "label": "Snapper (Korea)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/sonicbom.zip",
+      "label": "Sonic Boom (FD1094 317-0053)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/spcpostn.zip",
+      "label": "Space Position (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/spatter.zip",
+      "label": "Spatter (315-5xxx)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/starjack.zip",
+      "label": "Star Jacker (Sega)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/shangon.zip",
+      "label": "Super Hang-On (sitdown/upright, unprotected)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/swat.zip",
+      "label": "SWAT (315-5048)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/upndown.zip",
+      "label": "Up'n Down (315-5030)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/wboy.zip",
+      "label": "Wonder Boy (set 1, 315-5177)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Sega/wb3.zip",
+      "label": "Wonder Boy III - Monster Lair (set 6, World, System 16B, 8751 317-0098)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    }
+  ]
+}

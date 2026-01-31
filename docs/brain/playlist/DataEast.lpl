@@ -1,0 +1,267 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fbneo_libretro_android.so",
+  "default_core_name": "Arcade (FinalBurn Neo)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/fbneo-split/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": true,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/actfancr.zip",
+      "label": "Act-Fancer Cybernetick Hyper Weapon (World revision 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/baddudes.zip",
+      "label": "Bad Dudes vs. Dragonninja (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/bouldash.zip",
+      "label": "Boulder Dash / Boulder Dash Part 2 (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/cninja.zip",
+      "label": "Caveman Ninja (World ver 4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/chainrec.zip",
+      "label": "Chain Reaction (World, Version 2.2, 1995.09.25)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/charlien.zip",
+      "label": "Charlie Ninja",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/chelnov.zip",
+      "label": "Chelnov - Atomic Runner (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/cobracom.zip",
+      "label": "Cobra-Command (World/US revision 5)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/cbuster.zip",
+      "label": "Crude Buster (World FX version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/darkseal.zip",
+      "label": "Dark Seal (World revision 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/dietgo.zip",
+      "label": "Diet Go Go (Euro v1.1 1992.09.26 V3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/funkyjet.zip",
+      "label": "Funky Jet (World, rev 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/garyoret.zip",
+      "label": "Garyo Retsuden (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/hbarrel.zip",
+      "label": "Heavy Barrel (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/hippodrm.zip",
+      "label": "Hippodrome (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/karnov.zip",
+      "label": "Karnov (US, rev 6)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/lastmisn.zip",
+      "label": "Last Mission (World revision 8)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/lemmings.zip",
+      "label": "Lemmings (US prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/osman.zip",
+      "label": "Osman (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/pktgaldx.zip",
+      "label": "Pocket Gal Deluxe (Euro v3.00)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/oscar.zip",
+      "label": "Psycho-Nics Oscar (World revision 0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/robocop.zip",
+      "label": "Robocop (World revision 4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/shackled.zip",
+      "label": "Shackled (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/sidepckt.zip",
+      "label": "Side Pocket (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/supbtime.zip",
+      "label": "Super Burger Time (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/srdarwin.zip",
+      "label": "Super Real Darwin (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/edrandy.zip",
+      "label": "The Cliffhanger - Edward Randy (World ver 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/ghostb.zip",
+      "label": "The Real Ghostbusters (US 2 Players, revision 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/triothep.zip",
+      "label": "Trio The Punch - Never Forget Me... (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/tumblep.zip",
+      "label": "Tumble Pop (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/DataEast/wndrplnt.zip",
+      "label": "Wonder Planet (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    }
+  ]
+}

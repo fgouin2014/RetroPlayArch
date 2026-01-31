@@ -1,0 +1,1379 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fbneo_libretro_android.so",
+  "default_core_name": "Arcade (FinalBurn Neo)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/fbneo-split/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": false,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/1945kiii.zip",
+      "label": "1945k III (newer, OPCX2 PCB)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/acrobatm.zip",
+      "label": "Acrobat Mission",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/aerofgt.zip",
+      "label": "Aero Fighters",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/airattck.zip",
+      "label": "Air Attack (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/airwolf.zip",
+      "label": "Airwolf",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/aliensec.zip",
+      "label": "Alien Sector",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/ambush.zip",
+      "label": "Ambush",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/aquarium.zip",
+      "label": "Aquarium (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/arabian.zip",
+      "label": "Arabian",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/armedf.zip",
+      "label": "Armed Formation",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/asurabld.zip",
+      "label": "Asura Blade - Sword of Dynasty (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/asurabus.zip",
+      "label": "Asura Buster - Eternal Warriors (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bcstry.zip",
+      "label": "B.C. Story (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/backfirt.zip",
+      "label": "Back Fire (Tecmo, bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bestbest.zip",
+      "label": "Best Of Best",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bestri.zip",
+      "label": "Bestri (Korea, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bigkarnk.zip",
+      "label": "Big Karnak (ver. 1.0, checksum 1e38c94)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bigtwin.zip",
+      "label": "Big Twin",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bioship.zip",
+      "label": "Bio-ship Paladin",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/biomtoy.zip",
+      "label": "Biomechanical Toy (ver. 1.0.1885, checksum 69f5e032)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/blkheart.zip",
+      "label": "Black Heart",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/block.zip",
+      "label": "Block Block (World 911219 Joystick)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/blmbycar.zip",
+      "label": "Blomby Car",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bloodbro.zip",
+      "label": "Blood Bros. (World?)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bombjack.zip",
+      "label": "Bomb Jack (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bombkick.zip",
+      "label": "Bomb Kick (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bjtwin.zip",
+      "label": "Bombjack Twin (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bballs.zip",
+      "label": "Bouncing Balls",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/bubl2000.zip",
+      "label": "Bubble 2000",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/burglarx.zip",
+      "label": "Burglar X",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/chokchok.zip",
+      "label": "Choky! Choky!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cookbib.zip",
+      "label": "Cookie & Bibi (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cookbib2.zip",
+      "label": "Cookie & Bibi 2 (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cookbib3.zip",
+      "label": "Cookie & Bibi 3",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cavenger.zip",
+      "label": "Cosmic Avenger",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cclimbr2.zip",
+      "label": "Crazy Climber 2 (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/crospang.zip",
+      "label": "Cross Pang",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/cybertnk.zip",
+      "label": "Cyber Tank (v1.4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/dcon.zip",
+      "label": "D-Con",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/diverboy.zip",
+      "label": "Diver Boy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/dkong.zip",
+      "label": "Donkey Kong (US set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/dorodon.zip",
+      "label": "Dorodon (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/dblpoint.zip",
+      "label": "Double Point",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/drtomy.zip",
+      "label": "Dr. Tomy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/drgnbowl.zip",
+      "label": "Dragon Bowl",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/drgnbstr.zip",
+      "label": "Dragon Buster",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/drgnmst.zip",
+      "label": "Dragon Master (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/drakton.zip",
+      "label": "Drakton (DK conversion)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/dynduke.zip",
+      "label": "Dynamite Duke (Europe, 03SEP89)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/egghunt.zip",
+      "label": "Egg Hunt",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/excelsr.zip",
+      "label": "Excelsior (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/f1gp.zip",
+      "label": "F-1 Grand Prix (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/f1gp2.zip",
+      "label": "F-1 Grand Prix Part II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/fncywld.zip",
+      "label": "Fancy World - Earth of Crisis",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/fstarfrc.zip",
+      "label": "Final Star Force (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/finalttr.zip",
+      "label": "Final Tetris",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/flashgal.zip",
+      "label": "Flashgal (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/freekick.zip",
+      "label": "Free Kick (NS6201-A 1987.10)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/funkybee.zip",
+      "label": "Funky Bee",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/fnkyfish.zip",
+      "label": "Funky Fish",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/galaga.zip",
+      "label": "Galaga (Namco rev. B)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/gauntlet.zip",
+      "label": "Gauntlet (rev 14)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/gaunt2.zip",
+      "label": "Gauntlet II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/gemini.zip",
+      "label": "Gemini Wing (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/genix.zip",
+      "label": "Genix Family",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/ginganin.zip",
+      "label": "Ginga NinkyouDen (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/grdnstrm.zip",
+      "label": "Guardian Storm (horizontal, not encrypted)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/gunnail.zip",
+      "label": "GunNail (28th May. 1992)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/gyrodine.zip",
+      "label": "Gyrodine",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/hachamf.zip",
+      "label": "Hacha Mecha Fighter (19th Sep. 1991, protected, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/htchctch.zip",
+      "label": "Hatch Catch",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/hedpanic.zip",
+      "label": "Head Panic (ver. 0117, 17/01/2000)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/hyperpac.zip",
+      "label": "Hyper Pacman",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/ikari3.zip",
+      "label": "Ikari III - The Rescue (8-Way Joystick)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/jumpkids.zip",
+      "label": "Jump Kids",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/jumppop.zip",
+      "label": "Jumping Pop (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/kangaroo.zip",
+      "label": "Kangaroo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/karatblz.zip",
+      "label": "Karate Blazers (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/karianx.zip",
+      "label": "Karian Cross (Rev. 1.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/horekid.zip",
+      "label": "Kid no Hore Hore Daisakusen",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/legend.zip",
+      "label": "Legend",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/legion.zip",
+      "label": "Legion - Spinner-87 (World ver 2.03)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/crshrace.zip",
+      "label": "Lethal Crash Race (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/magicbub.zip",
+      "label": "Magic Bubble",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mcatadv.zip",
+      "label": "Magical Cat Adventure",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mangchi.zip",
+      "label": "Mang-Chi",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/manybloc.zip",
+      "label": "Many Block",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/marineb.zip",
+      "label": "Marine Boy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/markham.zip",
+      "label": "Markham",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/megadon.zip",
+      "label": "Megadon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/metlsavr.zip",
+      "label": "Metal Saver",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/metrocrs.zip",
+      "label": "Metro-Cross (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/momoko.zip",
+      "label": "Momoko 120% (Japanese text)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mstworld.zip",
+      "label": "Monsters World (bootleg of Super Pang)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mrdo.zip",
+      "label": "Mr. Do!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mugsmash.zip",
+      "label": "Mug Smashers",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/3in1semi.zip",
+      "label": "New HyperMan (3-in-1 with Cookie & Bibi & HyperMan) (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/nost.zip",
+      "label": "Nostradamus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/ohmygod.zip",
+      "label": "Oh My God!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pow.zip",
+      "label": "P.O.W. - Prisoners of War (US version 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pacland.zip",
+      "label": "Pac-Land (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pang.zip",
+      "label": "Pang (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pangpang.zip",
+      "label": "Pang Pang",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/paprazzi.zip",
+      "label": "Paparazzi",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pass.zip",
+      "label": "Pass",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pkunwar.zip",
+      "label": "Penguin-Kun Wars (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pirates.zip",
+      "label": "Pirates (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/powerins.zip",
+      "label": "Power Instinct (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/prehisle.zip",
+      "label": "Prehistoric Isle in 1930 (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/pushman.zip",
+      "label": "Pushman (Korea, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/radarscp.zip",
+      "label": "Radar Scope (TRS02, rev. D)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/raiden.zip",
+      "label": "Raiden (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/stratof.zip",
+      "label": "Raiga - Strato Fighter (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/rallyx.zip",
+      "label": "Rally X (32k Ver.?)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/repulse.zip",
+      "label": "Repulse",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/riot.zip",
+      "label": "Riot",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/rygar.zip",
+      "label": "Rygar (US set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/srdmissn.zip",
+      "label": "S.R.D. Mission",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/ssmissin.zip",
+      "label": "S.S. Mission",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/sabotenb.zip",
+      "label": "Saboten Bombers (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/searchar.zip",
+      "label": "SAR - Search And Rescue (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/sdfight.zip",
+      "label": "SD Fighters (Korea)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/sdgndmps.zip",
+      "label": "SD Gundam Psycho Salamander no Kyoui",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/shadoww.zip",
+      "label": "Shadow Warriors (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/silkworm.zip",
+      "label": "Silk Worm (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/silvmil.zip",
+      "label": "Silver Millennium",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/skyfox.zip",
+      "label": "Sky Fox",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/skykid.zip",
+      "label": "Sky Kid (new version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/skylancr.zip",
+      "label": "Sky Lancer",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/skysmash.zip",
+      "label": "Sky Smasher",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/snapjack.zip",
+      "label": "Snap Jack",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/snowbros.zip",
+      "label": "Snow Bros. - Nick & Tom (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/snowbro3.zip",
+      "label": "Snow Brothers 3 - Magical Adventure",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/amazon.zip",
+      "label": "Soldier Girl Amazon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/solomon.zip",
+      "label": "Solomon's Key (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/sraider.zip",
+      "label": "Space Raider",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/speakres.zip",
+      "label": "Speak & Rescue",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/spec2k.zip",
+      "label": "Spectrum 2000 (vertical, Korea)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/spinlbrk.zip",
+      "label": "Spinal Breakers (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/springer.zip",
+      "label": "Springer",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/stagger1.zip",
+      "label": "Stagger I (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/streetsm.zip",
+      "label": "Street Smart (US version 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/spang.zip",
+      "label": "Super Pang (World 900914)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/macross.zip",
+      "label": "Super Spacefortress Macross / Chou-Jikuu Yousai Macross",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/macross2.zip",
+      "label": "Super Spacefortress Macross II / Chou-Jikuu Yousai Macross II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/suprtrio.zip",
+      "label": "Super Trio",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/svolley.zip",
+      "label": "Super Volleyball (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/tangtang.zip",
+      "label": "Tang Tang (ver. 0526, 26/05/2000)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/taotaido.zip",
+      "label": "Tao Taido (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/tharrier.zip",
+      "label": "Task Force Harrier",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/terracre.zip",
+      "label": "Terra Cresta (YM3526 set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/terraf.zip",
+      "label": "Terra Force",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mrflea.zip",
+      "label": "The Amazing Adventures of Mr. F. Lea",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/silkroad.zip",
+      "label": "The Legend of Silkroad",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/tdragon2.zip",
+      "label": "Thunder Dragon 2 (9th Nov. 1993)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/thoop.zip",
+      "label": "Thunder Hoop (ver. 1, checksum 02a09f7d)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/toki.zip",
+      "label": "Toki (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/toppyrap.zip",
+      "label": "Toppy & Rappy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/turbofrc.zip",
+      "label": "Turbo Force (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/twinkle.zip",
+      "label": "Twinkle (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/uballoon.zip",
+      "label": "Ultra Balloon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/mustang.zip",
+      "label": "US AAF Mustang (25th May. 1990)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/vandyke.zip",
+      "label": "Vandyke (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/vmetal.zip",
+      "label": "Varia Metal",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/wallc.zip",
+      "label": "Wall Crash (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/watrball.zip",
+      "label": "Water Balls",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/welltris.zip",
+      "label": "Welltris - Alexey Pajitnov's (World?, 2 players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/wildfang.zip",
+      "label": "Wild Fang / Tecmo Knight",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/wondstck.zip",
+      "label": "Wonder Stick (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Arcade Classics/zzyzzyxx.zip",
+      "label": "Zzyzzyxx (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    }
+  ]
+}

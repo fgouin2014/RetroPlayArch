@@ -1,0 +1,28 @@
+{
+  "default_core_name": "",
+  "default_core_path": "",
+  "items": [
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "DETECT",
+      "db_name": "Sega - Dreamcast.lpl",
+      "label": "Cosmic Smash (Japan)",
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/dreamcast/Cosmic Smash (Japan).chd"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "DETECT",
+      "db_name": "Sega - Dreamcast.lpl",
+      "label": "Dux",
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/dreamcast/Dux.cdi"
+    }
+  ],
+  "label_display_mode": 0,
+  "left_thumbnail_mode": 0,
+  "name": "",
+  "right_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "version": "1.5"
+}

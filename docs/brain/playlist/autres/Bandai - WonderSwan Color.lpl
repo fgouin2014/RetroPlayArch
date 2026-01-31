@@ -1,0 +1,36 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/wonderswancolor/Final Fantasy IV.zip#Final Fantasy IV (Japan).wsc",
+      "label": "Final Fantasy IV (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F699D6D1|crc",
+      "db_name": "Bandai - WonderSwan Color.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/wonderswancolor/Final Fantasy II.zip#Final Fantasy II (Japan).wsc",
+      "label": "Final Fantasy II (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F09E752F|crc",
+      "db_name": "Bandai - WonderSwan Color.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/wonderswancolor/Final Fantasy I.zip#Final Fantasy (Japan).wsc",
+      "label": "Final Fantasy (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B7243E88|crc",
+      "db_name": "Bandai - WonderSwan Color.lpl"
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "version": "1.5",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/fbneo_libretro_android.so",
+  "default_core_name": "Arcade (FinalBurn Neo)",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "scan_content_dir": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami",
+  "scan_file_exts": "",
+  "scan_dat_file_path": "/storage/emulated/0/retroplayarch/database/metadat/fbneo-split/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat",
+  "scan_search_recursively": true,
+  "scan_search_archives": true,
+  "scan_filter_dat_content": false,
+  "scan_overwrite_playlist": true,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/88games.zip",
+      "label": "'88 Games",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/ajax.zip",
+      "label": "Ajax",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/aliens.zip",
+      "label": "Aliens (World set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/blswhstl.zip",
+      "label": "Bells & Whistles (World, version L)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/blockhl.zip",
+      "label": "Block Hole",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/bottom9.zip",
+      "label": "Bottom of the Ninth (ver. T)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/contra.zip",
+      "label": "Contra (US / Asia, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/crimfght.zip",
+      "label": "Crime Fighters (World 2 players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/cuebrick.zip",
+      "label": "Cue Brick (World, version D)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/devstors.zip",
+      "label": "Devastators (ver. Z)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/devilw.zip",
+      "label": "Devil World",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/esckids.zip",
+      "label": "Escape Kids (Asia, 4 Players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/gbusters.zip",
+      "label": "Gang Busters (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/gradius3.zip",
+      "label": "Gradius III (World, program code R)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/gberet.zip",
+      "label": "Green Beret",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/gyruss.zip",
+      "label": "Gyruss",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/hcastle.zip",
+      "label": "Haunted Castle (ver. M)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/hexion.zip",
+      "label": "Hexion (Japan ver. JAB)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/pingpong.zip",
+      "label": "Konami's Ping-Pong",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/lgtnfght.zip",
+      "label": "Lightning Fighters (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/mia.zip",
+      "label": "M.I.A. - Missing in Action (version T)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/mrgoemon.zip",
+      "label": "Mr. Goemon (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/parodius.zip",
+      "label": "Parodius DA! (World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/pooyan.zip",
+      "label": "Pooyan",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/punkshot.zip",
+      "label": "Punk Shot (US 4 Players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/rollerg.zip",
+      "label": "Rollergames (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/spy.zip",
+      "label": "S.P.Y. - Special Project Y (World ver. N)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/scotrsht.zip",
+      "label": "Scooter Shooter",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/ssriders.zip",
+      "label": "Sunset Riders (4 Players ver. EAC)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/scontra.zip",
+      "label": "Super Contra",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/suratk.zip",
+      "label": "Surprise Attack (World ver. K)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/tmnt.zip",
+      "label": "Teenage Mutant Ninja Turtles (World 4 Players, version X)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/tmnt2.zip",
+      "label": "Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver. UAA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/fround.zip",
+      "label": "The Final Round (ver. M)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/simpsons.zip",
+      "label": "The Simpsons (4 Players World, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/thunderx.zip",
+      "label": "Thunder Cross (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/thndrx2.zip",
+      "label": "Thunder Cross II (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/ultraman.zip",
+      "label": "Ultraman (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/vendetta.zip",
+      "label": "Vendetta (World, 4 Players ver. T)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/FBNeo - Arcade Games/Konami/xmen.zip",
+      "label": "X-Men (4 Players ver EBA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "FBNeo - Arcade Games.lpl"
+    }
+  ]
+}

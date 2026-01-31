@@ -1,0 +1,3452 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "thumbnail_match_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/fbneo/sega/4dwarrio.zip",
+      "label": "4-D Warriors",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F8B819B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/fbneo/4dwarrio.zip",
+      "label": "4-D Warriors",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F8B819B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/maze.zip",
+      "label": "Amazing Maze",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EAC6DDE8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/horshoes.zip",
+      "label": "American Horseshoes (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "92FCF1CE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/btlkroad.zip",
+      "label": "Battle K-Road",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "18ED9E21|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/btoads.zip",
+      "label": "Battle Toads",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "007659A0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/bubbles.zip",
+      "label": "Bubbles",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "47EAEA67|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/buckrog.zip",
+      "label": "Buck Rogers: Planet of Zoom",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "214FC763|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/buggychl.zip",
+      "label": "Buggy Challenge",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "36B35A07|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/burglarx.zip",
+      "label": "Burglar X",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D292786B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/burnforc.zip",
+      "label": "Burning Force (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "DE15B62C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/champbas.zip",
+      "label": "Champion Baseball",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B0EF1E19|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/champwr.zip",
+      "label": "Champion Wrestler (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "26B094C9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/chiller.zip",
+      "label": "Chiller (version 3.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9545A100|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/claypign.zip",
+      "label": "Clay Pigeon (version 2.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EA3796D3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cloak.zip",
+      "label": "Cloak _ Dagger (rev 5)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "781EF893|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/colony7.zip",
+      "label": "Colony 7 (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F256CBA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/columns2.zip",
+      "label": "Columns II - The Voyage Through Time (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9B85F725|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/complexx.zip",
+      "label": "Complex X",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F099B6F3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cookbib2.zip",
+      "label": "Cookie and Bibi 2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0861D9D1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cosmica.zip",
+      "label": "Cosmic Alien",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BBACA194|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cosmicg.zip",
+      "label": "Cosmic Guerilla",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B6962284|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cosmo.zip",
+      "label": "Cosmo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E1C515F5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cgangpzl.zip",
+      "label": "Cosmo Gang the Puzzle (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "98706152|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cosmogng.zip",
+      "label": "Cosmo Gang the Video (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "28A3D2A3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/crater.zip",
+      "label": "Crater Raider",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C15DC9DE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/crimfght.zip",
+      "label": "Crime Fighters (US 4 players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C2365483|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/crossbow.zip",
+      "label": "Crossbow (version 2.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C805F981|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/crgolf.zip",
+      "label": "Crowns Golf (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "ADE7FDE4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/crush.zip",
+      "label": "Crush Roller (Kural Samno)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0384BE14|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/curvebal.zip",
+      "label": "Curve Ball",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EF833C7C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cyberbal.zip",
+      "label": "Cyberball (rev 4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "25367F9D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dfeveron.zip",
+      "label": "Dangun Feveron (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7A3ACB75|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/indyheat.zip",
+      "label": "Danny Sullivan's Indy Heat",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "DFA4BC5D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/deadang.zip",
+      "label": "Dead Angle",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "881D6E67|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/defender.zip",
+      "label": "Defender (Red label)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "74CED0B3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/desertwr.zip",
+      "label": "Desert War / Wangan Sensou",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "69F85DA9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dharma.zip",
+      "label": "Dharma Doujou",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BBE1A16C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dingo.zip",
+      "label": "Dingo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "12E70D74|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dotron.zip",
+      "label": "Discs of Tron (Upright)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F78482E8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/drgnbstr.zip",
+      "label": "Dragon Buster",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0602C0A5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dragngun.zip",
+      "label": "Dragon Gun (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "44B6B792|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dsaber.zip",
+      "label": "Dragon Saber",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F00915C2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dspirit.zip",
+      "label": "Dragon Spirit (new version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CE33B1F2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/drgnunit.zip",
+      "label": "Dragon Unit / Castle of Dragon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B60B6C6D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dremshpr.zip",
+      "label": "Dream Shopper",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AF06B1B4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/drifto94.zip",
+      "label": "Drift Out '94 - The Hard Order (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "15E483DE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dynablst.zip",
+      "label": "Dynablaster (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "53A1119A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/dynduke.zip",
+      "label": "Dynamite Duke",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "67EBD861|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/eggor.zip",
+      "label": "Eggor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4F26A659|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/elevator.zip",
+      "label": "Elevator Action",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "50EB43D6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/elvactr.zip",
+      "label": "Elevator Action Returns (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EB9102F1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/elim2.zip",
+      "label": "Eliminator (2 Players, set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B9DEC515|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/emeralda.zip",
+      "label": "Emeraldia (Japan Version B)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "85215B71|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/empcity.zip",
+      "label": "Empire City: 1931 (bootleg?)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C7EAE738|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/eprom.zip",
+      "label": "Escape from the Planet of the Robot Monsters (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "76DEA990|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/esckids.zip",
+      "label": "Escape Kids (Japan 2 Players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1B235014|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/espial.zip",
+      "label": "Espial (US?)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FE398EB5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/evilston.zip",
+      "label": "Evil Stone",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4861B638|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/exctsccr.zip",
+      "label": "Exciting Soccer",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "94D7D8FC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/exedexes.zip",
+      "label": "Exed Exes",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "588111E4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/exprraid.zip",
+      "label": "Express Raider (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2111D91E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ebases.zip",
+      "label": "Extra Bases",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "882B5A16|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/extdwnhl.zip",
+      "label": "Extreme Downhill (v1.5)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1455757C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/exvania.zip",
+      "label": "Exvania (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D662AD6B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/f1gp2.zip",
+      "label": "F-1 Grand Prix Part II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A45E0052|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/f1en.zip",
+      "label": "F1 Exhaust Note",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0E16CD05|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/faceoff.zip",
+      "label": "Face Off (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4275C0EA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fantasy.zip",
+      "label": "Fantasy (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B07C2E10|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fghtatck.zip",
+      "label": "Fighter _ Attacker (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5E615224|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fhawk.zip",
+      "label": "Fighting Hawk (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FF98142E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fightrol.zip",
+      "label": "Fighting Roller",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "71B0539F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/finalizr.zip",
+      "label": "Finalizer - Super Transformation",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7A771EDD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/finehour.zip",
+      "label": "Finest Hour (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "81EF74A8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/firetrap.zip",
+      "label": "Fire Trap (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "038076C5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/flicky.zip",
+      "label": "Flicky (128k Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AB456902|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/flower.zip",
+      "label": "Flower",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E81CD8C6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/flyboyb.zip",
+      "label": "Fly-Boy (bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8E60C8FF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fshark.zip",
+      "label": "Flying Shark (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8070B421|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/foodf.zip",
+      "label": "Food Fight (rev 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "450BD2F0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/footchmp.zip",
+      "label": "Football Champ (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "75BB2F7D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/formatz.zip",
+      "label": "Formation Z",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "627C2BCC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fourtrax.zip",
+      "label": "Four Trax",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BC82DF28|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/frenzy.zip",
+      "label": "Frenzy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "658A376F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/friskyt.zip",
+      "label": "Frisky Tom (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8C102966|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/galaga88.zip",
+      "label": "Galaga '88 (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "57DC746F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/galaxian.zip",
+      "label": "Galaxian (Namco set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "10E7C2A7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/galaxygn.zip",
+      "label": "Galaxy Gunners",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0DFC5A56|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gaplus.zip",
+      "label": "Gaplus (rev. D)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F4BAF621|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gaunt2.zip",
+      "label": "Gauntlet II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6C2FCAB4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gemini.zip",
+      "label": "Gemini Wing",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "ACF71030|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/genix.zip",
+      "label": "Genix Family",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BAFB36C9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gigandes.zip",
+      "label": "Gigandes",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CDA3A5EA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gimeabrk.zip",
+      "label": "Gimme A Break",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2265AE16|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ginganin.zip",
+      "label": "Ginga NinkyouDen",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0300B23D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gladiatr.zip",
+      "label": "Gladiator (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "71EB13CA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sgladiat.zip",
+      "label": "Gladiator 1984",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "090C77C0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/yamagchi.zip",
+      "label": "Go Go Mr. Yamaguchi / Yuke Yuke Yamaguchi-kun",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1661F3F1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gogomile.zip",
+      "label": "Go Go! Mile Smile",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BF5991FE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gghost.zip",
+      "label": "Goalie Ghost",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "99C97F79|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gtg2.zip",
+      "label": "Golden Tee Golf II (Trackball, V2.2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "34578741|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gondo.zip",
+      "label": "Gondomania (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A29AC4FC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gcpinbal.zip",
+      "label": "Grand Cross",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6E703DD6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gstriker.zip",
+      "label": "Grand Striker",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8DD83304|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gravitar.zip",
+      "label": "Gravitar (version 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EC6C79AB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gsword.zip",
+      "label": "Great Swordsman",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "760EB518|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gberet.zip",
+      "label": "Green Beret",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1A1442FF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gseeker.zip",
+      "label": "Grid Seeker: Project Stormhammer (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "38813488|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gridiron.zip",
+      "label": "Gridiron Fight",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "919D97A0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/grobda.zip",
+      "label": "Grobda (New version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0B13C18D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/groundfx.zip",
+      "label": "Ground Effects / Super Ground Effects (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AFE00F39|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/grudge.zip",
+      "label": "Grudge Match (prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F434BEA0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/grdians.zip",
+      "label": "Guardians / Denjin Makai II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "12EEE497|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/guardian.zip",
+      "label": "Guardians of the Hood",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "837F73B3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gunbustr.zip",
+      "label": "Gunbuster (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C45E950C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gunlock.zip",
+      "label": "Gunlock (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C5E4BAB0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hachoo.zip",
+      "label": "Hachoo!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BDB0452D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/halleys.zip",
+      "label": "Halley's Comet (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A0846205|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hangonjr.zip",
+      "label": "Hang-On Jr.",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2E8BBEAD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/harddunk.zip",
+      "label": "Hard Dunk (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B48C977B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hardyard.zip",
+      "label": "Hard Yardage (v1.20)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "73B1FA94|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hattrick.zip",
+      "label": "Hat Trick",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B92050AF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hiimpact.zip",
+      "label": "High Impact Football (rev LA3 12/27/90)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "843182B4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hopmappy.zip",
+      "label": "Hopping Mappy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4A8B9B6A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/horizon.zip",
+      "label": "Horizon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0FA7A84F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hotchase.zip",
+      "label": "Hot Chase",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "43CF0B81|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hotrod.zip",
+      "label": "Hot Rod (turbo 3 player)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "877561B3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hstennis.zip",
+      "label": "Hot Shots Tennis (V1.1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "892115DA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/hydra.zip",
+      "label": "Hydra",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7836F4E8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/irobot.zip",
+      "label": "I, Robot",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FB94A12A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ikarijpb.zip",
+      "label": "Ikari (Japan bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E3737F2A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/indytemp.zip",
+      "label": "Indiana Jones and the Temple of Doom (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0035A156|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/insectx.zip",
+      "label": "Insector X (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "96E2C167|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ironhors.zip",
+      "label": "Iron Horse",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "36BD59F3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/offroad.zip",
+      "label": "Ironman Stewart's Super Off-Road",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "113A31CE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/offroadt.zip",
+      "label": "Ironman Stewart's Super Off-Road Track Pack",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4F94E2D1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ixion.zip",
+      "label": "Ixion (prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EAAB4FB0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jack.zip",
+      "label": "Jack the Giantkiller (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BD95632A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jailbrek.zip",
+      "label": "Jail Break",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B36182C2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jitsupro.zip",
+      "label": "Jitsuryoku!! Pro Yakyuu (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E47B1E79|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/teamqb.zip",
+      "label": "John Elway's Team Quarterback",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D6D06A30|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/joust.zip",
+      "label": "Joust (White/Green label)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "253E8F20|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jumpcoas.zip",
+      "label": "Jump Coaster",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4CB17298|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jjack.zip",
+      "label": "Jumping Jack",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F6DE55CB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/junofrst.zip",
+      "label": "Juno First",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "19B89E9E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jpark.zip",
+      "label": "Jurassic Park",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "14B33457|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kageki.zip",
+      "label": "Kageki (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "98624E5D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kamikaze.zip",
+      "label": "Kamikaze",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5A4FEFC8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kchamp.zip",
+      "label": "Karate Champ (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "67D21824|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/karianx.zip",
+      "label": "Karian Cross (Rev. 1.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A486215A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kengo.zip",
+      "label": "Ken-Go",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B7C3D955|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kicknrun.zip",
+      "label": "Kick and Run",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9A9B55CD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kickoff.zip",
+      "label": "Kick Off (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "21CC580E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kikstart.zip",
+      "label": "Kick Start Wheelie King",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9543DD84|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kikikai.zip",
+      "label": "KiKi KaiKai",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7BFA06BA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/killcom.zip",
+      "label": "Killer Comet",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "747951F7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kingball.zip",
+      "label": "King _ Balloon (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "836FF309|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kingofb.zip",
+      "label": "King of Boxer (English)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6B4FBD18|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kingdmgp.zip",
+      "label": "Kingdom Grandprix (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2F7B99FB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kittenk.zip",
+      "label": "Kitten Kaboodle",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CB0AF1D4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/klax.zip",
+      "label": "Klax (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4D8A62F7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/knckhead.zip",
+      "label": "Knuckle Heads (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "DCFC7251|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kncljoe.zip",
+      "label": "Knuckle Joe (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "81883CD6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/strahl.zip",
+      "label": "Koutetsu Yousai Strahl (Japan set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "61109F22|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kroozr.zip",
+      "label": "Kozmik Kroozr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "840019D4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/krull.zip",
+      "label": "Krull",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "69582582|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kungfut.zip",
+      "label": "Kung-Fu Taikun",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FE48B8A9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kurikint.zip",
+      "label": "Kuri Kinton (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BC10E9E9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ktiger2.zip",
+      "label": "Kyukyoku Tiger 2 (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C5D87833|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ladyfrog.zip",
+      "label": "Lady Frog",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "300EC730|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/landmakr.zip",
+      "label": "Land Maker (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "83F3A823|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/lsasquad.zip",
+      "label": "Land Sea Air Squad / Riku Kai Kuu Saizensen",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BED18882|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/lastmisn.zip",
+      "label": "Last Mission (US revision 6)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0B434F4E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/lwings.zip",
+      "label": "Legendary Wings (US set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "380C03C9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/lemmings.zip",
+      "label": "Lemmings (US Prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E7CB04A7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/liberate.zip",
+      "label": "Liberation",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "282C6B7A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/liberatr.zip",
+      "label": "Liberator (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AE5D1AD4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ldrun.zip",
+      "label": "Lode Runner (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5385B6FE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/loderndf.zip",
+      "label": "Lode Runner - The Dig Fight (ver. B) (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4BC04422|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ldrun2.zip",
+      "label": "Lode Runner II - The Bungeling Strikes Back",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BFF6A1BE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ldrun3.zip",
+      "label": "Lode Runner III - The Golden Labyrinth",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "132465ED|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/logicpro.zip",
+      "label": "Logic Pro (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "909C6C69|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/lotlot.zip",
+      "label": "Lot Lot",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A6E3703A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/llander.zip",
+      "label": "Lunar Lander (rev 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "82F5646D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/machomou.zip",
+      "label": "Macho Mouse",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "345B8F23|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/macrossp.zip",
+      "label": "Macross Plus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "89A56884|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/madcrash.zip",
+      "label": "Mad Crasher",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "964CDC72|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/madmotor.zip",
+      "label": "Mad Motor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "48FB5129|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/magmax.zip",
+      "label": "Mag Max",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9B0AC221|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mhavoc.zip",
+      "label": "Major Havoc (rev 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E3C6C37F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/maniach.zip",
+      "label": "Mania Challenge (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BB11C5A3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mappy.zip",
+      "label": "Mappy (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1C2D3668|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/marble.zip",
+      "label": "Marble Madness (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "04100A70|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mmaze.zip",
+      "label": "Marchen Maze (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B8F2B266|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/marineb.zip",
+      "label": "Marine Boy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "55E58C5D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/marvland.zip",
+      "label": "Marvel Land (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2F6E9CFF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/kamenrid.zip",
+      "label": "Masked Riders Club Battle Race",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BE8B3858|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/metlhawk.zip",
+      "label": "Metal Hawk (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EDC9D9C5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/metrocrs.zip",
+      "label": "Metro-Cross (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "44A7017B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/minigolf.zip",
+      "label": "Mini Golf (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B1DA511B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mirninja.zip",
+      "label": "Mirai Ninja (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0F0726B0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/missile.zip",
+      "label": "Missile Command (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D0185CEA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/moguchan.zip",
+      "label": "Moguchan",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1BE2F278|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/monsterb.zip",
+      "label": "Monster Bash",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "08698F38|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mpatrol.zip",
+      "label": "Moon Patrol",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E90E006B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/moonwar.zip",
+      "label": "Moonwar",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3F526346|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mk.zip",
+      "label": "Mortal Kombat (rev 5.0 T-Unit 03/19/93)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0A508F61|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/motos.zip",
+      "label": "Motos",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FFE7AD59|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mouser.zip",
+      "label": "Mouser",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9459679F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mrdo.zip",
+      "label": "Mr. Do!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "10A5EC2E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mnight.zip",
+      "label": "Mutant Night",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2C0ECA25|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mx5000.zip",
+      "label": "MX5000",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2C67CCD0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/narc.zip",
+      "label": "Narc (rev 7.00)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "DCB1F6DF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/nmouse.zip",
+      "label": "Naughty Mouse (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D2F935CF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/netwars.zip",
+      "label": "Net Wars",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FCBA2A8D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/newsin7.zip",
+      "label": "New Sinbad 7",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "65F30356|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/nibbler.zip",
+      "label": "Nibbler (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CA7847B9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/nstocker.zip",
+      "label": "Night Stocker",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B4706CFD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ninclown.zip",
+      "label": "Ninja Clowns (08/27/91)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5730FB33|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ninjemak.zip",
+      "label": "Ninja Emaki (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A6D62528|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/nost.zip",
+      "label": "Nostradamus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "47C94ED6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/numanath.zip",
+      "label": "Numan Athletics (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5CAB442D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ohmygod.zip",
+      "label": "Oh My God! (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C5FF0E6F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/omegaf.zip",
+      "label": "Omega Fighter",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "476EFF54|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ordyne.zip",
+      "label": "Ordyne (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "30FD7597|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/p47aces.zip",
+      "label": "P-47 Aces",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6D6A4AD7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pacnpal.zip",
+      "label": "Pac _ Pal",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "79384BC2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pacland.zip",
+      "label": "Pac-Land (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AB1DB6DC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pacman.zip",
+      "label": "Pac-Man (Midway)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AAA1920A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pacmania.zip",
+      "label": "Pac-Mania",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E0408712|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pass.zip",
+      "label": "Pass",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7CFEFDB8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/passshtb.zip",
+      "label": "Passing Shot (2 Players) (bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F0945527|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/peggle.zip",
+      "label": "Peggle (Joystick, v1.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "620FBA89|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pengo.zip",
+      "label": "Pengo (set 1 rev c)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "464CA9EA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/penbros.zip",
+      "label": "Penguin Brothers (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D7D17EBD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pkunwar.zip",
+      "label": "Penguin-Kun Wars (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CCF16D92|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pepper2.zip",
+      "label": "Pepper II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6BC1B4D2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/perfrman.zip",
+      "label": "Performan (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "45672013|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/peterpak.zip",
+      "label": "Peter Pack-Rat",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A1600822|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/phelios.zip",
+      "label": "Phelios (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FEF8DC2B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/phozon.zip",
+      "label": "Phozon (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "71B8DA10|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pigout.zip",
+      "label": "Pigout",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3F71370E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pbaction.zip",
+      "label": "Pinball Action (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EDAC5B7A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pingpong.zip",
+      "label": "Ping Pong",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2BD13391|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pipedrm.zip",
+      "label": "Pipe Dream (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9DC387E1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pirates.zip",
+      "label": "Pirates",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5A825342|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pisces.zip",
+      "label": "Pisces",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "92F1D7F5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pistoldm.zip",
+      "label": "Pistol Daimyo no Bouken (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3426E650|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pitfight.zip",
+      "label": "Pit Fighter (rev 4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "52386189|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pitfall2.zip",
+      "label": "Pitfall II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "22CE9DD7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/playball.zip",
+      "label": "PlayBall! (prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C24F4D95|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pleiads.zip",
+      "label": "Pleiads (Tehkan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7483B9C4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/plotting.zip",
+      "label": "Plotting (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B0DF8C3C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/polaris.zip",
+      "label": "Polaris (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "88DF69E3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/polepos2.zip",
+      "label": "Pole Position II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "59F27756|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ponpoko.zip",
+      "label": "Ponpoko",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3036BE7D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pooyan.zip",
+      "label": "Pooyan",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A8DCD845|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/poundfor.zip",
+      "label": "Pound for Pound (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CE484A31|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/powrplay.zip",
+      "label": "Power Play",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "66254E42|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/psurge.zip",
+      "label": "Power Surge",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8B13FA63|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pbillian.zip",
+      "label": "Prebillian",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C91AEE9D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/prmrsocr.zip",
+      "label": "Premier Soccer (Europe ver. EAB)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1F41017B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/psychos.zip",
+      "label": "Psycho Soldier (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5FE2D9F4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/oscar.zip",
+      "label": "Psycho-Nics Oscar (Japan revision 0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "108CE66B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pulirula.zip",
+      "label": "PuLiRuLa (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8692E782|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pulsar.zip",
+      "label": "Pulsar",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6DA31546|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/puyopuy2.zip",
+      "label": "Puyo Puyo 2 (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BED6ECF5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pbobble3.zip",
+      "label": "Puzzle Bobble 3 (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "58D2E406|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pbobble4.zip",
+      "label": "Puzzle Bobble 4 (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F550F1C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pzlbowl.zip",
+      "label": "Puzzle De Bowling (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EB81A5B5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/qbert.zip",
+      "label": "Q*bert (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2D418E2A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/qix.zip",
+      "label": "Qix (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BD5F27F7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/quantum.zip",
+      "label": "Quantum (rev 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "23D2AE0D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/quarterb.zip",
+      "label": "Quarterback",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EE90190C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/quester.zip",
+      "label": "Quester (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7226447E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rabiolep.zip",
+      "label": "Rabio Lepus (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E199F703|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/radarscp.zip",
+      "label": "Radar Scope",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D902667F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/raflesia.zip",
+      "label": "Rafflesia",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3AB0FF60|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/raiders5.zip",
+      "label": "Raiders5",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0B465477|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/raimais.zip",
+      "label": "Raimais (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E3E8ED48|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rainbow.zip",
+      "label": "Rainbow Islands (new version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "73BFB8F8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rampage.zip",
+      "label": "Rampage (revision 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3B8A6237|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rampart.zip",
+      "label": "Rampart (Trackball)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "07DBFD64|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/redlin2p.zip",
+      "label": "Redline Racer (2 players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D88408B5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/relief.zip",
+      "label": "Relief Pitcher (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1316A899|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/repulse.zip",
+      "label": "Repulse",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9A845530|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rescue.zip",
+      "label": "Rescue",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D2D757FB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jedi.zip",
+      "label": "Return of the Jedi",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B4020356|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/roadrunn.zip",
+      "label": "Road Runner (rev 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C2FCD8B5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/robotron.zip",
+      "label": "Robotron (Solid Blue label)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "46C31203|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rollerg.zip",
+      "label": "Rollergames (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4AE0AB7B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rthun2.zip",
+      "label": "Rolling Thunder 2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B82E55FA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rompers.zip",
+      "label": "Rompers (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BC9B37C9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/rygar.zip",
+      "label": "Rygar (US set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A7A3AB2D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ryujin.zip",
+      "label": "Ryu Jin (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F263284|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stunrun.zip",
+      "label": "S.T.U.N. Runner (rev 6)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C7AB0610|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/shadowld.zip",
+      "label": "Shadow Land",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3486FA0E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sheriff.zip",
+      "label": "Sheriff",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9383D774|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/shuuz.zip",
+      "label": "Shuuz (version 8.0)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BDAB14BA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sindbadm.zip",
+      "label": "Sindbad Mystery",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BEAE425F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sinistar.zip",
+      "label": "Sinistar (revision 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "761EADFA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/skullxbo.zip",
+      "label": "Skull _ Crossbones (rev 5)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E9F5DC72|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/skykid.zip",
+      "label": "Sky Kid (New Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "878D7E62|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/skyskipr.zip",
+      "label": "Sky Skipper",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D4D0B2CD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/slapshot.zip",
+      "label": "Slap Shot (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C057D975|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/smashtv.zip",
+      "label": "Smash T.V. (rev 8.00)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E4BB0586|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/solarfox.zip",
+      "label": "Solar Fox",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9FFF3F0E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spcenctr.zip",
+      "label": "Space Encounters",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "72A98F7C|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spacefb.zip",
+      "label": "Space Firebird (Nintendo)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9AE8CA56|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/invaders.zip",
+      "label": "Space Invaders",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C2683961|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spcinv95.zip",
+      "label": "Space Invaders '95 - Attack Of The Lunar Loonies (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C65EFBAE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/invadpt2.zip",
+      "label": "Space Invaders Part II (Taito)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D4F389C5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spaceod.zip",
+      "label": "Space Odyssey",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "88BFACE3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/panic.zip",
+      "label": "Space Panic (version E)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "90381AA6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spacezap.zip",
+      "label": "Space Zap",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E6499562|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spatter.zip",
+      "label": "Spatter",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1C3A0DEC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spidey.zip",
+      "label": "Spider-Man: The Videogame (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "62759B4B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/splat.zip",
+      "label": "Splat!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4230724A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/splatter.zip",
+      "label": "Splatter House (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D65A8D6D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sprint1.zip",
+      "label": "Sprint 1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2F9BB5B8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/spyhunt.zip",
+      "label": "Spy Hunter",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3D35096D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stkclmns.zip",
+      "label": "Stack Columns (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "94DDF7E1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stadhero.zip",
+      "label": "Stadium Hero (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9DD9770B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stargrds.zip",
+      "label": "Star Guards",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "ADD69F09|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/starjack.zip",
+      "label": "Star Jacker (Sega)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CDFA7350|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stargate.zip",
+      "label": "Stargate",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "11EED390|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stinger.zip",
+      "label": "Stinger",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0B4871C1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/stonebal.zip",
+      "label": "Stone Ball (4 Players)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3D94B57B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sf1.zip",
+      "label": "Street Fighter (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0D76EA0E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/strnskil.zip",
+      "label": "Strength _ Skill",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "01C1DEF2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/s1945.zip",
+      "label": "Strikers 1945",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3531FB50|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/subroc3d.zip",
+      "label": "Subroc-3D",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4C12FC35|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sbasketb.zip",
+      "label": "Super Basketball (version G)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6B2B743B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/supbtime.zip",
+      "label": "Super Burger Time (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9C14C594|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/superchs.zip",
+      "label": "Super Chase - Criminal Termination (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8723B1BB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sprcros2.zip",
+      "label": "Super Cross 2 (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E34D3C67|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/scfinals.zip",
+      "label": "Super Cup Finals (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9A7826E8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/superpac.zip",
+      "label": "Super Pac-Man",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B9309022|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/srdarwin.zip",
+      "label": "Super Real Darwin (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F5949DC6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/suprslam.zip",
+      "label": "Super Slams",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E06F6E53|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ssprint.zip",
+      "label": "Super Sprint (rev 4)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B1455B38|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/svf.zip",
+      "label": "Super Visual Football: European Sega Cup",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AF862B56|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/svolley.zip",
+      "label": "Super Volleyball (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "D917E258|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/swcourt.zip",
+      "label": "Super World Court (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F552C835|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/sws93.zip",
+      "label": "Super World Stadium '93 (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C5924CF9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/superx.zip",
+      "label": "Super-X (NTC)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E4FEABF0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/surpratk.zip",
+      "label": "Surprise Attack (Japan ver. M)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2BF0E415|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/swat.zip",
+      "label": "SWAT",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4C31CF0A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/swimmer.zip",
+      "label": "Swimmer (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E73968FD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/syvalion.zip",
+      "label": "Syvalion (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5AEB20EE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/cupfinal.zip",
+      "label": "Taito Cup Finals (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "7651EE83|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/pwrgoal.zip",
+      "label": "Taito Power Goal (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "80FEF0F3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tankbatt.zip",
+      "label": "Tank Battalion",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5001FA93|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tankfrce.zip",
+      "label": "Tank Force (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4AA04C18|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tattass.zip",
+      "label": "Tattoo Assassins (US Prototype)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CE28CB00|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tbowl.zip",
+      "label": "Tecmo Bowl (World?)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "87857BFE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/teddybb.zip",
+      "label": "TeddyBoy Blues (New Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "40DFB532|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/teedoff.zip",
+      "label": "Tee'd Off (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "E834C1B8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tempest.zip",
+      "label": "Tempest (rev 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "73009147|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tetrisp.zip",
+      "label": "Tetris Plus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "54BF037E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mrflea.zip",
+      "label": "The Amazing Adventures of Mr. F. Lea",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8B956749|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/theend.zip",
+      "label": "The End",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A907981D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/flstory.zip",
+      "label": "The FairyLand Story",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "4561818E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/fround.zip",
+      "label": "The Final Round (version M)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9F6AE5BE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/gametngk.zip",
+      "label": "The Game Paradise - Master of Shooting! / Game Tengoku - The Game Paradise",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FBF9EED6|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/thehustl.zip",
+      "label": "The Hustler (Japan version M)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5E2F44D2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/karatour.zip",
+      "label": "The Karate Tournament",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "CE72AB7F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mainevt.zip",
+      "label": "The Main Event (4 Players ver. Y)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AEAA4536|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tnexspce.zip",
+      "label": "The Next Space",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FACE48C1|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tceptor.zip",
+      "label": "Thunder Ceptor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "1378C703|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tdragonb.zip",
+      "label": "Thunder Dragon (Bootleg)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "ABAA98EE|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tndrcade.zip",
+      "label": "Thundercade / Twin Formation",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C1E28CD9|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tfrceac.zip",
+      "label": "ThunderForce AC",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "25DBDFEC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/thunderj.zip",
+      "label": "ThunderJaws",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "447920FD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/timekill.zip",
+      "label": "Time Killers (v1.32)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "89BF7CB7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/timesold.zip",
+      "label": "Time Soldiers (US Rev 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FD5AC5F7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tinklpit.zip",
+      "label": "Tinkle Pit (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "16E46C4F|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/toffy.zip",
+      "label": "Toffy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A217611E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tdfever.zip",
+      "label": "TouchDown Fever",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FECF1FF4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/todruaga.zip",
+      "label": "Tower of Druaga (New Ver.)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "32A05E08|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/travrusa.zip",
+      "label": "Traverse USA / Zippy Race",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9FE37E04|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/trckydoc.zip",
+      "label": "Tricky Doc",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FC87330D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/trog.zip",
+      "label": "Trog (rev LA4 03/11/91)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0FF56E0B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/tron.zip",
+      "label": "Tron (set 1)",
+      "core_path": "/data/user/0/com.retroplayarch.aarch64/cores/libmame2003.so",
+      "core_name": "Arcade (MAME 2003)",
+      "crc32": "7C52E19D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/troangel.zip",
+      "label": "Tropical Angel",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "504CA59D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/turbo.zip",
+      "label": "Turbo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2E9BF473|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/turbofrc.zip",
+      "label": "Turbo Force",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "89B0F71A|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/turtles.zip",
+      "label": "Turtles",
+      "core_path": "/data/user/0/com.retroplayarch.aarch64/cores/libmame2003.so",
+      "core_name": "Arcade (MAME 2003)",
+      "crc32": "B4112925|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/twincobr.zip",
+      "label": "Twin Cobra (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "08DF7136|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/twinhawk.zip",
+      "label": "Twin Hawk (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "536DB9DD|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vball.zip",
+      "label": "U.S. Championship V'ball (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "8F419516|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ultennis.zip",
+      "label": "Ultimate Tennis",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9FA91A04|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/utoukond.zip",
+      "label": "Ultra Toukon Densetsu (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3723609E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/uccops.zip",
+      "label": "Undercover Cops (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "01DC8CF4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/upndown.zip",
+      "label": "Up'n Down",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "78FDBAA8|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/valkyrie.zip",
+      "label": "Valkyrie No Densetsu (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "6A8D5CC2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/valtric.zip",
+      "label": "Valtric",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "AB2A60F5|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vandyke.zip",
+      "label": "Vandyke (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "78392560|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vanguard.zip",
+      "label": "Vanguard (SNK)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "11511933|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vasara.zip",
+      "label": "Vasara",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "78A8866D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vindctr2.zip",
+      "label": "Vindicators Part II (rev 3)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B53CECCF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vsfdf.zip",
+      "label": "Vs. Freedom Force",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "3960F848|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/mightybj.zip",
+      "label": "Vs. Mighty Bomb Jack (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "15E98164|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/jajamaru.zip",
+      "label": "Vs. Ninja Jajamaru Kun (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BC8A0ED0|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vspinbal.zip",
+      "label": "Vs. Pinball",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5B079FE4|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/starlstr.zip",
+      "label": "Vs. Star Luster",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BC58C79D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/smgolf.zip",
+      "label": "Vs. Stroke and Match Golf (Men Version)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "95E413E7|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/suprmrio.zip",
+      "label": "Vs. Super Mario Bros.",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "2F83578E|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/vsskykid.zip",
+      "label": "Vs. Super SkyKid",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "59186718|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/goonies.zip",
+      "label": "Vs. The Goonies",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "DFF48B8B|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wwjgtin.zip",
+      "label": "Wai Wai Jockey Gate-In!",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C2F29442|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/warlords.zip",
+      "label": "Warlords",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "BB3F4285|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/warrior.zip",
+      "label": "Warrior",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5AA8C02D|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/warriorb.zip",
+      "label": "Warrior Blade - Rastan Saga Episode III (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0F785BFA|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/waterski.zip",
+      "label": "Water Ski",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F569A3C2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wfortune.zip",
+      "label": "Wheel Of Fortune",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F3BABAAB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wwestern.zip",
+      "label": "Wild Western (set 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "A602AEDB|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wiping.zip",
+      "label": "Wiping",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "42FC33CF|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wow.zip",
+      "label": "Wizard of Wor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "C413BE89|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wboy.zip",
+      "label": "Wonder Boy (set 1, new encryption)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "77E17258|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wndrplnt.zip",
+      "label": "Wonder Planet (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "FE40BCD3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wcbowl.zip",
+      "label": "World Class Bowling (v1.66)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "EA4AD616|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wldcourt.zip",
+      "label": "World Court (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0EFC4167|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wgp.zip",
+      "label": "World Grand Prix (US)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F1E59EA3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wseries.zip",
+      "label": "World Series: The Season",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "5C5C2F60|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/wsf.zip",
+      "label": "World Soccer Finals",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "9EBF57BC|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/ws.zip",
+      "label": "World Stadium (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "727714C2|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/xenophob.zip",
+      "label": "Xenophobe",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "F90765C3|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/xevious.zip",
+      "label": "Xevious (Namco)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "0FC02178|crc",
+      "db_name": "MAME 2003.lpl"
+    },
+    {
+      "path": "/storage/emulated/0/GameLibrary-Data_/roms/arcade/xybots.zip",
+      "label": "Xybots (rev 2)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "B7C4C47D|crc",
+      "db_name": "MAME 2003.lpl"
+    }
+  ]
+}
