@@ -125,14 +125,22 @@ fun GameDetailsScreen(
         var showMediaViewer by remember { mutableStateOf(false) }
         var initialViewerIndex by remember { mutableStateOf(0) }
         
-        // Build Image List for Viewer
+        // Build Image List for Viewer & Display
         val viewerImages = remember(game) {
-            val list = mutableListOf<String>()
-            if (game.imagePath.isNotEmpty()) list.add(game.imagePath) // Boxart
-            if (game.screenshotPath.isNotEmpty()) list.add(game.screenshotPath) // Screenshot
-            list.addAll(game.screenshotCandidates.filter { it.isNotEmpty() && it != game.screenshotPath })
-            list
+            (game.thumbnailCandidates + game.screenshotCandidates)
+                .filter { it.isNotEmpty() }
+                .distinct()
         }
+
+        // Display State for Header (Screenshots)
+        var screenshotIndex by remember { mutableIntStateOf(0) }
+        val screenshotCandidates = game.screenshotCandidates.filter { it.isNotEmpty() }.distinct()
+        val currentScreenshot = if (screenshotIndex < screenshotCandidates.size) screenshotCandidates[screenshotIndex] else null
+
+        // Display State for Card (Boxart)
+        var boxartIndex by remember { mutableIntStateOf(0) }
+        val boxartCandidates = game.thumbnailCandidates.filter { it.isNotEmpty() }.distinct()
+        val currentBoxart = if (boxartIndex < boxartCandidates.size) boxartCandidates[boxartIndex] else null
 
         if (showMediaViewer && viewerImages.isNotEmpty()) {
             com.retroplayarch.browser.retroplay.ui.components.MediaViewer(
@@ -169,7 +177,7 @@ fun GameDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable {
-                                    val idx = viewerImages.indexOf(game.screenshotPath)
+                                    val idx = viewerImages.indexOf(currentScreenshot)
                                     if (idx >= 0) {
                                         initialViewerIndex = idx
                                         showMediaViewer = true
@@ -177,13 +185,18 @@ fun GameDetailsScreen(
                         }
                 ) {
                    AsyncImage(
-                        model = game.screenshotPath,
+                        model = currentScreenshot,
                         contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
                             .fillMaxSize()
                             .background(Color.Transparent),
                         contentScale = ContentScale.Crop, // Full Bleed
-                        error = painterResource(id = R.drawable.ic_image_24)
+                        error = painterResource(id = R.drawable.ic_image_24),
+                        onError = {
+                            if (screenshotIndex < screenshotCandidates.size - 1) {
+                                screenshotIndex++
+                            }
+                        }
                     )
                     
                     // Gradient Scrim for text readability
@@ -201,7 +214,7 @@ fun GameDetailsScreen(
                             )
                     )
 
-                    if (game.imagePath.isEmpty()) {
+                    if (currentBoxart == null) {
                          Button(
                              onClick = { viewModel.downloadThumbnails(context) },
                              modifier = Modifier.align(Alignment.Center),
@@ -322,7 +335,7 @@ fun GameDetailsScreen(
                                                 .width(100.dp)
                                                 .aspectRatio(0.7f)
                                                 .clickable {
-                                                    val idx = viewerImages.indexOf(game.imagePath)
+                                                    val idx = viewerImages.indexOf(currentBoxart)
                                                     if (idx >= 0) {
                                                         initialViewerIndex = idx
                                                         showMediaViewer = true
@@ -332,11 +345,16 @@ fun GameDetailsScreen(
                                             elevation = CardDefaults.cardElevation(4.dp)
                                         ) {
                                             AsyncImage(
-                                                model = game.imagePath,
+                                                model = currentBoxart,
                                                 contentDescription = "Boxart",
                                                 modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.FillBounds,
-                                                error = painterResource(id = R.drawable.ic_gamepad_24)
+                                                error = painterResource(id = R.drawable.ic_gamepad_24),
+                                                onError = {
+                                                    if (boxartIndex < boxartCandidates.size - 1) {
+                                                        boxartIndex++
+                                                    }
+                                                }
                                             )
                                         }
                                         
@@ -601,7 +619,7 @@ fun GameDetailsScreen(
 
                                 if (showGallery) {
                                     GalleryDialog(
-                                        screenshots = (listOf(game.screenshotPath) + game.screenshotCandidates).filter { it.isNotEmpty() }.distinct(),
+                                        screenshots = viewerImages,
                                         onDismiss = { showGallery = false }
                                     )
                                 }

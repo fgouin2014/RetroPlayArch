@@ -170,7 +170,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                             ThumbnailDownloader.ThumbnailType.BOXART,
                             ThumbnailDownloader.ThumbnailType.SCREENSHOT
                         ),
-                        fallbackGameName = label
+                        fallbackGameName = label,
+                        overwrite = !uiState.value.skipExisting
                     )
                     
                     if (result.hasAnyDownload) {
@@ -222,6 +223,10 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     fun clearResult() {
         _uiState.update { it.copy(lastResult = null, error = null) }
     }
+
+    fun setSkipExisting(skip: Boolean) {
+        _uiState.update { it.copy(skipExisting = skip) }
+    }
 }
 
 data class OnlineUpdaterUiState(
@@ -231,6 +236,7 @@ data class OnlineUpdaterUiState(
     val isBusy: Boolean = false,
     val isLoadingPlaylists: Boolean = false,
     val playlists: List<PlaylistManager.LplPlaylist> = emptyList(),
+    val skipExisting: Boolean = true,
     val lastResult: UpdateResult? = null,
     val error: String? = null
 )

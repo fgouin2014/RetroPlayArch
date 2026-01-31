@@ -148,6 +148,7 @@ object ThumbnailDownloader {
         destinationDir: String,
         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
         fallbackGameName: String? = null,
+        overwrite: Boolean = false,
         progressCallback: (String) -> Unit = {}
     ): DownloadResult = withContext(Dispatchers.IO) {
         
@@ -178,14 +179,14 @@ object ThumbnailDownloader {
             val primaryFile = File(destinationDir, "${type.folder}/$primary.png")
             
             // Check existence first
-            if (primaryFile.exists()) {
+            if (!overwrite && primaryFile.exists()) {
                 return true
             }
 
             progressCallback("Downloading $typeName...")
             
             try {
-                if (downloadThumbnail(playlist, primary, type, primaryFile)) {
+                if (downloadThumbnail(playlist, primary, type, primaryFile, overwrite)) {
                     Log.i(TAG, "Downloaded $typeName (Primary): $primary")
                     anyNewDownload = true
                     return true
@@ -200,14 +201,14 @@ object ThumbnailDownloader {
                 if (variant == primary) continue // Skip if same as primary
                 
                 val variantFile = File(destinationDir, "${type.folder}/$variant.png")
-                if (variantFile.exists()) {
+                if (!overwrite && variantFile.exists()) {
                     return true
                 }
 
                 progressCallback("Trying $typeName match: $variant...")
                 
                 try {
-                    if (downloadThumbnail(playlist, variant, type, variantFile)) {
+                    if (downloadThumbnail(playlist, variant, type, variantFile, overwrite)) {
                         Log.i(TAG, "Downloaded $typeName (Variant): $variant")
                         anyNewDownload = true
                         return true
@@ -329,7 +330,8 @@ object ThumbnailDownloader {
         playlist: String,
         gameName: String,
         type: ThumbnailType,
-        destinationFile: File
+        destinationFile: File,
+        overwrite: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
         
         // Create parent directory
@@ -337,7 +339,7 @@ object ThumbnailDownloader {
         
         
         // If file already exists, check skipped upstream, but double check here just in case of race/direct calls
-        if (destinationFile.exists()) {
+        if (!overwrite && destinationFile.exists()) {
             return@withContext true // Changed to true so direct calls also report success
         }
         
