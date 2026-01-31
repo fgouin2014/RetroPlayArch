@@ -384,6 +384,17 @@ object GameDataManager {
         snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
         
+        // Check 1.2: RESOLVED System (Alias) Support
+        // If the playlist is named "CPS-I", also check "Capcom - CP System I"
+        val resolvedName = ThumbnailDownloader.resolveLibretroSystemName(safePlaylist)
+        if (resolvedName != safePlaylist) {
+            val resolvedDir = "$thumbnailsDir/$resolvedName"
+            boxartCandidates.add("$resolvedDir/Named_Boxarts/$safeRomName.png")
+            boxartCandidates.add("$resolvedDir/Named_Boxarts/$safeLabel.png")
+            snapCandidates.add("$resolvedDir/Named_Snaps/$safeRomName.png")
+            snapCandidates.add("$resolvedDir/Named_Snaps/$safeLabel.png")
+        }
+
         // Check 1.5: Global Screenshots Directory (as requested)
         val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
         val screenshotsDir = "$storagePath/retroplayarch/screenshots"

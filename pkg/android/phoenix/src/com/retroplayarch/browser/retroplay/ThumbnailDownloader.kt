@@ -93,6 +93,42 @@ object ThumbnailDownloader {
         "Capcom - CPS2" to "Capcom - CP System II",
         "Capcom - CPS3" to "Capcom - CP System III"
     )
+
+    /**
+     * Resolves a custom playlist/console name to a known LibRetro system name.
+     * Uses fuzzy matching and regex to handle user-customized names.
+     */
+    fun resolveLibretroSystemName(input: String): String {
+        // 1. Direct Mapping (highest priority)
+        PLAYLIST_MAPPING[input]?.let { return it }
+
+        val normalized = input.lowercase()
+
+        // 2. Arcade / FBNeo specific
+        if (normalized.contains("cps") || normalized.contains("capcom")) {
+            if (normalized.contains("cps1") || normalized.contains("cps-1") || normalized.contains("cps 1"))  return "Capcom - CP System I"
+            if (normalized.contains("cps2") || normalized.contains("cps-2") || normalized.contains("cps 2"))  return "Capcom - CP System II"
+            if (normalized.contains("cps3") || normalized.contains("cps-3") || normalized.contains("cps 3"))  return "Capcom - CP System III"
+        }
+        
+        if (normalized.contains("fbneo") || normalized.contains("finalburn")) {
+            return "FBNeo - Arcade Games"
+        }
+
+        // 3. MAME specific
+        if (normalized.contains("mame")) {
+            return "MAME"
+        }
+
+        // 4. Console prefixes
+        if (normalized.contains("nintendo") && normalized.contains("nes")) return "Nintendo - Nintendo Entertainment System"
+        if (normalized.contains("nintendo") && (normalized.contains("snes") || normalized.contains("super"))) return "Nintendo - Super Nintendo Entertainment System"
+        if (normalized.contains("sega") && (normalized.contains("genesis") || normalized.contains("mega drive"))) return "Sega - Mega Drive - Genesis"
+        if (normalized.contains("sega") && normalized.contains("master system")) return "Sega - Master System - Mark III"
+        
+        // 5. If no specific rule found, return input (might be a direct match on server)
+        return input
+    }
     
     /**
      * Downloads thumbnails for a single game

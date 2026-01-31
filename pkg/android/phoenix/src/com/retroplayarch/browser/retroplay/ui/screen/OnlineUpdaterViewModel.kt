@@ -143,13 +143,27 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                 var failCount = 0
                 val errorLog = mutableListOf<String>()
 
-                allGames.forEachIndexed { index, (consoleName, romBaseName, label) ->
+                allGames.forEachIndexed { index, (playlistName, romBaseName, label) ->
                     updateProgress((index * 100 / allGames.size), "Downloading: $label")
                     
-                    val gameThumbnailsDir = "$thumbnailsDir/$consoleName"
+                    // SMART RESOLUTION: Try to resolve the best LibRetro system name
+                    var resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(playlistName)
+                    
+                    // If the playlist name remains unknown (not mapped and not caught by regex),
+                    // try using the db_name from the playlist item metadata.
+                    if (resolvedSystem == playlistName && ThumbnailDownloader.getPlaylistName(playlistName) == null) {
+                         // Find the item to get its db_name (mixed system support)
+                         val currentItem = targetPlaylists.flatMap { it.items }.find { it.label == label }
+                         val dbName = currentItem?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
+                         if (!dbName.isNullOrEmpty()) {
+                             resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(dbName)
+                         }
+                    }
+
+                    val gameThumbnailsDir = "$thumbnailsDir/$playlistName" // We keep local folder as playlist name
                     val result = ThumbnailDownloader.downloadForGame(
                         context = getApplication(),
-                        consoleName = consoleName,
+                        consoleName = resolvedSystem, // Use the RESOLVED name for remote lookup
                         gameName = romBaseName,
                         destinationDir = gameThumbnailsDir,
                         types = setOf(
