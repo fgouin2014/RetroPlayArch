@@ -20,6 +20,7 @@ object PlaylistManager {
         val items: List<LplItem>
     ) {
         var name: String = ""
+        var filePath: String = ""
     }
 
     data class LplItem(
@@ -72,6 +73,7 @@ object PlaylistManager {
 
                     parseLplFile(file)?.let { 
                         it.name = file.nameWithoutExtension
+                        it.filePath = file.absolutePath
                         playlists.add(it) 
                     }
                 }

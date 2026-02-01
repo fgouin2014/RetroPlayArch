@@ -12,11 +12,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
 /**
  * ViewModel for the Library Screen.
@@ -93,51 +93,25 @@ class LibraryViewModel(
                 // Ensure context is valid, though Application context is safe
                 if (playlistName.isEmpty()) throw IllegalArgumentException("Playlist name cannot be empty")
 
-                // Map clean names to internal file names (Phase 52)
+                // 1. Ensure Database is synced
+                GameDataManager.syncDatabase(context)
+
+                // 2. Map clean names to internal file names
                 val targetPlaylist = when(playlistName) {
                     "Favorites" -> "content_favorites"
                     "History" -> "content_history"
                     else -> playlistName
                 }
 
-                val games = withContext(Dispatchers.IO) {
-                    val basicGames = GameDataManager.loadGamesByPlaylist(context, targetPlaylist)
-                    RDBManager.loadSystem(context, targetPlaylist)
-                    
-                    basicGames.map { game ->
-                        try {
-                            val metadata = RDBManager.getMetadata(context, targetPlaylist, game.title, game.crc32)
-                            if (metadata != null) {
-                                val year = metadata["releaseyear"]?.toString() ?: ""
-                                val month = metadata["releasemonth"]?.toString() ?: ""
-                                val releasedStr = if (year.isNotEmpty() && month.isNotEmpty()) "$year-$month" else year
-                                game.copy(
-                                    genre = metadata["genre"]?.toString() ?: "",
-                                    players = metadata["users"]?.toString() ?: "",
-                                    released = releasedStr,
-                                    developer = metadata["developer"]?.toString() ?: "",
-                                    publisher = metadata["publisher"]?.toString() ?: "",
-                                    description = metadata["description"]?.toString() ?: ""
-                                )
-                            } else {
-                                game
-                            }
-                        } catch (e: Exception) {
-                            // Recover from metadata error per game
-                            game
-                        }
-                    }.sortedBy { it.title.lowercase() }
-                }
+                // 3. Load from global flow
+                val allPlatformGames = GameDataManager.allGamesFlow.value
+                val games = allPlatformGames.filter { it.playlistName == targetPlaylist }
+                    .sortedBy { it.title.lowercase() }
                 
                 allGames = games
-                
-                // 3. Load all games for Global Search (Safe call)
-                val allPlatformGames = try {
-                    GameDataManager.loadAllGames(context)
-                } catch (e: Exception) {
-                    emptyList()
-                }
                 globalGames = allPlatformGames.sortedBy { it.title.lowercase() }
+                
+                // (Already handled by step 3 above)
                 
                 // 4. Extract Systems and Append Favorites/History (Phase 52)
                 val systems = GameDataManager.extractSystems(context, allPlatformGames).toMutableList()

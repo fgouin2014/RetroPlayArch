@@ -15,6 +15,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 
@@ -103,6 +105,19 @@ class DashboardViewModel(
     }
 
     init {
+        // 1. Kick off background sync
+        viewModelScope.launch {
+            GameDataManager.syncDatabase(getApplication())
+        }
+        
+        // 2. Observe global games flow to update stats and search cache
+        viewModelScope.launch {
+            GameDataManager.allGamesFlow.collectLatest { allGames ->
+                cachedAllGames = allGames
+                updateDashboardStats(allGames)
+            }
+        }
+
         loadDashboardData()
     }
     
@@ -138,68 +153,49 @@ class DashboardViewModel(
                     isLoading = history.isEmpty() && favorites.isEmpty() && fastSystems.isEmpty()
                 ) }
 
-                // 2. Heavy Load: Global Index (Async Background)
-                // We do NOT block UI here. We launch a new coroutine or just continue async.
-                val allGames = GameDataManager.loadAllGames(context)
-                cachedAllGames = allGames
-                
-                // Offload heavy computations to Default dispatcher
-                val result = withContext(Dispatchers.Default) {
-                    // Re-calculate systems purely to ensure consistency (optional, effectively matches fast systems)
-                    // But we keep fastSystems for now.
-                    
-                    // RE-ENRICH Special Lists now that we have the full map from loadAllGames
-                    val enrichedFavorites = GameDataManager.enrichGames(favorites)
-                    val enrichedHistory = GameDataManager.enrichGames(history)
-                    
-                    val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
-                    val totalHours = totalSec / 3600
-                    
-                    val genres = allGames.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }
-                        .groupBy { it }
-                        .mapValues { it.value.size }
-                        .toList()
-                        .sortedByDescending { it.second }
-                        .take(10)
-                        .map { it.first }
-
-                    Triple(enrichedFavorites, enrichedHistory, totalHours to genres)
-                }
-
-                val enrichedLists = result.first to result.second
-                val stats = result.third
-
-                // Calculate most played console
-                val mostPlayedSys = allGames
-                    .filter { it.runtimeHours > 0 || it.runtimeMinutes > 0 || it.runtimeSeconds > 0 }
-                    .groupBy { it.system }
-                    .maxByOrNull { group -> group.value.sumOf { it.runtimeHours * 3600L + it.runtimeMinutes * 60 + it.runtimeSeconds } }
-                    ?.key ?: ""
-
-                val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
-                val totalHours = totalSec / 3600
-                val totalMins = (totalSec % 3600) / 60
-                val formattedPlaytime = if (totalHours > 0) "${totalHours}h ${totalMins}m" else "${totalMins}m"
-                
-                val totalSessions = allGames.sumOf { it.playCount }
-
-                _uiState.update { 
-                    it.copy(
-                        isLoading = false,
-                        continuePlayingGames = enrichedLists.second,
-                        favoriteGames = enrichedLists.first,
-                        recentGames = allGames.reversed().take(10),
-                        systems = fastSystems,
-                        totalGames = allGames.size,
-                        totalPlaytime = formattedPlaytime,
-                        totalSessions = totalSessions,
-                        mostPlayedSystem = mostPlayedSys,
-                        availableGenres = stats.second
-                    )
-                }
+                // The heavy stats calculation happens in the collectLatest block above 
+                // when GameDataManager.allGamesFlow emits.
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
+        }
+    }
+
+    private fun updateDashboardStats(allGames: List<GameItem>) {
+        if (allGames.isEmpty()) return
+        
+        viewModelScope.launch(Dispatchers.Default) {
+             val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
+             val totalHours = totalSec / 3600
+             val totalMins = (totalSec % 3600) / 60
+             val formattedPlaytime = if (totalHours > 0) "${totalHours}h ${totalMins}m" else "${totalMins}m"
+             
+             val totalSessions = allGames.sumOf { it.playCount }
+             
+             val genres = allGames.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }
+                 .groupBy { it }
+                 .mapValues { it.value.size }
+                 .toList()
+                 .sortedByDescending { it.second }
+                 .take(10)
+                 .map { it.first }
+
+             val mostPlayedSys = allGames
+                 .filter { it.runtimeHours > 0 || it.runtimeMinutes > 0 || it.runtimeSeconds > 0 }
+                 .groupBy { it.system }
+                 .maxByOrNull { group -> group.value.sumOf { it.runtimeHours * 3600L + it.runtimeMinutes * 60 + it.runtimeSeconds } }
+                 ?.key ?: ""
+
+             _uiState.update { 
+                 it.copy(
+                     totalGames = allGames.size,
+                     totalPlaytime = formattedPlaytime,
+                     totalSessions = totalSessions,
+                     mostPlayedSystem = mostPlayedSys,
+                     availableGenres = genres,
+                     recentGames = allGames.reversed().take(10)
+                 )
+             }
         }
     }
     

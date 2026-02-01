@@ -6,8 +6,17 @@ import com.retroplayarch.browser.preferences.util.UserPreferences
 import com.retroplayarch.browser.retroplay.save.SaveHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import android.widget.Toast
 import java.io.File
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
+import com.retroplayarch.browser.retroplay.db.GameEntity
+import com.retroplayarch.browser.retroplay.db.PlaylistEntity
+import com.retroplayarch.browser.retroplay.db.GameDatabase
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -17,70 +26,148 @@ import com.retroplayarch.browser.retroplay.ui.common.SystemItem
  */
 object GameDataManager {
 
-    // Memory Cache for All Games (Global Index)
-    private var cachedAllGames: List<GameItem>? = null
+    // Room-backed Singleton State
+    private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
+    val allGamesFlow: StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
     
-    // Per-Playlist Cache
-    private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
+    // Mutex to prevent parallel syncs
+    private val syncMutex = Mutex()
 
-    // Cache to resolve "real" systems for History/Favorites games
+    // Cache for All Games and Playlists
+    private var cachedAllGames: List<GameItem>? = null
+    private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
     private val pathToSystemMap = mutableMapOf<String, String>()
 
     fun clearCache() {
         cachedAllGames = null
         playlistCache.clear()
         PlaylistManager.clearCache()
+        _allGamesFlow.value = emptyList()
     }
 
     /**
      * Loads all available playlists and converts them to a flattened list of GameItems.
-     * Uses memory caching to avoid re-parsing files on every call.
-     * Pass 'forceRefresh = true' to bypass cache.
+     * Uses Room database as a persistent index.
      */
-    suspend fun loadAllGames(context: Context, forceRefresh: Boolean = false): List<GameItem> = withContext(Dispatchers.IO) {
-        if (!forceRefresh && cachedAllGames != null) {
-            return@withContext cachedAllGames!!
-        }
+    suspend fun loadAllGames(context: Context, forceRefresh: Boolean = false): List<GameItem> {
+        syncDatabase(context, forceRefresh)
+        return _allGamesFlow.value
+    }
 
-        val startTime = System.currentTimeMillis()
-        // Ensure PlaylistManager uses its cache too
-        val playlists = PlaylistManager.loadPlaylists(context)
-        val thumbnailsDir = getThumbnailsDirectory(context)
-
-        // Clear and rebuild mapping
-        pathToSystemMap.clear()
-
-        // 1. Pre-load needed RDBs (Parallel)
-        // Identify all unique db_names used in playlists
-        // 1. Pre-load needed RDBs (Parallel)
-        // Identify all unique db_names used across ALL playlists and items.
-        // Critical for "Favorites" and "History" which contain mixed systems.
-        val dbNames = playlists.flatMap { pl -> pl.items }
-            .map { it.db_name }
-            .filter { it.isNotEmpty() }
-            .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
-            .distinct()
-
-        dbNames.forEach { db ->
-            com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
-        }
-
-        val items = playlists.flatMap { playlist ->
-            val isSpecial = playlist.name.startsWith("content_")
-            playlist.items.map { item ->
-                val game = createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
-                if (!isSpecial) {
-                    pathToSystemMap[item.path] = game.system
+    /**
+     * Performs a background sync between .lpl files and Room database.
+     */
+    suspend fun syncDatabase(context: Context, forceRefresh: Boolean = false) = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            val database = GameDatabase.getDatabase(context)
+            val dao = database.gameDao()
+            
+            val playlists = PlaylistManager.loadPlaylists(context)
+            val thumbnailsDir = getThumbnailsDirectory(context)
+            
+            var needsUiRefresh = false
+            
+            playlists.forEach { playlist ->
+                val entity = dao.getPlaylist(playlist.name)
+                val file = File(playlist.filePath)
+                val lastModified = if (file.exists()) file.lastModified() else 0L
+                
+                if (forceRefresh || entity == null || entity.lastSyncTimestamp < lastModified) {
+                    android.util.Log.d("GameDataManager", "Syncing playlist: ${playlist.name}")
+                    
+                    // 1. Delete old games for this playlist to avoid duplicates if renamed/moved
+                    dao.deleteGamesByPlaylist(playlist.name)
+                    
+                    // 2. Parse and Create Entities
+                    val games = playlist.items.map { item ->
+                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                    }
+                    
+                    val entities = games.map { it.toEntity() }
+                    dao.insertGames(entities)
+                    
+                    // 3. Update Playlist Sync Info
+                    dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
+                    needsUiRefresh = true
                 }
-                game
+            }
+            
+            // Re-load all games into memory if we changed something or if cache is empty
+            if (needsUiRefresh || _allGamesFlow.value.isEmpty()) {
+                val startTime = System.currentTimeMillis()
+                val allEntities = dao.getAllGamesList()
+                val allItems = allEntities.map { it.toItem() }
+                
+                // Rebuild path mapping for enrichment
+                pathToSystemMap.clear()
+                allItems.forEach { item ->
+                    if (!item.playlistName.startsWith("content_")) {
+                        pathToSystemMap[item.path] = item.system
+                    }
+                }
+                
+                _allGamesFlow.value = allItems
+                cachedAllGames = allItems
+                val duration = System.currentTimeMillis() - startTime
+                android.util.Log.i("GameDataManager", "Database Loaded: ${allItems.size} games in ${duration}ms")
+                
+                // Inform user only on substantial load or manual refresh
+                if (allItems.size > 0 && needsUiRefresh) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Phoenix: ${allItems.size} jeux indexés", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         }
-        val duration = System.currentTimeMillis() - startTime
-        android.util.Log.i("GameDataManager", "Loaded ${items.size} games from ${playlists.size} playlists in ${duration}ms")
-        
-        cachedAllGames = items
-        items
     }
+
+    private fun GameItem.toEntity(): GameEntity = GameEntity(
+        path = this.path,
+        title = this.title,
+        system = this.system,
+        playlistName = this.playlistName,
+        corePath = this.corePath,
+        coreName = this.coreName,
+        crc32 = this.crc32,
+        dbName = this.dbName,
+        developer = this.developer,
+        publisher = this.publisher,
+        genre = this.genre,
+        released = this.released,
+        players = this.players,
+        description = this.description,
+        playCount = this.playCount,
+        runtimeSeconds = this.runtimeSeconds,
+        runtimeMinutes = this.runtimeMinutes,
+        runtimeHours = this.runtimeHours,
+        lastPlayed = this.lastPlayed,
+        imagePath = this.imagePath,
+        screenshotPath = this.screenshotPath
+    )
+
+    private fun GameEntity.toItem(): GameItem = GameItem(
+        title = this.title,
+        description = this.description,
+        path = this.path,
+        system = this.system,
+        corePath = this.corePath,
+        coreName = this.coreName,
+        crc32 = this.crc32,
+        dbName = this.dbName,
+        playlistName = this.playlistName,
+        imagePath = this.imagePath,
+        screenshotPath = this.screenshotPath,
+        developer = this.developer,
+        publisher = this.publisher,
+        genre = this.genre,
+        released = this.released,
+        players = this.players,
+        lastPlayed = this.lastPlayed,
+        playCount = this.playCount,
+        runtimeHours = this.runtimeHours,
+        runtimeMinutes = this.runtimeMinutes,
+        runtimeSeconds = this.runtimeSeconds
+    )
 
     /**
      * Enriches a list of games with their true system names if missing.
