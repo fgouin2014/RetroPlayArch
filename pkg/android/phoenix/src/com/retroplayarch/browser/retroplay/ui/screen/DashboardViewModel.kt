@@ -147,8 +147,8 @@ class DashboardViewModel(
                 // Emit STATE 1: Fast Content (Show Systems Immediately)
                 _uiState.update { it.copy(
                     systems = fastSystems,
-                    continuePlayingGames = history,
-                    favoriteGames = favorites,
+                    continuePlayingGames = GameDataManager.enrichGames(context, history),
+                    favoriteGames = GameDataManager.enrichGames(context, favorites),
                     dynamicTheme = themeResult,
                     isLoading = history.isEmpty() && favorites.isEmpty() && fastSystems.isEmpty()
                 ) }

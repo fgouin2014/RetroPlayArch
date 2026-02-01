@@ -142,7 +142,9 @@ object GameDataManager {
         runtimeHours = this.runtimeHours,
         lastPlayed = this.lastPlayed,
         imagePath = this.imagePath,
-        screenshotPath = this.screenshotPath
+        screenshotPath = this.screenshotPath,
+        thumbnailCandidates = this.thumbnailCandidates,
+        screenshotCandidates = this.screenshotCandidates
     )
 
     private fun GameEntity.toItem(): GameItem = GameItem(
@@ -166,20 +168,32 @@ object GameDataManager {
         playCount = this.playCount,
         runtimeHours = this.runtimeHours,
         runtimeMinutes = this.runtimeMinutes,
-        runtimeSeconds = this.runtimeSeconds
+        runtimeSeconds = this.runtimeSeconds,
+        thumbnailCandidates = this.thumbnailCandidates,
+        screenshotCandidates = this.screenshotCandidates
     )
 
     /**
      * Enriches a list of games with their true system names if missing.
      */
-    fun enrichGames(games: List<GameItem>): List<GameItem> {
+    fun enrichGames(context: android.content.Context, games: List<GameItem>): List<GameItem> {
         if (pathToSystemMap.isEmpty()) return games
         
         return games.map { game ->
             if (game.playlistName.startsWith("content_")) {
                 val realSystem = pathToSystemMap[game.path]
                 if (realSystem != null && realSystem != game.system) {
-                    game.copy(system = realSystem)
+                    val corrected = game.copy(system = realSystem)
+                    // If we recovered the real system, re-run image discovery (since it might have failed under "content_favorites")
+                    val thumbsDir = getThumbnailsDirectory(context)
+                    createGameItem(
+                        context,
+                        PlaylistManager.LplItem(corrected.path, corrected.title, corrected.corePath, corrected.coreName, corrected.crc32, corrected.dbName),
+                        realSystem, // Use CORRECT system now
+                        thumbsDir,
+                        corrected.corePath,
+                        corrected.coreName
+                    )
                 } else {
                     game
                 }
@@ -218,7 +232,7 @@ object GameDataManager {
         }
         
         // Auto-enrich if possible
-        val finalItems = enrichGames(items)
+        val finalItems = enrichGames(context, items)
         
         // Store in Cache
         playlistCache[playlistName] = finalItems
@@ -465,7 +479,14 @@ object GameDataManager {
         }
 
         // Check 1: Standard RetroArch Locations (Most likely)
-        val sysDir = "$thumbnailsDir/$safePlaylist"
+        // CRITICAL FIX: Use RESOLVED System Name for resolution, not safePlaylist (which could be "content_favorites")
+        val finalResolutionSystem = if (safePlaylist.startsWith("content_")) {
+             if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
+        } else {
+            safePlaylist
+        }
+
+        val sysDir = "$thumbnailsDir/$finalResolutionSystem"
         boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
         boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")

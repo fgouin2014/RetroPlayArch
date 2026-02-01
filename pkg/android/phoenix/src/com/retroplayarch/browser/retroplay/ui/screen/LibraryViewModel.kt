@@ -105,7 +105,8 @@ class LibraryViewModel(
 
                 // 3. Load from global flow
                 val allPlatformGames = GameDataManager.allGamesFlow.value
-                val games = allPlatformGames.filter { it.playlistName == targetPlaylist }
+                val rawGames = allPlatformGames.filter { it.playlistName == targetPlaylist }
+                val games = GameDataManager.enrichGames(context, rawGames)
                     .sortedBy { it.title.lowercase() }
                 
                 allGames = games

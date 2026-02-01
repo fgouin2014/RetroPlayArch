@@ -695,10 +695,11 @@ fun GameDetailsScreen(
     // Removed extra brace (Theme/GameDetails remains open correctly)
 
     if (showCoreDialog) {
-            CoreSelectorDialog(
-                compatibleCores = uiState.compatibleCores,
-                currentCore = uiState.selectedCorePath,
-                onDismiss = { showCoreDialog = false },
+                CoreSelectorDialog(
+                    compatibleCores = uiState.compatibleCores,
+                    currentCore = uiState.selectedCorePath,
+                    systemName = uiState.game?.system ?: "",
+                    onDismiss = { showCoreDialog = false },
                 onCoreSelected = { corePath, applyToPlaylist ->
                     viewModel.setCore(context, corePath, applyToPlaylist)
                     showCoreDialog = false

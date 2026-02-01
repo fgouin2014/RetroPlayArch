@@ -20,11 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 @Composable
 fun CoreSelectorDialog(
     compatibleCores: List<String>,
     currentCore: String = "",
+    systemName: String = "",
     onCoreSelected: (String, Boolean) -> Unit,
     onInstallCoreClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -81,39 +83,77 @@ fun CoreSelectorDialog(
                         }
                     }
                 } else {
+                    var showAllInstalled by remember { mutableStateOf(false) }
+                    val scope = rememberCoroutineScope()
+                    var allLocalCores by remember { mutableStateOf<List<com.retroplayarch.browser.retroplay.CoreInfo>>(emptyList()) }
+                    
+                    val consoleNameForMapping = systemName.ifEmpty { 
+                        com.retroplayarch.browser.retroplay.CoreMapping.getConsoleNames().find { 
+                            it.contains(currentCore.substringAfterLast("/").substringBefore("_libretro"), ignoreCase = true) 
+                        } ?: ""
+                    }
+
+                    // Split compatibleCores into Recommended and Others if we can
+                    val recommendedList = compatibleCores.filter { id ->
+                        com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(consoleNameForMapping).contains(id)
+                    }
+                    val otherCompatible = compatibleCores.filter { !recommendedList.contains(it) }
+
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 300.dp)
+                            .heightIn(max = 400.dp)
                     ) {
-                        items(compatibleCores) { coreId ->
-                            val displayName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreId)
-                            val isSelected = coreId == selectedCoreId
-                            
-                            Surface(
-                                onClick = { selectedCoreId = coreId },
-                                color = if (isSelected) primaryColor else Color.Transparent,
-                                shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                            ) {
-                                ListItem(
-                                    headlineContent = { 
-                                        Text(
-                                            displayName, 
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSelected) onPrimaryColor else MaterialTheme.colorScheme.onSurface
-                                        ) 
-                                    },
-                                    supportingContent = { 
-                                        Text(
-                                            coreId,
-                                            fontSize = 12.sp,
-                                            color = if (isSelected) onPrimaryColor.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
-                                        ) 
-                                    },
-                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                                )
+                        if (!showAllInstalled) {
+                            if (recommendedList.isNotEmpty()) {
+                                item { 
+                                    SectionHeader("RECOMMANDÉS (STRICT)") 
+                                }
+                                items(recommendedList) { coreId ->
+                                    CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
+                                }
                             }
+
+                            if (otherCompatible.isNotEmpty()) {
+                                item { 
+                                    SectionHeader("COMPATIBLES (DÉTECTÉS)") 
+                                }
+                                items(otherCompatible) { coreId ->
+                                    CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
+                                }
+                            }
+                        } else {
+                            item { SectionHeader("TOUS LES CŒURS INSTALLÉS") }
+                            items(allLocalCores) { core ->
+                                CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
+                            }
+                        }
+
+                        if (!showAllInstalled && compatibleCores.isEmpty()) {
+                            item {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text("Aucun cœur détecté pour ce système.", textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+
+                    if (!showAllInstalled) {
+                        TextButton(
+                            onClick = { 
+                                scope.launch {
+                                    allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                                    showAllInstalled = true
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
                         }
                     }
 
@@ -199,6 +239,49 @@ fun CoreSelectorDialog(
         confirmButton = {},
         dismissButton = {}
     )
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp, start = 8.dp)
+    )
+}
+
+@Composable
+private fun CoreItem(coreId: String, isSelected: Boolean, onSelect: (String) -> Unit) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+    val displayName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(coreId)
+
+    Surface(
+        onClick = { onSelect(coreId) },
+        color = if (isSelected) primaryColor else Color.Transparent,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+    ) {
+        ListItem(
+            headlineContent = { 
+                Text(
+                    displayName, 
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isSelected) onPrimaryColor else MaterialTheme.colorScheme.onSurface
+                ) 
+            },
+            supportingContent = { 
+                Text(
+                    coreId,
+                    fontSize = 11.sp,
+                    color = if (isSelected) onPrimaryColor.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
+                ) 
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        )
+    }
 }
 
 @Composable
