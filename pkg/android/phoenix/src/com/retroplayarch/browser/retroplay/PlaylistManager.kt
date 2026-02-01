@@ -3,6 +3,8 @@ package com.retroplayarch.browser.retroplay
 import android.content.Context
 import android.os.Environment
 import com.google.gson.Gson
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.File
 
 object PlaylistManager {
@@ -61,10 +63,11 @@ object PlaylistManager {
 
         dirs.forEach { dir ->
             if (dir.exists()) {
-                dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
+                dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach fileLoop@{ file ->
                     // STRICT FILTER: content_favorites.lpl MUST be in a 'builtin' directory
-                    if (file.name == "content_favorites.lpl" && !file.parentFile.name.equals("builtin", ignoreCase = true)) {
-                        return@forEach
+                    val parentName = file.parentFile?.name
+                    if (file.name == "content_favorites.lpl" && !parentName.equals("builtin", ignoreCase = true)) {
+                        return@fileLoop
                     }
 
                     parseLplFile(file)?.let { 
@@ -79,40 +82,37 @@ object PlaylistManager {
         return playlists
     }
     private fun getAllPlaylistDirectories(context: Context): List<File> {
-        val dirs = mutableListOf<File>()
+        val dirs = mutableSetOf<File>() // Use a Set to avoid duplicates
         
-        // 0. DYNAMIC: Read from retroarch.cfg
+        // 1. DYNAMIC: Configured directory
         val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
         if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
              val f = File(configDirRaw)
              dirs.add(f)
              dirs.add(File(f, "builtin"))
-             return dirs  // STOP: Use only configured path to avoid duplicates
         }
 
-        // Fallback paths (only used if no config found)
-        // 1. External Storage (RetroPlay - Legacy Default)
-        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"))
-        dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
+        // 3. Standard RetroPlayArch paths
+        val externalRoot = Environment.getExternalStorageDirectory()
+        dirs.add(File(externalRoot, "retroplayarch/playlists"))
+        dirs.add(File(externalRoot, "retroplayarch/playlists/builtin"))
         
-        return dirs
+        return dirs.filter { it.exists() && it.isDirectory }
     }
 
     private fun getBuiltinPlaylistDirectories(context: Context): List<File> {
         val dirs = mutableListOf<File>()
         
-        // 0. DYNAMIC
+        // 1. DYNAMIC: Use configured directory first
         val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
         if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
              dirs.add(File(configDirRaw, "builtin"))
+             // We don't add fallbacks if a config exists to stay "Frontend Only"
+             return dirs
         }
 
-        // 1. External
+        // 2. Fallbacks (only if no config)
         dirs.add(File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin"))
-        // 2. Scoped
-        dirs.add(File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists/builtin"))
-        // 3. Data
-        dirs.add(File("/data/data/com.retroplayarch/files/playlists/builtin"))
         
         return dirs
     }
@@ -164,8 +164,10 @@ object PlaylistManager {
             }
             
             // Ensure parent exists
-            if (!targetFile.parentFile.exists()) {
-                targetFile.parentFile.mkdirs()
+            targetFile.parentFile?.let { parent ->
+                if (!parent.exists()) {
+                    parent.mkdirs()
+                }
             }
 
             // 1. Check if ANY builtin file has it (to remove)
@@ -264,23 +266,18 @@ object PlaylistManager {
             // Find the playlist file
             var targetFile: File? = null
             
-            // 1. Check RetroPlayArch dir
-            val retroPlayArchDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists")
-            val f1 = File(retroPlayArchDir, "$playlistName.lpl")
-            if (f1.exists()) targetFile = f1
-
-            // 2. Check Scoped Storage
-            if (targetFile == null) {
-                val scopedDir = File(context.getExternalFilesDir(null)?.parentFile?.parentFile, "com.retroarch/files/playlists")
-                val f2 = File(scopedDir, "$playlistName.lpl")
-                if (f2.exists()) targetFile = f2
+            // 1. Check Configured Dir
+            val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+            if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                val f = File(configDirRaw, "$playlistName.lpl")
+                if (f.exists()) targetFile = f
             }
 
-            // 3. Check Data Dir (Root) - Unlikely writable but check logic
+            // 2. Check Standard Fallbacks (only if not found in config)
             if (targetFile == null) {
-                val dataDir = File("/data/data/com.retroplayarch/files/playlists")
-                val f3 = File(dataDir, "$playlistName.lpl")
-                if (f3.exists()) targetFile = f3
+                val retroPlayArchDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists")
+                val f1 = File(retroPlayArchDir, "$playlistName.lpl")
+                if (f1.exists()) targetFile = f1
             }
 
             if (targetFile == null || !targetFile.exists()) return false
@@ -320,69 +317,127 @@ object PlaylistManager {
         }
         return false
     }
-    fun fixPathsBase(newBaseDir: File): Int {
+    suspend fun fixPathsBase(
+        context: Context, 
+        newBaseDir: File, 
+        onProgress: ((String) -> Unit)? = null
+    ): Pair<Int, Int> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         var totalFixed = 0
+        var totalAnalyzed = 0
+        val TAG = "PlaylistRepair"
         
-        // Scan common playlist locations (reuse loadPlaylists logic or just check known locations)
-        val roots = listOfNotNull(
-            File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists"),
-            File("/data/data/com.retroplayarch/files/playlists"),
-             // Scoped storage path might vary, trying strict known ones or standard
-             File(Environment.getExternalStorageDirectory(), "RetroArch/playlists")
-        )
+        // --- STEP 1: Pre-indexing ---
+        onProgress?.invoke("Indexation du répertoire ROMs (Veuillez patienter)...")
+        val fileIndex = mutableMapOf<String, File>()
+        try {
+            newBaseDir.walk().maxDepth(5).filter { it.isFile }.forEach { file ->
+                currentCoroutineContext().ensureActive()
+                fileIndex[file.name.lowercase()] = file
+            }
+        } catch (e: Exception) {
+            android.util.Log.e(TAG, "Erreur lors de l'indexation", e)
+        }
+        
+        // --- STEP 2: Repair Process ---
+        val roots = getAllPlaylistDirectories(context)
+        android.util.Log.d(TAG, "Exhaustive repair started. Target roots: ${roots.size}")
 
-        roots.filter { it.exists() && it.isDirectory }.forEach { dir ->
-            dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { lplFile ->
-                
+        roots.forEach { root ->
+            // Use walk() for RECURSIVE scan to hit every .lpl file
+            root.walk().maxDepth(3).filter { it.isFile && it.extension == "lpl" }.forEach { lplFile ->
+                currentCoroutineContext().ensureActive()
+                onProgress?.invoke("Analyse : ${lplFile.name}")
+                android.util.Log.d(TAG, "Repair checking: ${lplFile.absolutePath}")
                 try {
                     val playlist = parseLplFile(lplFile)
                     if (playlist != null) {
                         var updated = false
                         val newItems = playlist.items.map { item ->
-                            if (item.path.contains("/roms/")) {
-                                val suffix = item.path.substringAfter("/roms/")
-                                // Construct new path: UserSelectedRomsDir + Suffix
-                                // Note: substringAfter removes delimiter. File(parent, child) handles separator.
-                                val newPath = File(newBaseDir, suffix).absolutePath.replace("\\", "/") 
+                            totalAnalyzed++
+                            val lowerPath = item.path.lowercase()
+                            
+                            // 0. Check if already valid (AND not in a deprecated location)
+                            val isDeprecated = lowerPath.contains("gamelibrary-data_") || lowerPath.contains("/ra32/")
+                            val currentFileToCheck = if (item.path.contains("#")) item.path.substringBefore("#") else item.path
+                            
+                            if (File(currentFileToCheck).exists() && !isDeprecated) {
+                                return@map item 
+                            }
+
+                            // Try to fix
+                            val romsMarker = listOf("/roms/", "/games/", "/retroplayarch/").find { lowerPath.contains(it) }
+                            var repairedPath: String? = null
+
+                            if (romsMarker != null) {
+                                // 1. Marker-based repair (Preserve subfolders)
+                                val idx = lowerPath.indexOf(romsMarker)
+                                val suffix = item.path.substring(idx + romsMarker.length)
+                                val candidate = File(newBaseDir, suffix).absolutePath.replace("\\", "/") 
+                                val candToCheck = if (candidate.contains("#")) candidate.substringBefore("#") else candidate
                                 
-                                // Only update if new path exists AND old path was different (or invalid)
-                                if (File(newPath).exists() && item.path != newPath) {
-                                    updated = true
-                                    totalFixed++
-                                    item.copy(path = newPath)
-                                } else {
-                                    item
+                                if (File(candToCheck).exists()) {
+                                    repairedPath = candidate
                                 }
+                            }
+                            
+                            // 2. Fallback: Flat repair (Find file directly in root)
+                            if (repairedPath == null) {
+                                val fileName = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).substringAfterLast("/")
+                                val directPath = File(newBaseDir, fileName)
+                                if (directPath.exists()) {
+                                    repairedPath = if (item.path.contains("#")) {
+                                        directPath.absolutePath.replace("\\", "/") + "#" + item.path.substringAfter("#")
+                                    } else {
+                                        directPath.absolutePath.replace("\\", "/")
+                                    }
+                                }
+                            }
+                            
+                            // 3. ULTIMATE Fallback: Deep Search (Using Search Index)
+                            if (repairedPath == null) {
+                                val fileName = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path)
+                                    .substringAfterLast("/")
+                                    .lowercase()
+                                
+                                val found = fileIndex[fileName]
+                                
+                                if (found != null) {
+                                    repairedPath = if (item.path.contains("#")) {
+                                        found.absolutePath.replace("\\", "/") + "#" + item.path.substringAfter("#")
+                                    } else {
+                                        found.absolutePath.replace("\\", "/")
+                                    }
+                                }
+                            }
+
+                            if (repairedPath != null && item.path != repairedPath) {
+                                updated = true
+                                totalFixed++
+                                onProgress?.invoke("Réparé : ${item.label}")
+                                item.copy(path = repairedPath)
                             } else {
                                 item
                             }
                         }
                         if (updated) {
                             val newPlaylist = playlist.copy(items = newItems)
-                            val newJson = Gson().toJson(newPlaylist)
+                            val newJson = com.google.gson.GsonBuilder()
+                                .setPrettyPrinting()
+                                .disableHtmlEscaping()
+                                .create()
+                                .toJson(newPlaylist)
                             lplFile.writeText(newJson)
                         }
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    android.util.Log.e(TAG, "Error repairing ${lplFile.name}", e)
                 }
             }
         }
         if (totalFixed > 0) clearCache()
-        return totalFixed
+        Pair(totalFixed, totalAnalyzed)
     }
 
-    fun showRepairDialog(context: Context, onFixed: (() -> Unit)? = null) {
-        DirectoryPickerDialog(context, null) { selectedDir ->
-            val count = fixPathsBase(selectedDir)
-            if (count > 0) {
-                android.widget.Toast.makeText(context, "Succès: $count jeux réparés !", android.widget.Toast.LENGTH_LONG).show()
-                onFixed?.invoke()
-            } else {
-                android.widget.Toast.makeText(context, "Aucun chemin corrigé. Vérifiez votre sélection.", android.widget.Toast.LENGTH_LONG).show()
-            }
-        }.showDialog("Sélectionner votre répertoire {roms}")
-    }
     fun setPlaylistDefaultCore(context: Context, playlistName: String, corePath: String, coreName: String): Boolean {
         // Find the LPL file
         val allDirs = getAllPlaylistDirectories(context)

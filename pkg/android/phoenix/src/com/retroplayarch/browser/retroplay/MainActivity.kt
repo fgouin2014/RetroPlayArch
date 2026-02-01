@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -54,10 +57,24 @@ class MainActivity : ComponentActivity() {
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        if (permissions.all { it.value }) {
+        val allGranted = permissions.all { it.value }
+        android.util.Log.d("PhoenixUI", "Permissions result: allGranted=$allGranted")
+        if (allGranted) {
             viewModel.refresh()
         } else {
-            Toast.makeText(this, "Permissions required to load games and thumbnails", Toast.LENGTH_LONG).show()
+            // Check if at least some were granted (e.g. Media but not Notifications)
+            val storageGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permissions[Manifest.permission.READ_MEDIA_IMAGES] == true || 
+                permissions[Manifest.permission.READ_MEDIA_VIDEO] == true
+            } else {
+                permissions[Manifest.permission.READ_EXTERNAL_STORAGE] == true
+            }
+            
+            if (storageGranted) {
+                viewModel.refresh()
+            } else {
+                Toast.makeText(this, "Permissions required to load games and thumbnails", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -308,6 +325,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
+        
+        // If we just came back from settings and permission is now granted, refresh!
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
+             // We don't check if it was just granted, we refresh to be sure we see files now
+             viewModel.refresh()
+        }
     }
 
     override fun onRestart() {
@@ -316,11 +339,42 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkAndRequestPermissions() {
+        // Special check for Android 11+ (API 30+) - Complete Storage Access
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (!Environment.isExternalStorageManager()) {
+                android.util.Log.d("PhoenixUI", "Requesting MANAGE_EXTERNAL_STORAGE")
+                try {
+                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                    intent.data = Uri.parse("package:$packageName")
+                    startActivity(intent)
+                    Toast.makeText(this, "Veuillez autoriser l'accès à tous les fichiers pour charger votre bibliothèque", Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                    startActivity(intent)
+                }
+                return // Stop here, user is in settings
+            }
+        }
+
         val permissions = mutableListOf<String>()
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Android 13+ permissions
-            // Note: RetroArch often needs broad storage access, but let's start with images/files
+            // Android 13+ permissions (API 33+)
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
+            }
+            
+            // Note: For Rom scanning in arbitrary folders, RetroArch usually requires 
+            // MANAGE_EXTERNAL_STORAGE on Android 11+. 
+            // We start with Media for Thumbnails/Playlists if they are in "standard" folders.
         } else {
+            // Android 6.0 to 12
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
@@ -330,7 +384,11 @@ class MainActivity : ComponentActivity() {
         }
 
         if (permissions.isNotEmpty()) {
+            android.util.Log.d("PhoenixUI", "Requesting permissions: $permissions")
             requestPermissionLauncher.launch(permissions.toTypedArray())
+        } else {
+            android.util.Log.d("PhoenixUI", "All permissions already granted. Refreshing UI.")
+            viewModel.refresh()
         }
     }
 }

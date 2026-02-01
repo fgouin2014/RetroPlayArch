@@ -4,8 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +34,6 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var showThemeDialog by remember { mutableStateOf(false) }
-    var showScanResultDialog by remember { mutableStateOf(false) }
 
     // Navigation helper
     val navigateTo: (String) -> Unit = { className ->
@@ -52,7 +51,7 @@ fun SettingsScreen(
                 title = { Text("Paramètres Phoenix", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
                     }
                 }
             )
@@ -75,6 +74,20 @@ fun SettingsScreen(
                     onClick = onNavigateToCores
                 )
             }
+
+            // --- INTERFACE ---
+            item { SettingsHeader("Interface") }
+            item {
+                SettingsCard(
+                    title = "Thème de l'Interface",
+                    status = uiState.currentThemeLabel,
+                    iconRes = R.drawable.ic_palette_24,
+                    onClick = { showThemeDialog = true }
+                )
+            }
+
+            // --- LIBRARY & PATHS ---
+            item { SettingsHeader("Bibliothèque & Chemins") }
             item {
                 SettingsCard(
                     title = "Scanner la Bibliothèque",
@@ -97,18 +110,47 @@ fun SettingsScreen(
                     title = "Réparer les Playlists",
                     status = "Corriger les chemins et entrées invalides",
                     iconRes = R.drawable.ic_build_24,
-                    onClick = { PlaylistManager.showRepairDialog(context) }
+                    onClick = {
+                        DirectoryPickerDialog(context, uiState.romsDir) { selectedFile ->
+                            viewModel.startRepair(selectedFile)
+                        }.showDialog()
+                    }
                 )
             }
-
-            // --- INTERFACE ---
-            item { SettingsHeader("Interface") }
             item {
                 SettingsCard(
-                    title = "Thème de l'Interface",
-                    status = uiState.currentThemeLabel,
-                    iconRes = R.drawable.ic_palette_24,
-                    onClick = { showThemeDialog = true }
+                    title = "Répertoire des Playlists",
+                    status = uiState.playlistDir,
+                    iconRes = R.drawable.ic_list_24,
+                    onClick = {
+                        DirectoryPickerDialog(context, uiState.playlistDir) { selectedFile ->
+                            viewModel.updateConfigValue("playlist_directory", selectedFile.absolutePath)
+                        }.showDialog()
+                    }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Répertoire des Miniatures",
+                    status = uiState.thumbnailsDir,
+                    iconRes = R.drawable.ic_image_24,
+                    onClick = {
+                        DirectoryPickerDialog(context, uiState.thumbnailsDir) { selectedFile ->
+                            viewModel.updateConfigValue("thumbnails_directory", selectedFile.absolutePath)
+                        }.showDialog()
+                    }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Répertoire des ROMs",
+                    status = uiState.romsDir,
+                    iconRes = R.drawable.ic_games_24,
+                    onClick = {
+                        DirectoryPickerDialog(context, uiState.romsDir) { selectedFile ->
+                            viewModel.updateRomsDir(selectedFile.absolutePath)
+                        }.showDialog()
+                    }
                 )
             }
 
@@ -241,6 +283,44 @@ fun SettingsScreen(
                             .show()
                     }) { Text("DÉTAILS") }
                 }
+            }
+        )
+    }
+
+    // Repairing Progress Overlay (Hourglass)
+    if (uiState.isRepairing) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Réparation en cours...") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(uiState.repairStatus, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { viewModel.cancelRepair() }) { 
+                    Text("ANNULER") 
+                }
+            }
+        )
+    }
+
+    // Repair Result Dialog
+    uiState.repairResult?.let { (fixed, total) ->
+        AlertDialog(
+            onDismissRequest = { viewModel.clearRepairResult() },
+            title = { Text("Bilan de la Réparation") },
+            text = {
+                Text("Terminé ! $fixed entrées corrigées sur un total de $total analysées.")
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearRepairResult() }) { Text("OK") }
             }
         )
     }

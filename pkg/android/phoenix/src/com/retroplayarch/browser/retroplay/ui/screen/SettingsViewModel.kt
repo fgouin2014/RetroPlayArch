@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.retroplayarch.browser.retroplay.PlaylistManager
+import com.retroplayarch.browser.preferences.util.ConfigFile
 import java.io.File
 
 /**
@@ -27,6 +29,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    private var repairJob: kotlinx.coroutines.Job? = null
 
     init {
         refreshStatus()
@@ -48,10 +52,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 else -> "K.I.T.T. (Red)"
             }
             
+            // Read current paths from retroarch.cfg
+            val configPath = UserPreferences.getDefaultConfigPath(getApplication())
+            val config = ConfigFile(configPath)
+            
+            val playlistDir = config.getString("playlist_directory") ?: "Default"
+            val thumbnailsDir = config.getString("thumbnails_directory") ?: "Default"
+            val romsDir = prefs.getString("last_scan_path", "/storage/emulated/0/RetroPlay/roms") ?: ""
+
             _uiState.value = _uiState.value.copy(
                 installedCoresLabel = if (count > 0) "$count cores installed" else "Download & update cores",
                 currentThemeLabel = "Current: $themeLabel",
-                currentThemeValue = theme
+                currentThemeValue = theme,
+                playlistDir = playlistDir,
+                thumbnailsDir = thumbnailsDir,
+                romsDir = romsDir
             )
         }
     }
@@ -87,32 +102,40 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
             try {
                 val configPath = UserPreferences.getDefaultConfigPath(getApplication())
-                val configFile = File(configPath)
-                if (configFile.exists()) {
-                    val lines = configFile.readLines().toMutableList()
-                    var replacedOzone = false
-                    var replacedGlui = false
-                    val newOzoneLine = "ozone_menu_color_theme = \"$ozoneThemeId\""
-                    val newGluiLine = "materialui_menu_color_theme = \"$materialuiThemeId\""
+                val updates = mapOf(
+                    "ozone_menu_color_theme" to ozoneThemeId,
+                    "materialui_menu_color_theme" to materialuiThemeId
+                )
+                ConfigFile.writeSurgically(configPath, updates)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 
-                    for (i in lines.indices) {
-                        val line = lines[i].trim()
-                        if (line.startsWith("ozone_menu_color_theme =")) {
-                            lines[i] = newOzoneLine
-                            replacedOzone = true
-                        } else if (line.startsWith("materialui_menu_color_theme =")) {
-                            lines[i] = newGluiLine
-                            replacedGlui = true
-                        }
-                    }
-                    if (!replacedOzone) lines.add(newOzoneLine)
-                    if (!replacedGlui) lines.add(newGluiLine)
-                    configFile.writeText(lines.joinToString("\n"))
+    /**
+     * Updates an arbitrary config value in retroarch.cfg
+     */
+    fun updateConfigValue(key: String, value: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val configPath = UserPreferences.getDefaultConfigPath(getApplication())
+                ConfigFile.writeSurgically(configPath, mapOf(key to value))
+                withContext(Dispatchers.Main) {
+                    refreshStatus()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
+    }
+
+    /**
+     * Updates the ROMs reference directory (stored in Phoenix prefs)
+     */
+    fun updateRomsDir(path: String) {
+        prefs.edit().putString("last_scan_path", path).apply()
+        refreshStatus()
     }
 
     /**
@@ -135,6 +158,51 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /**
+     * Starts the async playlist repair process.
+     */
+    fun startRepair(newBaseDir: File) {
+        _uiState.value = _uiState.value.copy(
+            isRepairing = true, 
+            repairStatus = "Démarrage de la réparation...",
+            repairResult = null
+        )
+        
+        repairJob = viewModelScope.launch {
+            try {
+                val result = PlaylistManager.fixPathsBase(getApplication(), newBaseDir) { status ->
+                    _uiState.value = _uiState.value.copy(repairStatus = status)
+                }
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.value = _uiState.value.copy(
+                        isRepairing = false,
+                        repairResult = result
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                withContext(Dispatchers.Main) {
+                    _uiState.value = _uiState.value.copy(
+                        isRepairing = false,
+                        repairStatus = "Opération annulée."
+                    )
+                }
+                throw e
+            } finally {
+                repairJob = null
+            }
+        }
+    }
+
+    fun cancelRepair() {
+        repairJob?.cancel()
+        _uiState.value = _uiState.value.copy(isRepairing = false)
+    }
+
+    fun clearRepairResult() {
+        _uiState.value = _uiState.value.copy(repairResult = null)
+    }
+
     fun clearScanResult() {
         _uiState.value = _uiState.value.copy(scanResult = null)
     }
@@ -151,7 +219,13 @@ data class SettingsUiState(
     val installedCoresLabel: String = "Loading...",
     val currentThemeLabel: String = "Loading...",
     val currentThemeValue: String = "red",
+    val playlistDir: String = "Loading...",
+    val thumbnailsDir: String = "Loading...",
+    val romsDir: String = "Loading...",
     val isScanning: Boolean = false,
     val scanProgressMessage: String = "",
-    val scanResult: PlaylistScanner.ScanResult? = null
+    val scanResult: PlaylistScanner.ScanResult? = null,
+    val isRepairing: Boolean = false,
+    val repairStatus: String = "",
+    val repairResult: Pair<Int, Int>? = null
 )

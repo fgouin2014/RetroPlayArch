@@ -1,0 +1,76 @@
+{
+  "default_core_name": "Gambatte",
+  "default_core_path": "/data/user/0/com.retroplayarch/cores/gambatte_libretro_android.so",
+  "items": [
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "DEE05370|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Metroid II - Return of Samus (World)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Metroid II - Return of Samus (World).zip#Metroid II - Return of Samus (World).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "8046148F|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Final Fantasy Legend, The (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Final Fantasy Legend, The (USA).zip#Final Fantasy Legend, The (USA).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "3E454710|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Final Fantasy Legend III (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Final Fantasy Legend III (USA).zip#Final Fantasy Legend III (USA).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "58314182|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Final Fantasy Legend II (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Final Fantasy Legend II (USA).zip#Final Fantasy Legend II (USA).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "18C78B3A|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Final Fantasy Adventure (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Final Fantasy Adventure (USA).zip#Final Fantasy Adventure (USA).gb"
+    },
+    {
+      "core_name": "mGBA",
+      "core_path": "/data/user/0/com.retroplayarch/cores/mgba_libretro_android.so",
+      "crc32": "AD9C17FB|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Castlevania Legends (USA, Europe) (SGB Enhanced)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Castlevania Legends (USA, Europe) (SGB Enhanced).zip#Castlevania Legends (USA, Europe) (SGB Enhanced).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "8875C8FE|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Castlevania II - Belmont's Revenge (USA, Europe)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Castlevania II - Belmont's Revenge (USA, Europe).zip#Castlevania II - Belmont's Revenge (USA, Europe).gb"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "216E6AA1|crc",
+      "db_name": "Nintendo - Game Boy.lpl",
+      "label": "Castlevania - The Adventure (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gb/Castlevania - The Adventure (USA).zip#Castlevania - The Adventure (USA).gb"
+    }
+  ],
+  "label_display_mode": 0,
+  "left_thumbnail_mode": 0,
+  "name": "",
+  "right_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "version": "1.5"
+}

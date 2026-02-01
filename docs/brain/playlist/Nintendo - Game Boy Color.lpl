@@ -1,0 +1,36 @@
+{
+  "default_core_name": "",
+  "default_core_path": "",
+  "items": [
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "1AC625DA|crc",
+      "db_name": "Nintendo - Game Boy Color.lpl",
+      "label": "Game & Watch Gallery 3 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gbc/Game & Watch Gallery III.zip#Game & Watch Gallery III.gbc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "969C8961|crc",
+      "db_name": "Nintendo - Game Boy Color.lpl",
+      "label": "Game & Watch Gallery 2 (USA, Europe) (SGB Enhanced) (GB Compatible)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gbc/Game & Watch Gallery II.zip#Game & Watch Gallery II.gbc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "E038E666|crc",
+      "db_name": "Nintendo - Game Boy Color.lpl",
+      "label": "007 - The World Is Not Enough (USA, Europe)",
+      "path": "/storage/emulated/0/retroplayarch/roms/gbc/007 - The World is Not Enough.zip#007 - The World is Not Enough.gbc"
+    }
+  ],
+  "label_display_mode": 0,
+  "left_thumbnail_mode": 0,
+  "name": "",
+  "right_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "version": "1.5"
+}

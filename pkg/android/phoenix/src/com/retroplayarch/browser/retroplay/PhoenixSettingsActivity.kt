@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 class PhoenixSettingsActivity : AppCompatActivity() {
     
     private lateinit var binding: ActivityPhoenixSettingsBinding
+    private var repairJob: kotlinx.coroutines.Job? = null
     
     override fun onCreate(savedInstanceState: Bundle?) {
         applyTheme()
@@ -56,7 +57,7 @@ class PhoenixSettingsActivity : AppCompatActivity() {
         }
 
         binding.fixPlaylistsCard.setOnClickListener {
-            PlaylistManager.showRepairDialog(this)
+            showRepairDialog()
         }
         
         // --- INTERFACE ---
@@ -276,5 +277,48 @@ class PhoenixSettingsActivity : AppCompatActivity() {
             .setView(scrollView)
             .setPositiveButton("Close", null)
             .show()
+    }
+
+    private fun showRepairDialog() {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val lastRomsDir = prefs.getString("last_scan_path", "/storage/emulated/0/retroplayarch/roms") ?: ""
+
+        DirectoryPickerDialog(this, lastRomsDir) { selectedFile ->
+            // Save selection
+            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+            
+            // Start Async Repair
+            val progressDialog = android.app.ProgressDialog(this)
+            progressDialog.setTitle("Réparation des Playlists")
+            progressDialog.setMessage("Démarrage...")
+            progressDialog.setCancelable(false)
+            progressDialog.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Annuler") { _, _ ->
+                repairJob?.cancel()
+            }
+            progressDialog.show()
+
+            repairJob = lifecycleScope.launch {
+                try {
+                    val (fixed, total) = PlaylistManager.fixPathsBase(this@PhoenixSettingsActivity, selectedFile) { status ->
+                        runOnUiThread { progressDialog.setMessage(status) }
+                    }
+
+                    progressDialog.dismiss()
+                    
+                    if (fixed > 0) {
+                        Toast.makeText(this@PhoenixSettingsActivity, "Succès: $fixed/$total jeux réparés !", Toast.LENGTH_LONG).show()
+                    } else if (total > 0) {
+                        Toast.makeText(this@PhoenixSettingsActivity, "Tous les jeux ($total) sont déjà valides.", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this@PhoenixSettingsActivity, "Aucun jeu trouvé.", Toast.LENGTH_LONG).show()
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    progressDialog.dismiss()
+                    Toast.makeText(this@PhoenixSettingsActivity, "Action annulée.", Toast.LENGTH_SHORT).show()
+                } finally {
+                    repairJob = null
+                }
+            }
+        }.showDialog("Sélectionner votre répertoire {roms}")
     }
 }

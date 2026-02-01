@@ -251,7 +251,7 @@ object ConfigFileHelper {
      * @param enable If true, enables auto-load with slot -1. If false, disables auto-load.
      */
     fun setGameAutoLoad(context: Context, coreName: String, romPath: String, enable: Boolean): Boolean {
-        return updateGameOverride(coreName, romPath, mapOf(
+        return updateGameOverride(context, coreName, romPath, mapOf(
             "savestate_auto_load" to "\"$enable\"",
             "state_slot" to "\"-1\""
         ))
@@ -261,7 +261,7 @@ object ConfigFileHelper {
      * Configure per-game auto-save behavior
      */
     fun setGameAutoSave(context: Context, coreName: String, romPath: String, enable: Boolean): Boolean {
-        return updateGameOverride(coreName, romPath, mapOf(
+        return updateGameOverride(context, coreName, romPath, mapOf(
             "savestate_auto_save" to "\"$enable\""
         ))
     }
@@ -280,11 +280,19 @@ object ConfigFileHelper {
         }
     }
 
-    private fun updateGameOverride(coreName: String, romPath: String, updates: Map<String, String>): Boolean {
+    private fun updateGameOverride(context: Context, coreName: String, romPath: String, updates: Map<String, String>): Boolean {
         try {
             val romName = getRetroArchGameName(romPath)
+            
+            // DYNAMIC: Read config directory for overrides
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val configDir = File("$externalRoot/retroplayarch/config")
+            val configDirRaw = readConfigValue(context, "config_directory")
+            val configDir = if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                File(configDirRaw)
+            } else {
+                File("$externalRoot/retroplayarch/config")
+            }
+            
             val coreConfigDir = File(configDir, coreName)
             if (!coreConfigDir.exists()) coreConfigDir.mkdirs()
             
@@ -329,7 +337,15 @@ object ConfigFileHelper {
     fun getAutoSavePath(context: Context, romPath: String, coreName: String): String? {
         try {
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val saveRoot = File("$externalRoot/retroplayarch/states")
+            
+            // DYNAMIC: Read from config
+            val saveRootRaw = readConfigValue(context, "savestate_directory")
+            val saveRoot = if (!saveRootRaw.isNullOrEmpty() && saveRootRaw != "default") {
+                File(saveRootRaw)
+            } else {
+                File("$externalRoot/retroplayarch/states")
+            }
+            
             val coreSaveDir = File(saveRoot, coreName)
             
             if (!coreSaveDir.exists()) return null

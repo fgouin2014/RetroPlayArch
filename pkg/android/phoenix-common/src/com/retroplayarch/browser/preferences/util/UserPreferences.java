@@ -130,16 +130,21 @@ public final class UserPreferences {
 		updates.put("audio_filter_dir", dataDir + "/filters/audio");
 		updates.put("joypad_autoconfig_dir", dataDir + "/autoconfig");
 
-		// Force thumbnails to shared directory (LOWERCASE path as requested)
-		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
-		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
-		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
-		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
-		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
-		updates.put("screenshot_directory", storagePath + "/retroplayarch/screenshots");
-
-		// Force base content directory for easier navigation
-		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
+		// --- SHARED PATHS (Configured by user or defaults to RetroArch standard) ---
+		// PHOENIX: Removed forced overrides for shared directories.
+		// These should be managed via Phoenix Settings or RetroArch's own config.
+		/*
+		 * String storagePath =
+		 * android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+		 * updates.put("thumbnails_directory", storagePath +
+		 * "/retroplayarch/thumbnails");
+		 * updates.put("savestate_directory", storagePath + "/retroplayarch/states");
+		 * updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
+		 * updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
+		 * updates.put("screenshot_directory", storagePath +
+		 * "/retroplayarch/screenshots");
+		 * updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
+		 */
 
 		// --- BUILDBOT CONNECTIVITY ---
 		String arch = "arm64-v8a";
