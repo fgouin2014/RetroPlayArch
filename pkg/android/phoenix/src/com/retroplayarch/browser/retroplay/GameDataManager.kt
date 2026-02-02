@@ -36,12 +36,14 @@ object GameDataManager {
     // Cache for All Games and Playlists
     private var cachedAllGames: List<GameItem>? = null
     private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
-    private val pathToSystemMap = mutableMapOf<String, String>()
+    private val pathToSystemMap = mutableMapOf<String, Pair<String, String>>() // Key: Path, Value: Pair(System, Label)
+    private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
 
     fun clearCache() {
         cachedAllGames = null
         playlistCache.clear()
         PlaylistManager.clearCache()
+        logoCache.clear()
         _allGamesFlow.value = emptyList()
     }
 
@@ -54,11 +56,27 @@ object GameDataManager {
         return _allGamesFlow.value
     }
 
+    suspend fun ensureInitialized(context: Context) = withContext(Dispatchers.IO) {
+        if (pathToSystemMap.isNotEmpty()) return@withContext
+        
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val allEntities = dao.getAllGamesList()
+        
+        allEntities.forEach { entity ->
+            if (!entity.playlistName.startsWith("content_")) {
+                pathToSystemMap[entity.path] = Pair(entity.system, entity.title)
+            }
+        }
+    }
+
     /**
      * Performs a background sync between .lpl files and Room database.
      */
     suspend fun syncDatabase(context: Context, forceRefresh: Boolean = false) = withContext(Dispatchers.IO) {
         syncMutex.withLock {
+            ensureInitialized(context) // Ensure we have mapping from DB first
+            
             val database = GameDatabase.getDatabase(context)
             val dao = database.gameDao()
             
@@ -71,18 +89,18 @@ object GameDataManager {
                 val entity = dao.getPlaylist(playlist.name)
                 val file = File(playlist.filePath)
                 val lastModified = if (file.exists()) file.lastModified() else 0L
-                
+
                 if (forceRefresh || entity == null || entity.lastSyncTimestamp < lastModified) {
                     android.util.Log.d("GameDataManager", "Syncing playlist: ${playlist.name}")
-                    
+
                     // 1. Delete old games for this playlist to avoid duplicates if renamed/moved
                     dao.deleteGamesByPlaylist(playlist.name)
-                    
+
                     // 2. Parse and Create Entities
                     val games = playlist.items.map { item ->
                         createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
                     }
-                    
+
                     val entities = games.map { it.toEntity() }
                     dao.insertGames(entities)
                     
@@ -102,7 +120,7 @@ object GameDataManager {
                 pathToSystemMap.clear()
                 allItems.forEach { item ->
                     if (!item.playlistName.startsWith("content_")) {
-                        pathToSystemMap[item.path] = item.system
+                        pathToSystemMap[item.path] = Pair(item.system, item.title)
                     }
                 }
                 
@@ -181,19 +199,24 @@ object GameDataManager {
         
         return games.map { game ->
             if (game.playlistName.startsWith("content_")) {
-                val realSystem = pathToSystemMap[game.path]
-                if (realSystem != null && realSystem != game.system) {
-                    val corrected = game.copy(system = realSystem)
-                    // If we recovered the real system, re-run image discovery (since it might have failed under "content_favorites")
-                    val thumbsDir = getThumbnailsDirectory(context)
-                    createGameItem(
-                        context,
-                        PlaylistManager.LplItem(corrected.path, corrected.title, corrected.corePath, corrected.coreName, corrected.crc32, corrected.dbName),
-                        realSystem, // Use CORRECT system now
-                        thumbsDir,
-                        corrected.corePath,
-                        corrected.coreName
-                    )
+                val mapping = pathToSystemMap[game.path]
+                if (mapping != null) {
+                    val (realSystem, realLabel) = mapping
+                    
+                    // Only re-create if we are gaining information (e.g. going from "content_history" to real system)
+                    if (game.system.startsWith("content_") || game.title != realLabel) {
+                        val thumbsDir = getThumbnailsDirectory(context)
+                        createGameItem(
+                            context,
+                            PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc32, game.dbName),
+                            realSystem,
+                            thumbsDir,
+                            game.corePath,
+                            game.coreName
+                        )
+                    } else {
+                        game
+                    }
                 } else {
                     game
                 }
@@ -261,18 +284,22 @@ object GameDataManager {
      * Loads system list immediately from playlists without parsing all games.
      */
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
-        val playlists = PlaylistManager.loadPlaylists(context)
+        // FAST PATH: Use PlaylistManager.loadPlaylistNames() to get consoles without parsing full LPL JSONs
+        val playlistNames = PlaylistManager.loadPlaylistNames(context)
         
-        playlists.filter { !it.name.startsWith("content_") }.map { pl ->
-            val firstItem = pl.items.firstOrNull()
-            val logoHint = if (firstItem != null && (firstItem.path.contains("/") || firstItem.path.contains("\\"))) {
-                File(firstItem.path).parentFile?.name
-            } else null
-            
-            val logo = resolveConsoleLogo(context, logoHint, pl.name)
-            
-            SystemItem(name = pl.name, logoHint = logoHint, logo = logo)
-        }.sortedBy { it.name }
+        val list = playlistNames.map { name ->
+            val logo = resolveConsoleLogo(context, null, name)
+            SystemItem(name = name, logoHint = null, logo = logo)
+        }.toMutableList()
+
+        // Append Virtual Systems (as requested for Dashboard)
+        val favoritesLogo = resolveConsoleLogo(context, "favorites", "Favorites")
+        list.add(SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo))
+
+        val historyLogo = resolveConsoleLogo(context, "history", "History")
+        list.add(SystemItem("History", logoHint = "history", logo = historyLogo))
+
+        list
     }
 
     /**
@@ -294,12 +321,10 @@ object GameDataManager {
         }.sortedBy { it.name }
     }
 
-    /**
-     * Resolves a graphical logo for a system.
-     * Searches in retroplayarch/Colorlogos/ using logoHint (ROM folder) first, then sanitized systemName.
-     * Returns: File (if image exists) or android.graphics.Bitmap (generated fallback).
-     */
     fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): Any? {
+        val cacheKey = "${logoHint ?: ""}_$systemName"
+        logoCache[cacheKey]?.let { return it }
+
         val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
         val logoDir = File(storagePath, "retroplayarch/Colorlogos")
         
@@ -346,7 +371,11 @@ object GameDataManager {
         }
 
         // 2. Premium Fallback: Generate Image at runtime
-        return generateDynamicLogo(systemName)
+        val bitmap = generateDynamicLogo(systemName)
+        
+        // Cache for next time
+        logoCache[cacheKey] = bitmap
+        return bitmap
     }
 
     private fun generateDynamicLogo(systemName: String): android.graphics.Bitmap {

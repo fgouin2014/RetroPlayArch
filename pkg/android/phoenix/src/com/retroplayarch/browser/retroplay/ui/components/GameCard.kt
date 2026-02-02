@@ -44,7 +44,7 @@ fun GameCard(
     onClick: () -> Unit = {}
 ) {
     // State to track which candidate we are currently trying
-    var candidateIndex by remember { mutableIntStateOf(0) }
+    var candidateIndex by remember(game.path, game.thumbnailCandidates) { mutableIntStateOf(0) }
     val candidates = (game.thumbnailCandidates + game.screenshotCandidates).distinct()
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 

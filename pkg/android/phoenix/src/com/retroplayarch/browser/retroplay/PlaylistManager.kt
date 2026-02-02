@@ -5,9 +5,13 @@ import android.os.Environment
 import com.google.gson.Gson
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 object PlaylistManager {
+
+    private val playlistMutex = Mutex()
 
     data class LplPlaylist(
         val version: String,
@@ -53,35 +57,59 @@ object PlaylistManager {
         }
     }
     fun loadPlaylists(context: Context): List<LplPlaylist> {
-        // Return cache if available
         if (cachedPlaylists != null) {
             return cachedPlaylists!!
         }
 
-        val playlists = mutableListOf<LplPlaylist>()
-        // FIX: Use ALL directories for console loading
-        val dirs = getAllPlaylistDirectories(context)
+        return kotlinx.coroutines.runBlocking {
+            playlistMutex.withLock {
+                // Re-check cache inside lock
+                cachedPlaylists?.let { return@withLock it }
 
+                val playlists = mutableListOf<LplPlaylist>()
+                val dirs = getAllPlaylistDirectories(context)
+
+                dirs.forEach { dir ->
+                    if (dir.exists()) {
+                        dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach fileLoop@{ file ->
+                            val parentName = file.parentFile?.name
+                            if (file.name == "content_favorites.lpl" && !parentName.equals("builtin", ignoreCase = true)) {
+                                return@fileLoop
+                            }
+
+                            parseLplFile(file)?.let { 
+                                it.name = file.nameWithoutExtension
+                                it.filePath = file.absolutePath
+                                playlists.add(it) 
+                            }
+                        }
+                    }
+                }
+                cachedPlaylists = playlists
+                playlists
+            }
+        }
+    }
+
+    /**
+     * Fast Seek: Only lists the names of available playlists without parsing them.
+     * This is significantly faster for Dashboard system listing.
+     */
+    fun loadPlaylistNames(context: Context): List<String> {
+        val names = mutableSetOf<String>()
+        val dirs = getAllPlaylistDirectories(context)
+        
         dirs.forEach { dir ->
             if (dir.exists()) {
-                dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach fileLoop@{ file ->
-                    // STRICT FILTER: content_favorites.lpl MUST be in a 'builtin' directory
-                    val parentName = file.parentFile?.name
-                    if (file.name == "content_favorites.lpl" && !parentName.equals("builtin", ignoreCase = true)) {
-                        return@fileLoop
-                    }
-
-                    parseLplFile(file)?.let { 
-                        it.name = file.nameWithoutExtension
-                        it.filePath = file.absolutePath
-                        playlists.add(it) 
+                dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
+                    val name = file.nameWithoutExtension
+                    if (name != "content_favorites" && name != "content_history") {
+                        names.add(name)
                     }
                 }
             }
         }
-        // Update Cache
-        cachedPlaylists = playlists
-        return playlists
+        return names.toList().sorted()
     }
     private fun getAllPlaylistDirectories(context: Context): List<File> {
         val dirs = mutableSetOf<File>() // Use a Set to avoid duplicates
@@ -96,8 +124,10 @@ object PlaylistManager {
 
         // 3. Standard RetroPlayArch paths
         val externalRoot = Environment.getExternalStorageDirectory()
-        dirs.add(File(externalRoot, "retroplayarch/playlists"))
-        dirs.add(File(externalRoot, "retroplayarch/playlists/builtin"))
+        val retroArchRoot = File(externalRoot, "retroplayarch")
+        dirs.add(retroArchRoot) // Root check for content_history.lpl
+        dirs.add(File(retroArchRoot, "playlists"))
+        dirs.add(File(retroArchRoot, "playlists/builtin"))
         
         return dirs.filter { it.exists() && it.isDirectory }
     }

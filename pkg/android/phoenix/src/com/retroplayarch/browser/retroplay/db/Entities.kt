@@ -3,9 +3,8 @@ package com.retroplayarch.browser.retroplay.db
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "games")
+@Entity(tableName = "games", primaryKeys = ["path", "playlistName"])
 data class GameEntity(
-    @PrimaryKey
     val path: String,
     val title: String,
     val system: String,

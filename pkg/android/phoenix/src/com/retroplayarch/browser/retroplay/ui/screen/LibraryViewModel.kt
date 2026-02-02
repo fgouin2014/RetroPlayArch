@@ -87,7 +87,10 @@ class LibraryViewModel(
      */
     fun loadPlaylist(context: Context, playlistName: String) {
         viewModelScope.launch {
-            _uiState.value = LibraryUiState.Loading
+            // SOFT LOADING: Only show loading state if we have no games yet
+            if (allGames.isEmpty()) {
+                _uiState.value = LibraryUiState.Loading
+            }
             
             try {
                 // Ensure context is valid, though Application context is safe
@@ -103,87 +106,80 @@ class LibraryViewModel(
                     else -> playlistName
                 }
 
-                // 3. Load from global flow
-                val allPlatformGames = GameDataManager.allGamesFlow.value
-                val rawGames = allPlatformGames.filter { it.playlistName == targetPlaylist }
-                val games = GameDataManager.enrichGames(context, rawGames)
-                    .sortedBy { it.title.lowercase() }
-                
-                allGames = games
-                globalGames = allPlatformGames.sortedBy { it.title.lowercase() }
-                
-                // (Already handled by step 3 above)
-                
-                // 4. Extract Systems and Append Favorites/History (Phase 52)
-                val systems = GameDataManager.extractSystems(context, allPlatformGames).toMutableList()
-                
-                // Check if we actually have favorites/history before adding? 
-                // User requirement implies usually seeing them. Let's add them at the end.
-                // We use clean names ("Favorites") because resolveConsoleLogo uses that to generate strict fallback text.
-                val favoritesLogo = GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")
-                systems.add(SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
-                
-                val historyLogo = GameDataManager.resolveConsoleLogo(context, "history", "History")
-                systems.add(SystemItem("History", logoHint = "history", logo = historyLogo))
-                
-                // 5. Extract metadata categories for filters
-                val genres = games.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }.toSet()
-                val years = games.mapNotNull { it.released.take(4).takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } } }.toSet()
-                val players = games.mapNotNull { it.players.takeIf { it.isNotEmpty() } }.toSet()
+                // Reset filters for Global Search from Dashboard
+                if (playlistName == "Any" || searchQuery.isNotEmpty()) {
+                    currentLetter = ""
+                    selectedGenre = ""
+                    selectedYear = ""
+                    selectedPlayerCount = ""
+                }
 
-                // Determine available letters
-                val available = games.map { getGameLetter(it) }.toSet()
-                
-                // Persistence: Load alphabet open state
-                val isAlphabetOpen = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(PREF_ALPHABET_OPEN, false)
-
-                // Load Core Preference for this playlist
+                // 3. Prepare Static UI Data (Independent of game count)
                 val defaultCore = com.retroplayarch.browser.retroplay.PlaylistManager.getPlaylistDefaultCore(context, playlistName)
                 
-                // Robust Compatible Cores Detection
                 val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
                 val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(playlistName)
-                
                 val compatible = allLocalCores.filter { core ->
                     core.systems.any { it.contains(playlistName, ignoreCase = true) } ||
                     suggestedByMapping.contains(core.id) ||
                     suggestedByMapping.contains(core.id.replace("_libretro", ""))
                 }.map { it.id }
                 
-                // Dynamic Theming: Derive colors from system logo
                 val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
                 val dynamicTheme = try {
-                    // For Favorites/History (which might use generated bitmaps), or normal systems
                     when (logo) {
                         is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
                         is android.graphics.Bitmap -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromBitmap(logo)
                         else -> null
                     }
-                } catch (e: Exception) {
-                    null
-                }
+                } catch (e: Exception) { null }
 
+                // 4. PRE-CALCULATE SYSTEMS (Using current snapshot for immediate UI)
+                val snapGames = GameDataManager.allGamesFlow.value
+                val systems = GameDataManager.extractSystems(context, snapGames).toMutableList()
+                val favoritesLogo = GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")
+                systems.add(SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
+                val historyLogo = GameDataManager.resolveConsoleLogo(context, "history", "History")
+                systems.add(SystemItem("History", logoHint = "history", logo = historyLogo))
+
+                // Initialize state as Success (empty but with systems/theme)
                 _uiState.value = LibraryUiState.Success(
-                    allGames = games,
-                    displayGames = emptyList(), // Will be updated by updateDisplay call
-                    availableLetters = available,
+                    allGames = emptyList(), 
+                    displayGames = emptyList(),
+                    availableLetters = emptySet(),
                     alphabetOpen = alphabetOpen,
                     searchOpen = searchOpen,
                     showCategoryExplorer = showCategoryExplorer,
                     availableSystems = systems,
-                    availableGenres = genres,
-                    availableYears = years,
-                    availablePlayers = players,
+                    availableGenres = emptySet(),
+                    availableYears = emptySet(),
+                    availablePlayers = emptySet(),
                     selectedSystem = playlistName,
                     currentDefaultCorePath = defaultCore?.first ?: "",
                     compatibleCores = compatible,
                     gridColumns = gridColumns,
-                    totalPages = (games.size + PAGE_SIZE - 1) / PAGE_SIZE,
+                    totalPages = 0,
                     dynamicTheme = dynamicTheme
                 )
-                
-                // Perform initial filtering based on restored state (Instant Load)
-                updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+
+                // 5. START OBSERVING GLOBAL FLOW
+                viewModelScope.launch {
+                    GameDataManager.allGamesFlow.collectLatest { allPlatformGames ->
+                        if (allPlatformGames.isEmpty()) return@collectLatest
+                        
+                        // Filter for this system
+                        val rawGames = allPlatformGames.filter { it.playlistName == targetPlaylist }
+                        val sortedGames = GameDataManager.enrichGames(context, rawGames)
+                            .sortedBy { it.title.lowercase() }
+                        
+                        allGames = sortedGames
+                        globalGames = GameDataManager.enrichGames(context, allPlatformGames)
+                            .sortedBy { it.title.lowercase() }
+                        
+                        // Update UI with new data
+                        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+                    }
+                }
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -211,6 +207,13 @@ class LibraryViewModel(
      * Filters by search query. Note: Search overrides Alphabet filter.
      */
     fun search(query: String) {
+        // Reset specific filters when a new search is initiated to avoid "throlling" results
+        if (query.isNotEmpty() && query != searchQuery) {
+            currentLetter = ""
+            selectedGenre = ""
+            selectedYear = ""
+            selectedPlayerCount = ""
+        }
         updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
     }
 
@@ -287,7 +290,15 @@ class LibraryViewModel(
     }
 
     fun toggleGlobalSearch() {
-        updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, !globalSearchEnabled)
+        val newState = !globalSearchEnabled
+        // Reset filters when switching scope to avoid landing in an empty state
+        if (newState) {
+            currentLetter = ""
+            selectedGenre = ""
+            selectedYear = ""
+            selectedPlayerCount = ""
+        }
+        updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, newState)
     }
 
     fun cycleGridColumns() {
@@ -308,10 +319,24 @@ class LibraryViewModel(
 
         val baseList = if (global) globalGames else allGames
         
+        // DYNAMIC FILTER EXTRACTION: Update categories based on current base (Global vs System)
+        val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }.toSet()
+        val availableYears = baseList.mapNotNull { it.released.take(4).takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } } }.toSet()
+        val availablePlayers = baseList.mapNotNull { it.players.takeIf { it.isNotEmpty() } }.toSet()
+        val availableLetters = baseList.map { getGameLetter(it) }.toSet()
+        val availableSystems = if (global) {
+             GameDataManager.extractSystems(getApplication(), globalGames)
+        } else currentState.availableSystems
+
         var sourceList = baseList
         
         if (search.isNotEmpty()) {
+            val prevSize = sourceList.size
             sourceList = sourceList.filter { it.title.contains(search, ignoreCase = true) }
+            android.util.Log.d("LibrarySearch", "Query: '$search', results: ${sourceList.size} (from $prevSize)")
+            if (sourceList.size < 5) {
+                sourceList.forEach { android.util.Log.d("LibrarySearch", "Match: ${it.title} [${it.system}]") }
+            }
         }
         
         if (letter.isNotEmpty()) {
@@ -335,7 +360,13 @@ class LibraryViewModel(
         currentPage = safePage
         
         _uiState.value = currentState.copy(
+            allGames = baseList,
             displayGames = getPageItems(sourceList, safePage),
+            availableGenres = availableGenres,
+            availableYears = availableYears,
+            availablePlayers = availablePlayers,
+            availableLetters = availableLetters,
+            availableSystems = currentState.availableSystems, // Maintain stable system list
             searchQuery = search,
             currentLetter = letter,
             selectedGenre = genre,

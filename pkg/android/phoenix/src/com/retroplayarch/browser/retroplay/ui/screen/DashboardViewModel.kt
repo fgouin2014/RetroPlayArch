@@ -115,6 +115,16 @@ class DashboardViewModel(
             GameDataManager.allGamesFlow.collectLatest { allGames ->
                 cachedAllGames = allGames
                 updateDashboardStats(allGames)
+                
+                // RE-ENRICH DASHBOARD CONTENT: If mapping was missing during loadDashboardData, 
+                // it might be available now.
+                val context = getApplication<Application>().applicationContext
+                _uiState.update { state ->
+                    state.copy(
+                        continuePlayingGames = GameDataManager.enrichGames(context, state.continuePlayingGames),
+                        favoriteGames = GameDataManager.enrichGames(context, state.favoriteGames)
+                    )
+                }
             }
         }
 
@@ -124,7 +134,14 @@ class DashboardViewModel(
     private fun loadDashboardData() {
         val context = getApplication<Application>().applicationContext
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            // Ensure system mapping is loaded from DB first (Critical for History/Favorites images)
+            GameDataManager.ensureInitialized(context)
+
+            // SOFT LOADING: Only show spinner if we have NO data. 
+            // If returning from game, we already have cached systems/games.
+            if (_uiState.value.systems.isEmpty() || _uiState.value.continuePlayingGames.isEmpty()) {
+                _uiState.update { it.copy(isLoading = true) }
+            }
             
             try {
                 // 1. Parallel Load: Systems (Fast), Favorites, History
