@@ -177,6 +177,7 @@ class LibraryViewModel(
                             .sortedBy { it.title.lowercase() }
                         
                         // Update UI with new data
+                        android.util.Log.d("LibraryVM", "Data received: ${sortedGames.size} local games, ${globalGames.size} global games")
                         updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
                     }
                 }
@@ -214,7 +215,9 @@ class LibraryViewModel(
             selectedYear = ""
             selectedPlayerCount = ""
         }
-        updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        viewModelScope.launch {
+            updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        }
     }
 
     /**
@@ -237,55 +240,87 @@ class LibraryViewModel(
      * Filters by alphabet letter.
      */
     fun filterByLetter(letter: String) {
-        updateDisplay(0, searchQuery, letter, selectedGenre, selectedYear, globalSearchEnabled)
+        viewModelScope.launch {
+            updateDisplay(0, searchQuery, letter, selectedGenre, selectedYear, globalSearchEnabled)
+        }
     }
 
     fun filterByGenre(genre: String) {
-        updateDisplay(0, searchQuery, currentLetter, if (selectedGenre == genre) "" else genre, selectedYear, globalSearchEnabled)
+        android.util.Log.d("LibraryVM", "Filtering by Genre: $genre")
+        val target = if (selectedGenre == genre) "" else genre
+        viewModelScope.launch {
+            updateDisplay(0, searchQuery, currentLetter, target, selectedYear, globalSearchEnabled)
+        }
     }
 
     fun filterByYear(year: String) {
-        updateDisplay(0, searchQuery, currentLetter, selectedGenre, if (selectedYear == year) "" else year, globalSearchEnabled)
+        android.util.Log.d("LibraryVM", "Filtering by Year: $year")
+        val target = if (selectedYear == year) "" else year
+        viewModelScope.launch {
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, target, globalSearchEnabled)
+        }
     }
 
     /**
      * Changes the current page.
      */
     fun setPage(page: Int) {
-        updateDisplay(page, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        viewModelScope.launch {
+            updateDisplay(page, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        }
     }
 
     /**
      * Toggles the alphabet banner visibility and persists the state.
      */
     fun toggleAlphabet() {
+        android.util.Log.d("LibraryVM", "Toggle Alphabet: currently $alphabetOpen")
         val newState = !alphabetOpen
         alphabetOpen = newState
-        
+        if (newState) {
+            searchOpen = false
+            showCategoryExplorer = false
+        }
         _uiState.update { 
-            if (it is LibraryUiState.Success) it.copy(alphabetOpen = newState) else it
+            if (it is LibraryUiState.Success) it.copy(
+                alphabetOpen = newState,
+                searchOpen = if (newState) false else it.searchOpen,
+                showCategoryExplorer = if (newState) false else it.showCategoryExplorer
+            ) else it
         }
     }
 
     fun toggleSearch() {
+        android.util.Log.d("LibraryVM", "Toggle Search: currently $searchOpen")
         val newState = !searchOpen
         searchOpen = newState
         if (newState) {
-            showCategoryExplorer = false // Close explorer when searching
+            showCategoryExplorer = false
+            alphabetOpen = false
         }
         _uiState.update { 
-            if (it is LibraryUiState.Success) it.copy(searchOpen = newState, showCategoryExplorer = if (newState) false else it.showCategoryExplorer) else it
+            if (it is LibraryUiState.Success) it.copy(
+                searchOpen = newState, 
+                showCategoryExplorer = if (newState) false else it.showCategoryExplorer,
+                alphabetOpen = if (newState) false else it.alphabetOpen
+            ) else it
         }
     }
 
     fun toggleCategoryExplorer() {
+        android.util.Log.d("LibraryVM", "Toggle CategoryExplorer: currently $showCategoryExplorer")
         val newState = !showCategoryExplorer
         showCategoryExplorer = newState
         if (newState) {
-            searchOpen = false // Close search when exploring
+            searchOpen = false
+            alphabetOpen = false
         }
         _uiState.update { 
-            if (it is LibraryUiState.Success) it.copy(showCategoryExplorer = newState, searchOpen = if (newState) false else it.searchOpen) else it
+            if (it is LibraryUiState.Success) it.copy(
+                showCategoryExplorer = newState, 
+                searchOpen = if (newState) false else it.searchOpen,
+                alphabetOpen = if (newState) false else it.alphabetOpen
+            ) else it
         }
     }
 
@@ -298,16 +333,20 @@ class LibraryViewModel(
             selectedYear = ""
             selectedPlayerCount = ""
         }
-        updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, newState)
+        viewModelScope.launch {
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, newState)
+        }
     }
 
     fun cycleGridColumns() {
         val next = if (gridColumns >= 3) 1 else gridColumns + 1
         gridColumns = next
-        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        viewModelScope.launch {
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        }
     }
 
-    private fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, global: Boolean) {
+    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, global: Boolean) {
         val currentState = _uiState.value as? LibraryUiState.Success ?: return
         
         // Update persistent state
@@ -320,10 +359,12 @@ class LibraryViewModel(
         val baseList = if (global) globalGames else allGames
         
         // DYNAMIC FILTER EXTRACTION: Update categories based on current base (Global vs System)
-        val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }.toSet()
-        val availableYears = baseList.mapNotNull { it.released.take(4).takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() } } }.toSet()
-        val availablePlayers = baseList.mapNotNull { it.players.takeIf { it.isNotEmpty() } }.toSet()
-        val availableLetters = baseList.map { getGameLetter(it) }.toSet()
+        val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet()
+        val availableYears = baseList.mapNotNull { it.released.take(4).takeIf { it.isNotBlank() && it.all { c -> c.isDigit() } } }.toSet()
+        val availablePlayers = baseList.mapNotNull { it.players.takeIf { it.isNotBlank() } }.toSet()
+        val availableLetters = baseList.map { getGameLetter(it) }.distinct().toSet()
+
+        android.util.Log.d("LibraryVM", "UpdateDisplay - Base: ${if(global) "Global" else "Local"}, Total: ${baseList.size}, Genres: ${availableGenres.size}, Years: ${availableYears.size}")
         val availableSystems = if (global) {
              GameDataManager.extractSystems(getApplication(), globalGames)
         } else currentState.availableSystems
@@ -359,30 +400,38 @@ class LibraryViewModel(
         val safePage = page.coerceIn(0, maxOf(0, totalPages - 1))
         currentPage = safePage
         
-        _uiState.value = currentState.copy(
-            allGames = baseList,
-            displayGames = getPageItems(sourceList, safePage),
-            availableGenres = availableGenres,
-            availableYears = availableYears,
-            availablePlayers = availablePlayers,
-            availableLetters = availableLetters,
-            availableSystems = currentState.availableSystems, // Maintain stable system list
-            searchQuery = search,
-            currentLetter = letter,
-            selectedGenre = genre,
-            selectedYear = year,
-            selectedPlayerCount = selectedPlayerCount,
-            globalSearchEnabled = global,
-            gridColumns = gridColumns,
-            currentPage = safePage,
-            totalPages = totalPages
-        )
+        _uiState.update { state ->
+            if (state is LibraryUiState.Success) {
+                state.copy(
+                    allGames = baseList,
+                    displayGames = getPageItems(sourceList, safePage),
+                    availableGenres = availableGenres,
+                    availableYears = availableYears,
+                    availablePlayers = availablePlayers,
+                    availableLetters = availableLetters,
+                    availableSystems = state.availableSystems,
+                    searchQuery = search,
+                    currentLetter = letter,
+                    selectedGenre = genre,
+                    selectedYear = year,
+                    selectedPlayerCount = selectedPlayerCount,
+                    globalSearchEnabled = global,
+                    gridColumns = gridColumns,
+                    currentPage = safePage,
+                    totalPages = totalPages
+                    // Ephemeral flags (searchOpen, showCategoryExplorer, alphabetOpen) ARE PRESERVED
+                )
+            } else state
+        }
     }
 
     fun filterByPlayers(players: String) {
+        android.util.Log.d("LibraryVM", "Filtering by Players: $players")
         val newState = if (selectedPlayerCount == players) "" else players
         selectedPlayerCount = newState
-        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        viewModelScope.launch {
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+        }
     }
 
     private fun getPageItems(list: List<GameItem>, page: Int): List<GameItem> {

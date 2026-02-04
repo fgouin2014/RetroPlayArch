@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import android.widget.Toast
 import java.io.File
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
@@ -47,6 +50,24 @@ object GameDataManager {
         _allGamesFlow.value = emptyList()
     }
 
+    private var managersLoaded = false
+    private val managerMutex = Mutex()
+
+    /**
+     * Ensures that ArcadeMapping and OpenVGDB are loaded.
+     * Guaranteed to be called before any createGameItem.
+     */
+    private suspend fun initializeManagers(context: Context) {
+        if (managersLoaded) return
+        managerMutex.withLock {
+            if (managersLoaded) return@withLock
+            android.util.Log.d("GameDataManager", "Loading Metadata Managers...")
+            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+            managersLoaded = true
+        }
+    }
+
     /**
      * Loads all available playlists and converts them to a flattened list of GameItems.
      * Uses Room database as a persistent index.
@@ -75,7 +96,8 @@ object GameDataManager {
      */
     suspend fun syncDatabase(context: Context, forceRefresh: Boolean = false) = withContext(Dispatchers.IO) {
         syncMutex.withLock {
-            ensureInitialized(context) // Ensure we have mapping from DB first
+            initializeManagers(context) // MUST BE FIRST
+            ensureInitialized(context) 
             
             val database = GameDatabase.getDatabase(context)
             val dao = database.gameDao()
@@ -85,6 +107,12 @@ object GameDataManager {
             
             var needsUiRefresh = false
             
+            // 0. Initialize Metadata/Db Managers ONCE at the start
+            android.util.Log.d("GameDataManager", "Initializing metadata managers...")
+            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+
+            val startTimeSync = System.currentTimeMillis()
             playlists.forEach { playlist ->
                 val entity = dao.getPlaylist(playlist.name)
                 val file = File(playlist.filePath)
@@ -92,13 +120,20 @@ object GameDataManager {
 
                 if (forceRefresh || entity == null || entity.lastSyncTimestamp < lastModified) {
                     android.util.Log.d("GameDataManager", "Syncing playlist: ${playlist.name}")
+                    val startPlaylistTime = System.currentTimeMillis()
 
                     // 1. Delete old games for this playlist to avoid duplicates if renamed/moved
                     dao.deleteGamesByPlaylist(playlist.name)
 
-                    // 2. Parse and Create Entities
-                    val games = playlist.items.map { item ->
-                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                    // 2. Parse and Create Entities in Parallel (Chunks of 100 for balance)
+                    val games = coroutineScope {
+                        playlist.items.chunked(100).flatMap { chunk ->
+                            chunk.map { item ->
+                                async(Dispatchers.Default) {
+                                    createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                                }
+                            }.awaitAll()
+                        }
                     }
 
                     val entities = games.map { it.toEntity() }
@@ -107,7 +142,13 @@ object GameDataManager {
                     // 3. Update Playlist Sync Info
                     dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
                     needsUiRefresh = true
+                    
+                    val duration = System.currentTimeMillis() - startPlaylistTime
+                    android.util.Log.i("GameDataManager", "Finished syncing ${playlist.name} in ${duration}ms (${games.size} games)")
                 }
+            }
+            if (needsUiRefresh) {
+                android.util.Log.i("GameDataManager", "Total library sync duration: ${System.currentTimeMillis() - startTimeSync}ms")
             }
             
             // Re-load all games into memory if we changed something or if cache is empty
@@ -162,7 +203,11 @@ object GameDataManager {
         imagePath = this.imagePath,
         screenshotPath = this.screenshotPath,
         thumbnailCandidates = this.thumbnailCandidates,
-        screenshotCandidates = this.screenshotCandidates
+        screenshotCandidates = this.screenshotCandidates,
+        arcadeButtons = this.arcadeButtons,
+        orientation = this.orientation,
+        resolution = this.resolution,
+        preferredOverlay = this.preferredOverlay
     )
 
     private fun GameEntity.toItem(): GameItem = GameItem(
@@ -188,16 +233,20 @@ object GameDataManager {
         runtimeMinutes = this.runtimeMinutes,
         runtimeSeconds = this.runtimeSeconds,
         thumbnailCandidates = this.thumbnailCandidates,
-        screenshotCandidates = this.screenshotCandidates
+        screenshotCandidates = this.screenshotCandidates,
+        arcadeButtons = this.arcadeButtons,
+        orientation = this.orientation,
+        resolution = this.resolution,
+        preferredOverlay = this.preferredOverlay
     )
 
     /**
      * Enriches a list of games with their true system names if missing.
      */
-    fun enrichGames(context: android.content.Context, games: List<GameItem>): List<GameItem> {
-        if (pathToSystemMap.isEmpty()) return games
+    suspend fun enrichGames(context: android.content.Context, games: List<GameItem>): List<GameItem> = withContext(Dispatchers.Default) {
+        if (pathToSystemMap.isEmpty()) return@withContext games
         
-        return games.map { game ->
+        games.map { game ->
             if (game.playlistName.startsWith("content_")) {
                 val mapping = pathToSystemMap[game.path]
                 if (mapping != null) {
@@ -230,6 +279,8 @@ object GameDataManager {
      * Loads games from a specific playlist.
      */
     suspend fun loadGamesByPlaylist(context: Context, playlistName: String): List<GameItem> = withContext(Dispatchers.IO) {
+        initializeManagers(context) // ENSURE MANAGERS ARE READY
+        
         // Check Memory Cache
         if (playlistCache.containsKey(playlistName)) {
             return@withContext playlistCache[playlistName]!!
@@ -305,11 +356,8 @@ object GameDataManager {
     /**
      * Extracts available systems from a list of games.
      */
-    /**
-     * Extracts available systems from a list of games.
-     */
-    fun extractSystems(context: Context, games: List<GameItem>): List<SystemItem> {
-        return games.groupBy { it.system }.map { (systemName, systemGames) ->
+    suspend fun extractSystems(context: Context, games: List<GameItem>): List<SystemItem> = withContext(Dispatchers.Default) {
+        games.groupBy { it.system }.map { (systemName, systemGames) ->
             val firstGame = systemGames.firstOrNull()
             val logoHint = if (firstGame != null && (firstGame.path.contains("/") || firstGame.path.contains("\\"))) {
                 File(firstGame.path).parentFile?.name
@@ -321,9 +369,9 @@ object GameDataManager {
         }.sortedBy { it.name }
     }
 
-    fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): Any? {
+    suspend fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): Any? = withContext(Dispatchers.IO) {
         val cacheKey = "${logoHint ?: ""}_$systemName"
-        logoCache[cacheKey]?.let { return it }
+        logoCache[cacheKey]?.let { return@withContext it }
 
         val storagePath = android.os.Environment.getExternalStorageDirectory().absolutePath
         val logoDir = File(storagePath, "retroplayarch/Colorlogos")
@@ -365,7 +413,7 @@ object GameDataManager {
                 if (name.isEmpty()) continue
                 for (ext in extensions) {
                     val logoFile = File(logoDir, "$name$ext")
-                    if (logoFile.exists()) return logoFile
+                    if (logoFile.exists()) return@withContext logoFile
                 }
             }
         }
@@ -375,7 +423,7 @@ object GameDataManager {
         
         // Cache for next time
         logoCache[cacheKey] = bitmap
-        return bitmap
+        bitmap
     }
 
     private fun generateDynamicLogo(systemName: String): android.graphics.Bitmap {
@@ -436,14 +484,14 @@ object GameDataManager {
      * Creates a GameItem with resolved media paths.
      * OPTIMIZED for Memory Usage (Avoids OOM).
      */
-    private fun createGameItem(
+    private suspend fun createGameItem(
         context: Context,
         item: PlaylistManager.LplItem,
         playlistName: String,
         thumbnailsDir: String,
         defaultCorePath: String,
         defaultCoreName: String
-    ): GameItem {
+    ): GameItem = withContext(Dispatchers.IO) {
         // String Interning for Memory Efficiency (De-duplicate common strings)
         val safePlaylist = playlistName.intern()
         
@@ -497,18 +545,6 @@ object GameDataManager {
         val boxartCandidates = ArrayList<String>(4) // Pre-size
         val snapCandidates = ArrayList<String>(4)
 
-        // Ultra-Fast Path Construction (Avoid String Builders/Concatenation where possible)
-        
-        // Check 0: Local Media (User Structure: roms/[System]/media/box2d)
-        // Strictly checks: [RomDir]/media/box2d/[RomName].png
-        // We avoid loop/recursion here to prevent OOM.
-        romFile.parent?.let { dirPath ->
-             boxartCandidates.add("$dirPath/media/box2d/$romBaseName.png")
-             snapCandidates.add("$dirPath/media/screenshot/$romBaseName.png")
-        }
-
-        // Check 1: Standard RetroArch Locations (Most likely)
-        // CRITICAL FIX: Use RESOLVED System Name for resolution, not safePlaylist (which could be "content_favorites")
         val finalResolutionSystem = if (safePlaylist.startsWith("content_")) {
              if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
         } else {
@@ -520,7 +556,6 @@ object GameDataManager {
         boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
         snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
-        
         // Check 1.2: RESOLVED System (Alias) Support
         // If the playlist is named "CPS-I", also check "Capcom - CP System I"
         val resolvedName = ThumbnailDownloader.resolveLibretroSystemName(safePlaylist)
@@ -564,45 +599,70 @@ object GameDataManager {
             safePlaylist
         }
 
-        // --- LIGHTWEIGHT METADATA ---
-        // Priority 1: Local Skraper Metadata (DISABLED FOR ISOLATION TESTING)
-        val localMeta: com.retroplayarch.browser.retroplay.metadata.GameMetadata? = null // com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
+        // --- ADVANCED METADATA WATERFALL ---
+        
+        // Priority 1: Arcade Mapping (Strict ROM name, then fallback to label)
+        var arcadeMeta = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
+        if (arcadeMeta == null && item.label.isNotEmpty()) {
+             arcadeMeta = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(item.label)
+        }
+        
+        // Priority 2: Local/Global Gamelist Metadata
+        val localMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, romFile, resolvedSystem)
 
-        // Priority 2: RDB (Internal Database)
+        // Priority 3: OpenVGDB (CRC32 Preference)
+        val vgdbMeta = if (item.crc32.isNotEmpty() && item.crc32 != "00000000") {
+             com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc32)
+        } else null
+
+        // Priority 4: LibRetro RDB (Fallback)
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val rdbMeta = if (dbName.isNotEmpty()) {
              com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32)
         } else null
         
-        // Merge Metadata (Local > RDB > Default)
+        // --- MERGE LOGIC ---
+        
         val metaDeveloper = (localMeta?.developer.takeIf { !it.isNullOrEmpty() } 
+            ?: arcadeMeta?.manufacturer
+            ?: vgdbMeta?.get("developer")
             ?: rdbMeta?.get("developer") as? String ?: "").intern()
 
         val metaPublisher = (localMeta?.publisher.takeIf { !it.isNullOrEmpty() } 
+            ?: arcadeMeta?.manufacturer
+            ?: vgdbMeta?.get("publisher")
             ?: rdbMeta?.get("publisher") as? String ?: "").intern()
 
         val metaGenre = (localMeta?.genre.takeIf { !it.isNullOrEmpty() } 
+            ?: vgdbMeta?.get("genre")
             ?: rdbMeta?.get("genre") as? String ?: "").intern()
         
-        val metaReleased = localMeta?.releaseDate.takeIf { !it.isNullOrEmpty() } ?: run {
-            val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
-            val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
-            if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
-        }
+        val metaReleased = arcadeMeta?.year.takeIf { !it.isNullOrEmpty() }
+            ?: localMeta?.releaseDate.takeIf { !it.isNullOrEmpty() } 
+            ?: vgdbMeta?.get("releaseDate")
+            ?: run {
+                val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
+                val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
+                if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
+            }
 
-        val metaPlayers = (localMeta?.players.takeIf { !it.isNullOrEmpty() } 
-            ?: rdbMeta?.get("users")?.toString() ?: "").intern()
+        val metaPlayers = arcadeMeta?.players?.toString()?.takeIf { it != "0" }
+            ?: localMeta?.players.takeIf { !it.isNullOrEmpty() } 
+            ?: rdbMeta?.get("users")?.toString() ?: ""
 
-        // Description: Prioritize Local, then RDB, then Path (fallback)
+        // Description: Prioritize Local, then OpenVGDB, then RDB, then Path (fallback)
         val metaDescription = localMeta?.description.takeIf { !it.isNullOrEmpty() } 
+            ?: vgdbMeta?.get("description")
             ?: (rdbMeta?.get("description") as? String) 
             ?: item.path
             
-        // Title: Prioritize Local XML Name (if present) over Playlist Label
-        // This allows "Clean Names" from Skraper to override raw filenames.
-        val finalTitle = localMeta?.name.takeIf { !it.isNullOrEmpty() } ?: item.label
+        // Title: Prioritize Local XML Name, then OpenVGDB Name, then Playlist Label
+        val finalTitle = arcadeMeta?.name
+            ?: localMeta?.name.takeIf { !it.isNullOrEmpty() } 
+            ?: vgdbMeta?.get("name")
+            ?: item.label
 
-        return GameItem(
+        GameItem(
             title = finalTitle,
             description = metaDescription,
             path = item.path,
@@ -625,7 +685,17 @@ object GameDataManager {
             playCount = item.play_count ?: 0,
             runtimeHours = item.runtime_hours ?: 0,
             runtimeMinutes = item.runtime_minutes ?: 0,
-            runtimeSeconds = item.runtime_seconds ?: 0
+            runtimeSeconds = item.runtime_seconds ?: 0,
+            arcadeButtons = arcadeMeta?.effectiveCount ?: 0,
+            orientation = arcadeMeta?.orientation ?: "",
+            resolution = arcadeMeta?.resolution ?: "",
+            preferredOverlay = run {
+                val buttonCount = arcadeMeta?.effectiveCount?.coerceIn(1, 6) ?: 0
+                if (buttonCount > 0) {
+                    val orientation = if (arcadeMeta?.orientation?.lowercase() == "vertical") "portrait" else "landscape"
+                    "arcade-auto/$orientation-${buttonCount}b.cfg"
+                } else ""
+            }
         )
     }
 }
