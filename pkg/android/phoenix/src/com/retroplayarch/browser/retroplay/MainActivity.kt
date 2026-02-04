@@ -9,6 +9,10 @@ import android.os.Environment
 import android.provider.Settings
 import android.net.Uri
 import android.widget.Toast
+import java.io.File
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +48,7 @@ import com.retroplayarch.browser.retroplay.ui.screen.CoreManagerScreen
 import com.retroplayarch.browser.retroplay.ui.screen.CoreManagerViewModel
 import com.retroplayarch.browser.retroplay.ui.screen.OnlineUpdaterScreen
 import com.retroplayarch.browser.retroplay.ui.screen.OnlineUpdaterViewModel
+import com.retroplayarch.browser.retroplay.ui.screen.DbExplorerScreen
 import com.retroplayarch.browser.filemanager.FileManagerScreen
 import com.retroplayarch.browser.filemanager.FileManagerViewModel
 
@@ -83,7 +88,10 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("PhoenixUI", "MainActivity onCreate")
         
         // Ensure RetroArch config has the correct paths for this package
-        com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this)
+        // PHOENIX: Load in background to prevent frame skipping in Dashboard
+        lifecycleScope.launch(Dispatchers.IO) {
+            com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
+        }
         
         checkAndRequestPermissions()
 
@@ -234,6 +242,7 @@ class MainActivity : ComponentActivity() {
                             onNavigateToCores = { navController.navigate("cores") },
                             onNavigateToFileManager = { navController.navigate("file_manager") },
                             onNavigateToUpdater = { navController.navigate("online_updater") },
+                            onNavigateToDbExplorer = { navController.navigate("db_explorer") },
                             onNavigate = { clazz ->
                                 startActivity(Intent(this@MainActivity, clazz))
                             }
@@ -266,6 +275,12 @@ class MainActivity : ComponentActivity() {
 
                     composable("online_updater") {
                         OnlineUpdaterScreen(
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable("db_explorer") {
+                        DbExplorerScreen(
                             onBackClick = { navController.popBackStack() }
                         )
                     }
@@ -303,7 +318,19 @@ class MainActivity : ComponentActivity() {
     private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?) {
         android.util.Log.d("PhoenixUI", "Launching game: ${game.title}")
         android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
-        android.util.Log.d("PhoenixUI", "  Core Path: ${game.corePath}")
+        
+        // RESOLVE CORE: Respect User Preference for this system
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+        val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+        
+        val finalCorePath = if (defaultCorePath != null && File(defaultCorePath).exists()) {
+            android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
+            defaultCorePath
+        } else {
+            android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
+            game.corePath
+        }
+        
         android.util.Log.d("PhoenixUI", "  State Path: $statePath")
         
         try {
@@ -313,7 +340,8 @@ class MainActivity : ComponentActivity() {
             com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
                 context = this,
                 romPath = game.path,
-                corePath = game.corePath,
+                corePath = finalCorePath,
+                coreName = game.coreName,
                 statePath = statePath
             )
         } catch (e: Exception) {
@@ -326,10 +354,13 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
         
-        // If we just came back from settings and permission is now granted, refresh!
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
-             // We don't check if it was just granted, we refresh to be sure we see files now
-             viewModel.refresh()
+        // Smart Refresh: Only trigger a full refresh if the UI is completely empty
+        // or if we're coming from a state where data might have gone stale.
+        // Returning from a game usually doesn't require a full sync of 5000 games.
+        val state = viewModel.uiState.value
+        if (state.systems.isEmpty() || state.continuePlayingGames.isEmpty()) {
+            android.util.Log.d("PhoenixUI", "UI empty, triggering refresh")
+            viewModel.refresh()
         }
     }
 

@@ -8,6 +8,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.retroplayarch.R
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class PhoenixGameAdapter(
     private var games: List<GameItem>,
@@ -77,9 +82,19 @@ class PhoenixGameAdapter(
             }
 
             
-            // Favorites
-            val isFav = PlaylistManager.isFavorite(itemView.context, game.path)
-            favoriteIndicator.visibility = if (isFav) View.VISIBLE else View.GONE
+            // Favorites (Async UI Update)
+            itemView.findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
+                val isFav = PlaylistManager.isFavorite(itemView.context, game.path)
+                favoriteIndicator.visibility = if (isFav) View.VISIBLE else View.GONE
+                
+                if (isFav) {
+                    favoriteButton.setIconResource(R.drawable.ic_favorite_24)
+                    favoriteButton.setIconTintResource(R.color.kitt_red)
+                } else {
+                    favoriteButton.setIconResource(R.drawable.ic_favorite_border_24)
+                    favoriteButton.setIconTintResource(R.color.kitt_text_primary)
+                }
+            }
             
             // Save Indicator
             // Note: running file I/O on UI thread in bind can be laggy with large lists.
@@ -89,38 +104,33 @@ class PhoenixGameAdapter(
             // For now, pass what we have. SaveManager handles "DETECT" by checking root.
             val containerCore = if (game.corePath.contains("DETECT")) null else game.corePath
             val hasSaves = com.retroplayarch.browser.retroplay.save.SaveManager.hasSaves(itemView.context, game.path, containerCore)
-            saveIndicator.visibility = if (hasSaves) View.VISIBLE else View.GONE
-
-            if (isFav) {
-                favoriteButton.setIconResource(R.drawable.ic_favorite_24)
-                favoriteButton.setIconTintResource(R.color.kitt_red)
+            if (hasSaves) {
+                saveIndicator.visibility = View.VISIBLE
             } else {
-                favoriteButton.setIconResource(R.drawable.ic_favorite_border_24)
-                favoriteButton.setIconTintResource(R.color.kitt_text_primary)
+                saveIndicator.visibility = View.GONE
             }
 
             favoriteButton.setOnClickListener {
-                // We need more data for GameItem if we want to save correctly.
-                // Assuming GameItem has basic info.
-                 val newStatus = PlaylistManager.toggleFavorite(
-                     itemView.context, 
-                     game.path, 
-                     game.title, 
-                     "", // Core path unknown in adapter context usually
-                     "", // Core name unknown
-                     "DETECT", 
-                     "RetroPlay Favorites.lpl"
-                 )
-                 
-                 // Update UI without full rebinding if possible, or just toggle locally
-                 favoriteIndicator.visibility = if (newStatus) View.VISIBLE else View.GONE
-                 if (newStatus) {
-                    favoriteButton.setIconResource(R.drawable.ic_favorite_24)
-                    favoriteButton.setIconTintResource(R.color.kitt_red)
-                 } else {
-                    favoriteButton.setIconResource(R.drawable.ic_favorite_border_24)
-                    favoriteButton.setIconTintResource(R.color.kitt_text_primary)
-                 }
+                itemView.findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
+                     val newStatus = PlaylistManager.toggleFavorite(
+                         itemView.context, 
+                         game.path, 
+                         game.title, 
+                         "", 
+                         "", 
+                         "DETECT", 
+                         "RetroPlay Favorites.lpl"
+                     )
+                     
+                     favoriteIndicator.visibility = if (newStatus) View.VISIBLE else View.GONE
+                     if (newStatus) {
+                        favoriteButton.setIconResource(R.drawable.ic_favorite_24)
+                        favoriteButton.setIconTintResource(R.color.kitt_red)
+                     } else {
+                        favoriteButton.setIconResource(R.drawable.ic_favorite_border_24)
+                        favoriteButton.setIconTintResource(R.color.kitt_text_primary)
+                     }
+                }
             }
 
             itemView.setOnClickListener { onItemClick(game) }

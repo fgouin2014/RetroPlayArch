@@ -219,32 +219,20 @@ object SaveHelper {
                 }
             }
 
-            // 1. Strict Core Name from .info (Best Match)
-            // Resolve Core Subdirectory Candidates
-            // 1. Strict Core Name from .info (Best Match)
-            val coreDisplayName = CoreInfoHelper.getCoreDisplayName(context, coreFileName)
+            // 1. Standardized Core ID (via .info or clean filename)
+            val coreId = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreFileName)
             
-            // 2. ID from filename (e.g. "snes9x" from "snes9x_libretro_android.so")
-            // Also strip variant suffixes like "_balanced", "_accuracy" to match folder names like "bsnes-mercury"
-            val coreId = File(coreFileName).name
-                .removeSuffix(".so")
-                .replace("_libretro", "")
-                .replace("_android", "")
-                .replace("_balanced", "")
-                .replace("_accuracy", "")
-                .replace("_performance", "")
-                .replace("_profile", "")
-            
-            // 3. Spaced ID (e.g. "Genesis Plus GX" from "genesis_plus_gx")
-            val prettyId = coreId.replace("_", " ").trim()
-                .split(" ").joinToString(" ") { it.capitalize() }
+            // 2. Legacy/Fuzzy Candidates for backward compatibility
+            val rawName = File(coreFileName).nameWithoutExtension
+            val rawStripped = rawName.replace("_libretro", "").replace("_android", "")
 
             val candidates = mutableSetOf<String>()
-            if (coreDisplayName != null) candidates.add(coreDisplayName)
             candidates.add(coreId)
-            candidates.add(prettyId)
-            // Also try raw filename base just in case
-            candidates.add(File(coreFileName).nameWithoutExtension)
+            candidates.add(rawName)
+            candidates.add(rawStripped)
+            // Also try spaced version for legacy folders
+            candidates.add(coreId.replace("_", " "))
+            candidates.add(rawStripped.replace("_", " "))
 
             log("Resolution Candidates for $coreFileName: $candidates")
             

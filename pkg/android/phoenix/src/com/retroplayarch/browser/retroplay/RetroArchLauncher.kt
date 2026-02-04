@@ -30,6 +30,7 @@ object RetroArchLauncher {
         context: Context,
         romPath: String,
         corePath: String,
+        coreName: String? = null,
         statePath: String? = null,
         configFile: String? = null
     ) {
@@ -69,12 +70,20 @@ object RetroArchLauncher {
             }
             
             // 4. Handle Config Overrides & Kiosk Runtime Fusion
+            val contentDirName = romFile.parentFile?.name ?: "Unknown"
+
+            // A. Trigger Dynamic Override Creation (Kiosk Locks + Overlay selection)
+            if (coreName != null) {
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.applyKioskToOverride(context, coreName, contentDirName, romPath)
+            }
+
+            // B. Generate or Resolve Final Config
             val finalConfig = if (configFile != null) {
                 // If a specific config was passed (e.g. from Java code), use it
                 configFile
             } else {
                 // Otherwise, generate a fused runtime config (Kiosk + Main)
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context)
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context, romPath, coreName, contentDirName)
             }
             intent.putExtra(EXTRA_CONFIGFILE, finalConfig)
             Log.d(TAG, "Using Config: $finalConfig")
@@ -100,15 +109,12 @@ object RetroArchLauncher {
 
     private fun validateStatePath(corePath: String, statePath: String) {
         try {
-            val coreFile = File(corePath)
             // Extract key: remove extension and _android suffix
             // Example: "snes9x_libretro_android.so" -> "snes9x_libretro"
-            var coreKey = coreFile.nameWithoutExtension
+            var coreKey = File(corePath).nameWithoutExtension
             if (coreKey.endsWith("_android")) {
                 coreKey = coreKey.substringBeforeLast("_android")
             }
-            
-            // Allow matching keys without _libretro if needed, but Mapping has them.
             // StrictCoreMapping keys usually have _libretro.
             
             val expectedDir = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey]

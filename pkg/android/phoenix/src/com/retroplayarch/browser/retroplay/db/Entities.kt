@@ -32,9 +32,12 @@ data class GameEntity(
     // Media
     val imagePath: String = "",
     val screenshotPath: String = "",
-    val boxartPath: String = "",
     val thumbnailCandidates: List<String> = emptyList(),
-    val screenshotCandidates: List<String> = emptyList()
+    val screenshotCandidates: List<String> = emptyList(),
+    val arcadeButtons: Int = 0,
+    val orientation: String = "",
+    val resolution: String = "",
+    val preferredOverlay: String = ""
 )
 
 @Entity(tableName = "playlists")

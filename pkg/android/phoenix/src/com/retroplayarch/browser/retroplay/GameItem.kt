@@ -30,5 +30,9 @@ data class GameItem(
     val runtimeHours: Int = 0,
     val runtimeMinutes: Int = 0,
     val runtimeSeconds: Int = 0,
-    val hasSaveState: Boolean = false
+    val hasSaveState: Boolean = false,
+    val arcadeButtons: Int = 0,
+    val orientation: String = "",
+    val resolution: String = "",
+    val preferredOverlay: String = ""
 ) : Parcelable

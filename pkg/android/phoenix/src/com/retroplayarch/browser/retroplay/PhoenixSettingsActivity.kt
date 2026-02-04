@@ -221,14 +221,14 @@ class PhoenixSettingsActivity : AppCompatActivity() {
         progressDialog.setCancelable(false)
         progressDialog.show()
 
-        Thread {
+        lifecycleScope.launch(Dispatchers.IO) {
             // Callback for updates
             val updateCallback: (String) -> Unit = { status ->
                 runOnUiThread { progressDialog.setMessage(status) }
             }
 
             // Run Scan
-            val result = PlaylistScanner.scanDirectory(this, rootDir, updateCallback)
+            val result = PlaylistScanner.scanDirectory(this@PhoenixSettingsActivity, rootDir, updateCallback)
             
             // Show result on UI Thread
             runOnUiThread {
@@ -237,7 +237,8 @@ class PhoenixSettingsActivity : AppCompatActivity() {
                 // Show result
                 val sb = StringBuilder()
                 sb.append("Scan Complete!\n\n")
-                sb.append("Games Found: ${result.addedGames}\n")
+                sb.append("Total Games Identified: ${result.totalGames}\n")
+                sb.append("New Games Added: ${result.newGames}\n")
                 sb.append("Playlists Created/Updated: ${result.updatedPlaylists}\n")
                 
                 val hasIssues = result.errors.isNotEmpty() || result.skippedFiles.isNotEmpty()
@@ -261,7 +262,7 @@ class PhoenixSettingsActivity : AppCompatActivity() {
                     
                 builder.show()
             }
-        }.start()
+        }
     }
 
     private fun showDetailsDialog(title: String, logs: List<String>) {

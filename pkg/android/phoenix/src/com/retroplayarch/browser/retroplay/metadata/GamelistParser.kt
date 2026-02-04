@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.metadata
 
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 import org.w3c.dom.NodeList
@@ -8,16 +9,28 @@ import org.w3c.dom.NodeList
 object GamelistParser {
 
     // Cache: ParentDir Path -> (ROM Name -> Metadata)
-    private val cache = mutableMapOf<String, Map<String, GameMetadata>>()
+    private val cache = ConcurrentHashMap<String, Map<String, GameMetadata>>()
 
-    fun findAndParseGamelist(romFile: File): GameMetadata? {
+    fun findAndParseGamelist(context: android.content.Context, romFile: File, systemName: String = ""): GameMetadata? {
         val parentDir = romFile.parentFile ?: return null
         val parentPath = parentDir.absolutePath
         
-        // Check if we already parsed this directory
-        val dirCache = cache[parentPath] ?: loadDirectoryMetadata(parentDir)
+        // 1. Check Local Cache (ROM Folder)
+        val localDirCache = cache[parentPath] ?: loadDirectoryMetadata(parentDir)
+        localDirCache[romFile.name]?.let { return it }
+
+        // 2. Check Global Metadata (Internal Storage)
+        if (systemName.isNotEmpty()) {
+            val globalPath = "${context.filesDir.absolutePath}/database/metadata/$systemName"
+            val globalDirCache = cache[globalPath] ?: loadDirectoryMetadata(File(globalPath))
+            globalDirCache[romFile.name]?.let { return it }
+            
+            // 3. Check Global Metadata (Assets)
+            // Note: Parallel assets reading is tricky, but let's check one specific path if needed.
+            // For now, internal storage and local next to ROM cover most cases.
+        }
         
-        return dirCache[romFile.name]
+        return null
     }
 
     private fun loadDirectoryMetadata(parentDir: File): Map<String, GameMetadata> {
@@ -41,7 +54,10 @@ object GamelistParser {
                 val path = getTagValue("path", gameNode)?.trim() ?: ""
                 
                 if (path.isNotEmpty()) {
-                    val fileName = File(path).name
+                    var fileName = File(path).name
+                    if (fileName.contains("#")) {
+                        fileName = fileName.substringBefore("#")
+                    }
                     metadataMap[fileName] = parseGameNode(gameNode)
                 }
             }

@@ -6,6 +6,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -58,7 +60,6 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
-    var actionsExpanded by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(systemName) {
@@ -90,7 +91,7 @@ fun LibraryScreen(
                                         .padding(4.dp)
                                 ) {
                                     if (currentSystem != null) {
-                                        val logo = GameDataManager.resolveConsoleLogo(context, currentSystem.logoHint, currentSystem.name)
+                                        val logo = currentSystem.logo
                                         AsyncImage(
                                             model = logo,
                                             contentDescription = currentSystem.name,
@@ -110,7 +111,7 @@ fun LibraryScreen(
                                     state.availableSystems.forEach { system ->
                                         DropdownMenuItem(
                                             text = {
-                                                val logo = GameDataManager.resolveConsoleLogo(context, system.logoHint, system.name)
+                                                val logo = system.logo
                                                 Box(
                                                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                                     contentAlignment = Alignment.Center
@@ -143,62 +144,14 @@ fun LibraryScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = { actionsExpanded = !actionsExpanded }) {
-                            Icon(
-                                if (actionsExpanded) Icons.Default.ChevronRight else Icons.Default.ChevronLeft,
-                                contentDescription = "Actions",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = actionsExpanded,
-                            enter = androidx.compose.animation.expandHorizontally(),
-                            exit = androidx.compose.animation.shrinkHorizontally()
-                        ) {
-                            Row {
-                                // Alphabet Toggle
-                                if (uiState is LibraryUiState.Success) {
-                                    val state = uiState as LibraryUiState.Success
-                                    IconButton(onClick = { 
-                                        viewModel.toggleAlphabet()
-                                        actionsExpanded = false
-                                    }) {
-                                        Icon(
-                                            imageVector = Icons.Default.SortByAlpha, 
-                                            contentDescription = "Index Alphabetique",
-                                            tint = if (state.alphabetOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-
-                                if (showOverlayDialog) {
-                                    OverlaySelectorDialog(onDismiss = { showOverlayDialog = false })
-                                }
-
-                                // Category Explorer
-                                IconButton(onClick = { 
-                                    viewModel.toggleCategoryExplorer() 
-                                    actionsExpanded = false
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Explore, 
-                                        contentDescription = "Explorer les Catégories",
-                                        tint = if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).showCategoryExplorer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                // Search
-                                IconButton(onClick = { 
-                                    viewModel.toggleSearch() 
-                                    actionsExpanded = false
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search, 
-                                        contentDescription = "Rechercher",
-                                        tint = if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).searchOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                        // --- CONDITIONAL CLOSE SEARCH (Only when active) ---
+                        if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).searchOpen) {
+                            IconButton(onClick = { viewModel.toggleSearch() }) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Fermer la recherche",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
 
@@ -216,7 +169,6 @@ fun LibraryScreen(
                                         leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
                                         onClick = {
                                             showSettingsMenu = false
-                                            actionsExpanded = false
                                             showCoreDialog = true
                                         }
                                     )
@@ -226,7 +178,6 @@ fun LibraryScreen(
                                         leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
                                         onClick = {
                                             showSettingsMenu = false
-                                            actionsExpanded = false
                                             showOverlayDialog = true
                                         }
                                     )
@@ -235,7 +186,6 @@ fun LibraryScreen(
                                     leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                                     onClick = {
                                         showSettingsMenu = false
-                                        actionsExpanded = false
                                         onSettingsClick()
                                     }
                                 )
@@ -243,12 +193,6 @@ fun LibraryScreen(
                         }
                     }
                 )
-
-                // Modular Search & Filter Shade
-                if (uiState is LibraryUiState.Success) {
-                    val state = uiState as LibraryUiState.Success
-                    LibraryFilterShade(state, viewModel)
-                }
             }
         },
         bottomBar = {
@@ -287,7 +231,19 @@ fun LibraryScreen(
                         containerColor = if (state.alphabetOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                         contentColor = if (state.alphabetOpen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     ) {
-                        Icon(Icons.Default.SortByAlpha, contentDescription = "Index Alphabetique")
+                        Text(
+                            text = "ABC",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+                        )
+                    }
+
+                    // NEW: Small FAB for Category Explorer (Genres/Eras)
+                    SmallFloatingActionButton(
+                        onClick = { viewModel.toggleCategoryExplorer() },
+                        containerColor = if (state.showCategoryExplorer) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        contentColor = if (state.showCategoryExplorer) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    ) {
+                        Icon(Icons.Default.FilterAlt, contentDescription = "Explorer par Catégories")
                     }
 
                     // Grid Density Toggle FAB
@@ -321,33 +277,36 @@ fun LibraryScreen(
                     val primaryColor = MaterialTheme.colorScheme.primary
                     when (val state = uiState) {
             is LibraryUiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = primaryColor)
-                }
+                com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
+                    message = "Refreshing Library..."
+                )
             }
             is LibraryUiState.Success -> {
-                if (state.displayGames.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Aucun jeu trouvé", style = MaterialTheme.typography.bodyLarge)
-                    }
-                } else {
-                    LazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Fixed(state.gridColumns), // User-Controlled Grid
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(padding),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalItemSpacing = 16.dp,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(state.displayGames) { game ->
-                            GameCard(
-                                game = game,
-                                showSystemBadge = state.globalSearchEnabled,
-                                onClick = {
-                                    onGameClick(game)
-                                }
-                            )
+                Column(modifier = Modifier.padding(padding)) {
+                    // Modular Search & Filter Zones (Moved here for better click handling)
+                    LibraryFilterShade(state, viewModel)
+                    
+                    if (state.displayGames.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text("Aucun jeu trouvé", style = MaterialTheme.typography.bodyLarge)
+                        }
+                    } else {
+                        LazyVerticalStaggeredGrid(
+                            columns = StaggeredGridCells.Fixed(state.gridColumns),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalItemSpacing = 16.dp,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(state.displayGames) { game ->
+                                GameCard(
+                                    game = game,
+                                    showSystemBadge = state.globalSearchEnabled,
+                                    onClick = {
+                                        onGameClick(game)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -357,6 +316,18 @@ fun LibraryScreen(
                     Text("Erreur: ${state.message}", color = MaterialTheme.colorScheme.error)
                 }
             }
+        }
+
+        if (showOverlayDialog && uiState is LibraryUiState.Success) {
+            val state = uiState as LibraryUiState.Success
+            val isVirtual = systemName == "History" || systemName == "Favorites" || systemName.startsWith("content_")
+            
+            OverlaySelectorDialog(
+                onDismiss = { showOverlayDialog = false },
+                target = if (isVirtual) OverlayTarget.GLOBAL else OverlayTarget.SYSTEM,
+                coreName = state.currentDefaultCorePath,
+                systemName = systemName
+            )
         }
 
         if (showCoreDialog && uiState is LibraryUiState.Success) {
@@ -394,35 +365,33 @@ fun LibraryFilterShade(state: LibraryUiState.Success, viewModel: LibraryViewMode
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    OutlinedTextField(
-                        value = state.searchQuery,
-                        onValueChange = { viewModel.search(it) },
-                        placeholder = { Text("Rechercher...") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (state.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.search("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Effacer")
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        colors = TextFieldDefaults.outlinedTextFieldColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-                            unfocusedBorderColor = Color.Transparent
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Global Search Toggle
+                        OutlinedTextField(
+                            value = state.searchQuery,
+                            onValueChange = { viewModel.search(it) },
+                            placeholder = { Text("Rechercher...") },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (state.searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { viewModel.search("") }) {
+                                        Icon(Icons.Default.Close, contentDescription = "Effacer")
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            colors = TextFieldDefaults.outlinedTextFieldColors(
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                unfocusedBorderColor = Color.Transparent
+                            )
+                        )
+
+                        // Global Search Toggle (Scope of textual search)
                         Surface(
                             onClick = { viewModel.toggleGlobalSearch() },
                             shape = RoundedCornerShape(8.dp),
@@ -431,7 +400,7 @@ fun LibraryFilterShade(state: LibraryUiState.Success, viewModel: LibraryViewMode
                             modifier = Modifier.height(36.dp)
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 8.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -439,46 +408,12 @@ fun LibraryFilterShade(state: LibraryUiState.Success, viewModel: LibraryViewMode
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(Modifier.width(4.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text(
                                     if (state.globalSearchEnabled) "Global" else "Local",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold
                                 )
-                            }
-                        }
-
-                        // Genre Filter
-                        var genreExpanded by remember { mutableStateOf(false) }
-                        Box {
-                            FilterChip(
-                                selected = state.selectedGenre.isNotEmpty(),
-                                onClick = { genreExpanded = true },
-                                label = { Text(state.selectedGenre.ifEmpty { "Genre" }) },
-                                leadingIcon = { Icon(Icons.Default.Category, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                            )
-                            DropdownMenu(expanded = genreExpanded, onDismissRequest = { genreExpanded = false }) {
-                                DropdownMenuItem(text = { Text("Tous les genres") }, onClick = { viewModel.filterByGenre(""); genreExpanded = false })
-                                state.availableGenres.sorted().forEach { genre ->
-                                    DropdownMenuItem(text = { Text(genre) }, onClick = { viewModel.filterByGenre(genre); genreExpanded = false })
-                                }
-                            }
-                        }
-
-                        // Year Filter
-                        var yearExpanded by remember { mutableStateOf(false) }
-                        Box {
-                            FilterChip(
-                                selected = state.selectedYear.isNotEmpty(),
-                                onClick = { yearExpanded = true },
-                                label = { Text(state.selectedYear.ifEmpty { "Année" }) },
-                                leadingIcon = { Icon(Icons.Default.Event, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                            )
-                            DropdownMenu(expanded = yearExpanded, onDismissRequest = { yearExpanded = false }) {
-                                DropdownMenuItem(text = { Text("Toutes les années") }, onClick = { viewModel.filterByYear(""); yearExpanded = false })
-                                state.availableYears.sortedDescending().forEach { year ->
-                                    DropdownMenuItem(text = { Text(year) }, onClick = { viewModel.filterByYear(year); yearExpanded = false })
-                                }
                             }
                         }
                     }
@@ -515,66 +450,70 @@ fun CategoryExplorer(state: LibraryUiState.Success, viewModel: LibraryViewModel)
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
-            CategoryRow("PAR GENRE", state.availableGenres.sorted(), state.selectedGenre) { viewModel.filterByGenre(it) }
-            Spacer(Modifier.height(12.dp))
-            CategoryRow("PAR ÉPOQUE", state.availableYears.sortedDescending(), state.selectedYear) { viewModel.filterByYear(it) }
-            Spacer(Modifier.height(12.dp))
-            CategoryRow("PAR JOUEURS", state.availablePlayers.sorted(), state.selectedPlayerCount) { viewModel.filterByPlayers(it) }
-        }
-    }
-}
-
-@Composable
-fun CategoryRow(title: String, items: List<String>, selectedItem: String, onItemSelected: (String) -> Unit) {
-    Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(items) { item ->
-                val isSelected = item == selectedItem
-                Card(
-                    onClick = { onItemSelected(item) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-                    ),
-                    border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    modifier = Modifier
-                        .width(140.dp)
-                        .height(80.dp),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = if (isSelected) 8.dp else 2.dp
+            // Quick Filter Chips (The ONLY way to filter now, for a cleaner UI)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Genre Filter Chip
+                var genreExpanded by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = state.selectedGenre.isNotEmpty(),
+                        onClick = { genreExpanded = true },
+                        label = { Text(state.selectedGenre.ifEmpty { "Par Genre" }) },
+                        leadingIcon = { Icon(Icons.Default.Category, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = item.ifEmpty { "N/A" },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                    DropdownMenu(expanded = genreExpanded, onDismissRequest = { genreExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Tous les genres") }, onClick = { viewModel.filterByGenre(""); genreExpanded = false })
+                        state.availableGenres.sorted().forEach { genre ->
+                            DropdownMenuItem(text = { Text(genre) }, onClick = { viewModel.filterByGenre(genre); genreExpanded = false })
+                        }
+                    }
+                }
+
+                // Year Filter Chip
+                var yearExpanded by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = state.selectedYear.isNotEmpty(),
+                        onClick = { yearExpanded = true },
+                        label = { Text(state.selectedYear.ifEmpty { "Par Année" }) },
+                        leadingIcon = { Icon(Icons.Default.Event, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    )
+                    DropdownMenu(expanded = yearExpanded, onDismissRequest = { yearExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Toutes les années") }, onClick = { viewModel.filterByYear(""); yearExpanded = false })
+                        state.availableYears.sortedDescending().forEach { year ->
+                            DropdownMenuItem(text = { Text(year) }, onClick = { viewModel.filterByYear(year); yearExpanded = false })
+                        }
+                    }
+                }
+
+                // Players Filter Chip (NEW)
+                var playersExpanded by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = state.selectedPlayerCount.isNotEmpty(),
+                        onClick = { playersExpanded = true },
+                        label = { Text(state.selectedPlayerCount.ifEmpty { "Nb Joueurs" }) },
+                        leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    )
+                    DropdownMenu(expanded = playersExpanded, onDismissRequest = { playersExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Tous les joueurs") }, onClick = { viewModel.filterByPlayers(""); playersExpanded = false })
+                        state.availablePlayers.sorted().forEach { players ->
+                            DropdownMenuItem(text = { Text(players) }, onClick = { viewModel.filterByPlayers(players); playersExpanded = false })
+                        }
                     }
                 }
             }
         }
     }
 }
+
 
 
 

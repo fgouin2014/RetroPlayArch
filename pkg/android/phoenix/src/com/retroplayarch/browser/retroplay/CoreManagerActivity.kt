@@ -10,6 +10,8 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
 import com.retroplayarch.R
 import com.retroplayarch.databinding.ActivityCoreManagerBinding
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class CoreManagerActivity : AppCompatActivity() {
     
@@ -199,16 +201,18 @@ class CoreManagerActivity : AppCompatActivity() {
             // 2. Persistence to LPL
             val plName = selectionPlaylistName ?: systemName
             
-            if (binding.checkboxSetDefaultSystem.isChecked) {
-                PlaylistManager.setPlaylistDefaultCore(this, plName, absolutePath, coreName)
-            }
+            lifecycleScope.launch {
+                if (binding.checkboxSetDefaultSystem.isChecked) {
+                    PlaylistManager.setPlaylistDefaultCore(this@CoreManagerActivity, plName, absolutePath, coreName)
+                }
 
-            if (binding.checkboxSaveForGame.isChecked && !selectionGamePath.isNullOrEmpty()) {
-                PlaylistManager.updateCoreForGame(this, plName, selectionGamePath!!, absolutePath, coreName)
-            }
+                if (binding.checkboxSaveForGame.isChecked && !selectionGamePath.isNullOrEmpty()) {
+                    PlaylistManager.updateCoreForGame(this@CoreManagerActivity, plName, selectionGamePath!!, absolutePath, coreName)
+                }
 
-            android.widget.Toast.makeText(this, "Core selected: $coreName", android.widget.Toast.LENGTH_SHORT).show()
-            finish()
+                android.widget.Toast.makeText(this@CoreManagerActivity, "Core selected: $coreName", android.widget.Toast.LENGTH_SHORT).show()
+                finish()
+            }
         }
     }
 

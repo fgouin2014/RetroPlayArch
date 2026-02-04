@@ -7,12 +7,52 @@ import java.io.File
 object OverlayManager {
 
     /**
-     * Returns the directory where flat overlays are stored:
-     * .../overlays/gamepads/flat
+     * Lists all overlays categorized by their parent folder name.
+     * "Flat" will be the primary category.
      */
-    fun getFlatOverlaysDir(context: Context): File {
+    fun listCategorizedOverlays(context: Context): Map<String, List<File>> {
         val overlaysRoot = AssetsDownloader.getOverlaysPath(context)
-        return File(overlaysRoot, "gamepads/flat")
+        val gamepadsDir = File(overlaysRoot, "gamepads")
+        
+        if (!gamepadsDir.exists() || !gamepadsDir.isDirectory) {
+            return emptyMap()
+        }
+
+        val result = mutableMapOf<String, MutableList<File>>()
+        
+        // Scan subdirectories
+        gamepadsDir.listFiles()?.forEach { subDir ->
+            if (subDir.isDirectory) {
+                val categoryName = when (subDir.name.lowercase()) {
+                    "flat" -> "Flat"
+                    "arcade" -> "Arcade"
+                    "arcade-auto" -> "Arcade (Auto)"
+                    "neo-retropad" -> "Neo-Retropad"
+                    else -> subDir.name.replaceFirstChar { it.uppercase() }
+                }
+                
+                val cfgs = subDir.listFiles { _, name -> name.endsWith(".cfg") }
+                    ?.sortedBy { it.name }
+                
+                if (!cfgs.isNullOrEmpty()) {
+                    val list = result.getOrPut(categoryName) { mutableListOf() }
+                    list.addAll(cfgs)
+                }
+                
+                // Shallow recursive scan (1 level deeper for folders like 'arcade/...')
+                subDir.listFiles()?.forEach { nested ->
+                    if (nested.isDirectory) {
+                        val nestedCfgs = nested.listFiles { _, name -> name.endsWith(".cfg") }
+                        if (!nestedCfgs.isNullOrEmpty()) {
+                            val list = result.getOrPut(categoryName) { mutableListOf() }
+                            list.addAll(nestedCfgs)
+                        }
+                    }
+                }
+            }
+        }
+        
+        return result.mapValues { it.value.distinctBy { file -> file.absolutePath }.sortedBy { file -> file.name } }
     }
 
     fun getDefaultOverlayPath(context: Context): File {
@@ -24,18 +64,34 @@ object OverlayManager {
         return File(AssetsDownloader.getOverlaysPath(context), "gamepads")
     }
 
+    fun setSystemOverlay(context: Context, overlayFile: File, coreName: String, systemName: String, romPath: String? = null): Boolean {
+        val resolvedSystem = resolveRealSystemName(romPath, systemName)
+        
+        return ConfigFileHelper.updateDirectoryOverride(context, coreName, resolvedSystem, mapOf(
+            "input_overlay" to "\"${overlayFile.absolutePath}\""
+        ))
+    }
+
     /**
-     * Lists all .cfg files in the gamepads/flat directory.
-     * Returns empty list if directory doesn't exist.
+     * Resolves the real system name (folder name) if given a virtual system name like "History".
      */
-    fun listFlatOverlays(context: Context): List<File> {
-        val dir = getFlatOverlaysDir(context)
-        if (!dir.exists() || !dir.isDirectory) {
-            return emptyList()
+    fun resolveRealSystemName(romPath: String?, systemName: String): String {
+        return if (systemName == "History" || systemName == "Favorites" || systemName.startsWith("content_")) {
+            if (romPath != null && romPath.isNotEmpty()) {
+                val file = File(romPath)
+                file.parentFile?.name ?: systemName
+            } else {
+                systemName
+            }
+        } else {
+            systemName
         }
-        return dir.listFiles { _, name -> name.endsWith(".cfg") }
-            ?.sortedBy { it.name }
-            ?: emptyList()
+    }
+
+    fun setGameOverlay(context: Context, overlayFile: File, coreName: String, romPath: String): Boolean {
+        return ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
+            "input_overlay" to "\"${overlayFile.absolutePath}\""
+        ))
     }
 
     /**

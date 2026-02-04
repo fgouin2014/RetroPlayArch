@@ -63,15 +63,29 @@ class GameDetailsViewModel : ViewModel() {
                     val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
                     val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system).toSet()
                     
-                    // Filter to only include suggested (recommended) cores that are actually installed
-                    val compatibleResult = allLocalCores
+                    // Tier 1: Recommended (Curated Mapping)
+                    val recommended = allLocalCores
                         .filter { suggestedByMapping.contains(it.id) }
                         .map { it.id }
+                    
+                    // Tier 2: Metadata Compatible (Matching system names in .info)
+                    val metadataCompatible = allLocalCores
+                        .filter { core -> 
+                            !recommended.contains(core.id) && core.systems.any { sys ->
+                                sys.contains(game.system, ignoreCase = true) || 
+                                game.system.contains(sys, ignoreCase = true) ||
+                                com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == game.system
+                            }
+                        }
+                        .map { it.id }
+
+                    val compatibleResult = recommended + metadataCompatible
 
                     // Determine final path to use
-                    val usePref = defaultCorePath != null && File(defaultCorePath).exists()
-                    val finalPath = if (usePref) defaultCorePath!! else game.corePath
-                    val finalName = if (usePref) File(defaultCorePath).name else game.coreName
+                    val currentDcp = defaultCorePath
+                    val usePref = currentDcp != null && java.io.File(currentDcp).exists()
+                    val finalPath = if (usePref) currentDcp!! else game.corePath
+                    val finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
 
                     // Return as a tuple
                     val coreInfo = Pair(finalName, finalPath)
@@ -163,7 +177,7 @@ class GameDetailsViewModel : ViewModel() {
     }
 
     private fun checkConfigValue(context: Context, game: GameItem, coreName: String, key: String): Boolean {
-        val coreKey = coreName.substringBeforeLast("_libretro")
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
         val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
         val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
         val overrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$romName.cfg")
@@ -178,7 +192,7 @@ class GameDetailsViewModel : ViewModel() {
     fun toggleAutoLoad(context: Context) {
         val game = uiState.value.game ?: return
         val coreName = uiState.value.selectedCoreName
-        val coreKey = coreName.substringBeforeLast("_libretro")
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
         val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
         val newState = !uiState.value.isAutoLoadEnabled
 
@@ -191,7 +205,7 @@ class GameDetailsViewModel : ViewModel() {
     fun toggleAutoSave(context: Context) {
         val game = uiState.value.game ?: return
         val coreName = uiState.value.selectedCoreName
-        val coreKey = coreName.substringBeforeLast("_libretro")
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
         val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
         val newState = !uiState.value.isAutoSaveEnabled
 
@@ -274,8 +288,8 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val romFile = File(game.path)
             
-            // 1. Try Local XML
-            val localMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(romFile)
+            // 1. Try Local/Global XML
+            val localMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, romFile, game.system)
             
             // 2. Try RDB
             val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")

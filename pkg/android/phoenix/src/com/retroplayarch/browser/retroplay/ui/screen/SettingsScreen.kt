@@ -29,11 +29,14 @@ fun SettingsScreen(
     onNavigateToCores: () -> Unit = {},
     onNavigateToFileManager: () -> Unit = {},
     onNavigateToUpdater: () -> Unit = {},
+    onNavigateToDbExplorer: () -> Unit = {},
     onNavigate: (Class<*>) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showFlushConfirm1 by remember { mutableStateOf(false) }
+    var showFlushConfirm2 by remember { mutableStateOf(false) }
 
     // Navigation helper
     val navigateTo: (String) -> Unit = { className ->
@@ -198,6 +201,38 @@ fun SettingsScreen(
                     }
                 )
             }
+            item {
+                SettingsCard(
+                    title = "Synchroniser la Base de Données",
+                    status = "Forcer la mise à jour des métadonnées (Boutons Arcade, etc.)",
+                    iconRes = R.drawable.ic_sync_24,
+                    onClick = { viewModel.forceSyncDatabase() }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Inspecter la Base de Données",
+                    status = "Vue technique de la collection (Room/SQLite)",
+                    iconRes = R.drawable.ic_storage_24,
+                    onClick = onNavigateToDbExplorer
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Exporter la Base de Données Room",
+                    status = "Dump externe vers /retroplayarch/backups",
+                    iconRes = R.drawable.ic_save_24,
+                    onClick = { viewModel.dumpDatabase() }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Réinitialiser la Base de Données (Flush)",
+                    status = "Supprimer TOUS les jeux et playlists (Irréversible)",
+                    iconRes = R.drawable.ic_delete_24,
+                    onClick = { showFlushConfirm1 = true }
+                )
+            }
         }
     }
 
@@ -255,7 +290,8 @@ fun SettingsScreen(
             title = { Text("Résultat du Scan") },
             text = {
                 val sb = StringBuilder()
-                sb.append("Jeux trouvés : ${result.addedGames}\n")
+                sb.append("Total des jeux identifiés : ${result.totalGames}\n")
+                sb.append("Nouveaux jeux ajoutés : ${result.newGames}\n")
                 sb.append("Playlists mises à jour : ${result.updatedPlaylists}\n")
                 if (result.errors.isNotEmpty() || result.skippedFiles.isNotEmpty()) {
                     sb.append("\nProblèmes trouvés : ${result.errors.size + result.skippedFiles.size}")
@@ -321,6 +357,66 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.clearRepairResult() }) { Text("OK") }
+            }
+        )
+    }
+
+    // Dump Status / Feedback
+    if (uiState.dumpMessage.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearDumpStatus() },
+            title = { Text("Export de la Base de Données") },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    if (uiState.isDumping) {
+                        CircularProgressIndicator()
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    Text(uiState.dumpMessage, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            },
+            confirmButton = {
+                if (!uiState.isDumping) {
+                    TextButton(onClick = { viewModel.clearDumpStatus() }) { Text("OK") }
+                }
+            }
+        )
+    }
+
+    // Flush Confirmation Dialog 1
+    if (showFlushConfirm1) {
+        AlertDialog(
+            onDismissRequest = { showFlushConfirm1 = false },
+            title = { Text("Purge de la Base de Données") },
+            text = { Text("Voulez-vous flusher toutes les tables de données ?") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    showFlushConfirm1 = false
+                    showFlushConfirm2 = true 
+                }) { Text("OUI") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFlushConfirm1 = false }) { Text("NON") }
+            }
+        )
+    }
+
+    // Flush Confirmation Dialog 2
+    if (showFlushConfirm2) {
+        AlertDialog(
+            onDismissRequest = { showFlushConfirm2 = false },
+            title = { Text("Confirmation Finale") },
+            text = { Text("Êtes-vous sûr ? Cette action est irréversible et supprimera TOUS vos jeux et playlists de la base interne.") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    showFlushConfirm2 = false
+                    viewModel.flushDatabase()
+                }) { 
+                    Text("TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFlushConfirm2 = false }) { Text("ANNULER") }
             }
         )
     }
