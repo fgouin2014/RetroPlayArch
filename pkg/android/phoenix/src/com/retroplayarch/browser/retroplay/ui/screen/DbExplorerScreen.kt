@@ -1,0 +1,493 @@
+package com.retroplayarch.browser.retroplay.ui.screen
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DbExplorerScreen(
+    onBackClick: () -> Unit,
+    vm: DbExplorerViewModel = viewModel()
+) {
+    val uiState by vm.uiState.collectAsState()
+
+    Scaffold(
+        topBar = {
+            var showFlushConfirm1 by remember { mutableStateOf(false) }
+            var showFlushConfirm2 by remember { mutableStateOf(false) }
+
+            if (showFlushConfirm1) {
+                AlertDialog(
+                    onDismissRequest = { showFlushConfirm1 = false },
+                    title = { Text("Purge Database") },
+                    text = { Text("Voulez-vous Flusher toutes les tables ?") },
+                    confirmButton = {
+                        TextButton(onClick = { 
+                            showFlushConfirm1 = false
+                            showFlushConfirm2 = true 
+                        }) { Text("Oui") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showFlushConfirm1 = false }) { Text("Non") }
+                    }
+                )
+            }
+
+            if (showFlushConfirm2) {
+                AlertDialog(
+                    onDismissRequest = { showFlushConfirm2 = false },
+                    title = { Text("Confirmation Finale") },
+                    text = { Text("Êtes-vous sûr ? Cette action supprimera tous les jeux et playlists de la base de données Room.") },
+                    confirmButton = {
+                        TextButton(onClick = { 
+                            showFlushConfirm2 = false
+                            vm.flushDatabase()
+                        }) { 
+                            Text("OUI, TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showFlushConfirm2 = false }) { Text("Non") }
+                    }
+                )
+            }
+
+            TopAppBar(
+                title = { Text("Database Explorer", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { vm.dumpDatabase() }) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = "Dump Database",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(onClick = { showFlushConfirm1 = true }) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteSweep,
+                            contentDescription = "Flush Database",
+                            tint = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        },
+        bottomBar = {
+            DbExplorerFooter(uiState, vm)
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            // 1. Search Bar
+            OutlinedTextField(
+                value = uiState.searchQuery,
+                onValueChange = { vm.setSearchQuery(it) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                placeholder = { Text("Search records...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (uiState.searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { vm.setSearchQuery("") }) {
+                            Icon(Icons.Default.Close, contentDescription = "Clear")
+                        }
+                    }
+                },
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            // 1b. Active Filter Indicator
+            if (uiState.selectedTable == DbTable.Games && uiState.activePlaylistFilter != null) {
+                Surface(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "Filter: ${uiState.activePlaylistFilter}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        IconButton(
+                            onClick = { vm.clearPlaylistFilter() },
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = "Clear Filter",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 2. Table Selection
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DbTableOption(
+                    title = "Games (${uiState.games.size})",
+                    isSelected = uiState.selectedTable == DbTable.Games,
+                    onClick = { vm.setSelectedTable(DbTable.Games) },
+                    modifier = Modifier.weight(1f)
+                )
+                DbTableOption(
+                    title = "Playlists (${uiState.playlists.size})",
+                    isSelected = uiState.selectedTable == DbTable.Playlists,
+                    onClick = { vm.setSelectedTable(DbTable.Playlists) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 3. Data View
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                val gamesScrollState = rememberScrollState()
+                when (uiState.selectedTable) {
+                    DbTable.Games -> GamesTable(vm.getFilteredGames(), gamesScrollState)
+                    DbTable.Playlists -> PlaylistsTable(vm.getFilteredPlaylists(), onPlaylistClick = { vm.drillDownToPlaylist(it) })
+                }
+            }
+        }
+    }
+
+    // Dump Status Dialog
+    if (uiState.dumpMessage.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { vm.clearDumpMessage() },
+            title = { Text("Database Export") },
+            text = {
+                Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    if (uiState.isDumping) {
+                        CircularProgressIndicator()
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    Text(uiState.dumpMessage, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                }
+            },
+            confirmButton = {
+                if (!uiState.isDumping) {
+                    TextButton(onClick = { vm.clearDumpMessage() }) { Text("OK") }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun DbTableOption(
+    title: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(title, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun GamesTable(
+    games: List<com.retroplayarch.browser.retroplay.db.GameEntity>,
+    scrollState: ScrollState
+) {
+    var selectedGame by remember { mutableStateOf<com.retroplayarch.browser.retroplay.db.GameEntity?>(null) }
+
+    if (selectedGame != null) {
+        GameDetailDialog(game = selectedGame!!, onDismiss = { selectedGame = null })
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Horizontal Header
+        Row(
+            modifier = Modifier
+                .horizontalScroll(scrollState)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(vertical = 8.dp)
+        ) {
+            TableCell(text = "Title", width = 200.dp, isHeader = true)
+            TableCell(text = "System", width = 150.dp, isHeader = true)
+            TableCell(text = "Playlist", width = 150.dp, isHeader = true)
+            TableCell(text = "Core", width = 150.dp, isHeader = true)
+            TableCell(text = "CRC32", width = 100.dp, isHeader = true)
+            TableCell(text = "Path", width = 400.dp, isHeader = true)
+            TableCell(text = "Played", width = 80.dp, isHeader = true)
+            TableCell(text = "Runtime", width = 100.dp, isHeader = true)
+            TableCell(text = "Last Played", width = 150.dp, isHeader = true)
+            TableCell(text = "Genre", width = 120.dp, isHeader = true)
+            TableCell(text = "Btns", width = 60.dp, isHeader = true)
+            TableCell(text = "Players", width = 60.dp, isHeader = true)
+            TableCell(text = "Orient", width = 80.dp, isHeader = true)
+            TableCell(text = "Res", width = 100.dp, isHeader = true)
+            TableCell(text = "Dev", width = 120.dp, isHeader = true)
+            TableCell(text = "Pub", width = 120.dp, isHeader = true)
+            TableCell(text = "Released", width = 100.dp, isHeader = true)
+            TableCell(text = "Overlay", width = 300.dp, isHeader = true)
+            TableCell(text = "Description", width = 500.dp, isHeader = true)
+        }
+
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(games) { game ->
+                Row(
+                    modifier = Modifier
+                        .horizontalScroll(scrollState)
+                        .clickable { selectedGame = game }
+                        .padding(vertical = 4.dp)
+                ) {
+                    TableCell(text = game.title, width = 200.dp)
+                    TableCell(text = game.system, width = 150.dp)
+                    TableCell(text = game.playlistName, width = 150.dp)
+                    TableCell(text = game.coreName, width = 150.dp)
+                    TableCell(text = game.crc32, width = 100.dp)
+                    TableCell(text = game.path, width = 400.dp)
+                    TableCell(text = game.playCount.toString(), width = 80.dp)
+                    TableCell(text = "${game.runtimeHours}h ${game.runtimeMinutes}m", width = 100.dp)
+                    TableCell(text = game.lastPlayed, width = 150.dp)
+                    TableCell(text = game.genre, width = 120.dp)
+                    TableCell(text = game.arcadeButtons.toString(), width = 60.dp)
+                    TableCell(text = game.players, width = 60.dp)
+                    TableCell(text = game.orientation, width = 80.dp)
+                    TableCell(text = game.resolution, width = 100.dp)
+                    TableCell(text = game.developer, width = 120.dp)
+                    TableCell(text = game.publisher, width = 120.dp)
+                    TableCell(text = game.released, width = 100.dp)
+                    TableCell(text = game.preferredOverlay, width = 300.dp)
+                    TableCell(text = game.description, width = 500.dp)
+                }
+                Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaylistsTable(
+    playlists: List<com.retroplayarch.browser.retroplay.db.PlaylistEntity>,
+    onPlaylistClick: (String) -> Unit
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        items(playlists) { playlist ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPlaylistClick(playlist.name) }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(playlist.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    val date = java.util.Date(playlist.lastSyncTimestamp)
+                    val format = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+                    Text("Last Sync: ${format.format(date)}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                }
+                IconButton(onClick = { onPlaylistClick(playlist.name) }) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search Games in Playlist",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+            Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+        }
+    }
+}
+
+@Composable
+fun GameDetailDialog(game: com.retroplayarch.browser.retroplay.db.GameEntity, onDismiss: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp
+        ) {
+            Column(modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
+                Text(game.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(game.system, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                DetailItem("Path", game.path)
+                DetailItem("Core", "${game.coreName}\n(${game.corePath})")
+                DetailItem("CRC32", game.crc32)
+                DetailItem("Playlist", game.playlistName)
+                DetailItem("Genre", game.genre)
+                DetailItem("Developer", game.developer)
+                DetailItem("Publisher", game.publisher)
+                DetailItem("Released", game.released)
+                DetailItem("Players", game.players)
+                DetailItem("Arcade Orientation", game.orientation)
+                DetailItem("Arcade Resolution", game.resolution)
+                DetailItem("Smart Overlay", game.preferredOverlay)
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Description", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(game.description, style = MaterialTheme.typography.bodyMedium)
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                androidx.compose.material3.TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Close")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DetailItem(label: String, value: String) {
+    if (value.isEmpty()) return
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        Text(value, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+fun TableCell(
+    text: String,
+    width: androidx.compose.ui.unit.Dp,
+    isHeader: Boolean = false
+) {
+    // Increase maxLines to 2 for better visibility of long names/paths
+    Text(
+        text = text,
+        modifier = Modifier
+            .width(width)
+            .padding(8.dp),
+        style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
+        fontWeight = if (isHeader) FontWeight.Black else FontWeight.Normal,
+        color = if (isHeader) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        maxLines = if (isHeader) 1 else 2,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
+    val filteredCount = if (state.selectedTable == DbTable.Games) vm.getFilteredGames().size else vm.getFilteredPlaylists().size
+    val totalCount = if (state.selectedTable == DbTable.Games) state.games.size else state.playlists.size
+    
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
+        tonalElevation = 1.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Left side: Counts
+            val countText = if (state.activePlaylistFilter != null && state.selectedTable == DbTable.Games) {
+                "Showing $filteredCount from ${state.activePlaylistFilter}"
+            } else {
+                "Showing $filteredCount of $totalCount ${state.selectedTable.name}"
+            }
+            Text(
+                text = countText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // Right side: Metadata/Table name
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .background(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            RoundedCornerShape(4.dp)
+                        )
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = state.selectedTable.name.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                
+                Spacer(modifier = Modifier.width(8.dp))
+                
+                Text(
+                    text = "v7", // DB Version
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                )
+            }
+        }
+    }
+}

@@ -119,10 +119,16 @@ class DashboardViewModel(
                 // RE-ENRICH DASHBOARD CONTENT: If mapping was missing during loadDashboardData, 
                 // it might be available now.
                 val context = getApplication<Application>().applicationContext
+                val enrichedContinue = async { GameDataManager.enrichGames(context, _uiState.value.continuePlayingGames) }
+                val enrichedFavs = async { GameDataManager.enrichGames(context, _uiState.value.favoriteGames) }
+                
+                val cont = enrichedContinue.await()
+                val favs = enrichedFavs.await()
+                
                 _uiState.update { state ->
                     state.copy(
-                        continuePlayingGames = GameDataManager.enrichGames(context, state.continuePlayingGames),
-                        favoriteGames = GameDataManager.enrichGames(context, state.favoriteGames)
+                        continuePlayingGames = cont,
+                        favoriteGames = favs
                     )
                 }
             }
@@ -162,10 +168,13 @@ class DashboardViewModel(
                 } else null
 
                 // Emit STATE 1: Fast Content (Show Systems Immediately)
+                val enrichedHistory = GameDataManager.enrichGames(context, history)
+                val enrichedFavorites = GameDataManager.enrichGames(context, favorites)
+
                 _uiState.update { it.copy(
                     systems = fastSystems,
-                    continuePlayingGames = GameDataManager.enrichGames(context, history),
-                    favoriteGames = GameDataManager.enrichGames(context, favorites),
+                    continuePlayingGames = enrichedHistory,
+                    favoriteGames = enrichedFavorites,
                     dynamicTheme = themeResult,
                     isLoading = history.isEmpty() && favorites.isEmpty() && fastSystems.isEmpty()
                 ) }

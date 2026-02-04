@@ -244,37 +244,35 @@ class OnlineUpdaterActivity : AppCompatActivity() {
         progressDialog.setCancelable(false)
         progressDialog.show()
 
-        Thread {
-            val playlists = PlaylistManager.loadPlaylists(this)
+        lifecycleScope.launch {
+            val playlists = PlaylistManager.loadPlaylists(this@OnlineUpdaterActivity)
             
-            runOnUiThread {
-                progressDialog.dismiss()
-                
-                if (playlists.isEmpty()) {
-                    Toast.makeText(this, "No playlists found. Scan for content first.", Toast.LENGTH_LONG).show()
-                    return@runOnUiThread
-                }
-
-                val playlistNames = playlists.map { it.name }.sorted()
-                val options = (listOf("All Playlists") + playlistNames).toTypedArray()
-
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("Select Console")
-                    .setItems(options) { _, which ->
-                         if (which == 0) {
-                             startBatchDownload(playlists)
-                         } else {
-                             val selectedName = options[which]
-                             val selectedPlaylist = playlists.find { it.name == selectedName }
-                             if (selectedPlaylist != null) {
-                                 startBatchDownload(listOf(selectedPlaylist))
-                             }
-                         }
-                    }
-                    .setNegativeButton("Cancel", null)
-                    .show()
+            progressDialog.dismiss()
+            
+            if (playlists.isEmpty()) {
+                Toast.makeText(this@OnlineUpdaterActivity, "No playlists found. Scan for content first.", Toast.LENGTH_LONG).show()
+                return@launch
             }
-        }.start()
+
+            val playlistNames = playlists.map { it.name }.sorted()
+            val options = (listOf("All Playlists") + playlistNames).toTypedArray()
+
+            android.app.AlertDialog.Builder(this@OnlineUpdaterActivity)
+                .setTitle("Select Console")
+                .setItems(options) { _, which ->
+                     if (which == 0) {
+                         startBatchDownload(playlists)
+                     } else {
+                         val selectedName = options[which]
+                         val selectedPlaylist = playlists.find { it.name == selectedName }
+                         if (selectedPlaylist != null) {
+                             startBatchDownload(listOf(selectedPlaylist))
+                         }
+                     }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
     }
 
     private fun startBatchDownload(targetPlaylists: List<PlaylistManager.LplPlaylist>) {

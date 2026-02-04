@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.preferences.util.ConfigFile
 import java.io.File
+import kotlinx.coroutines.flow.update
 
 /**
  * ViewModel for the Settings Screen.
@@ -149,6 +150,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 _uiState.value = _uiState.value.copy(scanProgressMessage = status)
             }
             
+            // Auto-sync the database after scan to apply new metadata (arcade buttons, etc)
+            _uiState.update { it.copy(scanProgressMessage = "Synchronisation de la base de données...") }
+            com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
+            
             withContext(Dispatchers.Main) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
@@ -210,6 +215,115 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun dumpConfig(): String {
         return UserPreferences.dumpConfigToExternal(getApplication())
     }
+
+    /**
+     * Dumps the Room database files to external storage for backup/inspection.
+     */
+    fun dumpDatabase() {
+        _uiState.update { it.copy(isDumping = true, dumpMessage = "Préparation du dump...") }
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val dbFile = getApplication<Application>().getDatabasePath("game_database")
+                val dbShm = File(dbFile.absolutePath + "-shm")
+                val dbWal = File(dbFile.absolutePath + "-wal")
+                
+                val targetDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/backups")
+                if (!targetDir.exists()) targetDir.mkdirs()
+                
+                val filesToDump = listOf(dbFile, dbShm, dbWal)
+                var successCount = 0
+                
+                filesToDump.forEach { source ->
+                    if (source.exists()) {
+                        val target = File(targetDir, source.name + ".db")
+                        source.inputStream().use { input ->
+                            target.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                        successCount++
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isDumping = false,
+                        dumpMessage = "Succès: $successCount fichiers extraits vers ${targetDir.name}"
+                    ) }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isDumping = false,
+                        dumpMessage = "Erreur: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
+
+    /**
+     * Forces a full synchronization between LPL files and Room DB,
+     * re-applying all metadata (arcade mappings, etc).
+     */
+    fun forceSyncDatabase() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Force Sync starting...") }
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        scanProgressMessage = "Sync Complete!",
+                        dumpMessage = "Base de données synchronisée avec succès."
+                    ) }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur lors de la synchro: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
+
+    fun clearDumpStatus() {
+        _uiState.update { it.copy(dumpMessage = "") }
+    }
+
+    /**
+     * Purges all Room database tables.
+     */
+    fun flushDatabase() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Purge de la base de données...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(getApplication())
+                db.clearAllTables()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Base de données vidée avec succès."
+                    ) }
+                    refreshStatus()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur lors du flush: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -227,5 +341,7 @@ data class SettingsUiState(
     val scanResult: PlaylistScanner.ScanResult? = null,
     val isRepairing: Boolean = false,
     val repairStatus: String = "",
-    val repairResult: Pair<Int, Int>? = null
+    val repairResult: Pair<Int, Int>? = null,
+    val isDumping: Boolean = false,
+    val dumpMessage: String = ""
 )

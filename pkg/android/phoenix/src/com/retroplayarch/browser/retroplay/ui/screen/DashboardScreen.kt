@@ -137,14 +137,9 @@ fun DashboardScreen(
         }
     ) { padding ->
         if (uiState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = androidx.compose.ui.Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
+                message = "Refreshing Library..."
+            )
         } else {
             Column(
                 modifier = Modifier

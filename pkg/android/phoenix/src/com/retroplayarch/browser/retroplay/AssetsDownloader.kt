@@ -57,10 +57,13 @@ object AssetsDownloader {
                     try {
                         var line = reader.readLine()
                         while (line != null) {
-                            if (line.trim().startsWith(key)) {
-                                val parts = line.split("=")
+                            val trimmed = line.trim()
+                            if (trimmed.startsWith(key) && trimmed.contains("=")) {
+                                val parts = trimmed.split("=", limit = 2)
                                 if (parts.size >= 2) {
-                                    val value = parts[1].trim().trim('"')
+                                    var value = parts[1].trim().trim('"')
+                                    // Decode possible hex escaping (e.g. \x20)
+                                    value = com.retroplayarch.browser.retroplay.ConfigFileHelper.decodeConfigValue(value) ?: value
                                     if (value.isNotEmpty()) return value
                                 }
                             }
@@ -493,5 +496,60 @@ object AssetsDownloader {
     private fun saveUpdateTimestamp(context: Context, key: String) {
         val prefs = context.getSharedPreferences("retroplay_assets", Context.MODE_PRIVATE)
         prefs.edit().putLong(key, System.currentTimeMillis()).apply()
+    }
+
+    /**
+     * Ensures the arcade-auto overlays (13 .cfg files) are extracted from APK assets
+     * to the internal overlays directory.
+     */
+    fun ensureArcadeAutoOverlays(context: Context) {
+        try {
+            val overlaysDir = getOverlaysPath(context)
+            val targetDir = File(overlaysDir, "gamepads/arcade-auto")
+            if (!targetDir.exists()) targetDir.mkdirs()
+
+            // List of files to extract
+            val files = mutableListOf("arcade-auto.cfg")
+            for (i in 1..6) {
+                files.add("landscape-${i}b.cfg")
+                files.add("portrait-${i}b.cfg")
+            }
+
+            files.forEach { fileName ->
+                val targetFile = File(targetDir, fileName)
+                
+                if (fileName == "arcade-auto.cfg") {
+                    // Logic: Instead of a marker, we make it an "include" or copy of landscape-6b
+                    // to ensure it WORKS if redirection fails.
+                    targetFile.writeText("# PHOENIX SMART OVERLAY\n# Fallback to 6 buttons\ninput_remapping_directory = \"/data/user/0/com.retroplayarch/overlays/gamepads/arcade-auto/\"\ninput_overlay = \"/data/user/0/com.retroplayarch/overlays/gamepads/arcade-auto/landscape-6b.cfg\"\n")
+                } else {
+                    context.assets.open("overlays/gamepads/arcade-auto/$fileName").use { input ->
+                        targetFile.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                }
+            }
+            
+            // Also ensure images directory exists
+            val imgDir = File(targetDir, "img")
+            if (!imgDir.exists()) {
+                imgDir.mkdirs()
+                // Scan assets for images
+                val assetImgPath = "overlays/gamepads/arcade-auto/img"
+                context.assets.list(assetImgPath)?.forEach { imgName ->
+                    val targetImg = File(imgDir, imgName)
+                    context.assets.open("$assetImgPath/$imgName").use { input ->
+                        targetImg.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                }
+            }
+
+            Log.i(TAG, "Successfully validated/extracted arcade-auto assets.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to extract arcade-auto overlays", e)
+        }
     }
 }

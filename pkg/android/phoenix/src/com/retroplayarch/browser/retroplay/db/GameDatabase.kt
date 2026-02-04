@@ -19,7 +19,7 @@ class Converters {
     }
 }
 
-@Database(entities = [GameEntity::class, PlaylistEntity::class], version = 3, exportSchema = false)
+@Database(entities = [GameEntity::class, PlaylistEntity::class], version = 8, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao

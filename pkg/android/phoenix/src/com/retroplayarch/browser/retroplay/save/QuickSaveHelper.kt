@@ -33,32 +33,35 @@ object QuickSaveHelper {
         val roots = SaveHelper.getBrowserRoots(context)
         val stateRoot = roots.first
         
-        // 2. Determine Target Directory (Source of Truth: StrictCoreMapping)
-        // Search for a known key inside the filename, instead of cleaning the filename to match a key.
+        // 2. Determine Target Directory (Standardized + Legacy Mapping)
+        val coreId = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreFileName)
         val knownKeys = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP.keys
-            .sortedByDescending { it.length } // Match longest first (e.g. "genesis_plus_gx" before "genesis")
+            .sortedByDescending { it.length }
             
         val coreKey = knownKeys.find { coreFileName.contains(it) }
         val mappedDirName = if (coreKey != null) com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey] else null
         
         val targetDirs = mutableListOf<File>()
+        val candidates = mutableSetOf<String>()
+        candidates.add(coreId)
+        if (mappedDirName != null) candidates.add(mappedDirName)
         
-        if (mappedDirName != null) {
-            var mappedDir = File(stateRoot, mappedDirName)
+        for (candidate in candidates) {
+            var targetDir = File(stateRoot, candidate)
             
             // Handle Case-Insensitivity (like SaveHelper)
-            if (!mappedDir.exists()) {
+            if (!targetDir.exists()) {
                  val allSubDirs = stateRoot.listFiles { f -> f.isDirectory }
                  if (allSubDirs != null) {
-                     val bestMatch = allSubDirs.find { it.name.equals(mappedDirName, ignoreCase = true) }
+                     val bestMatch = allSubDirs.find { it.name.equals(candidate, ignoreCase = true) }
                      if (bestMatch != null) {
-                         mappedDir = bestMatch
+                         targetDir = bestMatch
                      }
                  }
             }
 
-            if (mappedDir.exists() && mappedDir.isDirectory) {
-                targetDirs.add(mappedDir)
+            if (targetDir.exists() && targetDir.isDirectory) {
+                targetDirs.add(targetDir)
             }
         }
         

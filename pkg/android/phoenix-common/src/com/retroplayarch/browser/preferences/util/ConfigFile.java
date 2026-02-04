@@ -87,8 +87,30 @@ public final class ConfigFile {
 		else
 			value = value.split(" ")[0];
 
-		if (value.length() > 0)
-			map.put(key, value);
+		if (value.length() > 0) {
+			map.put(key, decode(value));
+		}
+	}
+
+	private String decode(String value) {
+		if (value == null || !value.contains("\\x")) {
+			return value;
+		}
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < value.length(); i++) {
+			if (i <= value.length() - 4 && value.charAt(i) == '\\' && value.charAt(i + 1) == 'x') {
+				try {
+					String hex = value.substring(i + 2, i + 4);
+					sb.append((char) Integer.parseInt(hex, 16));
+					i += 3;
+				} catch (Exception e) {
+					sb.append(value.charAt(i));
+				}
+			} else {
+				sb.append(value.charAt(i));
+			}
+		}
+		return sb.toString();
 	}
 
 	/**

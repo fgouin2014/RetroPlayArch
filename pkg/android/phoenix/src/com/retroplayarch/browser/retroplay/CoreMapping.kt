@@ -49,10 +49,10 @@ object CoreMapping {
         // Arcade
         "MAME" to listOf("mame", "mame2003_plus", "mame2010", "fbneo"),
         "FBNeo - Arcade Games" to listOf("fbneo", "fbalpha2012"),
-        "Capcom - CP System I" to listOf("fbneo", "fbalpha2012_cps1"),
-        "Capcom - CP System II" to listOf("fbneo", "fbalpha2012_cps2"),
-        "Capcom - CP System III" to listOf("fbneo", "fbalpha2012_cps3"),
-        "SNK - Neo Geo" to listOf("fbneo", "fbalpha2012_neogeo"),
+        "Capcom - CP System I" to listOf("fbalpha2012_cps1", "fbneo"),
+        "Capcom - CP System II" to listOf("fbalpha2012_cps2", "fbneo"),
+        "Capcom - CP System III" to listOf("fbalpha2012_cps3", "fbneo"),
+        "SNK - Neo Geo" to listOf("fbalpha2012_neogeo", "fbneo"),
 
         // Irem
         "Irem" to listOf("mame", "fbneo"),
@@ -162,6 +162,10 @@ object CoreMapping {
         "Atari - Lynx" to "handy",
         "MAME" to "mame",
         "FBNeo - Arcade Games" to "fbneo",
+        "Capcom - CP System I" to "fbalpha2012_cps1",
+        "Capcom - CP System II" to "fbalpha2012_cps2",
+        "Capcom - CP System III" to "fbalpha2012_cps3",
+        "SNK - Neo Geo" to "fbalpha2012_neogeo",
         "Irem" to "mame",
         "Irem - M72" to "mame",
         "Irem - M92" to "mame",
@@ -173,7 +177,45 @@ object CoreMapping {
      * Get compatible cores for a console
      */
     fun getCoresForConsole(consoleName: String): List<String> {
-        return consoleToCoreMappings[consoleName] ?: emptyList()
+        // 1. Exact Match
+        val exactMatch = consoleToCoreMappings[consoleName]
+        if (exactMatch != null) return exactMatch
+
+        // 2. Normalized Match
+        val normalizedInput = normalizeSystemName(consoleName)
+        val normalizedMatch = consoleToCoreMappings.entries.find { 
+            normalizeSystemName(it.key) == normalizedInput 
+        }?.value
+        if (normalizedMatch != null) return normalizedMatch
+
+        // 3. Fuzzy Match (Contains)
+        return consoleToCoreMappings.entries.find { 
+            val normalizedKey = normalizeSystemName(it.key)
+            normalizedKey.contains(normalizedInput) || normalizedInput.contains(normalizedKey)
+        }?.value ?: emptyList()
+    }
+
+    /**
+     * Normalize system name for comparison (Standardizing LibRetro formats)
+     */
+    private fun normalizeSystemName(name: String): String {
+        return name.lowercase()
+            .replace("nintendo - ", "")
+            .replace("sega - ", "")
+            .replace("sony - ", "")
+            .replace("atari - ", "")
+            .replace("snk - ", "")
+            .replace("nec - ", "")
+            .replace("bandai - ", "")
+            .replace("microsoft - ", "")
+            .replace("3dobatch", "3do")
+            .replace("super nintendo entertainment system", "super nintendo")
+            .replace("nintendo entertainment system", "nes") // Kept as fall-through internal norm
+            .replace("mark iii", "master system")
+            .replace("genesis", "mega drive")
+            .replace(" - ", " ")
+            .replace("-", " ")
+            .trim()
     }
     
     /**

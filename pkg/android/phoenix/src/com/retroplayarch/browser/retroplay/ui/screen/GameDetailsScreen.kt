@@ -63,6 +63,7 @@ fun GameDetailsScreen(
     val uiState by viewModel.uiState.collectAsState()
     var isQuickLoadExpanded by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
+    var showOverlayDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
         viewModel.initialize(context, game)
@@ -153,7 +154,6 @@ fun GameDetailsScreen(
         // PARALLAX IMPLEMENTATION
         val scrollState = rememberLazyListState()
         val headerHeight = 420.dp
-        val titleHeight = 100.dp // Estimated height reserved for title
 
         Box(
             modifier = Modifier
@@ -228,69 +228,37 @@ fun GameDetailsScreen(
                 }
             }
 
-            // LAYER 2: TITLE & CONTROLS (Foreground, moves even slower/sticky)
+            // LAYER 3: TITLE (Parallax "Descending" Effect)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(headerHeight)
                     .graphicsLayer {
-                        translationY = -scrollState.firstVisibleItemScrollOffset * 0.2f 
-                        alpha = 1f - (scrollState.firstVisibleItemScrollOffset / (headerHeight.toPx())).coerceIn(0f, 1f)
+                        // Moves UP faster than the background (0.75f vs 0.5f), 
+                        // creating a "climbing" effect where it rises towards the center.
+                        translationY = -scrollState.firstVisibleItemScrollOffset * 0.75f 
+                        alpha = 1f - (scrollState.firstVisibleItemScrollOffset / (headerHeight.toPx() * 0.8f)).coerceIn(0f, 1f)
                     }
             ) {
-                // Header Buttons moved to Overlay
-            
-            
-                // TITLE & BADGES CONTAINER
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp) 
-                        .align(Alignment.BottomStart)
-                ) {
-                    Column(modifier = Modifier.padding(bottom = 0.dp)) { // Adjust spacing
-                        Text(
-                            text = game.title,
-                            style = MaterialTheme.typography.headlineLarge.merge(
-                                androidx.compose.ui.text.TextStyle(
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                    color = Color.White,
-                                    shadow = Shadow(
-                                        color = Color.Black.copy(alpha = 1f),
-                                        offset = Offset(4f, 4f),
-                                        blurRadius = 8f
-                                    )
-                                )
-                            ),
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier.fillMaxWidth(0.65f) // Limit width to allow badges on right
+                Text(
+                    text = game.title,
+                    style = MaterialTheme.typography.headlineLarge.merge(
+                        androidx.compose.ui.text.TextStyle(
+                            fontWeight = FontWeight.Black,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            color = Color.White,
+                            shadow = Shadow(
+                                color = Color.Black.copy(alpha = 1f),
+                                offset = Offset(4f, 4f),
+                                blurRadius = 8f
+                            )
                         )
-                    }
-
-                    // BADGES (Moved to Header Bottom-End)
-                    FlowRow(
-                        modifier = Modifier.align(Alignment.BottomEnd),
-                        horizontalArrangement = Arrangement.End,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        maxItemsInEachRow = 2
-                    ) {
-                        // Genre
-                        val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else "N/A"
-                        DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
-
-                        // Players
-                        val playersText = if (game.players.isNotEmpty()) {
-                             val count = game.players.filter { it.isDigit() || it == '-' }
-                             if (count.isNotEmpty()) "${count}P" else "N/A"
-                        } else "N/A"
-                        DetailBadge(icon = Icons.Default.Person, text = playersText, color = primaryColor)
-
-                        // Released
-                        val yearText = if (game.released.isNotEmpty()) game.released.take(4) else "N/A"
-                        DetailBadge(icon = Icons.Default.CalendarToday, text = yearText, color = primaryColor)
-                    }
-                }
+                    ),
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 24.dp, vertical = 24.dp)
+                        .fillMaxWidth(0.9f)
+                )
             }
 
             // 2. SCROLLABLE BODY
@@ -299,7 +267,7 @@ fun GameDetailsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
-                // Transparent Window for Header
+                // 1. HEADER SPACER (Integrated into Scroll)
                 item { Spacer(modifier = Modifier.height(headerHeight)) }
 
                 // Main Content (Opaque Surface)
@@ -312,7 +280,49 @@ fun GameDetailsScreen(
                     ) {
                         Column {
                             // 3. BADGES
-                            // 3. BADGES (Removed from here, moved to Header)
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                maxItemsInEachRow = 3
+                            ) {
+                                // Genre
+                                val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else "N/A"
+                                DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
+
+                                // Players
+                                val playersText = if (game.players.isNotEmpty()) {
+                                     val count = game.players.filter { it.isDigit() || it == '-' }
+                                     if (count.isNotEmpty()) "${count}P" else "N/A"
+                                } else "N/A"
+                                DetailBadge(icon = Icons.Default.Person, text = playersText, color = primaryColor)
+
+                                // Released
+                                val yearText = if (game.released.isNotEmpty()) game.released.take(4) else "N/A"
+                                DetailBadge(icon = Icons.Default.CalendarToday, text = yearText, color = primaryColor)
+
+                                // Arcade Buttons
+                                if (game.arcadeButtons > 0) {
+                                    DetailBadge(icon = Icons.Default.VideogameAsset, text = "${game.arcadeButtons} BTNS", color = Color(0xFFAA00FF))
+                                }
+
+                                // Orientation
+                                if (game.orientation.isNotEmpty()) {
+                                     DetailBadge(
+                                         icon = if (game.orientation == "Vertical") Icons.Default.StayCurrentPortrait else Icons.Default.StayCurrentLandscape,
+                                         text = game.orientation.uppercase(),
+                                         color = Color(0xFF00C853)
+                                     )
+                                }
+
+                                // Resolution
+                                if (game.resolution.isNotEmpty() && game.resolution != "Unknown") {
+                                    DetailBadge(icon = Icons.Default.AspectRatio, text = game.resolution, color = Color(0xFF00B0FF))
+                                }
+                            }
+                            
                             Spacer(Modifier.height(16.dp))
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f))
 
@@ -678,6 +688,14 @@ fun GameDetailsScreen(
                             onDismissRequest = { showSettingsMenu = false }
                         ) {
                             DropdownMenuItem(
+                                text = { Text("Sélecteur d'Overlay") },
+                                leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    showOverlayDialog = true
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Paramètres Phoenix") },
                                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                                 onClick = {
@@ -691,7 +709,7 @@ fun GameDetailsScreen(
             }
         } // End Root Box
         } // End Scaffold Content
-    } // End Scaffold
+    // Removed extra Scaffold-end brace
     // Removed extra brace (Theme/GameDetails remains open correctly)
 
     if (showCoreDialog) {
@@ -711,8 +729,18 @@ fun GameDetailsScreen(
                 showApplyToPlaylist = true
             )
     }
+
+    if (showOverlayDialog) {
+        OverlaySelectorDialog(
+            onDismiss = { showOverlayDialog = false },
+            target = OverlayTarget.GAME,
+            coreName = uiState.selectedCoreName,
+            systemName = game.system,
+            romPath = game.path
+        )
+    }
+    }
 }
-// Removed extra brace
 
 @Composable
 private fun DetailBadge(
