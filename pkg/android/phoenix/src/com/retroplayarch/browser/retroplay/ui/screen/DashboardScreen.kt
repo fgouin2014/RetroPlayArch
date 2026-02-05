@@ -22,8 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.animation.animateColor
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -140,6 +139,11 @@ fun DashboardScreen(
             com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
                 message = "Refreshing Library..."
             )
+        } else if (uiState.systems.isEmpty()) {
+            com.retroplayarch.browser.retroplay.ui.components.WelcomeHero(
+                onRefresh = { viewModel.refresh() },
+                onSettings = onSettingsClick
+            )
         } else {
             Column(
                 modifier = Modifier
@@ -147,17 +151,24 @@ fun DashboardScreen(
                     .padding(padding)
             ) {
                 // NEW: Action Hero Gallery (Replaces SearchBar)
-                ActionHeroGallery(
-                    onSearchClick = { onGlobalSearch("") },
-                    onShuffleClick = { 
-                        viewModel.shuffleAndLaunch()?.let { game ->
-                            // IMPLICIT REQ: "Surprise Me" MUST open Details Page
-                            onShowGameDetails(game)
-                        }
-                    },
-                    onGenreClick = onGenreClick,
-                    genres = uiState.availableGenres
-                )
+                var galleryVisible by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { galleryVisible = true }
+
+                AnimatedVisibility(
+                    visible = galleryVisible,
+                    enter = fadeIn(tween(800)) + expandVertically(tween(800))
+                ) {
+                    ActionHeroGallery(
+                        onSearchClick = { onGlobalSearch("") },
+                        onShuffleClick = { 
+                            viewModel.shuffleAndLaunch()?.let { game ->
+                                onShowGameDetails(game)
+                            }
+                        },
+                        onGenreClick = onGenreClick,
+                        genres = uiState.availableGenres
+                    )
+                }
 
                 LazyColumn(
                     state = listState,
@@ -169,36 +180,64 @@ fun DashboardScreen(
                 ) {
                     // Statistics Banner
                     item {
-                        StatsBanner(
-                            totalGames = uiState.totalGames,
-                            totalPlaytime = uiState.totalPlaytime,
-                            totalSessions = uiState.totalSessions,
-                            mostPlayedSystem = uiState.mostPlayedSystem
-                        )
+                        var visible by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { visible = true }
+                        AnimatedVisibility(
+                            visible = visible,
+                            enter = fadeIn(tween(800, delayMillis = 200)) + slideInVertically(tween(800, delayMillis = 200)) { 40 }
+                        ) {
+                            StatsBanner(
+                                totalGames = uiState.totalGames,
+                                totalPlaytime = uiState.totalPlaytime,
+                                totalSessions = uiState.totalSessions,
+                                mostPlayedSystem = uiState.mostPlayedSystem
+                            )
+                        }
                     }
 
                     // Continue Playing Section
                     item {
-                        com.retroplayarch.browser.retroplay.ui.components.ContinuePlayingSection(
-                            games = uiState.continuePlayingGames,
-                            onGameClick = onGameClick
-                        )
+                        var visible by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { visible = true }
+                        AnimatedVisibility(
+                            visible = visible,
+                            enter = fadeIn(tween(800, delayMillis = 400)) + slideInVertically(tween(800, delayMillis = 400)) { 40 }
+                        ) {
+                            com.retroplayarch.browser.retroplay.ui.components.ContinuePlayingSection(
+                                games = uiState.continuePlayingGames,
+                                onGameClick = onGameClick
+                            )
+                        }
                     }
                     
                     // Favorites Section
                     item {
-                        com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
-                            games = uiState.favoriteGames,
-                            onGameClick = onGameClick
-                        )
+                        var visible by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { visible = true }
+                        AnimatedVisibility(
+                            visible = visible,
+                            enter = fadeIn(tween(800, delayMillis = 600)) + slideInVertically(tween(800, delayMillis = 600)) { 40 }
+                        ) {
+                            com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
+                                games = uiState.favoriteGames,
+                                onGameClick = onGameClick
+                            )
+                        }
                     }
                     
                     // Systems Grid Section
                     item {
-                        com.retroplayarch.browser.retroplay.ui.components.SystemsGrid(
-                            systems = uiState.systems,
-                            onSystemClick = onSystemClick
-                        )
+                        var visible by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) { visible = true }
+                        AnimatedVisibility(
+                            visible = visible,
+                            enter = fadeIn(tween(800, delayMillis = 800)) + slideInVertically(tween(800, delayMillis = 800)) { 40 }
+                        ) {
+                            com.retroplayarch.browser.retroplay.ui.components.SystemsGrid(
+                                systems = uiState.systems,
+                                onSystemClick = onSystemClick
+                            )
+                        }
                     }
                 }
                 }

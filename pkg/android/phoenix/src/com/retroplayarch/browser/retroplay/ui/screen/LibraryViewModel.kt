@@ -37,6 +37,11 @@ class LibraryViewModel(
     private var allGames = listOf<GameItem>()
     private var globalGames = listOf<GameItem>()
     
+    private val _immediateSearchQuery = MutableStateFlow(savedStateHandle.get<String>("search") ?: "")
+    val immediateSearchQuery = _immediateSearchQuery.asStateFlow()
+
+    private var filterJob: kotlinx.coroutines.Job? = null
+    
     // State persistence via SavedStateHandle
     private var searchQuery: String
         get() = savedStateHandle["search"] ?: ""
@@ -138,29 +143,52 @@ class LibraryViewModel(
                 val snapGames = GameDataManager.allGamesFlow.value
                 val systems = GameDataManager.extractSystems(context, snapGames).toMutableList()
                 val favoritesLogo = GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")
-                systems.add(SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
+                systems.add(com.retroplayarch.browser.retroplay.ui.common.SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
                 val historyLogo = GameDataManager.resolveConsoleLogo(context, "history", "History")
-                systems.add(SystemItem("History", logoHint = "history", logo = historyLogo))
+                systems.add(com.retroplayarch.browser.retroplay.ui.common.SystemItem("History", logoHint = "history", logo = historyLogo))
 
                 // Initialize state as Success (empty but with systems/theme)
-                _uiState.value = LibraryUiState.Success(
-                    allGames = emptyList(), 
-                    displayGames = emptyList(),
-                    availableLetters = emptySet(),
-                    alphabetOpen = alphabetOpen,
-                    searchOpen = searchOpen,
-                    showCategoryExplorer = showCategoryExplorer,
-                    availableSystems = systems,
-                    availableGenres = emptySet(),
-                    availableYears = emptySet(),
-                    availablePlayers = emptySet(),
-                    selectedSystem = playlistName,
-                    currentDefaultCorePath = defaultCore?.first ?: "",
-                    compatibleCores = compatible,
-                    gridColumns = gridColumns,
-                    totalPages = 0,
-                    dynamicTheme = dynamicTheme
-                )
+                // PREVENT FLICKER: If we already have a Success state for this system, keep it to preserve scroll
+                val currentState = _uiState.value
+                val shouldUpdateInitialState = currentState !is LibraryUiState.Success || 
+                                              currentState.selectedSystem != playlistName
+
+                if (shouldUpdateInitialState) {
+                    _uiState.value = LibraryUiState.Success(
+                        allGames = emptyList(), 
+                        displayGames = emptyList(),
+                        availableLetters = emptySet(),
+                        alphabetOpen = alphabetOpen,
+                        searchOpen = searchOpen,
+                        showCategoryExplorer = showCategoryExplorer,
+                        availableSystems = systems,
+                        availableGenres = emptySet(),
+                        availableYears = emptySet(),
+                        availablePlayers = emptySet(),
+                        selectedSystem = playlistName,
+                        currentDefaultCorePath = defaultCore?.first ?: "",
+                        compatibleCores = compatible,
+                        gridColumns = gridColumns,
+                        totalPages = 0,
+                        dynamicTheme = dynamicTheme,
+                        searchQuery = searchQuery,
+                        globalSearchEnabled = globalSearchEnabled,
+                        currentLetter = currentLetter,
+                        selectedGenre = selectedGenre,
+                        selectedYear = selectedYear,
+                        selectedPlayerCount = selectedPlayerCount
+                    )
+                } else {
+                    // Just update the complementary data if needed, but KEEP displayGames/allGames
+                    _uiState.update { 
+                        if (it is LibraryUiState.Success) it.copy(
+                            availableSystems = systems,
+                            currentDefaultCorePath = defaultCore?.first ?: "",
+                            compatibleCores = compatible,
+                            dynamicTheme = dynamicTheme
+                        ) else it
+                    }
+                }
 
                 // 5. START OBSERVING GLOBAL FLOW
                 viewModelScope.launch {
@@ -204,18 +232,25 @@ class LibraryViewModel(
         }
     }
 
-    /**
+     /**
      * Filters by search query. Note: Search overrides Alphabet filter.
      */
     fun search(query: String) {
-        // Reset specific filters when a new search is initiated to avoid "throlling" results
-        if (query.isNotEmpty() && query != searchQuery) {
+        _immediateSearchQuery.value = query
+        searchQuery = query
+        
+        // Reset specific filters when a new search is initiated to avoid "throttling" results
+        if (query.isNotEmpty()) {
             currentLetter = ""
             selectedGenre = ""
             selectedYear = ""
             selectedPlayerCount = ""
         }
-        viewModelScope.launch {
+        
+        filterJob?.cancel()
+        filterJob = viewModelScope.launch {
+            // Optional: add a small delay for debouncing if the list is huge?
+            // for now, matching is fast enough, but cancellation is key.
             updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
         }
     }

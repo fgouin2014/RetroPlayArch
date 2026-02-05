@@ -66,7 +66,7 @@ fun GameDetailsScreen(
     var showOverlayDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
-        viewModel.initialize(context, game)
+        viewModel.loadGame(context, game)
     }
 
     val theme = uiState.dynamicTheme

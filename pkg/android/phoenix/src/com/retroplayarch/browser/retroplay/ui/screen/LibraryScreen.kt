@@ -66,6 +66,21 @@ fun LibraryScreen(
         viewModel.loadPlaylist(context, systemName)
     }
 
+    // STABLE SCROLL STATE: Moved to top level to prevent disposal during Loading/Success transitions.
+    // We use rememberSaveable to ensure it survives process death and navigation.
+    val gridState = androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState()
+    
+    // GUARDED RESET: Track the last system that triggered a scroll-to-top.
+    // This prevents the scroll from resetting when returning from Game Details (backstack).
+    var lastResetSystem by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    
+    LaunchedEffect(systemName) {
+        if (systemName != lastResetSystem) {
+            gridState.scrollToItem(0)
+            lastResetSystem = systemName
+        }
+    }
+
     val theme = (uiState as? LibraryUiState.Success)?.dynamicTheme
 
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
@@ -292,6 +307,7 @@ fun LibraryScreen(
                         }
                     } else {
                         LazyVerticalStaggeredGrid(
+                            state = gridState,
                             columns = StaggeredGridCells.Fixed(state.gridColumns),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
@@ -365,20 +381,21 @@ fun LibraryFilterShade(state: LibraryUiState.Success, viewModel: LibraryViewMode
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
+                    val immediateQuery by viewModel.immediateSearchQuery.collectAsState()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         OutlinedTextField(
-                            value = state.searchQuery,
+                            value = immediateQuery,
                             onValueChange = { viewModel.search(it) },
                             placeholder = { Text("Rechercher...") },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                             trailingIcon = {
-                                if (state.searchQuery.isNotEmpty()) {
+                                if (immediateQuery.isNotEmpty()) {
                                     IconButton(onClick = { viewModel.search("") }) {
                                         Icon(Icons.Default.Close, contentDescription = "Effacer")
                                     }
