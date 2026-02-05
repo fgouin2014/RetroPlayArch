@@ -53,18 +53,7 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
     
-    // Persist selected game across process deaths via SavedStateHandle
-    val selectedGame: StateFlow<GameItem?> = savedStateHandle.getStateFlow("selected_game", null)
-    
     private var cachedAllGames: List<GameItem> = emptyList()
-
-    fun setSelectedGame(game: GameItem?) {
-        savedStateHandle["selected_game"] = game
-    }
-
-    fun clearSelectedGame() {
-        savedStateHandle["selected_game"] = null
-    }
 
     fun updateSearchQuery(query: String) {
         val currentAllGames = cachedAllGames
@@ -98,9 +87,6 @@ class DashboardViewModel(
             else -> null
         }
 
-        if (chosen != null) {
-            setSelectedGame(chosen)
-        }
         return chosen
     }
 
@@ -176,7 +162,7 @@ class DashboardViewModel(
                     continuePlayingGames = enrichedHistory,
                     favoriteGames = enrichedFavorites,
                     dynamicTheme = themeResult,
-                    isLoading = history.isEmpty() && favorites.isEmpty() && fastSystems.isEmpty()
+                    isLoading = false
                 ) }
 
                 // The heavy stats calculation happens in the collectLatest block above 

@@ -32,14 +32,34 @@ class GameDetailsViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(GameDetailsUiState())
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
 
-    fun initialize(context: Context, game: GameItem) {
+    fun loadGame(context: Context, game: GameItem) {
         _uiState.update { it.copy(game = game, isLoading = true) }
-        
+        performFullInitialization(context, game)
+    }
+
+    fun loadGameByPath(context: Context, path: String) {
+        // Optimization: Skip if already loaded
+        if (_uiState.value.game?.path == path && !_uiState.value.isLoading) return
+
+        _uiState.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            val game = com.retroplayarch.browser.retroplay.GameDataManager.getGameItemByPath(context, path)
+            if (game != null) {
+                _uiState.update { it.copy(game = game) }
+                performFullInitialization(context, game)
+            } else {
+                android.util.Log.e("PhoenixUI", "Game not found for path: $path")
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun performFullInitialization(context: Context, game: GameItem) {
         viewModelScope.launch {
             try {
                 // 1. Background Work (IO)
                 val (theme, saves, isFav, compatible) = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    // Extract Dynamic Theme (Safe guard for missing paths)
+                    // Extract Dynamic Theme
                     val themeResult = if (game.screenshotPath.isNotEmpty()) {
                         ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
                     } else null
@@ -63,12 +83,10 @@ class GameDetailsViewModel : ViewModel() {
                     val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
                     val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system).toSet()
                     
-                    // Tier 1: Recommended (Curated Mapping)
                     val recommended = allLocalCores
                         .filter { suggestedByMapping.contains(it.id) }
                         .map { it.id }
                     
-                    // Tier 2: Metadata Compatible (Matching system names in .info)
                     val metadataCompatible = allLocalCores
                         .filter { core -> 
                             !recommended.contains(core.id) && core.systems.any { sys ->
@@ -87,7 +105,6 @@ class GameDetailsViewModel : ViewModel() {
                     val finalPath = if (usePref) currentDcp!! else game.corePath
                     val finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
 
-                    // Return as a tuple
                     val coreInfo = Pair(finalName, finalPath)
                     
                     Quad(themeResult, savesResult, isFavResult, compatibleResult to coreInfo)
@@ -274,7 +291,7 @@ class GameDetailsViewModel : ViewModel() {
                 // Re-initialize to pick up new images (candidates will be re-scanned if shared logic exists)
                 // Note: GameDataManager logic is usually used for initial creation.
                 // For simplicity, we just trigger a refresh
-                initialize(context, game)
+                loadGame(context, game)
                 // Lazy Load Metadata (Fix for missing descriptions)
                 refreshMetadata(context, game)
             }
