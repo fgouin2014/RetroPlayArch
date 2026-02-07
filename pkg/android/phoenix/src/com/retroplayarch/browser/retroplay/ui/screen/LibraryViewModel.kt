@@ -63,6 +63,10 @@ class LibraryViewModel(
         get() = savedStateHandle["selected_players"] ?: ""
         set(value) { savedStateHandle["selected_players"] = value }
 
+    private var selectedManufacturer: String
+        get() = savedStateHandle["selected_manufacturer"] ?: ""
+        set(value) { savedStateHandle["selected_manufacturer"] = value }
+
     private var currentPage: Int
         get() = savedStateHandle["current_page"] ?: 0
         set(value) { savedStateHandle["current_page"] = value }
@@ -117,20 +121,36 @@ class LibraryViewModel(
                     selectedGenre = ""
                     selectedYear = ""
                     selectedPlayerCount = ""
+                    selectedManufacturer = ""
                 }
 
                 // 3. Prepare Static UI Data (Independent of game count)
                 val defaultCore = com.retroplayarch.browser.retroplay.PlaylistManager.getPlaylistDefaultCore(context, playlistName)
                 
                 val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(playlistName)
+                val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(playlistName).toSet()
+                val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", playlistName, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+
                 val compatible = allLocalCores.filter { core ->
                     core.systems.any { it.contains(playlistName, ignoreCase = true) } ||
                     suggestedByMapping.contains(core.id) ||
-                    suggestedByMapping.contains(core.id.replace("_libretro", ""))
+                    suggestedByMapping.contains(core.id.replace("_libretro", "")) ||
+                    (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
                 }.map { it.id }
                 
                 val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
+                
+                // Effective default core resolution
+                var finalDefaultPath = defaultCore?.first ?: ""
+                if (finalDefaultPath.isNotEmpty() && !java.io.File(finalDefaultPath).exists() && compatible.isNotEmpty()) {
+                    val firstCompatibleId = compatible.first()
+                    val firstInstalled = allLocalCores.find { it.id == firstCompatibleId }
+                    if (firstInstalled != null) {
+                        val coresPath = com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)
+                        finalDefaultPath = java.io.File(coresPath, "${firstInstalled.id}_libretro_android.so").absolutePath
+                    }
+                }
+
                 val dynamicTheme = try {
                     when (logo) {
                         is java.io.File -> com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(logo.absolutePath)
@@ -166,7 +186,7 @@ class LibraryViewModel(
                         availableYears = emptySet(),
                         availablePlayers = emptySet(),
                         selectedSystem = playlistName,
-                        currentDefaultCorePath = defaultCore?.first ?: "",
+                        currentDefaultCorePath = finalDefaultPath,
                         compatibleCores = compatible,
                         gridColumns = gridColumns,
                         totalPages = 0,
@@ -176,14 +196,15 @@ class LibraryViewModel(
                         currentLetter = currentLetter,
                         selectedGenre = selectedGenre,
                         selectedYear = selectedYear,
-                        selectedPlayerCount = selectedPlayerCount
+                        selectedPlayerCount = selectedPlayerCount,
+                        selectedManufacturer = selectedManufacturer
                     )
                 } else {
                     // Just update the complementary data if needed, but KEEP displayGames/allGames
                     _uiState.update { 
                         if (it is LibraryUiState.Success) it.copy(
                             availableSystems = systems,
-                            currentDefaultCorePath = defaultCore?.first ?: "",
+                            currentDefaultCorePath = finalDefaultPath,
                             compatibleCores = compatible,
                             dynamicTheme = dynamicTheme
                         ) else it
@@ -206,7 +227,7 @@ class LibraryViewModel(
                         
                         // Update UI with new data
                         android.util.Log.d("LibraryVM", "Data received: ${sortedGames.size} local games, ${globalGames.size} global games")
-                        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+                        updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
                     }
                 }
 
@@ -251,7 +272,7 @@ class LibraryViewModel(
         filterJob = viewModelScope.launch {
             // Optional: add a small delay for debouncing if the list is huge?
             // for now, matching is fast enough, but cancellation is key.
-            updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+            updateDisplay(0, query, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
@@ -276,7 +297,7 @@ class LibraryViewModel(
      */
     fun filterByLetter(letter: String) {
         viewModelScope.launch {
-            updateDisplay(0, searchQuery, letter, selectedGenre, selectedYear, globalSearchEnabled)
+            updateDisplay(0, searchQuery, letter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
@@ -284,7 +305,7 @@ class LibraryViewModel(
         android.util.Log.d("LibraryVM", "Filtering by Genre: $genre")
         val target = if (selectedGenre == genre) "" else genre
         viewModelScope.launch {
-            updateDisplay(0, searchQuery, currentLetter, target, selectedYear, globalSearchEnabled)
+            updateDisplay(0, searchQuery, currentLetter, target, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
@@ -292,7 +313,15 @@ class LibraryViewModel(
         android.util.Log.d("LibraryVM", "Filtering by Year: $year")
         val target = if (selectedYear == year) "" else year
         viewModelScope.launch {
-            updateDisplay(0, searchQuery, currentLetter, selectedGenre, target, globalSearchEnabled)
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, target, selectedManufacturer, globalSearchEnabled)
+        }
+    }
+
+    fun filterByManufacturer(publisher: String) {
+        android.util.Log.d("LibraryVM", "Filtering by Publisher: $publisher")
+        val target = if (selectedManufacturer == publisher) "" else publisher
+        viewModelScope.launch {
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, target, globalSearchEnabled)
         }
     }
 
@@ -301,7 +330,7 @@ class LibraryViewModel(
      */
     fun setPage(page: Int) {
         viewModelScope.launch {
-            updateDisplay(page, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+            updateDisplay(page, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
@@ -367,9 +396,10 @@ class LibraryViewModel(
             selectedGenre = ""
             selectedYear = ""
             selectedPlayerCount = ""
+            selectedManufacturer = ""
         }
         viewModelScope.launch {
-            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, newState)
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, newState)
         }
     }
 
@@ -377,11 +407,11 @@ class LibraryViewModel(
         val next = if (gridColumns >= 3) 1 else gridColumns + 1
         gridColumns = next
         viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
-    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, global: Boolean) {
+    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean) {
         val currentState = _uiState.value as? LibraryUiState.Success ?: return
         
         // Update persistent state
@@ -389,6 +419,7 @@ class LibraryViewModel(
         currentLetter = letter
         selectedGenre = genre
         selectedYear = year
+        selectedManufacturer = manufacturer
         globalSearchEnabled = global
 
         val baseList = if (global) globalGames else allGames
@@ -396,6 +427,7 @@ class LibraryViewModel(
         // DYNAMIC FILTER EXTRACTION: Update categories based on current base (Global vs System)
         val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet()
         val availableYears = baseList.mapNotNull { it.released.take(4).takeIf { it.isNotBlank() && it.all { c -> c.isDigit() } } }.toSet()
+        val availableManufacturers = baseList.flatMap { listOfNotNull(it.publisher.takeIf { it.isNotBlank() }, it.developer.takeIf { it.isNotBlank() }) }.toSet()
         val availablePlayers = baseList.mapNotNull { it.players.takeIf { it.isNotBlank() } }.toSet()
         val availableLetters = baseList.map { getGameLetter(it) }.distinct().toSet()
 
@@ -427,6 +459,10 @@ class LibraryViewModel(
             sourceList = sourceList.filter { it.released.startsWith(year) }
         }
 
+        if (manufacturer.isNotEmpty()) {
+            sourceList = sourceList.filter { it.publisher.equals(manufacturer, ignoreCase = true) || it.developer.equals(manufacturer, ignoreCase = true) }
+        }
+
         if (selectedPlayerCount.isNotEmpty()) {
             sourceList = sourceList.filter { it.players.contains(selectedPlayerCount, ignoreCase = true) }
         }
@@ -442,6 +478,7 @@ class LibraryViewModel(
                     displayGames = getPageItems(sourceList, safePage),
                     availableGenres = availableGenres,
                     availableYears = availableYears,
+                    availableManufacturers = availableManufacturers,
                     availablePlayers = availablePlayers,
                     availableLetters = availableLetters,
                     availableSystems = state.availableSystems,
@@ -449,6 +486,7 @@ class LibraryViewModel(
                     currentLetter = letter,
                     selectedGenre = genre,
                     selectedYear = year,
+                    selectedManufacturer = manufacturer,
                     selectedPlayerCount = selectedPlayerCount,
                     globalSearchEnabled = global,
                     gridColumns = gridColumns,
@@ -465,7 +503,7 @@ class LibraryViewModel(
         val newState = if (selectedPlayerCount == players) "" else players
         selectedPlayerCount = newState
         viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, globalSearchEnabled)
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
         }
     }
 
@@ -495,8 +533,10 @@ sealed class LibraryUiState {
         val searchQuery: String = "",
         val selectedGenre: String = "",
         val selectedYear: String = "",
+        val selectedManufacturer: String = "",
         val availableGenres: Set<String> = emptySet(),
         val availableYears: Set<String> = emptySet(),
+        val availableManufacturers: Set<String> = emptySet(),
         val availablePlayers: Set<String> = emptySet(),
         val selectedPlayerCount: String = "",
         val selectedSystem: String = "",

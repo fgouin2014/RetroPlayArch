@@ -526,6 +526,23 @@ fun CategoryExplorer(state: LibraryUiState.Success, viewModel: LibraryViewModel)
                         }
                     }
                 }
+
+                // Manufacturer Filter Chip (NEW)
+                var manufacturerExpanded by remember { mutableStateOf(false) }
+                Box {
+                    FilterChip(
+                        selected = state.selectedManufacturer.isNotEmpty(),
+                        onClick = { manufacturerExpanded = true },
+                        label = { Text(state.selectedManufacturer.ifEmpty { "Par Fabricant" }) },
+                        leadingIcon = { Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                    )
+                    DropdownMenu(expanded = manufacturerExpanded, onDismissRequest = { manufacturerExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Tous les fabricants") }, onClick = { viewModel.filterByManufacturer(""); manufacturerExpanded = false })
+                        state.availableManufacturers.sorted().forEach { manufacturer ->
+                            DropdownMenuItem(text = { Text(manufacturer) }, onClick = { viewModel.filterByManufacturer(manufacturer); manufacturerExpanded = false })
+                        }
+                    }
+                }
             }
         }
     }

@@ -24,16 +24,10 @@ data class GameEntity(
     
     // Play Stats
     val playCount: Int = 0,
-    val runtimeSeconds: Int = 0,
-    val runtimeMinutes: Int = 0,
-    val runtimeHours: Int = 0,
+    val runtimeTotalSeconds: Long = 0,
     val lastPlayed: String = "",
     
-    // Media
-    val imagePath: String = "",
-    val screenshotPath: String = "",
-    val thumbnailCandidates: List<String> = emptyList(),
-    val screenshotCandidates: List<String> = emptyList(),
+    // Media & Hardware
     val arcadeButtons: Int = 0,
     val orientation: String = "",
     val resolution: String = "",

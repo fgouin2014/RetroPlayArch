@@ -51,12 +51,17 @@ fun ContinuePlayingSection(
         ) {
             items(games) { game ->
                 // Format Total Runtime string
-                val runtimeText = if (game.runtimeHours > 0) {
-                    "${game.runtimeHours}h ${game.runtimeMinutes}m"
-                } else if (game.runtimeMinutes > 0) {
-                    "${game.runtimeMinutes}m"
+                val totalSec = game.runtimeTotalSeconds
+                val hours = totalSec / 3600
+                val minutes = (totalSec % 3600) / 60
+                val seconds = totalSec % 60
+
+                val runtimeText = if (hours > 0) {
+                    "${hours}h ${minutes}m"
+                } else if (minutes > 0) {
+                    "${minutes}m"
                 } else {
-                    "${game.runtimeSeconds}s"
+                    "${seconds}s"
                 }
 
                 GameCard(

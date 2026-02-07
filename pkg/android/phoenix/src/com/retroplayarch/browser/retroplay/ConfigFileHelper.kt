@@ -180,16 +180,12 @@ object ConfigFileHelper {
             // 3. Create Fused Content (Kiosk Base + Valid Paths)
             // We put Kiosk content FIRST, then override paths to match device specifics
             
-            // 2.5 SMART OVERLAY REDIRECTION (Legacy In-Flight Check)
-            // If coreName is NOT provided, we fall back to the old runtime injection to ensure compatibility
+            // 2.5 SMART OVERLAY REDIRECTION
             var finalOverlayInjection = ""
-            if (romPath != null && coreName == null) {
-                val currentOverlay = readConfigValue(context, "input_overlay")
-                if (currentOverlay?.contains("arcade-auto.cfg") == true) {
-                    val smartOverlay = getSmartArcadeOverlay(context, romPath)
-                    if (smartOverlay != null) {
-                        finalOverlayInjection = "input_overlay = \"$smartOverlay\"\n"
-                    }
+            if (romPath != null) {
+                val smartOverlay = getSmartArcadeOverlay(context, romPath)
+                if (smartOverlay != null) {
+                    finalOverlayInjection = "input_overlay = \"$smartOverlay\"\n"
                 }
             }
 
@@ -353,12 +349,19 @@ object ConfigFileHelper {
             // Logic: We inject a smart overlay if:
             // 1. The GLOBAL setting is arcade-auto.cfg AND the override doesn't have another manual selection.
             // 2. OR the override itself explicitly asks for arcade-auto.cfg.
+            // 3. OR it's an arcade core/game and we haven't set a manual overlay yet.
             
             val isGlobalAuto = currentOverlayInGlobal?.contains("arcade-auto.cfg") == true
             val isOverrideAuto = content.contains("arcade-auto.cfg")
             val hasOtherManualOverlay = content.contains("input_overlay =") && !isOverrideAuto
             
-             if ((isGlobalAuto && !hasOtherManualOverlay) || isOverrideAuto) {
+            val isArcadeCore = coreKey.contains("MAME", ignoreCase = true) || 
+                               coreKey.contains("FBNeo", ignoreCase = true) || 
+                               coreKey.contains("FinalBurn", ignoreCase = true) ||
+                               contentDirName.equals("Arcade", ignoreCase = true) ||
+                               contentDirName.equals("MAME", ignoreCase = true)
+
+             if ((isGlobalAuto && !hasOtherManualOverlay) || isOverrideAuto || (isArcadeCore && !hasOtherManualOverlay)) {
                   if (romPath != null) {
                       val smartOverlayPath = getSmartArcadeOverlay(context, romPath)
                       if (!smartOverlayPath.isNullOrEmpty()) {
@@ -402,8 +405,9 @@ object ConfigFileHelper {
             val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
             val game = kotlinx.coroutines.runBlocking { db.gameDao().getGameByPath(romPath) }
             
+            val overlayBase = AssetsDownloader.getOverlaysPath(context) + "/gamepads/"
+
             if (game != null && game.preferredOverlay.isNotEmpty()) {
-                val overlayBase = "${context.applicationInfo.dataDir}/overlays/gamepads/"
                 return if (game.preferredOverlay.startsWith("/")) {
                     game.preferredOverlay
                 } else {
@@ -417,15 +421,25 @@ object ConfigFileHelper {
             if (entry != null) {
                 val buttonCount = entry.effectiveCount.coerceIn(1, 6)
                 val orientation = if (entry.orientation?.lowercase() == "vertical") "portrait" else "landscape"
-                val path = "${context.applicationInfo.dataDir}/overlays/gamepads/arcade-auto/$orientation-${buttonCount}b.cfg"
+                val path = "${overlayBase}arcade-auto/$orientation-${buttonCount}b.cfg"
                 if (File(path).exists()) return path
             }
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Failed to resolve Smart Arcade Overlay", e)
         }
         
-        // Final fallback: standard 6-button landscape
-        return "/data/user/0/com.retroplayarch/overlays/gamepads/arcade-auto/landscape-6b.cfg"
+        // Final fallback: standard 6-button landscape (ONLY if it looks like an arcade game)
+        val isArcade = romPath.contains("/arcade/", ignoreCase = true) || 
+                       romPath.contains("/mame/", ignoreCase = true) || 
+                       romPath.contains("/fbneo/", ignoreCase = true) ||
+                       romPath.contains("/fba/", ignoreCase = true)
+                       
+        if (isArcade) {
+            val fallback = AssetsDownloader.getOverlaysPath(context) + "/gamepads/arcade-auto/landscape-6b.cfg"
+            if (File(fallback).exists()) return fallback
+        }
+        
+        return null
     }
 
     /**

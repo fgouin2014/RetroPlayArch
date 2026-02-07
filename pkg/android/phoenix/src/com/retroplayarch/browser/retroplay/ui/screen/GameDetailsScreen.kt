@@ -386,22 +386,32 @@ fun GameDetailsScreen(
                                     }
                                 }
                             
-                            // 5. METADATA ROW
-                            Row(
-                               modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 24.dp, vertical = 4.dp),
-                               horizontalArrangement = Arrangement.Center,
-                               verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = "${game.developer} / ${game.publisher}".replace(" / ", " • "),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = TextAlign.Center
-                                )
+                            // 5. METADATA ROW (Consolidated)
+                            val displayCompany = if (game.developer == game.publisher || game.publisher.isEmpty()) {
+                                game.developer
+                            } else if (game.developer.isEmpty()) {
+                                game.publisher
+                            } else {
+                                "${game.developer} • ${game.publisher}"
+                            }
+
+                            if (displayCompany.isNotEmpty()) {
+                                Row(
+                                   modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                                   horizontalArrangement = Arrangement.Center,
+                                   verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = displayCompany,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
 
                             // 6. CORE SELECTOR

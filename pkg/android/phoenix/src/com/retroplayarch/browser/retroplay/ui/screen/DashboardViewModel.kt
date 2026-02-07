@@ -177,7 +177,7 @@ class DashboardViewModel(
         if (allGames.isEmpty()) return
         
         viewModelScope.launch(Dispatchers.Default) {
-             val totalSec = allGames.sumOf { it.runtimeSeconds + it.runtimeMinutes * 60 + it.runtimeHours * 3600L }
+             val totalSec = allGames.sumOf { it.runtimeTotalSeconds }
              val totalHours = totalSec / 3600
              val totalMins = (totalSec % 3600) / 60
              val formattedPlaytime = if (totalHours > 0) "${totalHours}h ${totalMins}m" else "${totalMins}m"
@@ -193,9 +193,9 @@ class DashboardViewModel(
                  .map { it.first }
 
              val mostPlayedSys = allGames
-                 .filter { it.runtimeHours > 0 || it.runtimeMinutes > 0 || it.runtimeSeconds > 0 }
+                 .filter { it.runtimeTotalSeconds > 0 }
                  .groupBy { it.system }
-                 .maxByOrNull { group -> group.value.sumOf { it.runtimeHours * 3600L + it.runtimeMinutes * 60 + it.runtimeSeconds } }
+                 .maxByOrNull { group -> group.value.sumOf { it.runtimeTotalSeconds } }
                  ?.key ?: ""
 
              _uiState.update { 

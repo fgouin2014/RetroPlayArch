@@ -309,7 +309,10 @@ fun GamesTable(
                     TableCell(text = game.crc32, width = 100.dp)
                     TableCell(text = game.path, width = 400.dp)
                     TableCell(text = game.playCount.toString(), width = 80.dp)
-                    TableCell(text = "${game.runtimeHours}h ${game.runtimeMinutes}m", width = 100.dp)
+                    val totalSec = game.runtimeTotalSeconds
+                    val hours = totalSec / 3600
+                    val minutes = (totalSec % 3600) / 60
+                    TableCell(text = "${hours}h ${minutes}m", width = 100.dp)
                     TableCell(text = game.lastPlayed, width = 150.dp)
                     TableCell(text = game.genre, width = 120.dp)
                     TableCell(text = game.arcadeButtons.toString(), width = 60.dp)
@@ -483,7 +486,7 @@ fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
                 Spacer(modifier = Modifier.width(8.dp))
                 
                 Text(
-                    text = "v7", // DB Version
+                    text = "v9", // DB Version
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )

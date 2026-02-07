@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
 import androidx.compose.foundation.clickable
+import java.io.File
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.R
-import com.retroplayarch.browser.retroplay.DirectoryPickerDialog
+import com.retroplayarch.browser.retroplay.DirectoryPicker
 import com.retroplayarch.browser.retroplay.PlaylistManager
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,6 +38,13 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showFlushConfirm1 by remember { mutableStateOf(false) }
     var showFlushConfirm2 by remember { mutableStateOf(false) }
+    
+    // Directory Picker State
+    var showDirectoryPicker by remember { mutableStateOf(false) }
+    var pickerInitialPath by remember { mutableStateOf<String?>(null) }
+    var onDirectorySelected by remember { mutableStateOf<((File) -> Unit)?>(null) }
+    
+    var showConfigDump by remember { mutableStateOf<String?>(null) }
 
     // Navigation helper
     val navigateTo: (String) -> Unit = { className ->
@@ -101,10 +109,12 @@ fun SettingsScreen(
                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
                         
-                        DirectoryPickerDialog(context, lastPath) { selectedFile ->
+                        pickerInitialPath = lastPath
+                        onDirectorySelected = { selectedFile ->
                             prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
                             viewModel.startScan(selectedFile)
-                        }.showDialog()
+                        }
+                        showDirectoryPicker = true
                     }
                 )
             }
@@ -114,9 +124,11 @@ fun SettingsScreen(
                     status = "Corriger les chemins et entrées invalides",
                     iconRes = R.drawable.ic_build_24,
                     onClick = {
-                        DirectoryPickerDialog(context, uiState.romsDir) { selectedFile ->
+                        pickerInitialPath = uiState.romsDir
+                        onDirectorySelected = { selectedFile ->
                             viewModel.startRepair(selectedFile)
-                        }.showDialog()
+                        }
+                        showDirectoryPicker = true
                     }
                 )
             }
@@ -126,9 +138,11 @@ fun SettingsScreen(
                     status = uiState.playlistDir,
                     iconRes = R.drawable.ic_list_24,
                     onClick = {
-                        DirectoryPickerDialog(context, uiState.playlistDir) { selectedFile ->
+                        pickerInitialPath = uiState.playlistDir
+                        onDirectorySelected = { selectedFile ->
                             viewModel.updateConfigValue("playlist_directory", selectedFile.absolutePath)
-                        }.showDialog()
+                        }
+                        showDirectoryPicker = true
                     }
                 )
             }
@@ -138,9 +152,11 @@ fun SettingsScreen(
                     status = uiState.thumbnailsDir,
                     iconRes = R.drawable.ic_image_24,
                     onClick = {
-                        DirectoryPickerDialog(context, uiState.thumbnailsDir) { selectedFile ->
+                        pickerInitialPath = uiState.thumbnailsDir
+                        onDirectorySelected = { selectedFile ->
                             viewModel.updateConfigValue("thumbnails_directory", selectedFile.absolutePath)
-                        }.showDialog()
+                        }
+                        showDirectoryPicker = true
                     }
                 )
             }
@@ -150,9 +166,11 @@ fun SettingsScreen(
                     status = uiState.romsDir,
                     iconRes = R.drawable.ic_games_24,
                     onClick = {
-                        DirectoryPickerDialog(context, uiState.romsDir) { selectedFile ->
+                        pickerInitialPath = uiState.romsDir
+                        onDirectorySelected = { selectedFile ->
                             viewModel.updateRomsDir(selectedFile.absolutePath)
-                        }.showDialog()
+                        }
+                        showDirectoryPicker = true
                     }
                 )
             }
@@ -192,12 +210,7 @@ fun SettingsScreen(
                     status = "Sauvegarder retroarch.cfg pour debug",
                     iconRes = R.drawable.ic_code_24,
                     onClick = {
-                        val result = viewModel.dumpConfig()
-                        android.app.AlertDialog.Builder(context)
-                            .setTitle("Config Dump")
-                            .setMessage(result)
-                            .setPositiveButton("OK", null)
-                            .show()
+                        showConfigDump = viewModel.dumpConfig()
                     }
                 )
             }
@@ -234,6 +247,30 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    // --- DIALOGS ---
+
+    if (showDirectoryPicker) {
+        DirectoryPicker(
+            initialPath = pickerInitialPath,
+            onDismiss = { showDirectoryPicker = false },
+            onSelect = { selectedFile -> 
+                showDirectoryPicker = false
+                onDirectorySelected?.invoke(selectedFile)
+            }
+        )
+    }
+
+    showConfigDump?.let { dump ->
+        AlertDialog(
+            onDismissRequest = { showConfigDump = null },
+            title = { Text("Config Dump") },
+            text = { Text(dump) },
+            confirmButton = {
+                TextButton(onClick = { showConfigDump = null }) { Text("OK") }
+            }
+        )
     }
 
     // Theme Selection Dialog

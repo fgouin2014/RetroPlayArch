@@ -86,7 +86,17 @@ object PlaylistScanner {
         "c64" to "Commodore - 64",
         "spectrum" to "ZX Spectrum",
         "amstrad" to "Amstrad - CPC",
-        "msx" to "MSX"
+        "msx" to "MSX",
+        "data east" to "FBNeo - Arcade Games",
+        "konami" to "FBNeo - Arcade Games",
+        "taito" to "FBNeo - Arcade Games",
+        "namco" to "FBNeo - Arcade Games",
+        "midway" to "FBNeo - Arcade Games",
+        "technos" to "FBNeo - Arcade Games",
+        "iremu" to "FBNeo - Arcade Games",
+        "irem" to "FBNeo - Arcade Games",
+        "capcom" to "FBNeo - Arcade Games",
+        "snk" to "FBNeo - Arcade Games"
     )
 
     private val JUNK_EXTENSIONS = listOf(

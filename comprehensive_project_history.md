@@ -53,8 +53,19 @@ The project is a "Hard Fork" of RetroArch Android, replacing the default UI with
 
 ---
 
+## 7. Database-First Architecture (Audit V2)
+-   **Centralized Game Hub**: Transitioned from direct `.lpl` file reading to a persistent **Room Database** (`GameDatabase.kt`).
+-   **Rich Metadata Integration**:
+    -   **Arcade Intelligence**: `ArcadeMappingManager` uses MAME XML data to map button counts and orientation.
+    -   **Global Metadata**: `OpenVGDBManager` and `RDBManager` provide genre, developer, and release year.
+-   **Performance**: Implemented paginated loading in `LibraryViewModel` for instant scrolling in massive collections (e.g., Arcade/MAME).
+-   **Automated Overlays**: Direct link between arcade button count in DB and touchscreen overlay selection.
+
+---
+
 ## Summary of Recent "Brain" Sessions
--   **Session `ff8252dd`**: Implemented the Strict Save Matching logic.
--   **Session `c9877489`**: Overhauled the Favorites system for "Builtin" compliance.
--   **Session `6ecea9fd`**: Built the Core Selector UI and Kiosk Mode.
--   **Session `6c54ad96`**: Diagnosed and fixed the critical Out-Of-Memory (OOM) crashes by tuning the Rewind buffer.
+-   **Session `Audit V2`**: Integrated the Room database and Arcade Mapping logic.
+-   **Session `641dc66e`**: Performed a full ROM duplicate audit (FBNeo vs MAME).
+-   **Session `fdb81243`**: Modernized `OverlayManager` with coroutines and fixed selection persistence.
+-   **Session `be44b93f`**: Implemented the PC/Android synchronization procedures for library parity.
+-   **Session `9507f5b7`**: Audited the project state and planned the "Court Terme : UI & Exploitation" phase.

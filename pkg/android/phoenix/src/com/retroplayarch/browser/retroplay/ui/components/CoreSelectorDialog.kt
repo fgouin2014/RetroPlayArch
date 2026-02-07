@@ -102,7 +102,7 @@ fun CoreSelectorDialog(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 400.dp)
+                            .weight(1f) // Use weight to allow the list to scroll while keeping footer visible
                     ) {
                         if (!showAllInstalled) {
                             if (recommendedList.isNotEmpty()) {
@@ -120,6 +120,20 @@ fun CoreSelectorDialog(
                                 }
                                 items(otherCompatible) { coreId ->
                                     CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
+                                }
+                            }
+                            
+                            item {
+                                TextButton(
+                                    onClick = { 
+                                        scope.launch {
+                                            allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                                            showAllInstalled = true
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                ) {
+                                    Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
                                 }
                             }
                         } else {
@@ -141,94 +155,88 @@ fun CoreSelectorDialog(
                                 }
                             }
                         }
-                    }
-
-                    if (!showAllInstalled) {
-                        TextButton(
-                            onClick = { 
-                                scope.launch {
-                                    allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                                    showAllInstalled = true
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
+                        
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            OutlinedButton(
+                                onClick = onInstallCoreClick,
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryColor),
+                                border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                            ) {
+                                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("INSTALLER UN CŒUR", style = MaterialTheme.typography.labelLarge)
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
-                    OutlinedButton(
-                        onClick = onInstallCoreClick,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryColor),
-                        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
+                    // Sticky Footer Area
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("INSTALLER UN CŒUR", style = MaterialTheme.typography.labelLarge)
-                    }
+                        HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                    HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Surface(
+                            color = primaryColor.copy(alpha = 0.05f),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                if (showApplyToPlaylist) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable { applyToPlaylist = !applyToPlaylist }
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = applyToPlaylist,
+                                            onCheckedChange = { applyToPlaylist = it },
+                                            colors = CheckboxDefaults.colors(checkedColor = primaryColor)
+                                        )
+                                        Text(
+                                            "Appliquer à toute la playlist",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = primaryColor,
+                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                                        )
+                                    }
+                                    Spacer(Modifier.height(8.dp))
+                                }
 
-                    Surface(
-                        color = primaryColor.copy(alpha = 0.05f),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            if (showApplyToPlaylist) {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable { applyToPlaylist = !applyToPlaylist }
-                                        .padding(vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Checkbox(
-                                        checked = applyToPlaylist,
-                                        onCheckedChange = { applyToPlaylist = it },
-                                        colors = CheckboxDefaults.colors(checkedColor = primaryColor)
-                                    )
-                                    Text(
-                                        "Appliquer à toute la playlist",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = primaryColor,
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                                    )
-                                }
-                                Spacer(Modifier.height(8.dp))
-                            }
+                                    OutlinedButton(
+                                        onClick = onDismiss,
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+                                    ) {
+                                        Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                                    }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = onDismiss,
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
-                                ) {
-                                    Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-
-                                Button(
-                                    onClick = { 
-                                        selectedCoreId?.let { id ->
-                                            val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
-                                            onCoreSelected(path, applyToPlaylist) 
-                                        }
-                                    },
-                                    enabled = selectedCoreId != null,
-                                    modifier = Modifier.weight(1.5f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
-                                ) {
-                                    Text("VALIDER", fontWeight = FontWeight.Bold)
+                                    Button(
+                                        onClick = { 
+                                            selectedCoreId?.let { id ->
+                                                val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
+                                                onCoreSelected(path, applyToPlaylist) 
+                                            }
+                                        },
+                                        enabled = selectedCoreId != null,
+                                        modifier = Modifier.weight(1.5f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                                    ) {
+                                        Text("VALIDER", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    }
                                 }
                             }
                         }

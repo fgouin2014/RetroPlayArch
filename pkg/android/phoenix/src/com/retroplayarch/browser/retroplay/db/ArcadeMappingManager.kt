@@ -55,10 +55,29 @@ object ArcadeMappingManager {
 
     /**
      * Performs a lookup for a specific ROM name.
-     * Expects the ROM name without extension (e.g., "1941").
+     * Handles both short names (1941) and potential paths.
      */
-    fun getEntry(romName: String): ArcadeEntry? {
-        val cleanName = romName.lowercase().trim().removeSuffix(".zip").removeSuffix(".7z")
-        return arcadeMap?.get(cleanName)
+    fun getEntry(romNameOrLabel: String): ArcadeEntry? {
+        val map = arcadeMap ?: return null
+        
+        // 1. Precise Lookup
+        val clean = romNameOrLabel.lowercase().trim()
+            .substringAfterLast("/")
+            .substringAfterLast("\\")
+            .substringBeforeLast(".")
+        
+        map[clean]?.let { return it }
+
+        // 2. Fuzzy / Label Lookup (Remove parenthesis etc)
+        if (romNameOrLabel.contains("(") || romNameOrLabel.contains("[")) {
+            val fuzzy = romNameOrLabel.substringBefore("(").substringBefore("[").trim().lowercase()
+            if (fuzzy.isNotEmpty()) {
+                // Return first entry where the name contains the fuzzy string
+                // (Expensive, but good for missing metadata)
+                return map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
+            }
+        }
+        
+        return null
     }
 }

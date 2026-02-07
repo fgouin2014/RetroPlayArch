@@ -40,6 +40,7 @@ import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardScreen
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardViewModel
 import com.retroplayarch.browser.retroplay.ui.screen.GameDetailsScreen
+import com.retroplayarch.browser.retroplay.ui.screen.GameDetailsViewModel
 import com.retroplayarch.browser.retroplay.ui.screen.LibraryScreen
 import com.retroplayarch.browser.retroplay.ui.screen.LibraryViewModel
 import com.retroplayarch.browser.retroplay.ui.screen.SettingsScreen
@@ -91,6 +92,8 @@ class MainActivity : ComponentActivity() {
         // PHOENIX: Load in background to prevent frame skipping in Dashboard
         lifecycleScope.launch(Dispatchers.IO) {
             com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
+            // Sync new console logos from assets to internal storage
+            com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
         }
         
         checkAndRequestPermissions()
@@ -135,15 +138,13 @@ class MainActivity : ComponentActivity() {
                             },
                             onGameClick = { game ->
                                 android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.title}")
-                                viewModel.setSelectedGame(game)
                                 // Direct Launch as requested (Recents/Favorites)
                                 launchGame(game, null)
                             },
                             onShowGameDetails = { game ->
-                                android.util.Log.d("PhoenixUI", "Show Details Request (Surprise Me): ${game.title}")
-                                viewModel.setSelectedGame(game)
-                                // Open Details as requested
-                                navController.navigate("game_details")
+                                android.util.Log.d("PhoenixUI", "Show Details Request: ${game.title}")
+                                val encodedPath = android.net.Uri.encode(game.path)
+                                navController.navigate("game_details/$encodedPath")
                             },
                             onGlobalSearch = { query ->
                                 navController.navigate("library/Any?search=$query&global=true&search_open=true")
@@ -191,8 +192,8 @@ class MainActivity : ComponentActivity() {
                             },
                             onSettingsClick = { navController.navigate("settings") },
                             onGameClick = { game ->
-                                viewModel.setSelectedGame(game)
-                                navController.navigate("game_details")
+                                val encodedPath = android.net.Uri.encode(game.path)
+                                navController.navigate("game_details/$encodedPath")
                             },
                             onCoresClick = { consoleName ->
                                 navController.navigate("cores/$consoleName")
@@ -200,20 +201,26 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     
-                    composable("game_details") {
-                        val selectedGame by viewModel.selectedGame.collectAsState()
+                    composable(
+                        "game_details/{gamePath}",
+                        arguments = listOf(
+                            navArgument("gamePath") { type = NavType.StringType }
+                        )
+                    ) { backStackEntry ->
+                        val gamePath = backStackEntry.arguments?.getString("gamePath") ?: ""
+                        val detailsViewModel: GameDetailsViewModel = viewModel()
                         
-                        androidx.compose.runtime.LaunchedEffect(selectedGame) {
-                            if (selectedGame == null && navController.currentDestination?.route == "game_details") {
-                                android.util.Log.w("PhoenixUI", "SelectedGame null while on Details. Closing details.")
-                                navController.popBackStack()
-                            }
+                        androidx.compose.runtime.LaunchedEffect(gamePath) {
+                            detailsViewModel.loadGameByPath(this@MainActivity, gamePath)
                         }
 
-                        if (selectedGame != null) {
-                            val game = selectedGame!!
+                        val uiState by detailsViewModel.uiState.collectAsState()
+
+                        if (uiState.game != null) {
+                            val game = uiState.game!!
                             GameDetailsScreen(
                                 game = game,
+                                viewModel = detailsViewModel,
                                 onBackClick = { 
                                     navController.popBackStack() 
                                 },
@@ -233,6 +240,9 @@ class MainActivity : ComponentActivity() {
                                     navController.navigate("settings")
                                 }
                             )
+                        } else if (uiState.isLoading) {
+                            // Optionally show a mini loader here, but GameDetailsScreen might handle it
+                            com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen()
                         }
                     }
 
