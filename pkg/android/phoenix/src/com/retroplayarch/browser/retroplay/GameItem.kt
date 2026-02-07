@@ -14,22 +14,25 @@ data class GameItem(
     val crc32: String = "",
     val dbName: String = "",
     val playlistName: String = "",
+    
+    // Resolved Media Paths (Now dynamic, but kept in domain for UI)
     val imagePath: String = "",
     val screenshotPath: String = "",
     val thumbnailCandidates: List<String> = emptyList(),
     val screenshotCandidates: List<String> = emptyList(),
+
     // Metadata
     val developer: String = "",
     val publisher: String = "",
     val genre: String = "",
     val released: String = "",
     val players: String = "",
-    // Play Statistics (RetroArch)
+    
+    // Play Statistics (Consolidated)
     val lastPlayed: String = "",
     val playCount: Int = 0,
-    val runtimeHours: Int = 0,
-    val runtimeMinutes: Int = 0,
-    val runtimeSeconds: Int = 0,
+    val runtimeTotalSeconds: Long = 0,
+    
     val hasSaveState: Boolean = false,
     val arcadeButtons: Int = 0,
     val orientation: String = "",

@@ -208,8 +208,10 @@ fun GameCard(
                         )
 
                         // Playtime Badge
-                        if (game.runtimeMinutes > 0 || game.playCount > 0) {
-                            val timeText = if (game.runtimeHours > 0) "${game.runtimeHours}h" else "${game.runtimeMinutes}m"
+                        if (game.runtimeTotalSeconds > 0 || game.playCount > 0) {
+                            val hours = game.runtimeTotalSeconds / 3600
+                            val minutes = (game.runtimeTotalSeconds % 3600) / 60
+                            val timeText = if (hours > 0) "${hours}h" else "${minutes}m"
                             MetadataBadge(
                                 icon = Icons.Default.Schedule,
                                 text = timeText,

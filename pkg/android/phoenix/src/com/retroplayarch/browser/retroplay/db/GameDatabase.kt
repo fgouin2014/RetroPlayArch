@@ -19,7 +19,7 @@ class Converters {
     }
 }
 
-@Database(entities = [GameEntity::class, PlaylistEntity::class], version = 8, exportSchema = false)
+@Database(entities = [GameEntity::class, PlaylistEntity::class], version = 9, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
@@ -28,6 +28,58 @@ abstract class GameDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: GameDatabase? = null
 
+        val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // 1. Create the new table with the optimized schema
+                db.execSQL("""
+                    CREATE TABLE games_new (
+                        path TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        system TEXT NOT NULL,
+                        playlistName TEXT NOT NULL,
+                        corePath TEXT NOT NULL,
+                        coreName TEXT NOT NULL,
+                        crc32 TEXT NOT NULL,
+                        dbName TEXT NOT NULL,
+                        developer TEXT NOT NULL DEFAULT '',
+                        publisher TEXT NOT NULL DEFAULT '',
+                        genre TEXT NOT NULL DEFAULT '',
+                        released TEXT NOT NULL DEFAULT '',
+                        players TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        playCount INTEGER NOT NULL DEFAULT 0,
+                        runtimeTotalSeconds INTEGER NOT NULL DEFAULT 0,
+                        lastPlayed TEXT NOT NULL DEFAULT '',
+                        arcadeButtons INTEGER NOT NULL DEFAULT 0,
+                        orientation TEXT NOT NULL DEFAULT '',
+                        resolution TEXT NOT NULL DEFAULT '',
+                        preferredOverlay TEXT NOT NULL DEFAULT '',
+                        PRIMARY KEY(path, playlistName)
+                    )
+                """.trimIndent())
+
+                // 2. Copy data from the old table to the new one, consolidating runtime stats
+                db.execSQL("""
+                    INSERT INTO games_new (
+                        path, title, system, playlistName, corePath, coreName, crc32, dbName,
+                        developer, publisher, genre, released, players, description,
+                        playCount, runtimeTotalSeconds, lastPlayed, arcadeButtons,
+                        orientation, resolution, preferredOverlay
+                    )
+                    SELECT 
+                        path, title, system, playlistName, corePath, coreName, crc32, dbName,
+                        developer, publisher, genre, released, players, description,
+                        playCount, (runtimeHours * 3600 + runtimeMinutes * 60 + runtimeSeconds), lastPlayed, arcadeButtons,
+                        orientation, resolution, preferredOverlay
+                    FROM games
+                """.trimIndent())
+
+                // 3. Remove the old table and rename the new one
+                db.execSQL("DROP TABLE games")
+                db.execSQL("ALTER TABLE games_new RENAME TO games")
+            }
+        }
+
         fun getDatabase(context: Context): GameDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -35,6 +87,7 @@ abstract class GameDatabase : RoomDatabase() {
                     GameDatabase::class.java,
                     "game_database"
                 )
+                .addMigrations(MIGRATION_8_9) // Add migration
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance

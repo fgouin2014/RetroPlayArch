@@ -33,6 +33,9 @@ interface GameDao {
     @Query("SELECT * FROM playlists")
     suspend fun getAllPlaylists(): List<PlaylistEntity>
 
+    @Query("UPDATE games SET preferredOverlay = :overlayPath WHERE path = :path")
+    suspend fun updatePreferredOverlay(path: String, overlayPath: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: PlaylistEntity)
 }

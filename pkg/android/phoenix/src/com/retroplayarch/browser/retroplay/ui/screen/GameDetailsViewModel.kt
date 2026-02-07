@@ -87,13 +87,17 @@ class GameDetailsViewModel : ViewModel() {
                         .filter { suggestedByMapping.contains(it.id) }
                         .map { it.id }
                     
+                    val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", game.system, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+
                     val metadataCompatible = allLocalCores
                         .filter { core -> 
-                            !recommended.contains(core.id) && core.systems.any { sys ->
-                                sys.contains(game.system, ignoreCase = true) || 
-                                game.system.contains(sys, ignoreCase = true) ||
-                                com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == game.system
-                            }
+                            !recommended.contains(core.id) && (
+                                core.systems.any { sys ->
+                                    sys.contains(game.system, ignoreCase = true) || 
+                                    game.system.contains(sys, ignoreCase = true) ||
+                                    com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == game.system
+                                } || (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
+                            )
                         }
                         .map { it.id }
 
@@ -102,8 +106,19 @@ class GameDetailsViewModel : ViewModel() {
                     // Determine final path to use
                     val currentDcp = defaultCorePath
                     val usePref = currentDcp != null && java.io.File(currentDcp).exists()
-                    val finalPath = if (usePref) currentDcp!! else game.corePath
-                    val finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
+                    var finalPath = if (usePref) currentDcp!! else game.corePath
+                    var finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
+
+                    // Fallback: If current core is missing but we have compatibles installed, use the first compatible
+                    if (!java.io.File(finalPath).exists() && compatibleResult.isNotEmpty()) {
+                        val firstCompatibleId = compatibleResult.first()
+                        val firstInstalled = allLocalCores.find { it.id == firstCompatibleId }
+                        if (firstInstalled != null) {
+                            val coresPath = com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)
+                            finalPath = java.io.File(coresPath, "${firstInstalled.id}_libretro_android.so").absolutePath
+                            finalName = firstInstalled.coreName
+                        }
+                    }
 
                     val coreInfo = Pair(finalName, finalPath)
                     

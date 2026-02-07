@@ -63,7 +63,19 @@ object CoreMapping {
         
         // Microsoft
         "Microsoft - MSX - MSX2 - MSX2P - MSX Turbo R" to listOf("fmsx", "bluemsx"),
-        "Microsoft - MS-DOS" to listOf("dosbox_pure", "dosbox_svn")
+        "Microsoft - MS-DOS" to listOf("dosbox_pure", "dosbox_svn"),
+        
+        // Arcade Manufacturers (Playlists named after manufacturer)
+        "Data East" to listOf("fbneo", "mame"),
+        "Konami" to listOf("fbneo", "mame"),
+        "Taito" to listOf("fbneo", "mame"),
+        "Namco" to listOf("fbneo", "mame"),
+        "Midway" to listOf("fbneo", "mame"),
+        "Technos" to listOf("fbneo", "mame"),
+        "Irem" to listOf("fbneo", "mame"),
+        "Capcom" to listOf("fbneo", "mame"),
+        "SNK" to listOf("fbneo", "mame"),
+        "DataEast" to listOf("fbneo", "mame")
     )
     
     /**
@@ -166,11 +178,16 @@ object CoreMapping {
         "Capcom - CP System II" to "fbalpha2012_cps2",
         "Capcom - CP System III" to "fbalpha2012_cps3",
         "SNK - Neo Geo" to "fbalpha2012_neogeo",
-        "Irem" to "mame",
+        "Irem" to "fbneo",
         "Irem - M72" to "mame",
         "Irem - M92" to "mame",
         "Irem - M107" to "mame",
-        "Irem - Classics" to "mame"
+        "Irem - Classics" to "mame",
+        "Data East" to "fbneo",
+        "Konami" to "fbneo",
+        "Capcom" to "fbneo",
+        "SNK" to "fbneo",
+        "DataEast" to "fbneo"
     )
     
     /**
@@ -188,11 +205,19 @@ object CoreMapping {
         }?.value
         if (normalizedMatch != null) return normalizedMatch
 
-        // 3. Fuzzy Match (Contains)
-        return consoleToCoreMappings.entries.find { 
+        val fuzzyResult = consoleToCoreMappings.entries.find { 
             val normalizedKey = normalizeSystemName(it.key)
             normalizedKey.contains(normalizedInput) || normalizedInput.contains(normalizedKey)
-        }?.value ?: emptyList()
+        }?.value
+        if (fuzzyResult != null) return fuzzyResult
+
+        // 4. Arcade Fallback (Crucial for unknown manufacturers)
+        val arcadeKeywords = listOf("arcade", "mame", "fbneo", "fba", "cps", "neogeo", "dataeast", "konami", "taito", "namco", "midway", "irot", "iremu", "irem")
+        if (arcadeKeywords.any { normalizedInput.contains(it) }) {
+            return listOf("fbneo", "mame")
+        }
+
+        return emptyList()
     }
 
     /**
@@ -282,7 +307,7 @@ object CoreMapping {
         }
 
         // 3. Arcade check
-        val arcadeKeywords = listOf("mame", "fbneo", "fba", "fbalpha", "cps", "neogeo", "arcade", "finalburn")
+        val arcadeKeywords = listOf("mame", "fbneo", "fba", "fbalpha", "cps", "neogeo", "arcade", "finalburn", "dataeast", "konami", "taito", "namco", "midway", "technos", "irem")
         if (arcadeKeywords.any { sysName.contains(it, ignoreCase = true) } || 
             arcadeKeywords.any { id.contains(it) }) {
             return CoreType.ARCADE

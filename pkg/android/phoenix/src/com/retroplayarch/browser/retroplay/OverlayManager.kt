@@ -64,10 +64,10 @@ object OverlayManager {
         return File(AssetsDownloader.getOverlaysPath(context), "gamepads")
     }
 
-    fun setSystemOverlay(context: Context, overlayFile: File, coreName: String, systemName: String, romPath: String? = null): Boolean {
+    suspend fun setSystemOverlay(context: Context, overlayFile: File, coreName: String, systemName: String, romPath: String? = null): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val resolvedSystem = resolveRealSystemName(romPath, systemName)
         
-        return ConfigFileHelper.updateDirectoryOverride(context, coreName, resolvedSystem, mapOf(
+        ConfigFileHelper.updateDirectoryOverride(context, coreName, resolvedSystem, mapOf(
             "input_overlay" to "\"${overlayFile.absolutePath}\""
         ))
     }
@@ -88,8 +88,13 @@ object OverlayManager {
         }
     }
 
-    fun setGameOverlay(context: Context, overlayFile: File, coreName: String, romPath: String): Boolean {
-        return ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
+    suspend fun setGameOverlay(context: Context, overlayFile: File, coreName: String, romPath: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        // 1. Update Database (for Phoenix persistence)
+        val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+        db.gameDao().updatePreferredOverlay(romPath, overlayFile.absolutePath)
+
+        // 2. Update RetroArch Override (for technical application)
+        ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
             "input_overlay" to "\"${overlayFile.absolutePath}\""
         ))
     }
@@ -97,12 +102,12 @@ object OverlayManager {
     /**
      * Updates retroarch.cfg with the new input_overlay path.
      */
-    fun setOverlay(context: Context, overlayFile: File): Boolean {
+    suspend fun setOverlay(context: Context, overlayFile: File): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val configPath = UserPreferences.getDefaultConfigPath(context)
         val configFile = File(configPath)
         
         if (!configFile.exists()) {
-            return false
+            return@withContext false
         }
 
         try {
@@ -123,10 +128,10 @@ object OverlayManager {
             }
             
             configFile.writeText(lines.joinToString("\n"))
-            return true
+            true
         } catch (e: Exception) {
             e.printStackTrace()
-            return false
+            false
         }
     }
 }
