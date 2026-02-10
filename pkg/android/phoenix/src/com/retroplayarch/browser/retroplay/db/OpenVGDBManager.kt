@@ -154,7 +154,7 @@ object OpenVGDBManager {
      * Fallback: Lookup by Name if CRC fails.
      * @param hintPath Optional path or filename used for region disambiguation (e.g. "USA", "Japan")
      */
-    fun getMetadataByName(name: String, hintPath: String? = null): Map<String, String>? {
+    fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false): Map<String, String>? {
         val db = database ?: return null
         val startTime = System.currentTimeMillis()
 
@@ -259,7 +259,7 @@ object OpenVGDBManager {
             var candidates = queryDb(exactQuery, arrayOf(name, name))
             var result = findBestMatch(candidates)
             
-            if (result == null) {
+            if (result == null && !strict) {
                 // PHASE 2: Prefix match on both columns
                 // This captures variations like "Advanced Dungeons & Dragons..." vs "AD&D..." 
                 // if we search for the shared prefix.

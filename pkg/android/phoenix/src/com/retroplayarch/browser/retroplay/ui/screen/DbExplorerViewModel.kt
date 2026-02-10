@@ -23,11 +23,12 @@ data class DbExplorerUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isDumping: Boolean = false,
-    val dumpMessage: String = ""
+    val dumpMessage: String = "",
+    val missingGames: List<com.retroplayarch.browser.retroplay.MissingGame> = emptyList()
 )
 
 enum class DbTable {
-    Games, Playlists, Systems
+    Games, Playlists, Systems, Missing
 }
 
 class DbExplorerViewModel(application: Application) : AndroidViewModel(application) {
@@ -39,6 +40,11 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
 
     init {
         loadData()
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.GameDataManager.missingGamesFlow.collect { report ->
+                _uiState.update { it.copy(missingGames = report) }
+            }
+        }
     }
 
     fun loadData() {
@@ -141,6 +147,19 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             loadData()
         }
     }
+    
+    fun getFilteredMissingGames(): List<com.retroplayarch.browser.retroplay.MissingGame> {
+        val query = _uiState.value.searchQuery
+        return if (query.isEmpty()) {
+            _uiState.value.missingGames
+        } else {
+            _uiState.value.missingGames.filter {
+                it.label.contains(query, ignoreCase = true) ||
+                it.path.contains(query, ignoreCase = true) ||
+                it.system.contains(query, ignoreCase = true)
+            }
+        }
+    }
 
     fun flushDatabase() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -199,5 +218,40 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun clearDumpMessage() {
         _uiState.update { it.copy(dumpMessage = "") }
+    }
+
+    fun updateGame(game: GameEntity) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            gameDao.updateGame(game)
+            loadData() // Refresh list
+        }
+    }
+
+    fun scrapGame(game: GameEntity) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val context = getApplication<Application>()
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+            
+            val meta = if (game.crc32.isNotEmpty() && game.crc32 != "00000000" && game.crc32 != "DETECT") {
+                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc32)
+            } else {
+                null
+            } ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.title, game.path)
+
+            if (meta != null) {
+                 val updatedGame = game.copy(
+                    title = meta["name"] ?: game.title,
+                    developer = meta["developer"] ?: game.developer,
+                    publisher = meta["publisher"] ?: game.publisher,
+                    genre = meta["genre"] ?: game.genre,
+                    released = meta["releaseDate"] ?: game.released,
+                    description = meta["description"] ?: game.description, // Correctly updated
+                    players = meta["players"] ?: game.players,
+                    isUserModified = true
+                )
+                gameDao.updateGame(updatedGame)
+                loadData()
+            }
+        }
     }
 }

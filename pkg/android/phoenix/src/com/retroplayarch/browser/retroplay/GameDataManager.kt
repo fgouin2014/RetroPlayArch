@@ -28,10 +28,21 @@ data class CategorizedHistory(
     val absoluteLast: GameItem? = null
 )
 
+data class MissingGame(
+    val path: String, 
+    val label: String, 
+    val system: String, 
+    val reason: String
+)
+
 object GameDataManager {
 
     private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
     val allGamesFlow: StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
+
+    private val _missingGamesFlow = MutableStateFlow<List<MissingGame>>(emptyList())
+    val missingGamesFlow: StateFlow<List<MissingGame>> = _missingGamesFlow.asStateFlow()
+    private val missingGamesQueue = java.util.concurrent.ConcurrentLinkedQueue<MissingGame>()
     
     // ARCADE GROUPING CONSTANTS
     const val ARCADE_THRESHOLD = 14
@@ -189,6 +200,11 @@ object GameDataManager {
             initializeManagers(context)
             ensureInitialized(context) 
             
+            // Clear previous report for a fresh start scan
+            if (forceRefresh) {
+                missingGamesQueue.clear()
+            }
+            
             val database = GameDatabase.getDatabase(context)
             val dao = database.gameDao()
             
@@ -259,6 +275,24 @@ object GameDataManager {
                 needsUiRefresh = true
             }
 
+
+
+            // Report Generation
+            if (forceRefresh) {
+                val report = missingGamesQueue.toList()
+                _missingGamesFlow.value = report
+                
+                // Persist to JSON
+                try {
+                    val reportFile = File(context.getExternalFilesDir(null), "scan_report.json")
+                    val json = com.google.gson.Gson().toJson(report)
+                    reportFile.writeText(json)
+                    android.util.Log.i("GameDataManager", "Scan report saved: ${report.size} missing items")
+                } catch (e: Exception) {
+                    android.util.Log.e("GameDataManager", "Failed to save scan report", e)
+                }
+            }
+
             if (forceRefresh || needsUiRefresh || _allGamesFlow.value.isEmpty()) {
                 onProgress?.invoke("Rechargement de la bibliothèque...")
                 val allEntities = dao.getAllGamesList()
@@ -289,9 +323,7 @@ object GameDataManager {
                 // Only show toast for manual sync (forceRefresh = true)
                 if (forceRefresh && allItems.isNotEmpty()) {
                     val coreGamesCount = allItems.count { !it.playlistName.startsWith("content_") && it.playlistName != "Favorites" && it.playlistName != "History" }
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Phoenix: $coreGamesCount jeux en bibliothèque", Toast.LENGTH_SHORT).show()
-                    }
+                    android.util.Log.i("Phoenix", "Library synced: $coreGamesCount games")
                 }
             }
         }
@@ -823,7 +855,7 @@ object GameDataManager {
             } else if (item.label.isNotEmpty() && item.label.length >= 3) {
                 val cleanTitle = item.label.substringBefore("(").substringBefore("[").trim()
                 if (cleanTitle.length >= 3) {
-                    com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle, cleanPath)
+                    com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle, cleanPath, strict = true)
                 } else null
             } else null
         } else null
@@ -845,11 +877,22 @@ object GameDataManager {
             rawDescription.take(300) + "..."
         } else {
             rawDescription
-        }.ifEmpty { cleanPath }.toString())
+        }.toString())
         
         // Priority for Title: Arcade API -> VGDB -> RDB -> Playlist Record -> Filename fallback
         val rawTitle = arcadeMeta?.name ?: vgdbMeta?.get("name") ?: rdbMeta?.get("name")?.toString() ?: item.label
         val finalTitle = StringCache.get(PlaylistScanner.cleanFilename(rawTitle))
+        
+        // TRACK MISSING
+        if (isArcade) {
+             if (arcadeMeta == null) {
+                 missingGamesQueue.add(MissingGame(cleanPath, item.label, "Arcade ($resolvedSystem)", "No ArcadeMapping entry"))
+             }
+        } else {
+             if (vgdbMeta == null && rdbMeta == null) {
+                 missingGamesQueue.add(MissingGame(cleanPath, item.label, resolvedSystem, "No OpenVGDB/RDB match"))
+             }
+        }
 
         val game = GameItem(
             title = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = resolvedSystem, playlistName = safePlaylist,
@@ -874,7 +917,7 @@ object GameDataManager {
         resolveMediaPaths(game, thumbnailsDir)
     }
 
-    private fun mapItemToEntity(i: GameItem) = GameEntity(
+    fun mapItemToEntity(i: GameItem) = GameEntity(
         path = i.path, title = i.title, label = i.label, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc32 = i.crc32, dbName = i.dbName,
         developer = i.developer, publisher = i.publisher, genre = i.genre, released = i.released, players = i.players, description = i.description,
         playCount = i.playCount, runtimeTotalSeconds = i.runtimeTotalSeconds, lastPlayed = i.lastPlayed,
@@ -882,7 +925,7 @@ object GameDataManager {
         isUserModified = i.isUserModified, systemCategory = i.systemCategory
     )
 
-    private fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
+    fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
         val thumbnailsDir = getThumbnailsDirectory(context)
         val item = GameItem(
             title = e.title, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc32 = e.crc32, dbName = e.dbName,
