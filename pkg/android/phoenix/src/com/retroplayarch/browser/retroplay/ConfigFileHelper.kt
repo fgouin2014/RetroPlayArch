@@ -108,7 +108,14 @@ object ConfigFileHelper {
             if (fromInfo != null) return fromInfo
         }
 
-        // 2. Fallback to filename-based derivation
+        // 2. Try Strict Mapping (User Preference / Fallback for consistent naming)
+        // This ensures 'mame_libretro' -> 'MAME' instead of 'Mame'
+        val rawKey = coreName.removeSuffix("_android").removeSuffix("_libretro").substringAfterLast("/")
+        val strictName = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP["${rawKey}_libretro"] 
+                         ?: com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[rawKey]
+        if (strictName != null) return strictName
+
+        // 3. Fallback to filename-based derivation
         var id = coreName.substringAfterLast("/")
         id = id.substringBefore(".zip")
         id = id.substringBefore(".so")
@@ -208,7 +215,7 @@ object ConfigFileHelper {
     /**
      * Removes Kiosk restricted settings from the main retroarch.cfg (Unused/Legacy cleanup)
      */
-    fun cleanMainConfig(context: Context) {
+    fun cleanMainConfig() {
         // Obsolete in dynamic mode, but kept for interface compatibility
     }
 
@@ -240,7 +247,7 @@ object ConfigFileHelper {
             
             if (!isArcadeCore) return false
 
-            val smartOverlayPath = getSmartArcadeOverlay(context, romPath) ?: return false
+            val smartOverlayPath = getSmartArcadeOverlay(context, romPath, isArcadeCore) ?: return false
             
             // 3. Write CLEAN game override
             return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
@@ -261,7 +268,7 @@ object ConfigFileHelper {
      * @param coreName Display Name of the core (e.g. "Snes9x")
      * @param contentDirName Name of the ROMs directory (e.g. "Super Nintendo")
      */
-    fun applyKioskToOverride(context: Context, coreNameOrPath: String, contentDirName: String, romPath: String? = null): Boolean {
+    fun applyKioskToOverride(context: Context, coreNameOrPath: String, contentDirName: String): Boolean {
         try {
             val coreKey = getCoreId(context, coreNameOrPath)
             if (coreKey == "Unknown") return false
@@ -308,7 +315,7 @@ object ConfigFileHelper {
     /**
      * Helper to resolve arcade-auto redirection based on game metadata.
      */
-    fun getSmartArcadeOverlay(context: Context, romPath: String): String? {
+    fun getSmartArcadeOverlay(context: Context, romPath: String, isArcadeCore: Boolean = false): String? {
         try {
             val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
             val game = kotlinx.coroutines.runBlocking { db.gameDao().getGameByPath(romPath) }
@@ -338,12 +345,12 @@ object ConfigFileHelper {
         }
         
         // Final fallback: standard 6-button landscape (ONLY if it looks like an arcade game)
-        val isArcade = romPath.contains("/arcade/", ignoreCase = true) || 
-                       romPath.contains("/mame/", ignoreCase = true) || 
-                       romPath.contains("/fbneo/", ignoreCase = true) ||
-                       romPath.contains("/fba/", ignoreCase = true)
+        val isArcadePath = romPath.contains("/arcade/", ignoreCase = true) || 
+                           romPath.contains("/mame/", ignoreCase = true) || 
+                           romPath.contains("/fbneo/", ignoreCase = true) ||
+                           romPath.contains("/fba/", ignoreCase = true)
                        
-        if (isArcade) {
+        if (isArcadeCore || isArcadePath) {
             val fallback = AssetsDownloader.getOverlaysPath(context) + "/gamepads/arcade-auto/landscape-6b.cfg"
             if (File(fallback).exists()) return fallback
         }

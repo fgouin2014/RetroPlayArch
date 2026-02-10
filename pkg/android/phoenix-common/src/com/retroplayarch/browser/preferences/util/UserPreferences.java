@@ -209,7 +209,7 @@ public final class UserPreferences {
 			// PHOENIX: Removed applyKioskFusion from here.
 			// Kiosk mode will now be applied on-the-fly during game launch
 			// to keep "Advanced Settings" unlocked.
-			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig(ctx);
+			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig();
 
 		} catch (IOException e) {
 			Log.e(TAG, "Failed to surgically save config file to: " + path);
