@@ -115,7 +115,7 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
                 FilterStatus.NOT_INSTALLED -> !core.installed
             }
             
-            val matchesLegacy = showLegacy || !core.isLegacy
+            val matchesLegacy = showLegacy || !core.isLegacy || core.installed
 
             val matchesSystem = if (systemFilter == null || systemFilter.isEmpty()) true else {
                 core.systems.any { it.contains(systemFilter, ignoreCase = true) || systemFilter.contains(it, ignoreCase = true) }
@@ -155,14 +155,13 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
     /**
      * Deletes a core.
      */
+    /**
+     * Deletes a core.
+     */
     fun deleteCore(core: CoreInfo) {
         viewModelScope.launch(Dispatchers.IO) {
-            val coresPath = CoreDownloader.getCoresPath(getApplication())
-            val coreFile = File(coresPath, "${core.id}_libretro_android.so")
-            val simpleFile = File(coresPath, "${core.id}.so")
-            
-            if (coreFile.exists()) coreFile.delete()
-            if (simpleFile.exists()) simpleFile.delete()
+            // Use robust delete from CoreDownloader (handles all filename variants)
+            com.retroplayarch.browser.retroplay.CoreDownloader.deleteCore(getApplication(), core)
             
             withContext(Dispatchers.Main) {
                 loadCores()
@@ -182,7 +181,8 @@ data class CoreManagerUiState(
     val searchQuery: String = "",
     val systemFilter: String? = null,
     val filterStatus: FilterStatus = FilterStatus.ALL,
-    val showLegacy: Boolean = false,
+    // USER REQ: Show legacy by default
+    val showLegacy: Boolean = true,
     val installingCoreId: String? = null,
     val selectedCoreId: String? = null,
     val installProgressMessage: String = "",

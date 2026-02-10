@@ -340,4 +340,11 @@ class GameDetailsViewModel : ViewModel() {
             }
         }
     }
+
+    fun updateMetadata(context: Context, updatedGame: GameItem) {
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            _uiState.update { it.copy(game = updatedGame) }
+        }
+    }
 }

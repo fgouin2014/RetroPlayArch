@@ -22,17 +22,14 @@ object CoreDownloader {
     
     private val BUILDBOT_BASE: String
         get() {
-             val abi = android.os.Build.SUPPORTED_ABIS[0]
-             val arch = when {
-                 abi.contains("arm64") -> "arm64-v8a"
-                 abi.contains("armeabi") -> "armeabi-v7a"
-                 abi.contains("x86_64") -> "x86_64"
-                 abi.contains("x86") -> "x86"
-                 else -> "arm64-v8a"
-             }
+             // CRITICAL FIX: Base download architecture on the RUNNING PROCESS, not the device.
+             // If the app is running in 32-bit mode on a 64-bit device, it MUST download 32-bit cores.
+             val is64Bit = android.os.Process.is64Bit()
+             val arch = if (is64Bit) "arm64-v8a" else "armeabi-v7a"
              return "https://buildbot.libretro.com/nightly/android/latest/$arch"
         }
-    private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/info.zip" 
+    private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/frontend/info.zip"
+    private const val INFO_ZIP_FALLBACK = "https://buildbot.libretro.com/assets/info.zip"
     private val INDEX_URL: String
         get() = "$BUILDBOT_BASE/.index"
 
@@ -463,7 +460,14 @@ object CoreDownloader {
     suspend fun downloadInfoFiles(context: Context): Boolean = withContext(Dispatchers.IO) {
         try {
             val zipFile = File(context.cacheDir, "info.zip")
-            if (downloadFile(INFO_ZIP_URL, zipFile) { _, _ -> }) {
+            var success = downloadFile(INFO_ZIP_URL, zipFile) { _, _ -> }
+            
+            if (!success) {
+                Log.w(TAG, "Primary info.zip failed, trying fallback...")
+                success = downloadFile(INFO_ZIP_FALLBACK, zipFile) { _, _ -> }
+            }
+
+            if (success) {
                 val infoPath = CoreInfoHelper.getInfoFile(context, "dummy")?.parentFile?.absolutePath 
                     ?: "${context.applicationInfo.dataDir}/info"
                 
@@ -472,6 +476,7 @@ object CoreDownloader {
                 zipFile.delete()
                 true
             } else {
+                Log.e(TAG, "All info.zip download attempts failed.")
                 false
             }
         } catch (e: Exception) {
@@ -581,6 +586,11 @@ object CoreDownloader {
                  coreName = id.replace("_", " ").split(" ").joinToString(" ") { it.replaceFirstChar { char -> if (char.isLowerCase()) char.titlecase(java.util.Locale.getDefault()) else char.toString() } }
                  displayName = if (systemName == "Arcade" && !coreName.contains("Arcade", ignoreCase = true)) "$coreName (Arcade)" else coreName
             }
+            
+            // CLEAN DISPLAY NAME: Strip buildbot suffixes
+            displayName = displayName
+                .replace(" (Git)", "")
+                .replace(" (SVN)", "")
             
             // Legacy / Arcade Tagging
             val yearRegex = Regex(".*[ _](199\\d|20\\d\\d).*")
@@ -697,26 +707,7 @@ object CoreDownloader {
 
     }
 
-    private fun getInstalledCoreIds(context: Context): Set<String> {
-        val coresPath = getCoresPath(context)
-        val coresDir = File(coresPath)
-        
-        if (!coresDir.exists()) {
-            return emptySet()
-        }
-        
-        return coresDir.listFiles()
-            ?.filter { it.name.endsWith(".so") }
-            ?.map { 
-                // Handle both "core_libretro_android.so" and just "core.so" or other variations
-                var name = it.name.removeSuffix(".so")
-                if (name.endsWith("_libretro_android")) {
-                    name = name.removeSuffix("_libretro_android")
-                }
-                name
-            }
-            ?.toSet() ?: emptySet()
-    }
+
     
     /**
      * Get list of installed cores
@@ -874,22 +865,34 @@ object CoreDownloader {
     
     /**
      * Delete an installed core
+     * Checks multiple filename variants to ensure thorough removal.
      */
     fun deleteCore(context: Context, coreInfo: CoreInfo): Boolean {
         return try {
             val coresPath = getCoresPath(context)
-            val coreFile = File(coresPath, "${coreInfo.id}_libretro_android.so")
+            // Try all known known filename variants
+            val variants = listOf(
+                "${coreInfo.id}_libretro_android.so",
+                "${coreInfo.id}_libretro.so",
+                "${coreInfo.id}.so"
+            )
             
-            if (coreFile.exists()) {
-                val deleted = coreFile.delete()
-                if (deleted) {
-                    Log.d(TAG, "Core deleted: ${coreInfo.id}")
+            var deletedAny = false
+            for (filename in variants) {
+                val coreFile = File(coresPath, filename)
+                if (coreFile.exists()) {
+                    if (coreFile.delete()) {
+                        Log.d(TAG, "Core deleted: $filename")
+                        deletedAny = true
+                    }
                 }
-                deleted
-            } else {
-                Log.w(TAG, "Core file not found: ${coreFile.absolutePath}")
-                false
             }
+            
+            if (!deletedAny) {
+                 Log.w(TAG, "No core files found to delete for ID: ${coreInfo.id}")
+            }
+            
+            deletedAny
         } catch (e: Exception) {
             Log.e(TAG, "Error deleting core", e)
             false
@@ -905,6 +908,33 @@ object CoreDownloader {
         return 0
     }
 
+    private fun getInstalledCoreIds(context: Context): Set<String> {
+        val coresPath = getCoresPath(context)
+        val coresDir = File(coresPath)
+        
+        if (!coresDir.exists()) {
+            return emptySet()
+        }
+        
+        return coresDir.listFiles()
+            ?.filter { it.name.endsWith(".so") }
+            ?.map { 
+                var name = it.name.removeSuffix(".so")
+                // Aggressive stripping order to handle all variants (e.g. mame2010_libretro.so)
+                when {
+                    name.endsWith("_libretro_android") -> name.removeSuffix("_libretro_android")
+                    name.endsWith("_libretro") -> name.removeSuffix("_libretro")
+                    name.endsWith("_android") -> name.removeSuffix("_android")
+                    else -> name
+                }
+            }
+            ?.toSet() ?: emptySet()
+    }
+
+    /**
+     * Efficiently get all INSTALLED cores with detailed metadata from .info files.
+     * Suitable for UI Spinners (Offline safe).
+     */
     /**
      * Efficiently get all INSTALLED cores with detailed metadata from .info files.
      * Suitable for UI Spinners (Offline safe).
@@ -928,8 +958,15 @@ object CoreDownloader {
             
             var systemName = infoMap["systemname"] ?: (if (mappedConsole?.contains("Arcade", ignoreCase = true) == true || mappedConsole == "MAME") "Arcade" else null) ?: "Unknown System"
             val manufacturer = infoMap["manufacturer"] ?: (if (systemName == "Arcade") "Various" else null) ?: "Various"
+            val category = infoMap["categories"] ?: "Emulator"
+
+            var displayName = mappedName ?: infoMap["display_name"] ?: prettyId
             
-            val displayName = mappedName ?: infoMap["display_name"] ?: prettyId
+            // CLEAN DISPLAY NAME: Strip buildbot suffixes
+            displayName = displayName
+                .replace(" (Git)", "")
+                .replace(" (SVN)", "")
+            
             val coreName = infoMap["corename"] ?: displayName
             
             val systemsList = mutableListOf<String>()
@@ -950,7 +987,8 @@ object CoreDownloader {
             
             val coreFile = File(coresPath, "${id}_libretro_android.so")
             
-            val coreType = CoreMapping.getCoreType(id, systemName, "Emulator")
+            // Ensure we get the correct type even if metadata is missing
+            val coreType = CoreMapping.getCoreType(id, systemName, category)
             
             CoreInfo(
                 id = id,
@@ -963,6 +1001,7 @@ object CoreDownloader {
                 localVersion = coreFile.lastModified(),
                 systemName = systemName,
                 manufacturer = manufacturer,
+                category = category,
                 coreName = coreName,
                 type = coreType
             )

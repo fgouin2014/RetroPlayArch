@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.CoreDownloader
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.retroplayarch.browser.retroplay.PlaylistManager
+import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.preferences.util.ConfigFile
 import java.io.File
 import kotlinx.coroutines.flow.update
@@ -150,9 +152,22 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 _uiState.value = _uiState.value.copy(scanProgressMessage = status)
             }
             
+            // Persist this path as the "official" ROMs directory for future Master Resets
+            prefs.edit().putString("last_scan_path", rootDir.absolutePath).apply()
+            
             // Auto-sync the database after scan to apply new metadata (arcade buttons, etc)
             _uiState.update { it.copy(scanProgressMessage = "Synchronisation de la base de données...") }
-            com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
+            // Clear cache AGAIN to ensure we read the fresh LPL files
+            GameDataManager.clearCache()
+            
+            var lastUpdate = 0L
+            com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true) { status ->
+                val now = System.currentTimeMillis()
+                if (now - lastUpdate > 100) { // Throttle UI updates to 10 FPS to avoid frame drops
+                    _uiState.update { it.copy(scanProgressMessage = status) }
+                    lastUpdate = now
+                }
+            }
             
             withContext(Dispatchers.Main) {
                 _uiState.value = _uiState.value.copy(
@@ -273,7 +288,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
+                var lastUpdate = 0L
+                com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true) { status ->
+                    val now = System.currentTimeMillis()
+                    if (now - lastUpdate > 100) {
+                        _uiState.update { it.copy(scanProgressMessage = status) }
+                        lastUpdate = now
+                    }
+                }
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
@@ -324,6 +346,113 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
+
+    /**
+     * Complete reset: Wipe DB, Clear Cache, Full Re-Sync.
+     */
+    fun masterReset() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Réinitialisation complète...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val context = getApplication<Application>()
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                db.clearAllTables()
+                GameDataManager.clearCache()
+
+                // Physically delete LPL files to force a clean reconstruction
+                val externalRoot = android.os.Environment.getExternalStorageDirectory()
+                val playlistDirs = mutableSetOf<File>()
+                playlistDirs.add(File(externalRoot, "retroplayarch/playlists"))
+                
+                val configDirRaw = com.retroplayarch.browser.retroplay.ConfigFileHelper.readConfigValue(context, "playlist_directory")
+                if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                    playlistDirs.add(File(configDirRaw))
+                }
+
+                playlistDirs.forEach { dir ->
+                    if (dir.exists()) {
+                        dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
+                            val name = file.name.lowercase()
+                            if (name != "content_favorites.lpl" && name != "content_history.lpl") {
+                                file.delete()
+                            }
+                        }
+                        // Also check builtin subfolder
+                        val builtin = File(dir, "builtin")
+                        if (builtin.exists()) {
+                            builtin.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
+                                val name = file.name.lowercase()
+                                if (name != "content_favorites.lpl" && name != "content_history.lpl") {
+                                    file.delete()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // NEW: Trigger a fresh scan after deletion to reconstruct playlists
+                var romsDirPath = prefs.getString("last_scan_path", "")
+                
+                // FALLBACK: If we don't have a saved path, try the default location
+                if (romsDirPath.isNullOrEmpty()) {
+                    val defaultRoms = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/roms")
+                    if (defaultRoms.exists() && defaultRoms.isDirectory) {
+                        romsDirPath = defaultRoms.absolutePath
+                        Log.d("SettingsViewModel", "No persisted scan path, falling back to: $romsDirPath")
+                    }
+                }
+
+                if (!romsDirPath.isNullOrEmpty()) {
+                    val romsDir = File(romsDirPath)
+                    if (romsDir.exists() && romsDir.isDirectory()) {
+                        Log.i("SettingsViewModel", "Master Reset: Auto-scanning $romsDirPath")
+                        _uiState.update { it.copy(scanProgressMessage = "Re-scanning ROMs: ${romsDir.name}...") }
+                        PlaylistScanner.scanDirectory(context, romsDir) { status ->
+                            _uiState.update { it.copy(scanProgressMessage = status) }
+                        }
+                    } else {
+                        Log.w("SettingsViewModel", "Master Reset: ROMs directory not found at $romsDirPath")
+                    }
+                } else {
+                    Log.w("SettingsViewModel", "Master Reset: Could not find any ROMs directory to scan.")
+                }
+
+                // IMPORTANT: Clear cache AFTER scanning to ensure syncDatabase sees the new files
+                Log.d("SettingsViewModel", "Master Reset: Clearing cache and syncing database.")
+                GameDataManager.clearCache()
+                
+                var lastUpdate = 0L
+                GameDataManager.syncDatabase(context, forceRefresh = true) { status ->
+                    val now = System.currentTimeMillis()
+                    if (now - lastUpdate > 100) {
+                        _uiState.update { it.copy(scanProgressMessage = status) }
+                        lastUpdate = now
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Master Reset terminé. Votre bibliothèque a été reconstruite.",
+                        needsRestart = true
+                    ) }
+                    refreshStatus()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur lors du Master Reset: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
+
+    fun clearRestartRequest() {
+        _uiState.update { it.copy(needsRestart = false) }
+    }
 }
 
 /**
@@ -343,5 +472,6 @@ data class SettingsUiState(
     val repairStatus: String = "",
     val repairResult: Pair<Int, Int>? = null,
     val isDumping: Boolean = false,
-    val dumpMessage: String = ""
+    val dumpMessage: String = "",
+    val needsRestart: Boolean = false
 )

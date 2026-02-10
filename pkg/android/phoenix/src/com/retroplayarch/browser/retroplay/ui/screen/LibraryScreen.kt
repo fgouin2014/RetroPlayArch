@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -49,6 +50,7 @@ import com.retroplayarch.browser.retroplay.ui.components.PaginationFooter
 @Composable
 fun LibraryScreen(
     systemName: String,
+    initialManufacturer: String? = null,
     viewModel: LibraryViewModel = viewModel(),
     onBackClick: () -> Unit = {},
     onSystemSelected: (String) -> Unit = {},
@@ -62,8 +64,8 @@ fun LibraryScreen(
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(systemName) {
-        viewModel.loadPlaylist(context, systemName)
+    LaunchedEffect(systemName, initialManufacturer) {
+        viewModel.loadPlaylist(context, systemName, initialManufacturer)
     }
 
     // STABLE SCROLL STATE: Moved to top level to prevent disposal during Loading/Success transitions.
@@ -298,7 +300,7 @@ fun LibraryScreen(
             }
             is LibraryUiState.Success -> {
                 Column(modifier = Modifier.padding(padding)) {
-                    // Modular Search & Filter Zones (Moved here for better click handling)
+                    // Modular Search & Filter Zones
                     LibraryFilterShade(state, viewModel)
                     
                     if (state.displayGames.isEmpty()) {

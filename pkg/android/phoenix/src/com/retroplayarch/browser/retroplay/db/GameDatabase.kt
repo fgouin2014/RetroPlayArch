@@ -19,10 +19,11 @@ class Converters {
     }
 }
 
-@Database(entities = [GameEntity::class, PlaylistEntity::class], version = 9, exportSchema = false)
+@Database(entities = [GameEntity::class, PlaylistEntity::class, PlaylistSync::class, SystemConfigEntity::class], version = 13, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
+    abstract fun playlistSyncDao(): PlaylistSyncDao
 
     companion object {
         @Volatile
@@ -80,6 +81,32 @@ abstract class GameDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE games ADD COLUMN isUserModified INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS playlist_sync (playlistName TEXT NOT NULL, lastSyncTimestamp INTEGER NOT NULL, PRIMARY KEY(playlistName))")
+            }
+        }
+
+        val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE games ADD COLUMN systemCategory TEXT NOT NULL DEFAULT 'CONSOLE'")
+                db.execSQL("ALTER TABLE playlist_sync ADD COLUMN contentHash TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE TABLE IF NOT EXISTS system_configs (systemName TEXT NOT NULL, customLogoPath TEXT, customCategory TEXT, PRIMARY KEY(systemName))")
+            }
+        }
+
+        val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE games ADD COLUMN label TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): GameDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -87,7 +114,7 @@ abstract class GameDatabase : RoomDatabase() {
                     GameDatabase::class.java,
                     "game_database"
                 )
-                .addMigrations(MIGRATION_8_9) // Add migration
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13) // Add migrations
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance

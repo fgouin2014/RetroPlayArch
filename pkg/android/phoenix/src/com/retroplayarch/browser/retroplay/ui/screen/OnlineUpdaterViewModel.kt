@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.AssetsDownloader
@@ -113,7 +114,13 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingPlaylists = true) }
             val playlists = withContext(Dispatchers.IO) {
-                PlaylistManager.loadPlaylists(getApplication())
+                PlaylistManager.loadPlaylists(getApplication()).filter { playlist ->
+                    val pathLower = playlist.filePath.lowercase()
+                    // Rule: Ignore anything in builtin folder (History, Favorites, etc.)
+                    !pathLower.contains("/builtin/") && 
+                    playlist.name != "content_history" && 
+                    playlist.name != "content_favorites"
+                }
             }
             _uiState.update { it.copy(isLoadingPlaylists = false, playlists = playlists) }
         }
@@ -138,15 +145,48 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
 
             withContext(Dispatchers.IO) {
                 val thumbnailsDir = android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/thumbnails"
+                
+                // PERFORMANCE: Pre-resolve all systems from games (Phase 11.8)
+                // This covers all game types, including mixed playlists and History.
+                val systemsToPreload = mutableSetOf<String>()
+                allGames.forEach { triple ->
+                    val playlistName = triple.first
+                    val label = triple.third
+                    
+                    var resolved = ThumbnailDownloader.resolveLibretroSystemName(playlistName)
+                    if (resolved == playlistName && ThumbnailDownloader.getPlaylistName(playlistName) == null) {
+                         // Find item to get db_name
+                         val currentItem = targetPlaylists.flatMap { it.items }.find { it.label == label }
+                         val dbName = currentItem?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
+                         if (!dbName.isNullOrEmpty()) {
+                             resolved = ThumbnailDownloader.resolveLibretroSystemName(dbName)
+                         }
+                    }
+                    systemsToPreload.add(resolved)
+                }
+                
+                systemsToPreload.forEach { resolved ->
+                    Log.i("OnlineUpdaterViewModel", "Preloading cache for strict folder: $resolved")
+                    ThumbnailDownloader.preloadSystemCache(thumbnailsDir, resolved)
+                }
+
                 var successCount = 0
+                var partialCount = 0
                 var existingCount = 0
                 var failCount = 0
                 val errorLog = mutableListOf<String>()
+                val skipLog = mutableListOf<String>() 
 
-                allGames.forEachIndexed { index, (playlistName, romBaseName, label) ->
-                    updateProgress((index * 100 / allGames.size), "Downloading: $label")
+                var lastProgressUpdate = 0L
+                allGames.forEachIndexed { index, triple ->
+                    val (playlistName, romBaseName, label) = triple
                     
-                    // SMART RESOLUTION: Try to resolve the best LibRetro system name
+                    // Throttled UI Update: Max 10 per second to keep it "rolling" (Phase 11.6)
+                    val now = System.currentTimeMillis()
+                    if (now - lastProgressUpdate > 100 || index == allGames.size - 1) {
+                        updateProgress((index * 100 / allGames.size), label)
+                        lastProgressUpdate = now
+                    }
                     var resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(playlistName)
                     
                     // If the playlist name remains unknown (not mapped and not caught by regex),
@@ -160,28 +200,46 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                          }
                     }
 
-                    val gameThumbnailsDir = "$thumbnailsDir/$playlistName" // We keep local folder as playlist name
+                    val gameThumbnailsDir = "$thumbnailsDir/$resolvedSystem"
                     val result = ThumbnailDownloader.downloadForGame(
                         context = getApplication(),
                         consoleName = resolvedSystem, // Use the RESOLVED name for remote lookup
                         gameName = romBaseName,
                         destinationDir = gameThumbnailsDir,
-                        thumbnailsBaseDir = thumbnailsDir, // ADDED: New parameter for cross-folder existence check
+                        thumbnailsBaseDir = thumbnailsDir, 
                         types = setOf(
                             ThumbnailDownloader.ThumbnailType.BOXART,
                             ThumbnailDownloader.ThumbnailType.SCREENSHOT
                         ),
                         fallbackGameName = label,
                         overwrite = !uiState.value.skipExisting
-                    )
+                    ) { status ->
+                        updateProgress((index * 100 / allGames.size), status)
+                    }
                     
                     if (result.hasAnyDownload) {
-                        if (result.newlyDownloaded) successCount++ else existingCount++
+                        if (result.newlyDownloaded) {
+                            // Determine if it was FULL or PARTIAL
+                            if (result.boxartDownloaded && result.screenshotDownloaded) {
+                                successCount++
+                            } else {
+                                partialCount++
+                            }
+                        } else {
+                            existingCount++
+                            skipLog.add("$label (Complet)")
+                        }
                     } else {
                         failCount++
                         errorLog.add("$label : Introuvable sur le serveur")
                     }
                 }
+                
+                // Cleanup Cache
+                ThumbnailDownloader.clearCache()
+                
+                // SAVE PERSISTENT LOG (Phase 11)
+                saveThumbnailSyncLog(successCount, partialCount, existingCount, failCount, errorLog, skipLog)
 
                 _uiState.update { 
                     it.copy(
@@ -189,12 +247,48 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         activeTask = null,
                         lastResult = UpdateResult(
                             title = "Mise à jour des miniatures terminée",
-                            message = "Nouveaux téléchargements : $successCount\nIgnorés (déjà présents) : $existingCount\nÉchecs/Introuvables : $failCount",
+                            message = "Ignorés (Complet) : $existingCount\nPartiels (Nouveaux types) : $partialCount\nNouveaux (Complets) : $successCount\nÉchecs : $failCount",
                             details = if (errorLog.isNotEmpty()) errorLog else null
                         )
                     )
                 }
             }
+        }
+    }
+
+    private fun saveThumbnailSyncLog(success: Int, partial: Int, skipped: Int, failed: Int, errors: List<String>, skips: List<String>) {
+        try {
+            val logDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/logs")
+            if (!logDir.exists()) logDir.mkdirs()
+            val logFile = File(logDir, "last_thumbnail_sync.txt")
+            
+            val sb = StringBuilder()
+            val format = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+            sb.append("--- RetroPlay Thumbnail Sync Log (${format.format(java.util.Date())}) ---\n\n")
+            sb.append("Summary:\n")
+            sb.append("- Total games processed: ${success + partial + skipped + failed}\n")
+            sb.append("- Fully Skipped (All images present): $skipped\n")
+            sb.append("- Partial Sync (Added missing types): $partial\n")
+            sb.append("- Full Sync (Fresh downloads): $success\n")
+            sb.append("- Failed/Missing on server: $failed\n\n")
+            
+            if (skips.isNotEmpty()) {
+                sb.append("Games skipped (already on disk):\n")
+                skips.forEach { sb.append("  [SKIP] $it\n") }
+                sb.append("\n")
+            }
+
+            if (errors.isNotEmpty()) {
+                sb.append("Detailed Errors:\n")
+                errors.forEach { sb.append("  [FAIL] $it\n") }
+            } else {
+                sb.append("No errors recorded.\n")
+            }
+            
+            logFile.writeText(sb.toString())
+            Log.i("OnlineUpdaterViewModel", "Thumbnail sync log saved to: ${logFile.absolutePath}")
+        } catch (e: Exception) {
+            Log.e("OnlineUpdaterViewModel", "Failed to save thumbnail log", e)
         }
     }
 

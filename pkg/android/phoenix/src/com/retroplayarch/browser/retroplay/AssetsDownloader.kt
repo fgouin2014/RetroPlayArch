@@ -552,4 +552,39 @@ object AssetsDownloader {
             Log.e(TAG, "Failed to extract arcade-auto overlays", e)
         }
     }
+
+    /**
+     * Ensures the standard unified arcade overlay (arcade/arcade.cfg) is extracted.
+     */
+    fun ensureArcadeCycler(context: Context) {
+        try {
+            val overlaysDir = getOverlaysPath(context)
+            val targetDir = File(overlaysDir, "gamepads/arcade")
+            if (!targetDir.exists()) targetDir.mkdirs()
+
+            // Main config
+            val targetFile = File(targetDir, "arcade.cfg")
+            context.assets.open("overlays/gamepads/arcade/arcade.cfg").use { input ->
+                targetFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            
+            // Images
+            val imgDir = File(targetDir, "img")
+            if (!imgDir.exists()) imgDir.mkdirs()
+            val assetImgPath = "overlays/gamepads/arcade/img"
+            context.assets.list(assetImgPath)?.forEach { imgName ->
+                val targetImg = File(imgDir, imgName)
+                context.assets.open("$assetImgPath/$imgName").use { input ->
+                    targetImg.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+            }
+            Log.i(TAG, "Successfully validated/extracted arcade cycler assets.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to extract arcade cycler", e)
+        }
+    }
 }

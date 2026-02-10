@@ -94,7 +94,7 @@ class LibraryViewModel(
     /**
      * Loads games for a specific playlist and enriches them with metadata from RDB.
      */
-    fun loadPlaylist(context: Context, playlistName: String) {
+    fun loadPlaylist(context: Context, playlistName: String, initialManufacturer: String? = null) {
         viewModelScope.launch {
             // SOFT LOADING: Only show loading state if we have no games yet
             if (allGames.isEmpty()) {
@@ -116,12 +116,12 @@ class LibraryViewModel(
                 }
 
                 // Reset filters for Global Search from Dashboard
-                if (playlistName == "Any" || searchQuery.isNotEmpty()) {
+                if (playlistName == "Any" || searchQuery.isNotEmpty() || initialManufacturer != null) {
                     currentLetter = ""
                     selectedGenre = ""
                     selectedYear = ""
                     selectedPlayerCount = ""
-                    selectedManufacturer = ""
+                    selectedManufacturer = initialManufacturer ?: ""
                 }
 
                 // 3. Prepare Static UI Data (Independent of game count)
@@ -160,12 +160,20 @@ class LibraryViewModel(
                 } catch (e: Exception) { null }
 
                 // 4. PRE-CALCULATE SYSTEMS (Using current snapshot for immediate UI)
-                val snapGames = GameDataManager.allGamesFlow.value
-                val systems = GameDataManager.extractSystems(context, snapGames).toMutableList()
-                val favoritesLogo = GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")
-                systems.add(com.retroplayarch.browser.retroplay.ui.common.SystemItem("Favorites", logoHint = "favorites", logo = favoritesLogo)) 
-                val historyLogo = GameDataManager.resolveConsoleLogo(context, "history", "History")
-                systems.add(com.retroplayarch.browser.retroplay.ui.common.SystemItem("History", logoHint = "history", logo = historyLogo))
+                val systems = com.retroplayarch.browser.retroplay.ui.common.SystemProvider.getSystems(context)
+                    .filter { item ->
+                        // Filter logic for Console Dropdown:
+                        // 1. Keep "Favorites" and "History"
+                        // 2. Keep "MAME Arcade" and "FBNeo Arcade" (as selectable roots)
+                        // 3. Keep standard Consoles (Type SYSTEM, no parent)
+                        // 4. Exclude "Consoles" Header and Arcade Manufacturers
+                        val isSpecial = item.name == "Favorites" || item.name == "History"
+                        val isArcadeRoot = item.name == "MAME Arcade" || item.name == "FBNeo Arcade"
+                        val isConsole = item.type == com.retroplayarch.browser.retroplay.ui.common.SystemType.ITEM && item.parentSystem == null
+                        
+                        isSpecial || isArcadeRoot || (isConsole && !isArcadeRoot)
+                    }
+                    .sortedBy { it.name }
 
                 // Initialize state as Success (empty but with systems/theme)
                 // PREVENT FLICKER: If we already have a Success state for this system, keep it to preserve scroll
@@ -217,7 +225,22 @@ class LibraryViewModel(
                         if (allPlatformGames.isEmpty()) return@collectLatest
                         
                         // Filter for this system
-                        val rawGames = allPlatformGames.filter { it.playlistName == targetPlaylist }
+                        val isSpecialPlaylist = targetPlaylist == "content_favorites" || 
+                                              targetPlaylist == "content_history" || 
+                                              targetPlaylist == "Favorites" || 
+                                              targetPlaylist == "History"
+                                              
+                        val rawGames = when {
+                            isSpecialPlaylist -> allPlatformGames.filter { it.playlistName == targetPlaylist }
+                            targetPlaylist == "MAME Arcade" -> allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
+                            targetPlaylist == "FBNeo Arcade" -> allPlatformGames.filter { it.systemCategory == "ARCADE_FBNEO" }
+                            else -> {
+                                // CONSOLE PAGE: Use the 'system' field for filtering to ensure consistency
+                                // even if the LPL file is dirty.
+                                allPlatformGames.filter { it.system == playlistName }
+                            }
+                        }
+                        
                         val sortedGames = GameDataManager.enrichGames(context, rawGames)
                             .sortedBy { it.title.lowercase() }
                         
@@ -460,7 +483,34 @@ class LibraryViewModel(
         }
 
         if (manufacturer.isNotEmpty()) {
-            sourceList = sourceList.filter { it.publisher.equals(manufacturer, ignoreCase = true) || it.developer.equals(manufacturer, ignoreCase = true) }
+            when (manufacturer) {
+                "UNKNOWN_ORPHAN" -> {
+                    sourceList = sourceList.filter { it.publisher.isEmpty() && it.developer.isEmpty() }
+                }
+                "OTHERS_GROUPED" -> {
+                    // 1. Calculate counts for this playlist based on normalized names
+                    val counts = baseList.map { 
+                        val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
+                        if (raw.isEmpty()) "Unknown" else GameDataManager.getNormalizedManufacturer(raw)
+                    }.filter { it != "Unknown" }.groupingBy { it }.eachCount()
+                    
+                    // 2. Filter games that belong to 'Others'
+                    sourceList = sourceList.filter { 
+                        val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
+                        if (raw.isEmpty()) false
+                        else {
+                            val norm = GameDataManager.getNormalizedManufacturer(raw)
+                            norm !in GameDataManager.MAJOR_BRANDS && (counts[norm] ?: 0) < GameDataManager.ARCADE_THRESHOLD
+                        }
+                    }
+                }
+                else -> {
+                    sourceList = sourceList.filter { 
+                        GameDataManager.getNormalizedManufacturer(it.publisher).equals(manufacturer, ignoreCase = true) || 
+                        GameDataManager.getNormalizedManufacturer(it.developer).equals(manufacturer, ignoreCase = true)
+                    }
+                }
+            }
         }
 
         if (selectedPlayerCount.isNotEmpty()) {

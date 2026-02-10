@@ -46,6 +46,7 @@ import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog
 import com.retroplayarch.browser.retroplay.ui.components.MetadataBadge
 import com.retroplayarch.browser.retroplay.ui.components.SaveStateCard
+import com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -64,6 +65,7 @@ fun GameDetailsScreen(
     var isQuickLoadExpanded by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
     var showOverlayDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
         viewModel.loadGame(context, game)
@@ -128,20 +130,30 @@ fun GameDetailsScreen(
         
         // Build Image List for Viewer & Display
         val viewerImages = remember(game) {
-            (game.thumbnailCandidates + game.screenshotCandidates)
+            (game.thumbnailCandidates + game.screenshotCandidates + game.titleScreenCandidates)
                 .filter { it.isNotEmpty() }
                 .distinct()
         }
 
         // Display State for Header (Screenshots)
-        var screenshotIndex by remember { mutableIntStateOf(0) }
+        var screenshotIndex by remember(game.path) { mutableIntStateOf(0) }
         val screenshotCandidates = game.screenshotCandidates.filter { it.isNotEmpty() }.distinct()
-        val currentScreenshot = if (screenshotIndex < screenshotCandidates.size) screenshotCandidates[screenshotIndex] else null
+        val currentScreenshot = if (screenshotIndex < screenshotCandidates.size) {
+            screenshotCandidates[screenshotIndex]
+        } else {
+            // Screen fallback: TitleScreen -> Boxart -> screenshotPath (first found)
+            listOf(game.titleScreenPath, game.imagePath, game.screenshotPath).firstOrNull { it.isNotEmpty() } ?: ""
+        }
 
         // Display State for Card (Boxart)
-        var boxartIndex by remember { mutableIntStateOf(0) }
+        var boxartIndex by remember(game.path) { mutableIntStateOf(0) }
         val boxartCandidates = game.thumbnailCandidates.filter { it.isNotEmpty() }.distinct()
-        val currentBoxart = if (boxartIndex < boxartCandidates.size) boxartCandidates[boxartIndex] else null
+        val currentBoxart = if (boxartIndex < boxartCandidates.size) {
+            boxartCandidates[boxartIndex] 
+        } else {
+            // Boxart fallback: TitleScreen -> Screenshot -> imagePath (first found)
+            listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+        }
 
         if (showMediaViewer && viewerImages.isNotEmpty()) {
             com.retroplayarch.browser.retroplay.ui.components.MediaViewer(
@@ -198,7 +210,7 @@ fun GameDetailsScreen(
                             }
                         }
                     )
-                    
+
                     // Gradient Scrim for text readability
                     Box(
                         modifier = Modifier
@@ -214,7 +226,7 @@ fun GameDetailsScreen(
                             )
                     )
 
-                    if (currentBoxart == null) {
+                    if (currentBoxart.isEmpty() || (boxartCandidates.isEmpty() && game.imagePath.isEmpty())) {
                          Button(
                              onClick = { viewModel.downloadThumbnails(context) },
                              modifier = Modifier.align(Alignment.Center),
@@ -656,6 +668,50 @@ fun GameDetailsScreen(
                                     )
                                 }
                             
+                            // 9. DIAGNOSTICS (User requested: "si je vairais l'image ou le path")
+                            var showDiagnostics by remember { mutableStateOf(false) }
+                            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                                TextButton(
+                                    onClick = { showDiagnostics = !showDiagnostics },
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text(
+                                        text = if (showDiagnostics) "[-] MASQUER LES DIAGNOSTICS" else "[+] AFFICHER LES DIAGNOSTICS", 
+                                        style = MaterialTheme.typography.labelSmall, 
+                                        color = primaryColor
+                                    )
+                                }
+                                
+                                AnimatedVisibility(
+                                    visible = showDiagnostics,
+                                    enter = expandVertically() + fadeIn(),
+                                    exit = shrinkVertically() + fadeOut()
+                                ) {
+                                    Card(
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.3f)),
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                                    ) {
+                                        Column(modifier = Modifier.padding(12.dp)) {
+                                            Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
+                                            Text("DB SOURCE: ${game.dbName}", style = MaterialTheme.typography.labelSmall)
+                                            Text("CHEMIN: ${game.path}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
+                                            Spacer(Modifier.height(8.dp))
+                                            Text("CANDIDATS THUMBNAILS:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                            game.thumbnailCandidates.forEach {
+                                                val exists = java.io.File(it).exists()
+                                                Text(
+                                                    text = (if (exists) "[OK] " else "[KO] ") + it.substringAfterLast("/"), 
+                                                    style = MaterialTheme.typography.bodySmall, 
+                                                    fontSize = 10.sp,
+                                                    color = if (exists) Color.Green else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            
                             Spacer(modifier = Modifier.height(100.dp))
                         }
                     }
@@ -706,6 +762,14 @@ fun GameDetailsScreen(
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Éditer Métadonnées") },
+                                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    showEditDialog = true
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Paramètres Phoenix") },
                                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                                 onClick = {
@@ -747,6 +811,17 @@ fun GameDetailsScreen(
             coreName = uiState.selectedCoreName,
             systemName = game.system,
             romPath = game.path
+        )
+    }
+
+    if (showEditDialog) {
+        MetadataEditDialog(
+            game = game,
+            onDismiss = { showEditDialog = false },
+            onConfirm = { updatedGame ->
+                viewModel.updateMetadata(context, updatedGame)
+                showEditDialog = false
+            }
         )
     }
     }

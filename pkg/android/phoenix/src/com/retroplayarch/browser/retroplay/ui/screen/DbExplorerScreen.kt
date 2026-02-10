@@ -1,5 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ui.components.LogoPicker
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -192,6 +194,12 @@ fun DbExplorerScreen(
                     onClick = { vm.setSelectedTable(DbTable.Playlists) },
                     modifier = Modifier.weight(1f)
                 )
+                DbTableOption(
+                    title = "Systems (${uiState.systems.size})",
+                    isSelected = uiState.selectedTable == DbTable.Systems,
+                    onClick = { vm.setSelectedTable(DbTable.Systems) },
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -206,6 +214,7 @@ fun DbExplorerScreen(
                 when (uiState.selectedTable) {
                     DbTable.Games -> GamesTable(vm.getFilteredGames(), gamesScrollState)
                     DbTable.Playlists -> PlaylistsTable(vm.getFilteredPlaylists(), onPlaylistClick = { vm.drillDownToPlaylist(it) })
+                    DbTable.Systems -> SystemsTable(vm.getFilteredSystems(), onUpdateConfig = { vm.updateSystemConfig(it) })
                 }
             }
         }
@@ -365,6 +374,74 @@ fun PlaylistsTable(
 }
 
 @Composable
+fun SystemsTable(
+    systems: List<com.retroplayarch.browser.retroplay.db.SystemConfigEntity>,
+    onUpdateConfig: (com.retroplayarch.browser.retroplay.db.SystemConfigEntity) -> Unit
+) {
+    var showLogoPickerForSystem by remember { mutableStateOf<String?>(null) }
+
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        items(systems) { config ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Logo Preview
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                        .clickable { showLogoPickerForSystem = config.systemName },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (config.customLogoPath != null) {
+                        coil.compose.AsyncImage(
+                            model = java.io.File(config.customLogoPath),
+                            contentDescription = null,
+                            modifier = Modifier.padding(4.dp)
+                        )
+                    } else {
+                        Icon(Icons.Default.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                    }
+                }
+                
+                Spacer(Modifier.width(16.dp))
+                
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(config.systemName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = config.customLogoPath ?: "Logo par défaut",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (config.customLogoPath != null) MaterialTheme.colorScheme.primary else Color.Gray,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+
+                IconButton(onClick = { showLogoPickerForSystem = config.systemName }) {
+                    Icon(Icons.Default.Download, contentDescription = "Pick Logo", tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Divider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+        }
+    }
+
+    if (showLogoPickerForSystem != null) {
+        val systemName = showLogoPickerForSystem!!
+        LogoPicker(
+            onDismiss = { showLogoPickerForSystem = null },
+            onLogoSelected = { path ->
+                val current = systems.find { it.systemName == systemName } ?: com.retroplayarch.browser.retroplay.db.SystemConfigEntity(systemName)
+                onUpdateConfig(current.copy(customLogoPath = path))
+                showLogoPickerForSystem = null
+            }
+        )
+    }
+}
+
+@Composable
 fun GameDetailDialog(game: com.retroplayarch.browser.retroplay.db.GameEntity, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -486,7 +563,7 @@ fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
                 Spacer(modifier = Modifier.width(8.dp))
                 
                 Text(
-                    text = "v9", // DB Version
+                    text = "v12", // DB Version
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )

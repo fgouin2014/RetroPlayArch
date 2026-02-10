@@ -68,7 +68,8 @@ object OverlayManager {
         val resolvedSystem = resolveRealSystemName(romPath, systemName)
         
         ConfigFileHelper.updateDirectoryOverride(context, coreName, resolvedSystem, mapOf(
-            "input_overlay" to "\"${overlayFile.absolutePath}\""
+            "input_overlay" to "\"${overlayFile.absolutePath}\"",
+            "input_overlay_enable" to "\"true\""
         ))
     }
 
@@ -95,7 +96,8 @@ object OverlayManager {
 
         // 2. Update RetroArch Override (for technical application)
         ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
-            "input_overlay" to "\"${overlayFile.absolutePath}\""
+            "input_overlay" to "\"${overlayFile.absolutePath}\"",
+            "input_overlay_enable" to "\"true\""
         ))
     }
 
@@ -103,31 +105,12 @@ object OverlayManager {
      * Updates retroarch.cfg with the new input_overlay path.
      */
     suspend fun setOverlay(context: Context, overlayFile: File): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val configPath = UserPreferences.getDefaultConfigPath(context)
-        val configFile = File(configPath)
-        
-        if (!configFile.exists()) {
-            return@withContext false
-        }
-
         try {
-            val lines = configFile.readLines().toMutableList()
-            var replaced = false
-            val newLine = "input_overlay = \"${overlayFile.absolutePath}\""
-
-            for (i in lines.indices) {
-                if (lines[i].trim().startsWith("input_overlay =")) {
-                     lines[i] = newLine
-                     replaced = true
-                     break
-                }
-            }
-            
-            if (!replaced) {
-                lines.add(newLine)
-            }
-            
-            configFile.writeText(lines.joinToString("\n"))
+            val configPath = UserPreferences.getDefaultConfigPath(context)
+            com.retroplayarch.browser.preferences.util.ConfigFile.writeSurgically(configPath, mapOf(
+                "input_overlay" to "\"${overlayFile.absolutePath}\"",
+                "input_overlay_enable" to "\"true\""
+            ))
             true
         } catch (e: Exception) {
             e.printStackTrace()

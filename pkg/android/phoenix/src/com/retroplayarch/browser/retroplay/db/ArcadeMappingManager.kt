@@ -14,6 +14,7 @@ import java.io.InputStreamReader
 object ArcadeMappingManager {
 
     private var arcadeMap: Map<String, ArcadeEntry>? = null
+    private val fuzzyCache = java.util.concurrent.ConcurrentHashMap<String, ArcadeEntry>()
 
     data class ArcadeEntry(
         val count: Int,
@@ -71,13 +72,22 @@ object ArcadeMappingManager {
         // 2. Fuzzy / Label Lookup (Remove parenthesis etc)
         if (romNameOrLabel.contains("(") || romNameOrLabel.contains("[")) {
             val fuzzy = romNameOrLabel.substringBefore("(").substringBefore("[").trim().lowercase()
-            if (fuzzy.isNotEmpty()) {
+            if (fuzzy.length >= 3) {
+                fuzzyCache[fuzzy]?.let { return it }
+
                 // Return first entry where the name contains the fuzzy string
-                // (Expensive, but good for missing metadata)
-                return map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
+                val found = map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
+                if (found != null) {
+                    fuzzyCache[fuzzy] = found
+                    return found
+                }
             }
         }
         
         return null
+    }
+    
+    fun clearCache() {
+        fuzzyCache.clear()
     }
 }

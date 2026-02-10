@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay
 
 import android.content.Context
 import android.os.Environment
+import android.util.Log
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,6 +15,99 @@ import java.io.File
 object PlaylistManager {
 
     private val playlistMutex = Mutex()
+
+    data class SystemInfo(
+        val name: String,
+        val isArcade: Boolean = false
+    )
+
+    private val LIBRETRO_SYSTEMS = listOf(
+        // Consoles
+        SystemInfo("Nintendo - Game Boy"),
+        SystemInfo("Nintendo - Game Boy Color"),
+        SystemInfo("Nintendo - Game Boy Advance"),
+        SystemInfo("Nintendo - Nintendo Entertainment System"),
+        SystemInfo("Nintendo - Famicom"),
+        SystemInfo("Nintendo - Super Nintendo Entertainment System"),
+        SystemInfo("Nintendo - Nintendo 64"),
+        SystemInfo("Nintendo - Nintendo DS"),
+        SystemInfo("Nintendo - Nintendo 3DS"),
+        SystemInfo("Nintendo - GameCube"),
+        SystemInfo("Nintendo - Wii"),
+        SystemInfo("Sega - Mega Drive - Genesis"),
+        SystemInfo("Sega - Master System - Mark III"),
+        SystemInfo("Sega - Master System"), // Alias
+        SystemInfo("Sega - Game Gear"),
+        SystemInfo("Sega - Saturn"),
+        SystemInfo("Sega - Dreamcast"),
+        SystemInfo("Sega - CD"),
+        SystemInfo("Sega - 32X"),
+        SystemInfo("Sony - PlayStation"),
+        SystemInfo("Sony - PlayStation 2"),
+        SystemInfo("Sony - PlayStation Portable"),
+        SystemInfo("Sony - PlayStation Vita"),
+        SystemInfo("Atari - 2600"),
+        SystemInfo("Atari - 5200"),
+        SystemInfo("Atari - 7800"),
+        SystemInfo("Atari - Lynx"),
+        SystemInfo("Atari - Jaguar"),
+        SystemInfo("SNK - Neo Geo Pocket"),
+        SystemInfo("SNK - Neo Geo Pocket Color"),
+        SystemInfo("SNK - Neo Geo CD"),
+        SystemInfo("NEC - PC Engine - TurboGrafx 16"),
+        SystemInfo("NEC - PC Engine SuperGrafx"),
+        SystemInfo("NEC - PC Engine CD"),
+        SystemInfo("NEC - SuperGrafx"),
+        SystemInfo("Bandai - WonderSwan"),
+        SystemInfo("Bandai - WonderSwan Color"),
+        SystemInfo("Microsoft - MSX"),
+        SystemInfo("Microsoft - MSX2"),
+        
+        // Arcade
+        SystemInfo("MAME", isArcade = true),
+        SystemInfo("FBNeo - Arcade Games", isArcade = true),
+        SystemInfo("FinalBurn Neo", isArcade = true), // Alias
+        SystemInfo("Capcom - CP System I", isArcade = true),
+        SystemInfo("Capcom - CP System II", isArcade = true),
+        SystemInfo("Capcom - CP System III", isArcade = true),
+        SystemInfo("SNK - Neo Geo", isArcade = true),
+        SystemInfo("PolyGame Master", isArcade = true)
+    )
+
+    fun identifySystemFromPath(path: String): SystemInfo? {
+        val clean = path.replace("\\", "/")
+        val segments = clean.split("/")
+        
+        // Scan segments from right to left (deepest first)
+        for (segment in segments.reversed()) {
+            val trimmed = segment.trim()
+            if (trimmed.isEmpty()) continue
+            
+            // Priority 1: Exact Match with Libretro System Name (Absolute Truth)
+            val exact = LIBRETRO_SYSTEMS.find { it.name.equals(trimmed, ignoreCase = true) }
+            if (exact != null) return exact
+            
+            // Priority 2: Standard Shorthand Fallbacks (Only for MAME/FBNeo/Arcade)
+            val lower = trimmed.lowercase()
+            if (lower == "mame") return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
+            if (lower == "fbneo" || lower == "arcade") return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
+
+            // Priority 3: Fuzzy segment check (Ensure it doesn't cross-match)
+            // e.g. "Game Boy Color" segment should match "Game Boy Color" info, not "Game Boy"
+            val fuzzy = LIBRETRO_SYSTEMS
+                .filter { trimmed.contains(it.name, ignoreCase = true) }
+                .maxByOrNull { it.name.length } // Longest match wins
+            
+            if (fuzzy != null) {
+                Log.d("PlaylistManager", "Matched fuzzy segment '$segment' -> ${fuzzy.name}")
+                return fuzzy
+            }
+        }
+        
+        return null
+    }
+
+
 
     data class LplPlaylist(
         val version: String,
@@ -61,12 +155,13 @@ object PlaylistManager {
         }
     }
 
-    suspend fun loadPlaylists(context: Context): List<LplPlaylist> = playlistMutex.withLock {
-        if (cachedPlaylists != null) {
-            return@withLock cachedPlaylists!!
-        }
+    suspend fun loadPlaylists(context: Context): List<LplPlaylist> = withContext(Dispatchers.IO) {
+        playlistMutex.lock()
+        try {
+            if (cachedPlaylists != null) {
+                return@withContext cachedPlaylists!!
+            }
 
-        withContext(Dispatchers.IO) {
             val playlists = mutableListOf<LplPlaylist>()
             val dirs = getAllPlaylistDirectories(context)
 
@@ -88,6 +183,8 @@ object PlaylistManager {
             }
             cachedPlaylists = playlists
             playlists
+        } finally {
+            playlistMutex.unlock()
         }
     }
 

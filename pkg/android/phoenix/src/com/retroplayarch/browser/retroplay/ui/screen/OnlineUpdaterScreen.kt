@@ -220,22 +220,7 @@ fun OnlineUpdaterScreen(
                     Text("Aucune playlist trouvée. Scannez vos jeux d'abord.")
                 } else {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = uiState.skipExisting,
-                                onCheckedChange = { viewModel.setSkipExisting(it) }
-                            )
-                            Text(
-                                "Ignorer les miniatures existantes",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        }
+
 
                         Divider(modifier = Modifier.padding(bottom = 8.dp))
                         

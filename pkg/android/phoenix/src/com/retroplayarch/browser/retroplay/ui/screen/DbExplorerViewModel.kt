@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.db.GameDatabase
 import com.retroplayarch.browser.retroplay.db.GameEntity
 import com.retroplayarch.browser.retroplay.db.PlaylistEntity
+import com.retroplayarch.browser.retroplay.db.SystemConfigEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +17,7 @@ data class DbExplorerUiState(
     val selectedTable: DbTable = DbTable.Games,
     val games: List<GameEntity> = emptyList(),
     val playlists: List<PlaylistEntity> = emptyList(),
+    val systems: List<SystemConfigEntity> = emptyList(),
     val searchQuery: String = "",
     val activePlaylistFilter: String? = null,
     val isLoading: Boolean = false,
@@ -25,7 +27,7 @@ data class DbExplorerUiState(
 )
 
 enum class DbTable {
-    Games, Playlists
+    Games, Playlists, Systems
 }
 
 class DbExplorerViewModel(application: Application) : AndroidViewModel(application) {
@@ -45,10 +47,12 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val allGames = gameDao.getAllGamesList()
                 val allPlaylists = gameDao.getAllPlaylists()
+                val allSystems = gameDao.getAllSystemConfigs()
                 _uiState.update { 
                     it.copy(
                         games = allGames,
                         playlists = allPlaylists,
+                        systems = allSystems,
                         isLoading = false
                     )
                 }
@@ -117,6 +121,24 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             _uiState.value.playlists.filter {
                 it.name.contains(query, ignoreCase = true)
             }
+        }
+    }
+
+    fun getFilteredSystems(): List<SystemConfigEntity> {
+        val query = _uiState.value.searchQuery
+        return if (query.isEmpty()) {
+            _uiState.value.systems
+        } else {
+            _uiState.value.systems.filter {
+                it.systemName.contains(query, ignoreCase = true)
+            }
+        }
+    }
+
+    fun updateSystemConfig(config: SystemConfigEntity) {
+        viewModelScope.launch {
+            gameDao.insertSystemConfig(config)
+            loadData()
         }
     }
 
