@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class GameEntity(
     val path: String,
     val title: String,
+    val label: String = "",
     val system: String,
     val playlistName: String,
     val corePath: String,
@@ -31,7 +32,20 @@ data class GameEntity(
     val arcadeButtons: Int = 0,
     val orientation: String = "",
     val resolution: String = "",
-    val preferredOverlay: String = ""
+    val preferredOverlay: String = "",
+    
+    // UI & Sync Flags
+    val isUserModified: Boolean = false,
+    
+    // Phase 5: Static Architecture
+    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO
+)
+
+@Entity(tableName = "system_configs")
+data class SystemConfigEntity(
+    @PrimaryKey val systemName: String,
+    val customLogoPath: String? = null,
+    val customCategory: String? = null
 )
 
 @Entity(tableName = "playlists")

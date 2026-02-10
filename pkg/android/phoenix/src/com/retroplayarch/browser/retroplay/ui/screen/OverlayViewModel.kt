@@ -97,8 +97,12 @@ class OverlayViewModel : ViewModel() {
                         system.equals("FinalBurn Neo", ignoreCase = true)) {
                         
                         val overlaysDir = AssetsDownloader.getOverlaysPath(context)
+                        val arcadeCycler = File(File(overlaysDir), "gamepads/arcade/arcade.cfg")
                         val arcadeAutoMarker = File(File(overlaysDir), "gamepads/arcade-auto/arcade-auto.cfg")
-                        if (arcadeAutoMarker.exists()) {
+                        
+                        if (arcadeCycler.exists()) {
+                            recommended = arcadeCycler
+                        } else if (arcadeAutoMarker.exists()) {
                             recommended = arcadeAutoMarker
                         }
                     }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,16 +20,23 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
+import com.retroplayarch.browser.retroplay.ui.common.SystemProvider
+import com.retroplayarch.browser.retroplay.db.GameDatabase
+import com.retroplayarch.browser.retroplay.db.SystemConfigEntity
 
 /**
  * DashboardUiState - Represents the entire state of the Home Dashboard.
  */
 data class DashboardUiState(
-    val continuePlayingGames: List<GameItem> = emptyList(),
+    val heroGame: GameItem? = null,
+    val continueConsoles: List<GameItem> = emptyList(),
+    val continueMame: List<GameItem> = emptyList(),
+    val continueFbNeo: List<GameItem> = emptyList(),
     val favoriteGames: List<GameItem> = emptyList(),
     val recentGames: List<GameItem> = emptyList(),
     val systems: List<SystemItem> = emptyList(),
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val error: String? = null,
     val searchQuery: String = "",
     val searchResults: List<GameItem> = emptyList(),
@@ -37,6 +45,7 @@ data class DashboardUiState(
     val totalSessions: Int = 0,
     val mostPlayedSystem: String = "",
     val availableGenres: List<String> = emptyList(),
+    val topPlayedGames: List<GameItem> = emptyList(),
     val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
 )
 
@@ -81,7 +90,8 @@ class DashboardViewModel(
             // 1. Try full library
             currentAllGames.isNotEmpty() -> currentAllGames.random()
             // 2. Fallback to History
-            state.continuePlayingGames.isNotEmpty() -> state.continuePlayingGames.random()
+            state.continueConsoles.isNotEmpty() -> state.continueConsoles.random()
+            state.heroGame != null -> state.heroGame
             // 3. Fallback to Favorites
             state.favoriteGames.isNotEmpty() -> state.favoriteGames.random()
             else -> null
@@ -91,53 +101,54 @@ class DashboardViewModel(
     }
 
     init {
-        // 1. Kick off background sync
-        viewModelScope.launch {
-            GameDataManager.syncDatabase(getApplication())
-        }
-        
-        // 2. Observe global games flow to update stats and search cache
+        // 1. Observe global games flow to update stats and search cache
         viewModelScope.launch {
             GameDataManager.allGamesFlow.collectLatest { allGames ->
                 cachedAllGames = allGames
                 updateDashboardStats(allGames)
                 
-                // RE-ENRICH DASHBOARD CONTENT: If mapping was missing during loadDashboardData, 
-                // it might be available now.
+                // RE-ENRICH DASHBOARD CONTENT
                 val context = getApplication<Application>().applicationContext
-                val enrichedContinue = async { GameDataManager.enrichGames(context, _uiState.value.continuePlayingGames) }
-                val enrichedFavs = async { GameDataManager.enrichGames(context, _uiState.value.favoriteGames) }
+                val favs = GameDataManager.enrichGames(context, _uiState.value.favoriteGames)
                 
-                val cont = enrichedContinue.await()
-                val favs = enrichedFavs.await()
-                
-                _uiState.update { state ->
-                    state.copy(
-                        continuePlayingGames = cont,
-                        favoriteGames = favs
-                    )
-                }
+                _uiState.update { it.copy(favoriteGames = favs) }
             }
         }
 
         loadDashboardData()
     }
+
+    fun manualSync() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshing = true) }
+            try {
+                withContext(Dispatchers.IO) {
+                    GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
+                }
+                loadDashboardDataInternal()
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = "Sync Failed: ${e.message}") }
+            } finally {
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
     
     private fun loadDashboardData() {
-        val context = getApplication<Application>().applicationContext
         viewModelScope.launch {
-            // Ensure system mapping is loaded from DB first (Critical for History/Favorites images)
-            GameDataManager.ensureInitialized(context)
+            loadDashboardDataInternal()
+        }
+    }
 
-            // SOFT LOADING: Only show spinner if we have NO data. 
-            // If returning from game, we already have cached systems/games.
-            if (_uiState.value.systems.isEmpty() || _uiState.value.continuePlayingGames.isEmpty()) {
-                _uiState.update { it.copy(isLoading = true) }
-            }
-            
-            try {
-                // 1. Parallel Load: Systems (Fast), Favorites, History
-                val systemsDeferred = async { GameDataManager.loadFastSystems(context) }
+    private suspend fun loadDashboardDataInternal() = coroutineScope {
+        val context = getApplication<Application>().applicationContext
+        if (_uiState.value.systems.isEmpty() || (_uiState.value.continueConsoles.isEmpty() && _uiState.value.heroGame == null)) {
+            _uiState.update { it.copy(isLoading = true) }
+        }
+        
+        try {
+                // 1. Parallel Load: Systems (Fast via provider), Favorites, History
+                val systemsDeferred = async { SystemProvider.getSystems(context) }
                 val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
                 val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
                 
@@ -146,21 +157,20 @@ class DashboardViewModel(
                 val favorites = favoritesDeferred.await()
                 val history = historyDeferred.await()
 
-                // Extract Dynamic Theme from Latest Played Game
-                val latestGame = history.firstOrNull()
+                // Extract Dynamic Theme from Absolute Last Game
+                val latestGame = history.absoluteLast
                 val themeResult = if (latestGame != null) {
                     val path = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
                     if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null
                 } else null
 
-                // Emit STATE 1: Fast Content (Show Systems Immediately)
-                val enrichedHistory = GameDataManager.enrichGames(context, history)
-                val enrichedFavorites = GameDataManager.enrichGames(context, favorites)
-
                 _uiState.update { it.copy(
                     systems = fastSystems,
-                    continuePlayingGames = enrichedHistory,
-                    favoriteGames = enrichedFavorites,
+                    heroGame = latestGame,
+                    continueConsoles = history.consoles,
+                    continueMame = history.mame,
+                    continueFbNeo = history.fbneo,
+                    favoriteGames = GameDataManager.enrichGames(context, favorites),
                     dynamicTheme = themeResult,
                     isLoading = false
                 ) }
@@ -170,7 +180,6 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
-        }
     }
 
     private fun updateDashboardStats(allGames: List<GameItem>) {
@@ -205,6 +214,7 @@ class DashboardViewModel(
                      totalSessions = totalSessions,
                      mostPlayedSystem = mostPlayedSys,
                      availableGenres = genres,
+                     topPlayedGames = allGames.filter { it.runtimeTotalSeconds > 0 }.sortedByDescending { it.runtimeTotalSeconds }.take(5),
                      recentGames = allGames.reversed().take(10)
                  )
              }
@@ -213,5 +223,20 @@ class DashboardViewModel(
     
     fun refresh() {
         loadDashboardData()
+    }
+
+    fun updateSystemLogo(systemName: String, logoPath: String) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                val db = GameDatabase.getDatabase(getApplication())
+                val config = db.gameDao().getSystemConfig(systemName) ?: SystemConfigEntity(systemName)
+                db.gameDao().insertSystemConfig(config.copy(customLogoPath = logoPath))
+                
+                // Refresh Systems list immediately
+                val context = getApplication<Application>().applicationContext
+                val updatedSystems = SystemProvider.getSystems(context)
+                _uiState.update { it.copy(systems = updatedSystems) }
+            }
+        }
     }
 }

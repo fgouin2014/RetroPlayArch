@@ -69,26 +69,26 @@ object RetroArchLauncher {
                 }
             }
             
-            // 4. Handle Config Overrides & Kiosk Runtime Fusion
-            val contentDirName = romFile.parentFile?.name ?: "Unknown"
-
-            // A. Trigger Dynamic Override Creation (Kiosk Locks + Overlay selection)
+            // 4. Handle Config Overrides
             if (coreName != null) {
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.applyKioskToOverride(context, coreName, contentDirName, romPath)
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, coreName, romPath)
             }
 
-            // B. Generate or Resolve Final Config
+            // Standard RetroArch overrides (config/<Core>/<Game>.cfg) handle everything now.
             val finalConfig = if (configFile != null) {
-                // If a specific config was passed (e.g. from Java code), use it
                 configFile
             } else {
-                // Otherwise, generate a fused runtime config (Kiosk + Main)
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context, romPath, coreName, contentDirName)
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context)
             }
             intent.putExtra(EXTRA_CONFIGFILE, finalConfig)
             Log.d(TAG, "Using Config: $finalConfig")
 
             // 5. Standard Environment Extras (Required for Path Detection)
+            Log.d(TAG, "Environment: Process is 64-bit: ${android.os.Process.is64Bit()}")
+            Log.d(TAG, "Launching Component: $TARGET_ACTIVITY")
+            Log.d(TAG, "Core Path: $corePath (Exists: ${File(corePath).exists()})")
+            Log.d(TAG, "ROM Path: $romPath")
+
             val appInfo = context.applicationInfo
             intent.putExtra("DATADIR", appInfo.dataDir)
             intent.putExtra("APK", appInfo.sourceDir)

@@ -48,57 +48,6 @@ object PlaylistScanner {
         "MAME" to COMPRESSED_EXTS
     )
 
-    // Keywords to detect system from folder name if ambiguous
-    private val FOLDER_KEYWORDS = mapOf(
-        "psx" to "Sony - PlayStation",
-        "ps1" to "Sony - PlayStation",
-        "playstation" to "Sony - PlayStation",
-        "psp" to "Sony - PlayStation Portable",
-        "nes" to "Nintendo - Nintendo Entertainment System",
-        " famicom" to "Nintendo - Nintendo Entertainment System",
-        " fc" to "Nintendo - Nintendo Entertainment System",
-        "snes" to "Nintendo - Super Nintendo Entertainment System",
-        "super nintendo" to "Nintendo - Super Nintendo Entertainment System",
-        " sfc" to "Nintendo - Super Nintendo Entertainment System",
-        "n64" to "Nintendo - Nintendo 64",
-        "gba" to "Nintendo - Game Boy Advance",
-        "gbc" to "Nintendo - Game Boy Color",
-        "gb" to "Nintendo - Game Boy",
-        "nds" to "Nintendo - Nintendo DS",
-        "megadrive" to "Sega - Mega Drive - Genesis",
-        "genesis" to "Sega - Mega Drive - Genesis",
-        " md" to "Sega - Mega Drive - Genesis",
-        "dreamcast" to "Sega - Dreamcast",
-        "dc" to "Sega - Dreamcast",
-        "saturn" to "Sega - Saturn",
-        "sms" to "Sega - Master System - Mark III",
-        "gg" to "Sega - Game Gear",
-        "pce" to "NEC - PC Engine - TurboGrafx 16",
-        "turbografx" to "NEC - PC Engine - TurboGrafx 16",
-        "tg16" to "NEC - PC Engine - TurboGrafx 16",
-        "fbneo" to "FBNeo - Arcade Games",
-        "fba" to "FBNeo - Arcade Games",
-        "cps" to "FBNeo - Arcade Games",
-        "neogeo" to "FBNeo - Arcade Games",
-        "arcade" to "FBNeo - Arcade Games",
-        "mame" to "MAME",
-        "hbmame" to "MAME",
-        "c64" to "Commodore - 64",
-        "spectrum" to "ZX Spectrum",
-        "amstrad" to "Amstrad - CPC",
-        "msx" to "MSX",
-        "data east" to "FBNeo - Arcade Games",
-        "konami" to "FBNeo - Arcade Games",
-        "taito" to "FBNeo - Arcade Games",
-        "namco" to "FBNeo - Arcade Games",
-        "midway" to "FBNeo - Arcade Games",
-        "technos" to "FBNeo - Arcade Games",
-        "iremu" to "FBNeo - Arcade Games",
-        "irem" to "FBNeo - Arcade Games",
-        "capcom" to "FBNeo - Arcade Games",
-        "snk" to "FBNeo - Arcade Games"
-    )
-
     private val JUNK_EXTENSIONS = listOf(
         ".json", ".xml", ".hi", ".nv", ".cfg", ".bak", ".mp4", ".db", ".fs", ".dat", 
         ".ini", ".info", ".txt", ".nfo", ".html", ".png", ".jpg", ".jpeg", ".srm", 
@@ -151,8 +100,15 @@ object PlaylistScanner {
         com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
 
         // 1. Recursive Walk
+        Log.d(TAG, "Starting recursive walk in: ${rootDir.absolutePath}")
+        var totalWalked = 0
+        
+        val logBuffer = mutableListOf<String>()
+        logBuffer.add("Walk Details:")
+
         rootDir.walk().forEach { file ->
             if (file.isFile) {
+                totalWalked++
                 val ext = ".${file.extension.lowercase()}"
                 
                 // Identify system for this file
@@ -160,6 +116,7 @@ object PlaylistScanner {
                 val systemName = systemResult.first
                 
                 if (systemName != null) {
+                    logBuffer.add("  [OK] ${file.name} -> $systemName")
                     val cleanName = cleanFilename(file.nameWithoutExtension)
                     val item = LplItem(
                         path = file.absolutePath,
@@ -181,7 +138,13 @@ object PlaylistScanner {
                         newCount++
                     }
                 } else if (systemResult.second != null) {
+                    logBuffer.add("  [SKIP] ${file.name} | Reason: ${systemResult.second}")
                     skippedFiles.add("${file.name}: ${systemResult.second}")
+                } else {
+                    // Quiet skip for junk
+                    if (!JUNK_EXTENSIONS.contains(ext)) {
+                        logBuffer.add("  [IGNORE] ${file.name} (Metadata/Junk)")
+                    }
                 }
             }
         }
@@ -216,11 +179,11 @@ object PlaylistScanner {
         }
 
         val result = ScanResult(foundCount, newCount, savedCount, errors, skippedFiles)
-        saveScanLog(result)
+        saveScanLog(result, logBuffer, totalWalked)
         return result
     }
 
-    private fun saveScanLog(result: ScanResult) {
+    private fun saveScanLog(result: ScanResult, walkDetails: List<String>, totalFiles: Int) {
         try {
             val logDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs")
             if (!logDir.exists()) logDir.mkdirs()
@@ -230,6 +193,7 @@ object PlaylistScanner {
             val format = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
             sb.append("--- RetroPlay Scan Log (${format.format(java.util.Date())}) ---\n\n")
             sb.append("Summary:\n")
+            sb.append("- Total Files Processed: $totalFiles\n")
             sb.append("- Total Games Identified: ${result.totalGames}\n")
             sb.append("- New Games Added: ${result.newGames}\n")
             sb.append("- Playlists Updated: ${result.updatedPlaylists}\n")
@@ -241,9 +205,13 @@ object PlaylistScanner {
                 result.errors.forEach { sb.append("! $it\n") }
                 sb.append("\n")
             }
+
+            sb.append("Detailed Walk Output:\n")
+            walkDetails.forEach { sb.append(it).append("\n") }
+            sb.append("\n")
             
             if (result.skippedFiles.isNotEmpty()) {
-                sb.append("History / Skipped / Ambiguous:\n")
+                sb.append("Summary of Skips:\n")
                 result.skippedFiles.forEach { sb.append("? $it\n") }
                 sb.append("\n")
             }
@@ -260,29 +228,28 @@ object PlaylistScanner {
 
         // 0. EXCEPTION: Ignore Junk/Metadata files immediately
         if (JUNK_EXTENSIONS.contains(ext)) return Pair(null, null)
-        if (ext == "." || ext == "") return Pair(null, null) // No extension or trailing dot
+        if (ext == "." || ext == "") return Pair(null, null) 
         
-        // 1. EXCEPTION: Ignore BIOS files immediately
+        // 1. EXCEPTION: Ignore BIOS files
         if (BIOS_NAMES.contains(nameLower)) return Pair(null, null)
 
-        // 1.5 NEW PRIORITY: If file is inside the standardized FBNeo folder, force Arcade system
-        // This ensures nested publisher folders (Sega, Capcom) don't get misidentified as consoles.
-        val pathLower = file.absolutePath.lowercase().replace("\\", "/")
-        if (pathLower.contains("fbneo - arcade games")) {
-            return Pair("FBNeo - Arcade Games", null)
-        }
-
-        // 2. STRATEGY: Check Parent Directory Name for explicit system keywords
-        val parent = file.parentFile?.name?.lowercase() ?: ""
-        FOLDER_KEYWORDS.forEach { (keyword, system) ->
-            if (parent.contains(keyword)) {
-                if (SYSTEM_EXTENSIONS[system]?.contains(ext) == true) {
-                    return Pair(system, null)
-                }
+        // 2. PRIMARY STRATEGY: Folder Nomenclature (Nomenclature is Law)
+        val systemInfo = PlaylistManager.identifySystemFromPath(file.absolutePath)
+        if (systemInfo != null) {
+            // Log.d(TAG, "Checking folder match for ${file.name}: Info=${systemInfo.name}, Ext=$ext")
+            // Verify extension is valid for this system
+            val allowedExts = SYSTEM_EXTENSIONS[systemInfo.name]
+            if (allowedExts != null && allowedExts.contains(ext)) {
+                return Pair(systemInfo.name, null)
+            }
+            
+            // Arcade exception: If it's a known arcade folder, trust it for ZIP/7Z even if not in explicit list
+            if (systemInfo.isArcade && (ext == ".zip" || ext == ".7z")) {
+                return Pair(systemInfo.name, null)
             }
         }
 
-        // 3. STRATEGY: Count matches
+        // 3. SECONDARY STRATEGY: Extension Matching (If folder is generic/unknown)
         var candidate: String? = null
         var matchCount = 0
         SYSTEM_EXTENSIONS.forEach { (system, exts) ->
@@ -294,14 +261,16 @@ object PlaylistScanner {
 
         if (matchCount == 1) return Pair(candidate, null)
 
-        // 4. STRATEGY: Resolve Ambiguity (matchCount > 1)
-        if (matchCount > 1) {
-            // Check if it's a known Arcade ROM (Definitive)
+        // 4. RESOLVE AMBIGUITY (More than 1 system uses this extension)
+        if (matchCount > 1 || ext == ".zip" || ext == ".7z") {
+            // Arcade lookup first for compressed files
             if (ext == ".zip" || ext == ".7z") {
-                val isArcade = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(file.nameWithoutExtension) != null
-                if (isArcade) return Pair("FBNeo - Arcade Games", null)
+                val arcadeEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(file.nameWithoutExtension)
+                if (arcadeEntry != null) {
+                    return Pair("FBNeo - Arcade Games", null)
+                }
                 
-                // HEURISTIC for unknown Arcade ROMs: short name, no spaces, no parens
+                // Heuristic: short name, no spaces = likely Arcade
                 val isShortNative = !file.nameWithoutExtension.contains(" ") && 
                                    !file.nameWithoutExtension.contains("(") && 
                                    file.nameWithoutExtension.length <= 8
@@ -309,37 +278,44 @@ object PlaylistScanner {
                 if (isShortNative) return Pair("FBNeo - Arcade Games", null)
             }
 
-            // Heuristic for Console ZIPs
-            val isProbablyConsole = file.nameWithoutExtension.contains(" ") || 
-                                   file.nameWithoutExtension.contains("(") || 
-                                   file.nameWithoutExtension.length > 12
-            
-            if (isProbablyConsole) {
-                val consoleCandidate = SYSTEM_EXTENSIONS.entries.find { (sys, exts) ->
-                    exts.contains(ext) && !sys.lowercase().contains("arcade") && !sys.lowercase().contains("mame")
-                }?.key
-                if (consoleCandidate != null) return Pair(consoleCandidate, null)
-            }
-
-            // Loose .bin (matchCount > 1 because many systems use .bin) - usually part of .cue/BIOS
-            if (ext == ".bin") return Pair(null, null)
-            
-            return Pair(null, "Ambiguous extension ($ext) outside known folder")
+            if (ext == ".bin") return Pair(null, "Ambiguous .bin without known parent folder")
+            return Pair(null, "Ambiguous extension ($ext) without system folder context [Matches: $matchCount]")
         }
         
-        if (matchCount == 0) {
+        if (matchCount == 0 && !JUNK_EXTENSIONS.contains(ext)) {
             return Pair(null, "Unknown extension ($ext)")
         }
 
         return Pair(null, null) 
     }
 
-    private fun cleanFilename(name: String): String {
-        var clean = name.replace("_", " ")
-        clean = clean.replace("\\s*\\([^)]*,[^)]*\\)".toRegex(), "")
-        clean = clean.replace("\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE), "")
-        clean = clean.replace("\\s*\\(Beta\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE), "")
-        clean = clean.replace("\\s*\\(Disc\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE), "")
-        return clean.trim()
+    fun cleanFilename(name: String): String {
+        var clean = name
+        
+        // 1. Strip common file extensions if they leaked into the label
+        val extensions = listOf(".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".nds", ".n64", ".iso", ".bin", ".cue", ".zip", ".7z", ".chd", ".pbp")
+        extensions.forEach { ext ->
+            if (clean.lowercase().endsWith(ext)) {
+                clean = clean.substring(0, clean.length - ext.length)
+            }
+        }
+
+        // 2. Comprehensive Tag Stripping (Regions, Versions, Dumps)
+        // This regex targets content inside () or [] that contains known keywords
+        val regionKeywords = "USA|Japan|Europe|World|Asia|Korea|France|Germany|Italy|Spain|UK|Australia|Brazil|Canada|Netherlands|Sweden"
+        val versionKeywords = "Rev|Beta|Demo|Alt|Hack|Proto|Sample|Dump|v[0-9]|Disc|Side|Bonus"
+        val allKeywords = "$regionKeywords|$versionKeywords"
+        
+        // Greedy match for parentheses/brackets containing ANY of these keywords (case insensitive)
+        val tagRegex = Regex("[\\(\\[][^\\)\\]]*(?:$allKeywords)[^\\)\\]]*[\\)\\]]", RegexOption.IGNORE_CASE)
+        
+        clean = clean.replace(tagRegex, "")
+        
+        // 3. Cleanup specific characters and whitespace
+        clean = clean.replace("_", " ")
+        clean = clean.replace("\\s+".toRegex(), " ") // Normalize spaces
+        clean = clean.trim()
+        
+        return clean.ifEmpty { name }
     }
 }

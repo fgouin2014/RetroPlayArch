@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Semaphore
 import android.widget.Toast
+import android.util.Log
 import android.os.Environment
 import java.io.File
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
@@ -20,23 +21,93 @@ import com.retroplayarch.browser.retroplay.db.GameDatabase
 /**
  * GameDataManager - Central management of game data and media resolution.
  */
+data class CategorizedHistory(
+    val consoles: List<GameItem> = emptyList(),
+    val mame: List<GameItem> = emptyList(),
+    val fbneo: List<GameItem> = emptyList(),
+    val absoluteLast: GameItem? = null
+)
+
 object GameDataManager {
 
     private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
     val allGamesFlow: StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
     
+    // ARCADE GROUPING CONSTANTS
+    const val ARCADE_THRESHOLD = 14
+    val MAJOR_BRANDS = setOf(
+        "Capcom", "Sega", "Konami", "Namco", "SNK", "Taito", "Data East", "Irem", 
+        "Technos", "Atari", "Midway", "Cave", "Psikyo", "Banpresto", "Jaleco", "Visco",
+        "Nintendo", "Sony", "Microsoft", "NEC", "Panasonic", "SNK", "Bandai"
+    )
+    internal val MANUFACTURER_NORM = mapOf(
+        "Taito Corporation" to "Taito",
+        "Taito Corporation Japan" to "Taito",
+        "Taito America Corporation" to "Taito",
+        "Data East Corporation" to "Data East",
+        "Data East USA" to "Data East",
+        "Technos Japan" to "Technos",
+        "Atari Games" to "Atari",
+        "Bally Midway" to "Midway",
+        "Sega / Westone" to "Sega",
+        "Sanritsu / Sega" to "Sega",
+        "Coreland / Sega" to "Sega",
+        "Alpha Denshi Co." to "Alpha Denshi",
+        "Video System Co." to "Video System"
+    )
+
+    fun getNormalizedManufacturer(rawName: String): String {
+        var normName = MANUFACTURER_NORM[rawName] ?: rawName
+        MAJOR_BRANDS.find { normName.startsWith(it) }?.let { normName = it }
+        return normName
+    }
+
+    private fun calculateFileHash(file: File): String {
+        if (!file.exists()) return ""
+        return try {
+            val md = java.security.MessageDigest.getInstance("MD5")
+            val buffer = ByteArray(8192)
+            file.inputStream().use { input ->
+                var bytesRead: Int
+                while (input.read(buffer).also { bytesRead = it } != -1) {
+                    md.update(buffer, 0, bytesRead)
+                }
+            }
+            val hash = md.digest()
+            hash.joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
     private val syncMutex = Mutex()
     private var cachedAllGames: List<GameItem>? = null
     private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
     private val pathToSystemMap = mutableMapOf<String, Pair<String, String>>() 
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private val ILLEGAL_CHAR_REGEX = Regex("[&*/:\"<>?\\\\|]")
+    private var cachedThumbnailsDir: String? = null
+
+    // Memory optimization: Local cache to avoid heavy contention on JVM String.intern() table
+    // during massive parallel scans (fixes "Davey!" frame drops)
+    private object StringCache {
+        private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+        fun get(s: String?): String {
+            if (s == null) return ""
+            return cache.getOrPut(s) { s }
+        }
+        fun clear() = cache.clear()
+    }
 
     fun clearCache() {
+        StringCache.clear()
         cachedAllGames = null
         playlistCache.clear()
         PlaylistManager.clearCache()
         logoCache.clear()
+        cachedThumbnailsDir = null
         _allGamesFlow.value = emptyList()
+        com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.clearCache()
     }
 
     private var managersLoaded = false
@@ -48,7 +119,30 @@ object GameDataManager {
             if (managersLoaded) return@withLock
             com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
             com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+            ensureLogosInitialized(context)
             managersLoaded = true
+        }
+    }
+
+    private fun ensureLogosInitialized(context: Context) {
+        val targetDir = File(context.filesDir, "logos")
+        if (targetDir.exists() && targetDir.listFiles()?.isNotEmpty() == true) return
+        
+        targetDir.mkdirs()
+        try {
+            val assetManager = context.assets
+            val list = assetManager.list("logosLightColor") ?: return
+            list.forEach { fileName ->
+                if (fileName.endsWith(".png")) {
+                    assetManager.open("logosLightColor/$fileName").use { input ->
+                        File(targetDir, fileName).outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Phoenix", "Failed to copy logos: ${e.message}")
         }
     }
 
@@ -58,9 +152,17 @@ object GameDataManager {
     }
 
     suspend fun getGameItemByPath(context: Context, path: String): GameItem? = withContext(Dispatchers.IO) {
+        ensureInitialized(context)
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
-        dao.getGameByPath(path)?.let { mapEntityToItem(context, it) }
+        val baseItem = dao.getGameByPath(path)?.let { mapEntityToItem(context, it) }
+        baseItem?.let { enrichGames(context, listOf(it)).firstOrNull() }
+    }
+
+    suspend fun updateGameMetadata(context: Context, game: GameItem) = withContext(Dispatchers.IO) {
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        dao.updateGame(mapItemToEntity(game.copy(isUserModified = true)))
     }
 
     suspend fun ensureInitialized(context: Context) = withContext(Dispatchers.IO) {
@@ -72,12 +174,17 @@ object GameDataManager {
         
         allEntities.forEach { entity ->
             if (!entity.playlistName.startsWith("content_")) {
-                pathToSystemMap[entity.path] = Pair(entity.system, entity.title)
+                val normPath = entity.path.replace("\\", "/").lowercase()
+                pathToSystemMap[normPath] = Pair(entity.system, entity.label)
             }
         }
     }
 
-    suspend fun syncDatabase(context: Context, forceRefresh: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun syncDatabase(
+        context: Context, 
+        forceRefresh: Boolean = false,
+        onProgress: ((String) -> Unit)? = null
+    ) = withContext(Dispatchers.IO) {
         syncMutex.withLock {
             initializeManagers(context)
             ensureInitialized(context) 
@@ -92,19 +199,26 @@ object GameDataManager {
             val concurrencySemaphore = Semaphore(8)
 
             playlists.forEach { playlist ->
-                val entity = dao.getPlaylist(playlist.name)
+                val syncInfo = database.playlistSyncDao().getSyncInfo(playlist.name)
                 val file = File(playlist.filePath)
-                val lastModified = if (file.exists()) file.lastModified() else 0L
+                val currentHash = calculateFileHash(file)
 
-                if (forceRefresh || entity == null || entity.lastSyncTimestamp < lastModified) {
-                    dao.deleteGamesByPlaylist(playlist.name)
-
+                if (forceRefresh || syncInfo == null || syncInfo.contentHash != currentHash) {
+                    onProgress?.invoke("Synchro : ${playlist.name}...")
+                    val existingGames = dao.getGamesByPlaylistList(playlist.name).associateBy { it.path }
+                    
                     val games: List<GameItem> = coroutineScope {
                         playlist.items.map { item ->
                             async(Dispatchers.Default) {
                                 concurrencySemaphore.acquire()
                                 try {
-                                    createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                                    val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
+                                    val existing = existingGames[cleanPath]
+                                    if (existing != null && existing.isUserModified) {
+                                        mapEntityToItem(context, existing)
+                                    } else {
+                                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
+                                    }
                                 } finally {
                                     concurrencySemaphore.release()
                                 }
@@ -112,32 +226,71 @@ object GameDataManager {
                         }.awaitAll()
                     }
 
+                    val newPaths = games.map { it.path }.toSet()
+                    val pathsToDelete = existingGames.keys - newPaths
+                    if (pathsToDelete.isNotEmpty()) {
+                        dao.deleteGamesByPaths(pathsToDelete.toList())
+                    }
+
                     val entities = games.map { mapItemToEntity(it) }
                     dao.insertGames(entities)
                     dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
+                    // Update Sync Info
+                    database.playlistSyncDao().updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlist.name, System.currentTimeMillis(), currentHash))
                     needsUiRefresh = true
                 }
             }
             
-            if (needsUiRefresh || _allGamesFlow.value.isEmpty()) {
+            // CLEANUP: Remove games whose playlist files no longer exist (Orphan Cleanup)
+            val currentPlaylistNames = playlists.map { it.name }.toSet()
+            val allDatabasePlaylists = dao.getDistinctPlaylists()
+            val orphanPlaylists = allDatabasePlaylists.filter { name -> 
+                !currentPlaylistNames.contains(name) && 
+                !name.startsWith("content_") && 
+                name != "Favorites" && 
+                name != "History" 
+            }
+            
+            if (orphanPlaylists.isNotEmpty()) {
+                android.util.Log.i("GameDataManager", "Cleaning up orphan playlists: $orphanPlaylists")
+                orphanPlaylists.forEach { orphan -> 
+                    dao.deleteGamesByPlaylist(orphan) 
+                }
+                needsUiRefresh = true
+            }
+
+            if (forceRefresh || needsUiRefresh || _allGamesFlow.value.isEmpty()) {
+                onProgress?.invoke("Rechargement de la bibliothèque...")
                 val allEntities = dao.getAllGamesList()
                 val allItems = withContext(Dispatchers.Default) {
-                    allEntities.map { mapEntityToItem(context, it) }
+                    // Batch processing for mapping to avoid thread thrashing
+                    allEntities.chunked(500).flatMap { chunk ->
+                        chunk.map { mapEntityToItem(context, it) }
+                    }
                 }
                 
                 pathToSystemMap.clear()
                 allItems.forEach { item ->
                     if (!item.playlistName.startsWith("content_")) {
-                        pathToSystemMap[item.path] = Pair(item.system, item.title)
+                        // Store (System, Label) to allow sub-playlists (History/Favorites) 
+                        // to reconstruct the original item for thumbnail matching.
+                        val normPath = item.path.replace("\\", "/").lowercase()
+                        pathToSystemMap[normPath] = Pair(item.system, item.label)
                     }
                 }
                 
-                _allGamesFlow.value = allItems
-                cachedAllGames = allItems
+                val deduplicated = allItems
+                    .sortedWith(compareBy<GameItem> { it.systemCategory == "CONSOLE" }.thenByDescending { it.system.length })
+                    .distinctBy { it.path }
                 
-                if (allItems.isNotEmpty() && needsUiRefresh) {
+                _allGamesFlow.value = deduplicated
+                cachedAllGames = deduplicated
+                
+                // Only show toast for manual sync (forceRefresh = true)
+                if (forceRefresh && allItems.isNotEmpty()) {
+                    val coreGamesCount = allItems.count { !it.playlistName.startsWith("content_") && it.playlistName != "Favorites" && it.playlistName != "History" }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Phoenix: ${allItems.size} jeux indexés", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Phoenix: $coreGamesCount jeux en bibliothèque", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -150,11 +303,20 @@ object GameDataManager {
         coroutineScope {
             games.map { game ->
                 async {
-                    if (game.playlistName.startsWith("content_")) {
-                        val mapping = pathToSystemMap[game.path]
+                    val isSubPlaylist = game.playlistName.startsWith("content_") || 
+                                      game.playlistName == "Favorites" || 
+                                      game.playlistName == "History"
+                                      
+                    if (isSubPlaylist) {
+                        val lookupPath = game.path.replace("\\", "/").lowercase()
+                        val mapping = pathToSystemMap[lookupPath]
                         if (mapping != null) {
                             val (realSystem, realLabel) = mapping
-                            if (game.system.startsWith("content_") || game.title != realLabel) {
+                            // RE-ENRICH: Trigger if system name is a helper/generic one, or if label mismatch
+                            val needsEnrich = game.system == "Favorites" || game.system == "History" || 
+                                            game.system.startsWith("content_") || game.label != realLabel
+                            
+                            if (needsEnrich) {
                                 val thumbnailsDir = getThumbnailsDirectory(context)
                                 createGameItem(
                                     context,
@@ -177,8 +339,30 @@ object GameDataManager {
         initializeManagers(context)
         if (playlistCache.containsKey(playlistName)) return@withContext playlistCache[playlistName]!!
 
-        val playlists = PlaylistManager.loadPlaylists(context)
-        val playlist = playlists.find { it.name == playlistName } ?: return@withContext emptyList()
+        val database = GameDatabase.getDatabase(context)
+        val gameDao = database.gameDao()
+        val syncDao = database.playlistSyncDao()
+
+        // 1. Resolve LPL metadata (need the path for timestamp check)
+        val allPlaylists = PlaylistManager.loadPlaylists(context)
+        val playlist = allPlaylists.find { it.name == playlistName } ?: return@withContext emptyList()
+        val lplFile = File(playlist.filePath)
+
+        // 2. Resolve synchronization state
+        val syncInfo = syncDao.getSyncInfo(playlistName)
+        val currentHash = calculateFileHash(lplFile)
+        val dbGames = gameDao.getGamesByPlaylistList(playlistName)
+
+        // SMART SYNC: If DB has games AND hash matches, return immediately
+        if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
+            val items = dbGames.map { mapEntityToItem(context, it) }
+            val finalItems = enrichGames(context, items)
+            playlistCache[playlistName] = finalItems
+            return@withContext finalItems
+        }
+
+        // SYNC TRIGGERED: Load from file, enrich, and update DB
+        android.util.Log.i("Sync", "Syncing playlist [$playlistName] (Hash changed)")
         val thumbnailsDir = getThumbnailsDirectory(context)
 
         // Batch load all required RDB systems
@@ -192,36 +376,223 @@ object GameDataManager {
             com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
         }
 
-        val items = coroutineScope {
+        val freshItems = coroutineScope {
             playlist.items.map { item ->
                 async {
                     createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
                 }
             }.awaitAll()
         }
-        val finalItems = enrichGames(context, items)
+        
+        val finalItems = enrichGames(context, freshItems)
+        
+        // Atomic Persistence
+        gameDao.deleteGamesByPlaylist(playlistName)
+        gameDao.insertGames(finalItems.map { mapItemToEntity(it) })
+        syncDao.updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlistName, System.currentTimeMillis(), currentHash))
+        
         playlistCache[playlistName] = finalItems
         finalItems
     }
 
-    suspend fun loadContinuePlaying(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
+    suspend fun loadContinuePlaying(context: Context): CategorizedHistory = withContext(Dispatchers.IO) {
         val historyGames = loadGamesByPlaylist(context, "content_history")
-        val recentGames = historyGames.distinctBy { it.path }.take(10)
-        recentGames.map { game ->
-            game.copy(hasSaveState = SaveHelper.hasAnySaveState(context, game.path, game.corePath))
+        val enriched = historyGames.distinctBy { it.path }.take(30).map { game ->
+            val savesPair = SaveHelper.scanGameSaves(context, game.path, game.corePath)
+            val latestState = savesPair.first.states.firstOrNull()
+            game.copy(
+                hasSaveState = savesPair.first.states.isNotEmpty() || savesPair.first.saves.isNotEmpty(),
+                saveStateThumbnailPath = latestState?.screenshotPath
+            )
         }
+
+        val consoles = enriched.filter { 
+            !it.system.contains("MAME", ignoreCase = true) && 
+            !it.system.contains("FBNeo", ignoreCase = true) &&
+            !it.system.contains("FinalBurn", ignoreCase = true)
+        }.take(8)
+
+        val mame = enriched.filter { it.system.contains("MAME", ignoreCase = true) }.take(8)
+
+        val fbneo = enriched.filter { 
+            it.system.contains("FBNeo", ignoreCase = true) || 
+            it.system.contains("FinalBurn", ignoreCase = true) 
+        }.take(8)
+
+        val absoluteLast = findAbsoluteLastPlayedGame(context, enriched)
+
+        CategorizedHistory(
+            consoles = consoles,
+            mame = mame,
+            fbneo = fbneo,
+            absoluteLast = absoluteLast ?: enriched.firstOrNull()
+        )
+    }
+
+    private suspend fun findAbsoluteLastPlayedGame(context: Context, recentHistory: List<GameItem>): GameItem? = withContext(Dispatchers.IO) {
+        // 1. Scan States for the newest file
+        val (stateDir, _) = SaveHelper.getBrowserRoots(context)
+        val newestFile = stateDir.walkTopDown()
+            .filter { it.isFile && (it.name.endsWith(".state") || it.name.contains(".state.")) && !it.name.endsWith(".png") }
+            .maxByOrNull { it.lastModified() }
+
+        if (newestFile == null) return@withContext null
+
+        // 2. Try to find the game item matching this file
+        // We can check recent history first (high probability)
+        val baseName = newestFile.nameWithoutExtension.substringBefore(".state")
+        recentHistory.find { it.path.contains(baseName, ignoreCase = true) }?.let { return@withContext it }
+
+        // 3. Fallback: Search DB by path similarity or exact match
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        // This is a bit heavy, but only happens once on load
+        val allEntities = dao.getAllGamesList()
+        val bestEntity = allEntities.find { it.path.contains(baseName, ignoreCase = true) }
+        bestEntity?.let { mapEntityToItem(context, it) }
     }
 
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
         val playlistNames = PlaylistManager.loadPlaylistNames(context)
-        val list = playlistNames.map { name ->
-            val logo = resolveConsoleLogo(context, null, name)
-            SystemItem(name = name, logoHint = null, logo = logo)
-        }.toMutableList()
+        val database = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+        val gameDao = database.gameDao()
+        val result = mutableListOf<SystemItem>()
 
-        list.add(SystemItem("Favorites", "favorites", resolveConsoleLogo(context, "favorites", "Favorites")))
-        list.add(SystemItem("History", "history", resolveConsoleLogo(context, "history", "History")))
-        list
+        // 1. CONSOLES HEADER
+        result.add(SystemItem(
+            name = "Consoles", 
+            type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
+            logo = resolveConsoleLogo(context, null, "console")
+        ))
+
+        // Navigation / Specials
+        result.add(SystemItem("Favorites", "favorites", resolveConsoleLogo(context, "favorites", "Favorites")))
+        result.add(SystemItem("History", "history", resolveConsoleLogo(context, "history", "History")))
+
+        // Console Playlists
+        val consolePlaylists = playlistNames.filter { 
+            !it.contains("MAME", ignoreCase = true) && 
+            !it.contains("FinalBurn", ignoreCase = true) && 
+            !it.contains("FBNeo", ignoreCase = true) &&
+            !it.contains("Classics", ignoreCase = true) &&
+            !it.contains("CPS", ignoreCase = true) &&
+            !it.equals("PGM", ignoreCase = true) &&
+            !it.equals("Psikyo", ignoreCase = true) &&
+            !it.startsWith("content_")
+        }.sorted()
+        
+        consolePlaylists.forEach { name ->
+            val count = gameDao.getGamesByPlaylistList(name).size
+            result.add(SystemItem(name = name, logo = resolveConsoleLogo(context, null, name), gameCount = count))
+        }
+
+        // Helper for Arcade Grouping
+        suspend fun processArcadeSection(headerName: String, primaryPlaylist: String, subPlaylists: List<String>, logoName: String) {
+            result.add(SystemItem(
+                name = headerName, 
+                type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
+                logo = resolveConsoleLogo(context, null, logoName)
+            ))
+            
+            val sectionItems = mutableListOf<SystemItem>()
+            
+            // A. Sub-Playlists (CPS, PGM, etc.)
+            subPlaylists.forEach { playlist ->
+                val count = gameDao.getGamesByPlaylistList(playlist).size
+                if (count > 0) {
+                    val cleanName = playlist
+                        .replace("FBNeo - ", "")
+                        .replace(" - Arcade Games", "")
+                    
+                    sectionItems.add(SystemItem(
+                        name = cleanName,
+                        logo = resolveConsoleLogo(context, null, cleanName),
+                        parentSystem = playlist,
+                        gameCount = count
+                    ))
+                }
+            }
+            
+            // B. Dynamic Manufacturers for Primary Playlist
+            val rawCounts = gameDao.getManufacturersWithCounts(primaryPlaylist)
+            val groupedCounts = mutableMapOf<String, Int>()
+            var othersCount = 0
+            
+            rawCounts.forEach { item ->
+                val rawName = item.manufacturer
+                var normName = MANUFACTURER_NORM[rawName] ?: rawName
+                
+                // Fuzzy merge for major brands
+                MAJOR_BRANDS.find { normName.startsWith(it) }?.let { normName = it }
+                
+                if (normName in MAJOR_BRANDS || item.count >= ARCADE_THRESHOLD) {
+                    groupedCounts[normName] = (groupedCounts[normName] ?: 0) + item.count
+                } else {
+                    othersCount += item.count
+                }
+            }
+            
+            groupedCounts.forEach { (name, count) ->
+                sectionItems.add(SystemItem(
+                    name = name,
+                    logo = resolveConsoleLogo(context, null, name),
+                    parentSystem = primaryPlaylist,
+                    filterValue = name, // We might need to handle normalization in LibraryViewModel filter too?
+                    gameCount = count
+                ))
+            }
+            
+            if (othersCount > 0) {
+                sectionItems.add(SystemItem(
+                    name = "Autres Manufacturers",
+                    logoHint = "unknown",
+                    logo = resolveConsoleLogo(context, null, "unknown"),
+                    parentSystem = primaryPlaylist,
+                    filterValue = "OTHERS_GROUPED", // Special filter for LibraryViewModel
+                    gameCount = othersCount
+                ))
+            }
+            
+            // C. Unknown / Orphans
+            val unknownCount = gameDao.countGamesWithoutManufacturer(primaryPlaylist)
+            if (unknownCount > 0) {
+                sectionItems.add(SystemItem(
+                    name = "Autres Arcade",
+                    logoHint = "unknown",
+                    logo = resolveConsoleLogo(context, null, "unknown"),
+                    parentSystem = primaryPlaylist,
+                    filterValue = "UNKNOWN_ORPHAN",
+                    gameCount = unknownCount
+                ))
+            }
+            
+            // Sort Alphabetically (excluding headers which are handled)
+            result.addAll(sectionItems.sortedBy { it.name.lowercase() })
+        }
+
+        // 2. MAME SECTION
+        val mamePrimary = playlistNames.find { it == "MAME" } ?: 
+                        playlistNames.find { it.contains("MAME", ignoreCase = true) }
+        
+        if (mamePrimary != null) {
+            val mameSubs = playlistNames.filter { 
+                it != mamePrimary && it.contains("MAME", ignoreCase = true) && !it.equals("MAME", ignoreCase = true)
+            }
+            processArcadeSection("MAME Arcade", mamePrimary, mameSubs, "MAME")
+        }
+
+        // 3. FBNEO SECTION
+        val fbneoPrimary = playlistNames.find { it == "FBNeo - Arcade Games" } ?: 
+                         playlistNames.find { it.contains("FBNeo", ignoreCase = true) || it.contains("FinalBurn", ignoreCase = true) }
+        
+        if (fbneoPrimary != null) {
+            val fbneoSubs = playlistNames.filter { 
+                it != fbneoPrimary && (it.contains("CPS") || it.equals("PGM", ignoreCase = true) || it.equals("Psikyo", ignoreCase = true)) 
+            }
+            processArcadeSection("FBNeo Arcade", fbneoPrimary, fbneoSubs, "fbneo")
+        }
+
+        result
     }
 
     suspend fun extractSystems(context: Context, games: List<GameItem>): List<SystemItem> = withContext(Dispatchers.Default) {
@@ -237,14 +608,23 @@ object GameDataManager {
         val cacheKey = "${logoHint ?: ""}_$systemName"
         logoCache[cacheKey]?.let { return@withContext it }
 
-        // 1. Try Internal Logos (New logosLightColor set)
+        // 1. Try Custom Logo Path (if passed from SystemConfig)
+        if (!logoHint.isNullOrEmpty() && logoHint.startsWith("/")) {
+            val f = File(logoHint)
+            if (f.exists()) {
+                logoCache[cacheKey] = f
+                return@withContext f
+            }
+        }
+
+        // 2. Try Internal Logos (New logosLightColor set)
         val internalDir = File(context.filesDir, "logos")
         if (internalDir.exists()) {
             val candidates = mutableListOf<String>()
             // Priority 1: Exact System Name
             candidates.add(systemName)
-            // Priority 2: Hint
-            if (!logoHint.isNullOrEmpty()) candidates.add(logoHint)
+            // Priority 2: Hint (if it's not a path)
+            if (!logoHint.isNullOrEmpty() && !logoHint.startsWith("/")) candidates.add(logoHint)
             
             for (name in candidates) {
                 val f = File(internalDir, "$name.png")
@@ -307,30 +687,89 @@ object GameDataManager {
         return bitmap
     }
 
+    private fun detectSystemFromPath(path: String): String? {
+        return PlaylistManager.identifySystemFromPath(path)?.name
+    }
+
     private fun getThumbnailsDirectory(context: Context): String {
+        cachedThumbnailsDir?.let { return it }
+        
+        // 1. Try RetroArch Config
         val config = ConfigFile(UserPreferences.getDefaultConfigPath(context))
         val raw = config.getString("thumbnails_directory")
-        return if (!raw.isNullOrEmpty()) raw.replace("\"", "").trim() else File(Environment.getExternalStorageDirectory(), "retroplayarch/thumbnails").absolutePath
+        var path = if (!raw.isNullOrEmpty()) raw.replace("\"", "").trim() else ""
+        
+        // 2. Try Standard Fallbacks
+        if (path.isEmpty() || !File(path).exists()) {
+            val root = Environment.getExternalStorageDirectory()
+            val candidates = listOf(
+                File(root, "RetroArch/thumbnails"),
+                File(root, "retroplayarch/thumbnails"),
+                File(context.getExternalFilesDir(null), "thumbnails")
+            )
+            path = candidates.find { it.exists() }?.absolutePath ?: candidates.first().absolutePath
+        }
+        
+        cachedThumbnailsDir = path
+        return path
     }
 
     private fun resolveMediaPaths(game: GameItem, thumbnailsDir: String): GameItem {
-        val romBaseName = (if (game.path.contains("#")) game.path.substringBefore("#") else game.path)
+        // Prepare base name for media matching (strip archive separators)
+        val pathForNaming = if (game.path.contains("#")) game.path.substringBefore("#") else game.path
+        val romBaseName = pathForNaming.replace("\\", "/")
             .substringAfterLast("/")
             .substringBeforeLast(".")
             .trim()
         
-        val safeRomName = romBaseName.replace(Regex("[&*/:`\"<>?\\\\|]"), "_")
-        val safeLabel = game.title.replace(Regex("[&*/:`\"<>?\\\\|]"), "_")
+        val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
+        val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
+        val safeTitle = game.title.replace(ILLEGAL_CHAR_REGEX, "_")
         val sysDir = "$thumbnailsDir/${game.system}"
         
-        val boxartCandidates = listOf("$sysDir/Named_Boxarts/$safeRomName.png", "$sysDir/Named_Boxarts/$safeLabel.png")
-        val snapCandidates = listOf("$sysDir/Named_Snaps/$safeRomName.png", "$sysDir/Named_Snaps/$safeLabel.png")
+        // SYSTEM-AWARE PRIORITY: 
+        // - Consoles: Prioritize LABEL (e.g. "Super Mario World (USA)")
+        // - Arcade: Prioritize FILENAME (e.g. "sf2")
+        val isArcade = game.systemCategory.startsWith("ARCADE")
         
+        val boxartCandidates = mutableListOf<String>()
+        val snapCandidates = mutableListOf<String>()
+        val titleCandidates = mutableListOf<String>()
+
+        if (isArcade) {
+            // Arcade: ROM Name First
+            boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
+            if (game.label.isNotEmpty()) boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
+            
+            snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
+            if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
+            
+            titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
+            if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
+        } else {
+            // Consoles: Label First (Standard RetroArch)
+            if (game.label.isNotEmpty()) boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
+            boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
+            
+            if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
+            snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
+            
+            if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
+            titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
+        }
+
+        // Shared Fallback
+        boxartCandidates.add("$sysDir/Named_Boxarts/$safeTitle.png")
+        snapCandidates.add("$sysDir/Named_Snaps/$safeTitle.png")
+        titleCandidates.add("$sysDir/Named_Titles/$safeTitle.png")
+
         return game.copy(
-            imagePath = boxartCandidates[0],
-            screenshotPath = snapCandidates[0],
-            thumbnailCandidates = boxartCandidates,
-            screenshotCandidates = snapCandidates
+            imagePath = boxartCandidates.firstOrNull() ?: "",
+            screenshotPath = snapCandidates.firstOrNull() ?: "",
+            titleScreenPath = titleCandidates.firstOrNull() ?: "",
+            thumbnailCandidates = boxartCandidates.distinct().filter { it.isNotEmpty() },
+            screenshotCandidates = snapCandidates.distinct().filter { it.isNotEmpty() },
+            titleScreenCandidates = titleCandidates.distinct().filter { it.isNotEmpty() }
         )
     }
 
@@ -343,37 +782,77 @@ object GameDataManager {
         defaultCoreName: String,
         existingPreferredOverlay: String? = null
     ): GameItem = withContext(Dispatchers.Default) {
-        val safePlaylist = playlistName.intern()
-        val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
-        val romBaseName = cleanPath.substringAfterLast("/").substringBeforeLast(".").trim()
-        val resolvedSystem = if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
+        val safePlaylist = StringCache.get(playlistName)
+        val cleanPath = item.path.trim().replace("\r", "").replace("\n", "").replace("\\", "/")
         
-        var arcadeMeta = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName) ?: if (item.label.isNotEmpty()) com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(item.label) else null
+        // Smart Categorization: Use folder path to correct generic playlist names (like "Nintendo")
+        val pathSystemInfo = PlaylistManager.identifySystemFromPath(cleanPath)
+        val lplSystem = if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
         
-        val vgdbMeta = if (item.crc32.isNotEmpty() && item.crc32 != "00000000" && item.crc32 != "DETECT") {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc32)
-        } else if (item.label.isNotEmpty()) {
-            val cleanTitle = item.label.substringBefore("(").substringBefore("[").trim()
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle)
+        // Strategy: Folder-based detection overrides generic Master-Playlists names
+        // EXCEPTION: History and Favorites should NOT be re-mapped to console systems in the DB
+        // to avoid duplicates in categorised lists. They are enriched at runtime instead.
+        val resolvedSystem = if (lplSystem == "Nintendo" || lplSystem == "Consoles" || lplSystem == "Playlists") {
+            pathSystemInfo?.name ?: lplSystem
+        } else {
+            lplSystem
+        }
+        
+        val pathForNaming = if (cleanPath.contains("#")) cleanPath.substringBefore("#") else cleanPath
+        val romBaseName = pathForNaming.substringAfterLast("/").substringBeforeLast(".").trim()
+        
+        val isArcade = pathSystemInfo?.isArcade ?: (
+                       resolvedSystem.contains("MAME", ignoreCase = true) || 
+                       resolvedSystem.contains("FBNeo", ignoreCase = true) || 
+                       resolvedSystem.contains("FinalBurn", ignoreCase = true) ||
+                       resolvedSystem.contains("Arcade", ignoreCase = true) ||
+                       resolvedSystem.contains("Capcom", ignoreCase = true) ||
+                       resolvedSystem.contains("CPS", ignoreCase = true) ||
+                       resolvedSystem.contains("PGM", ignoreCase = true) ||
+                       playlistName.contains("CPS", ignoreCase = true))
+        
+        val arcadeMeta = if (isArcade) {
+            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName) ?: if (item.label.isNotEmpty()) com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(item.label) else null
+        } else null
+        
+        // OPTIMIZATION: Skip expensive OpenVGDB lookups for Arcade (already covered by ArcadeMapping)
+        // or if we have no CRC and a short label.
+        val vgdbMeta = if (!isArcade) {
+            if (item.crc32.isNotEmpty() && item.crc32 != "00000000" && item.crc32 != "DETECT") {
+                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc32)
+            } else if (item.label.isNotEmpty() && item.label.length >= 3) {
+                val cleanTitle = item.label.substringBefore("(").substringBefore("[").trim()
+                if (cleanTitle.length >= 3) {
+                    com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle, cleanPath)
+                } else null
+            } else null
         } else null
         
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32) else null
         
-        val metaDeveloper = (arcadeMeta?.manufacturer ?: vgdbMeta?.get("developer") ?: rdbMeta?.get("developer") as? String ?: "").intern()
-        val metaPublisher = (arcadeMeta?.manufacturer ?: vgdbMeta?.get("publisher") ?: rdbMeta?.get("publisher") as? String ?: "").intern()
-        val metaGenre = (vgdbMeta?.get("genre") ?: rdbMeta?.get("genre") as? String ?: "").intern()
+        val metaDeveloper = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("developer") ?: rdbMeta?.get("developer") as? String ?: "")
+        val metaPublisher = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("publisher") ?: rdbMeta?.get("publisher") as? String ?: "")
+        val metaGenre = StringCache.get(vgdbMeta?.get("genre") ?: rdbMeta?.get("genre") as? String ?: "")
         val metaReleased = arcadeMeta?.year.takeIf { !it.isNullOrEmpty() } ?: vgdbMeta?.get("releaseDate") ?: run {
             val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
             val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
             if (rdbYear > 0) "$rdbYear-${rdbMonth.toString().padStart(2, '0')}" else ""
         }
         val metaPlayers = arcadeMeta?.players?.toString()?.takeIf { it != "0" } ?: rdbMeta?.get("users")?.toString() ?: ""
-        val metaDescription = vgdbMeta?.get("description") ?: (rdbMeta?.get("description") as? String) ?: cleanPath
-        val finalTitle = arcadeMeta?.name ?: vgdbMeta?.get("name") ?: item.label
+        val rawDescription = vgdbMeta?.get("description") ?: (rdbMeta?.get("description") as? String) ?: ""
+        val metaDescription = StringCache.get(if (rawDescription.length > 300) {
+            rawDescription.take(300) + "..."
+        } else {
+            rawDescription
+        }.ifEmpty { cleanPath }.toString())
+        
+        // Priority for Title: Arcade API -> VGDB -> RDB -> Playlist Record -> Filename fallback
+        val rawTitle = arcadeMeta?.name ?: vgdbMeta?.get("name") ?: rdbMeta?.get("name")?.toString() ?: item.label
+        val finalTitle = StringCache.get(PlaylistScanner.cleanFilename(rawTitle))
 
         val game = GameItem(
-            title = finalTitle, description = metaDescription, path = cleanPath, system = resolvedSystem, playlistName = safePlaylist,
+            title = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = resolvedSystem, playlistName = safePlaylist,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc32 = item.crc32, dbName = item.db_name,
             developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, released = metaReleased, players = metaPlayers,
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
@@ -385,26 +864,33 @@ object GameDataManager {
                     val orientation = if (arcadeMeta?.orientation?.lowercase() == "vertical") "portrait" else "landscape"
                     "arcade-auto/$orientation-${buttonCount}b.cfg"
                 } else ""
+            },
+            systemCategory = when {
+                resolvedSystem.contains("MAME", ignoreCase = true) -> "ARCADE_MAME"
+                isArcade -> "ARCADE_FBNEO"
+                else -> "CONSOLE"
             }
         )
         resolveMediaPaths(game, thumbnailsDir)
     }
 
     private fun mapItemToEntity(i: GameItem) = GameEntity(
-        path = i.path, title = i.title, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc32 = i.crc32, dbName = i.dbName,
+        path = i.path, title = i.title, label = i.label, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc32 = i.crc32, dbName = i.dbName,
         developer = i.developer, publisher = i.publisher, genre = i.genre, released = i.released, players = i.players, description = i.description,
         playCount = i.playCount, runtimeTotalSeconds = i.runtimeTotalSeconds, lastPlayed = i.lastPlayed,
-        arcadeButtons = i.arcadeButtons, orientation = i.orientation, resolution = i.resolution, preferredOverlay = i.preferredOverlay
+        arcadeButtons = i.arcadeButtons, orientation = i.orientation, resolution = i.resolution, preferredOverlay = i.preferredOverlay,
+        isUserModified = i.isUserModified, systemCategory = i.systemCategory
     )
 
     private fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
         val thumbnailsDir = getThumbnailsDirectory(context)
         val item = GameItem(
-            title = e.title, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc32 = e.crc32, dbName = e.dbName,
+            title = e.title, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc32 = e.crc32, dbName = e.dbName,
             playlistName = e.playlistName, developer = e.developer, publisher = e.publisher,
             genre = e.genre, released = e.released, players = e.players,
             playCount = e.playCount, runtimeTotalSeconds = e.runtimeTotalSeconds, lastPlayed = e.lastPlayed,
-            arcadeButtons = e.arcadeButtons, orientation = e.orientation, resolution = e.resolution, preferredOverlay = e.preferredOverlay
+            arcadeButtons = e.arcadeButtons, orientation = e.orientation, resolution = e.resolution, preferredOverlay = e.preferredOverlay,
+            isUserModified = e.isUserModified, systemCategory = e.systemCategory
         )
         return resolveMediaPaths(item, thumbnailsDir)
     }

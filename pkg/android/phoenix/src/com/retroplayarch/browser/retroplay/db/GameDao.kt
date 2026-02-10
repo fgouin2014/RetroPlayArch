@@ -20,6 +20,9 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGames(games: List<GameEntity>)
 
+    @Query("DELETE FROM games WHERE path IN (:paths)")
+    suspend fun deleteGamesByPaths(paths: List<String>)
+
     @Query("DELETE FROM games WHERE playlistName = :playlistName")
     suspend fun deleteGamesByPlaylist(playlistName: String)
 
@@ -36,6 +39,39 @@ interface GameDao {
     @Query("UPDATE games SET preferredOverlay = :overlayPath WHERE path = :path")
     suspend fun updatePreferredOverlay(path: String, overlayPath: String)
 
+    @Update
+    suspend fun updateGame(game: GameEntity)
+
+    @Query("SELECT * FROM games WHERE playlistName = :playlistName")
+    suspend fun getGamesByPlaylistList(playlistName: String): List<GameEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: PlaylistEntity)
+
+    @Query("SELECT DISTINCT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer FROM games WHERE playlistName = :playlistName AND (developer != '' OR publisher != '') ORDER BY manufacturer ASC")
+    suspend fun getManufacturersByPlaylist(playlistName: String): List<String>
+
+    @Query("SELECT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer, COUNT(*) as count FROM games WHERE playlistName = :playlistName AND (developer != '' OR publisher != '') GROUP BY manufacturer ORDER BY manufacturer ASC")
+    suspend fun getManufacturersWithCounts(playlistName: String): List<ManufacturerCount>
+
+    @Query("SELECT COUNT(*) FROM games WHERE playlistName = :playlistName AND developer = '' AND publisher = ''")
+    suspend fun countGamesWithoutManufacturer(playlistName: String): Int
+
+    // System Configs (V12)
+    @Query("SELECT * FROM system_configs")
+    suspend fun getAllSystemConfigs(): List<SystemConfigEntity>
+
+    @Query("SELECT * FROM system_configs WHERE systemName = :name LIMIT 1")
+    suspend fun getSystemConfig(name: String): SystemConfigEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSystemConfig(config: SystemConfigEntity)
+
+    @Query("SELECT DISTINCT playlistName FROM games")
+    suspend fun getDistinctPlaylists(): List<String>
 }
+
+data class ManufacturerCount(
+    val manufacturer: String,
+    val count: Int
+)

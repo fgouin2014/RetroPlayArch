@@ -13,9 +13,6 @@ object ConfigFileHelper {
     private var lastCacheTime = 0L
     private const val CACHE_DURATION_MS = 2000L
 
-    private const val startMarker = "# --- PHOENIX KIOSK BEGIN ---"
-    private const val endMarker = "# --- PHOENIX KIOSK END ---"
-
     /**
      * Decodes a string from RetroArch config format (handles \xHH escaping).
      */
@@ -133,116 +130,59 @@ object ConfigFileHelper {
     /**
      * Generates a temporary fused configuration file for a game launch.
      * This combines the main retroarch.cfg with the Kiosk restrictions.
-     * 
-     * @param context Android context
-     * @param romPath Path to the ROM being launched (optional, for smart overlays)
-     * @return Path to the temporary fused config file
      */
-    fun generateRuntimeConfig(context: Context, romPath: String? = null, coreName: String? = null, contentDirName: String? = null): String {
+    fun generateRuntimeConfig(context: Context): String {
         try {
-            // 0. Ensure source exists on device
             ensureKioskSource(context)
-            AssetsDownloader.ensureArcadeAutoOverlays(context)
-
-            // 1. Read main config (for PATHS ONLY)
-            val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
-            val mainFile = File(mainConfigPath)
             
-            // Extract ONLY directory/path settings from main config to ensure they work
-            val mainLines = if (mainFile.exists()) mainFile.readLines() else emptyList()
-            val validPaths = mainLines.filter { line ->
-                val key = line.substringBefore("=").trim()
-                // CRITICAL: Exclude input_overlay and config_directory from Global extraction
-                // to prevent them from overriding our dynamic values in the runtime config.
-                (key.endsWith("_directory") || key.endsWith("_path") || key == "libretro_directory") && 
-                !key.startsWith("#") && 
-                key != "input_overlay" && 
-                key != "config_directory"
-            }.joinToString("\n")
-            
-            // 2. Identify Kiosk source
+            // 1. Identification du Kiosk
             val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
             val kioskFile = File(kioskPath)
+            if (!kioskFile.exists()) ensureKioskSource(context)
             
-            // Auto-recovery: If missing, try to re-extract
-            if (!kioskFile.exists()) {
-                android.util.Log.w("ConfigFileHelper", "Kiosk config missing, attempting re-extraction...")
-                ensureKioskSource(context)
-            }
-            
-            if (!kioskFile.exists()) {
-                android.util.Log.e("ConfigFileHelper", "Kiosk config still missing. Aborting fusion.")
-                return mainConfigPath
-            }
-            
-            val kioskContent = kioskFile.readText().trim()
-            
-            // 3. Create Fused Content (Kiosk Base + Valid Paths)
-            // We put Kiosk content FIRST, then override paths to match device specifics
-            
-            // 2.5 SMART OVERLAY REDIRECTION
-            var finalOverlayInjection = ""
-            if (romPath != null) {
-                val smartOverlay = getSmartArcadeOverlay(context, romPath)
-                if (smartOverlay != null) {
-                    finalOverlayInjection = "input_overlay = \"$smartOverlay\"\n"
-                }
-            }
+            val kioskContent = if (kioskFile.exists()) kioskFile.readText().trim() else ""
 
+            // 2. Identification de la config principale pour les chemins
+            val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
+            val mainFile = File(mainConfigPath)
+            val mainLines = if (mainFile.exists()) mainFile.readLines() else emptyList()
+            
+            // On ne garde que les chemins et réglages vidéo/audio globaux
+            val validPaths = mainLines.filter { line ->
+                val key = line.substringBefore("=").trim()
+                (key.endsWith("_directory") || key.endsWith("_path") || key == "libretro_directory" ||
+                 key.startsWith("video_") || key.startsWith("aspect_ratio_") || key.startsWith("audio_")) && 
+                !key.startsWith("#") && 
+                key != "config_directory"
+            }.joinToString("\n")
+
+            // 3. Fusion Propre (Kiosk + Chemins)
             val fusedContent = buildString {
                 append("# PHOENIX KIOSK RUNTIME\n")
                 append(kioskContent)
                 append("\n\n")
-                if (finalOverlayInjection.isNotEmpty()) {
-                    append("# SMART OVERLAY OVERRIDE\n")
-                    append(finalOverlayInjection)
-                    append("\n")
-                }
-                append("\n")
-                append("# PHOENIX UI OVERLAY SETTINGS\n")
-                append("input_overlay_enable = \"true\"\n")
-                append("input_overlay_opacity = \"1.000000\"\n")
-                // Ensure config_directory is always our custom path if not already in validPaths
-                if (!validPaths.contains("config_directory =")) {
-                    val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-                    append("config_directory = \"$externalRoot/retroplayarch/config\"\n")
-                }
+                append("# MANDATORY VIDEO STABILITY\n")
+                append("video_allow_rotate = \"true\"\n")
+                append("video_rotation = \"0\"\n")
+                append("video_aspect_ratio_auto = \"true\"\n")
                 
-                append("\n$startMarker\n")
-                append("# INJECTED PATHS FROM MAIN CONFIG\n")
+                val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+                append("config_directory = \"$externalRoot/retroplayarch/config\"\n")
+                
+                append("\n# INJECTED SYSTEM PATHS\n")
                 append(validPaths)
-                append("\n$endMarker\n")
             }
             
-            // 4. Save to a temporary "runtime" file in app-scoped storage
-            // We don't overwrite the main config!
             val runtimeFile = File(context.getExternalFilesDir(null), "retroarch-runtime.cfg")
             runtimeFile.writeText(fusedContent)
             
-            android.util.Log.i("ConfigFileHelper", "Generated runtime config: ${runtimeFile.absolutePath}")
             return runtimeFile.absolutePath
-            
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Error generating runtime config", e)
-            return UserPreferences.getDefaultConfigPath(context) // Fallback to main
+            return UserPreferences.getDefaultConfigPath(context)
         }
     }
 
-    /**
-     * Internal helper to clean up markers from a config string.
-     */
-    private fun cleanMarkers(content: String): String {
-        if (content.contains(startMarker) && content.contains(endMarker)) {
-            val startIndex = content.indexOf(startMarker)
-            val endIndex = content.indexOf(endMarker) + endMarker.length
-            if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
-                val before = content.substring(0, startIndex).trimEnd()
-                val after = content.substring(endIndex).trimStart()
-                return if (after.isNotEmpty()) "$before\n$after" else before
-            }
-        }
-        return content
-    }
 
     /**
      * Ensures the retroarch-kiosk.cfg file is extracted from assets to the files directory.
@@ -266,31 +206,50 @@ object ConfigFileHelper {
     }
 
     /**
-     * Removes Kiosk markers and restricted settings from the main retroarch.cfg.
-     * Use this to "unlock" the config after moving to runtime fusion.
+     * Removes Kiosk restricted settings from the main retroarch.cfg (Unused/Legacy cleanup)
      */
     fun cleanMainConfig(context: Context) {
+        // Obsolete in dynamic mode, but kept for interface compatibility
+    }
+
+    /**
+     * Applies Smart Arcade Redirection to a game-specific override.
+     * Only applies if no manual overlay is already configured in the override.
+     */
+    fun applySmartOverlayToOverride(context: Context, coreNameOrPath: String, romPath: String): Boolean {
         try {
-            val path = UserPreferences.getDefaultConfigPath(context)
-            val file = File(path)
-            if (!file.exists()) return
+            val coreKey = getCoreId(context, coreNameOrPath)
+            if (coreKey == "Unknown") return false
+
+            val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+            val romName = getRetroArchGameName(romPath)
+            val overrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$romName.cfg")
             
-            var content = file.readText()
-            
-            if (content.contains(startMarker) && content.contains(endMarker)) {
-                val startIndex = content.indexOf(startMarker)
-                val endIndex = content.indexOf(endMarker) + endMarker.length
-                
-                if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
-                    val before = content.substring(0, startIndex).trimEnd()
-                    val after = content.substring(endIndex).trimStart()
-                    val cleaned = if (after.isNotEmpty()) "$before\n$after" else before
-                    file.writeText(cleaned)
-                    android.util.Log.i("ConfigFileHelper", "Cleaned Kiosk markers from main config")
+            // 1. If override exists, check if it already has an overlay
+            if (overrideFile.exists()) {
+                val content = overrideFile.readText()
+                if (content.contains("input_overlay =")) {
+                    return true // Already has a selection (manual or previously auto)
                 }
             }
+
+            // 2. Check if we should apply smart redirection
+            val isArcadeCore = coreKey.contains("MAME", ignoreCase = true) || 
+                               coreKey.contains("FBNeo", ignoreCase = true) || 
+                               coreKey.contains("FinalBurn", ignoreCase = true)
+            
+            if (!isArcadeCore) return false
+
+            val smartOverlayPath = getSmartArcadeOverlay(context, romPath) ?: return false
+            
+            // 3. Write CLEAN game override
+            return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
+                "input_overlay" to "\"$smartOverlayPath\"",
+                "input_overlay_enable" to "\"true\""
+            ))
         } catch (e: Exception) {
-            android.util.Log.e("ConfigFileHelper", "Failed to clean main config", e)
+            android.util.Log.e("ConfigFileHelper", "Error applying Smart Overlay", e)
+            return false
         }
     }
 
@@ -320,75 +279,24 @@ object ConfigFileHelper {
             // 2. Load existing override or start fresh
             var content = if (overrideFile.exists()) overrideFile.readText() else ""
             
-            // 3. CLEANUP: Remove any existing Kiosk block
-            
-            if (content.contains(startMarker) && content.contains(endMarker)) {
-                try {
-                    val startIndex = content.indexOf(startMarker)
-                    val endIndex = content.indexOf(endMarker) + endMarker.length
-                    if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
-                        val before = content.substring(0, startIndex).trimEnd()
-                        val after = content.substring(endIndex).trimStart()
-                        content = if (after.isNotEmpty()) "$before\n$after" else before
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.w("ConfigFileHelper", "Failed to clean override Kiosk block", e)
-                }
-            }
-            
-            // 4. Get Kiosk Source
+            // 3. Get Kiosk Source
             val kioskPath = "$appScopedFilesDir/retroarch-kiosk.cfg"
             val kioskFile = File(kioskPath)
             if (!kioskFile.exists()) return false
             val kioskContent = kioskFile.readText().trim()
             
-            // 5. SMART OVERLAY DETECTION (Dynamic)
-            var overlayInjection = ""
-            val currentOverlayInGlobal = readConfigValue(context, "input_overlay")
-            
-            // Logic: We inject a smart overlay if:
-            // 1. The GLOBAL setting is arcade-auto.cfg AND the override doesn't have another manual selection.
-            // 2. OR the override itself explicitly asks for arcade-auto.cfg.
-            // 3. OR it's an arcade core/game and we haven't set a manual overlay yet.
-            
-            val isGlobalAuto = currentOverlayInGlobal?.contains("arcade-auto.cfg") == true
-            val isOverrideAuto = content.contains("arcade-auto.cfg")
-            val hasOtherManualOverlay = content.contains("input_overlay =") && !isOverrideAuto
-            
-            val isArcadeCore = coreKey.contains("MAME", ignoreCase = true) || 
-                               coreKey.contains("FBNeo", ignoreCase = true) || 
-                               coreKey.contains("FinalBurn", ignoreCase = true) ||
-                               contentDirName.equals("Arcade", ignoreCase = true) ||
-                               contentDirName.equals("MAME", ignoreCase = true)
-
-             if ((isGlobalAuto && !hasOtherManualOverlay) || isOverrideAuto || (isArcadeCore && !hasOtherManualOverlay)) {
-                  if (romPath != null) {
-                      val smartOverlayPath = getSmartArcadeOverlay(context, romPath)
-                      if (!smartOverlayPath.isNullOrEmpty()) {
-                          overlayInjection = "input_overlay = \"$smartOverlayPath\"\n"
-                          android.util.Log.i("ConfigFileHelper", "Applied Smart Redirection to override: $smartOverlayPath")
-                      }
-                  }
-             }
-
-            // 6. Append Kiosk & Smart Settings (Clean Append)
+            // 4. Append Kiosk Settings (Clean Append)
             val fusedContent = buildString {
                 append(content)
                 if (content.isNotEmpty() && !content.endsWith("\n")) append("\n")
-                append("\n$startMarker\n")
-                append("# Injected Meta-Config for Phoenix: $coreKey / $contentDirName\n")
-                if (overlayInjection.isNotEmpty()) {
-                    append("# SMART OVERLAY (Auto-Redirected)\n")
-                    append(overlayInjection)
-                    append("\n")
-                }
+                append("\n# Injected Meta-Config for Phoenix: $coreKey / $contentDirName\n")
                 append(kioskContent)
-                append("\n$endMarker\n")
+                append("\n")
             }
             
-            // 7. Write Override
+            // 5. Write Override
             overrideFile.writeText(fusedContent)
-            android.util.Log.i("ConfigFileHelper", "Kiosk/Smart Settings applied to Override: ${overrideFile.absolutePath}")
+            android.util.Log.i("ConfigFileHelper", "Kiosk Settings applied to Override: ${overrideFile.absolutePath}")
             return true
             
         } catch (e: Exception) {
@@ -418,10 +326,11 @@ object ConfigFileHelper {
             // On-the-fly resolution fallback (useful if DB not synced)
             val romName = File(romPath).nameWithoutExtension
             val entry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
-            if (entry != null) {
-                val buttonCount = entry.effectiveCount.coerceIn(1, 6)
-                val orientation = if (entry.orientation?.lowercase() == "vertical") "portrait" else "landscape"
-                val path = "${overlayBase}arcade-auto/$orientation-${buttonCount}b.cfg"
+            if (entry != null || (game != null && !game.orientation.isNullOrEmpty())) {
+                val buttonCount = game?.arcadeButtons?.takeIf { it > 0 } ?: entry?.effectiveCount?.coerceIn(1, 6) ?: 6
+                val orientation = (game?.orientation ?: entry?.orientation)?.lowercase()
+                val targetOrientation = if (orientation == "vertical") "portrait" else "landscape"
+                val path = "${overlayBase}arcade-auto/$targetOrientation-${buttonCount}b.cfg"
                 if (File(path).exists()) return path
             }
         } catch (e: Exception) {

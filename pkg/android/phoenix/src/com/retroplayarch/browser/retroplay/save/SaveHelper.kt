@@ -125,7 +125,7 @@ object SaveHelper {
         val TAG = "RetroSaveHelper"
         
         fun log(msg: String) {
-            android.util.Log.d(TAG, msg)
+            // android.util.Log.v(TAG, msg) // SILENCED: Too verbose for production sync
             debugLog.add(msg)
         }
 
@@ -393,8 +393,8 @@ object SaveHelper {
                         if (file.isDirectory) continue
                         val name = file.name
                         
+                        // SRAM matches: candidate.srm or candidate.sav
                         for (candidate in searchNames) {
-                             // Match .srm (mostly) - Strict & Case Insensitive
                              if (name.equals("$candidate.srm", ignoreCase = true) || 
                                  name.equals("$candidate.sav", ignoreCase = true)) {
                                  saves.add(SaveFile(file, file.lastModified()))
@@ -405,6 +405,11 @@ object SaveHelper {
                     }
                 }
             }
+        }
+
+        // Final Log Summary (Single line to indicate completion without flooding)
+        if (states.isNotEmpty() || saves.isNotEmpty()) {
+            android.util.Log.i(TAG, "Scanned $gamePath: ${states.size} states, ${saves.size} saves")
         }
 
         // Deduplicate Logic (File Canonical)

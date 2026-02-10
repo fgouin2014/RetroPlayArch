@@ -9,6 +9,8 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 
 /**
  * Modern Thumbnail Downloader for RetroArch assets
@@ -22,9 +24,28 @@ object ThumbnailDownloader {
     private const val PRIMARY_URL = "https://thumbnails.libretro.com/"
     private const val FALLBACK_URL = "https://buildbot.libretro.com/assets/thumbnails/"
     
+    // Memory cache for existing files to speed up verification (Phase 11.6)
+    private val existingFilesCache = mutableMapOf<String, Set<String>>() 
+    
     /**
-     * Types of thumbnails available
+     * Preloads all filenames for a system to avoid disk IO during batch sync
      */
+    fun preloadSystemCache(baseDir: String, system: String) {
+        val resolved = resolveLibretroSystemName(system)
+        ThumbnailType.values().forEach { type ->
+            val dir = File(baseDir, "$resolved/${type.folder}")
+            val files = if (dir.exists()) {
+                dir.list()?.map { it.removeSuffix(".png") }?.toSet() ?: emptySet()
+            } else {
+                emptySet()
+            }
+            existingFilesCache["$resolved/${type.folder}"] = files
+        }
+    }
+
+    fun clearCache() {
+        existingFilesCache.clear()
+    }
     enum class ThumbnailType(val folder: String) {
         BOXART("Named_Boxarts"),
         SCREENSHOT("Named_Snaps"),
@@ -88,13 +109,18 @@ object ThumbnailDownloader {
         
         // Others
         "NEC - PC Engine - TurboGrafx 16" to "NEC - PC Engine - TurboGrafx 16",
+        "NEC - PC Engine SuperGrafx" to "NEC - PC Engine SuperGrafx",
         "SNK - Neo Geo Pocket" to "SNK - Neo Geo Pocket",
         "SNK - Neo Geo Pocket Color" to "SNK - Neo Geo Pocket Color",
+        "SNK - Neo Geo" to "SNK - Neo Geo",
+        "Panasonic - 3DO" to "Panasonic - 3DO",
+        "Sega - Mega-CD - Sega CD" to "Sega - Mega-CD - Sega CD",
+        "Nintendo - Family Computer Disk System" to "Nintendo - Family Computer Disk System",
         "MAME" to "MAME",
         "MAME 2003" to "MAME",
         "MAME 2003-Plus" to "MAME",
         "MAME 2010" to "MAME",
-        "Arcade" to "MAME", // Fallback to MAME for generic Arcade
+        "Arcade" to "MAME",
         "FinalBurn Neo" to "FBNeo - Arcade Games",
         "FBNeo - Arcade Games" to "FBNeo - Arcade Games",
         "Neo Geo" to "SNK - Neo Geo",
@@ -130,10 +156,10 @@ object ThumbnailDownloader {
         }
 
         // 4. Console prefixes
-        if (normalized.contains("nintendo") && normalized.contains("nes")) return "Nintendo - Nintendo Entertainment System"
-        if (normalized.contains("nintendo") && (normalized.contains("snes") || normalized.contains("super"))) return "Nintendo - Super Nintendo Entertainment System"
-        if (normalized.contains("sega") && (normalized.contains("genesis") || normalized.contains("mega drive"))) return "Sega - Mega Drive - Genesis"
-        if (normalized.contains("sega") && normalized.contains("master system")) return "Sega - Master System - Mark III"
+        if (normalized == "nes" || normalized == "nintendo" || (normalized.contains("nintendo") && normalized.contains("nes"))) return "Nintendo - Nintendo Entertainment System"
+        if (normalized == "snes" || (normalized.contains("nintendo") && (normalized.contains("snes") || normalized.contains("super")))) return "Nintendo - Super Nintendo Entertainment System"
+        if (normalized == "genesis" || normalized == "megadrive" || (normalized.contains("sega") && (normalized.contains("genesis") || normalized.contains("mega drive")))) return "Sega - Mega Drive - Genesis"
+        if (normalized == "mastersystem" || (normalized.contains("sega") && normalized.contains("master system"))) return "Sega - Master System - Mark III"
         
         // 5. If no specific rule found, return input (might be a direct match on server)
         return input
@@ -155,18 +181,16 @@ object ThumbnailDownloader {
         consoleName: String,
         gameName: String,
         destinationDir: String,
-        thumbnailsBaseDir: String, // Base dir to check for aliases
+        thumbnailsBaseDir: String, 
         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
         fallbackGameName: String? = null,
         overwrite: Boolean = false,
         progressCallback: (String) -> Unit = {}
     ): DownloadResult = withContext(Dispatchers.IO) {
         
-        val playlist = PLAYLIST_MAPPING[consoleName]
-        if (playlist == null) {
-            Log.w(TAG, "No playlist mapping for console: $consoleName")
-            return@withContext DownloadResult(error = "Unsupported console: $consoleName")
-        }
+        // Use resolveLibretroSystemName as the primary resolver
+        val playlist = resolveLibretroSystemName(consoleName)
+        Log.i(TAG, "Syncing for Libretro System: $playlist")
         
         val primaryName = sanitizeGameName(gameName)
         
@@ -183,16 +207,47 @@ object ThumbnailDownloader {
         var anyNewDownload = false
         var lastError: String? = null
         
-        // Helper function (local)
         suspend fun downloadType(type: ThumbnailType, typeName: String, primary: String, variants: List<String>): Boolean {
-            // Check all candidates across known folders before downloading
+            // 1. Memory-check in Destination Folder (O(1) Speed - Phase 11.6)
             if (!overwrite) {
-                if (findExistingThumbnail(thumbnailsBaseDir, consoleName, gameName, fallbackGameName ?: gameName, type) != null) {
-                    return true
+                val cacheKey = "$playlist/${type.folder}"
+                val cachedFiles = existingFilesCache[cacheKey]
+                
+                val candidates = (listOf(primary) + variants).distinct()
+                for (name in candidates) {
+                    val exists = if (cachedFiles != null) {
+                        cachedFiles.contains(name)
+                    } else {
+                        File(destinationDir, "${type.folder}/$name.png").exists()
+                    }
+                    
+                    if (exists) {
+                        Log.i(TAG, "[SKIP] $playlist - Found local thumbnail: $name")
+                        progressCallback("Passage de : $name")
+                        return true
+                    }
+                }
+                if (cachedFiles != null) {
+                    Log.d(TAG, "[MISS] $playlist - No local candidates found in cache for $primary")
                 }
             }
 
-            progressCallback("Téléchargement $typeName...")
+            // 3. HARD CHECK: Even if cache missed, check disk one last time for Primary
+            val primaryFile = File(destinationDir, "${type.folder}/$primary.png")
+            if (!overwrite && primaryFile.exists()) {
+                Log.i(TAG, "[SKIP-HARD] Found local thumbnail via direct check: $primary")
+                progressCallback("Passage de : $primary")
+                return true
+            }
+
+            // 4. NETWORK CHECK: If we are offline, abort immediately to avoid 15s timeout
+            if (!isNetworkAvailable(context)) {
+                Log.d(TAG, "[OFFLINE] Skipping network attempt for: $primary")
+                return false // Treating as "Not Found" / "Failed" without waiting
+            }
+
+            // 5. If we're here, we really need to try the network
+            progressCallback("Téléchargement : $primary ($typeName)")
             
             try {
                 val status = downloadThumbnail(playlist, primary, type, File(destinationDir, "${type.folder}/$primary.png"), overwrite)
@@ -208,17 +263,13 @@ object ThumbnailDownloader {
                 lastError = e.message
             }
             
-            // 2. Try Variants (Label, Stripped Tags, etc.)
             for (variant in variants) {
-                if (variant == primary) continue // Skip if same as primary
+                if (variant == primary) continue 
                 
                 val variantFile = File(destinationDir, "${type.folder}/$variant.png")
-                
-                if (!overwrite && variantFile.exists()) {
-                    return true
-                }
+                // (Already checked disk in step 2, so this variant definitely doesn't exist locally)
 
-                progressCallback("Essai de correspondance : $variant...")
+                progressCallback("Essai : $variant...")
                 
                 try {
                     val status = downloadThumbnail(playlist, variant, type, variantFile, overwrite)
@@ -444,23 +495,28 @@ object ThumbnailDownloader {
         val safeRomName = sanitizeGameName(gameName)
         val safeLabel = sanitizeGameName(label)
         
-        // 1. Direct Playlist Folder (User's custom name)
-        val sysDir = "$thumbnailsBaseDir/$playlistName"
+        // Check ONLY the official Libretro System folder
+        val resolvedName = resolveLibretroSystemName(playlistName)
+        val sysDir = "$thumbnailsBaseDir/$resolvedName"
+        
         val path1 = "$sysDir/${type.folder}/$safeRomName.png"
         if (File(path1).exists()) return path1
+        
         val path2 = "$sysDir/${type.folder}/$safeLabel.png"
         if (File(path2).exists()) return path2
         
-        // 2. Resolved System Folder (Alias)
-        val resolvedName = resolveLibretroSystemName(playlistName)
-        if (resolvedName != playlistName) {
-            val resolvedDir = "$thumbnailsBaseDir/$resolvedName"
-            val path3 = "$resolvedDir/${type.folder}/$safeRomName.png"
-            if (File(path3).exists()) return path3
-            val path4 = "$resolvedDir/${type.folder}/$safeLabel.png"
-            if (File(path4).exists()) return path4
-        }
-        
         return null
+    }
+
+    private fun isNetworkAvailable(context: Context): Boolean {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val activeNetwork = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return when {
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+            else -> false
+        }
     }
 }

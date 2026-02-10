@@ -1,0 +1,20 @@
+{
+  "default_core_name": "",
+  "default_core_path": "",
+  "items": [
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "D00CA74F|crc",
+      "db_name": "NEC - PC Engine - TurboGrafx 16.lpl",
+      "label": "Splatterhouse (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/pce/Splatterhouse (USA).zip#Splatterhouse (USA).pce"
+    }
+  ],
+  "label_display_mode": 0,
+  "left_thumbnail_mode": 0,
+  "name": "",
+  "right_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "version": "1.5"
+}

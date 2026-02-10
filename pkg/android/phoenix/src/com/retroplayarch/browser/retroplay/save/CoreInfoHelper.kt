@@ -6,6 +6,9 @@ import java.io.File
 import com.retroplayarch.browser.preferences.util.ConfigFile
 
 object CoreInfoHelper {
+    
+    private val coreNameCache = mutableMapOf<String, String>()
+    private var cachedInfoPath: String? = null
 
     /**
      * Resolves the "Display Name" of a core (e.g. "FCEUmm") from its .so filename.
@@ -17,8 +20,18 @@ object CoreInfoHelper {
      * @return The Display Name (e.g. "FCEUmm") or null if not found.
      */
     fun getCoreDisplayName(context: Context, coreFileName: String): String? {
+        if (coreFileName.isEmpty()) return null
+        
+        val nameOnly = File(coreFileName).name
+        if (coreNameCache.containsKey(nameOnly)) return coreNameCache[nameOnly]
+
         val infoFile = getInfoFile(context, coreFileName) ?: return null
         val result = parseDisplayNameFromInfoFile(infoFile)
+        
+        if (result != null) {
+            coreNameCache[nameOnly] = result
+        }
+        
         android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
         return result
     }
@@ -49,6 +62,8 @@ object CoreInfoHelper {
     }
 
     private fun getInfoDirectoryPath(context: Context): String {
+        cachedInfoPath?.let { return it }
+
         // Try to read from main config
         try {
             val configPath = UserPreferences.getDefaultConfigPath(context)
@@ -56,14 +71,18 @@ object CoreInfoHelper {
             val definedPath = config.getString("libretro_info_path")
             
             if (!definedPath.isNullOrEmpty() && definedPath != "default") {
-                return definedPath
+                val path = definedPath.replace("\"", "")
+                cachedInfoPath = path
+                return path
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
         // Fallback default
-        return "${context.applicationInfo.dataDir}/info"
+        val fallback = "${context.applicationInfo.dataDir}/info"
+        cachedInfoPath = fallback
+        return fallback
     }
 
     /**

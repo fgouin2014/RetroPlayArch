@@ -8,11 +8,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.ui.text.style.TextOverflow
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,223 +34,298 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
+import com.retroplayarch.browser.retroplay.GameItem
+import androidx.compose.ui.draw.clip
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
+import com.retroplayarch.browser.retroplay.ui.components.LogoPicker
+import com.retroplayarch.browser.retroplay.ui.components.CategoryHeroBanner
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = viewModel(),
     onSettingsClick: () -> Unit = {},
-    onSystemClick: (String) -> Unit = {},
+    onSystemClick: (com.retroplayarch.browser.retroplay.ui.common.SystemItem) -> Unit = {},
     onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
     onShowGameDetails: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
     onGlobalSearch: (String) -> Unit = {},
-    onGenreClick: (String) -> Unit = {}
+    onGenreClick: (String) -> Unit = {},
+    onOrphanGamesClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    
-    // Background Animation
-    val infiniteTransition = rememberInfiniteTransition(label = "BgTransition")
-    val bgColor1 by infiniteTransition.animateColor(
-        initialValue = MaterialTheme.colorScheme.surface,
-        targetValue = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f),
-        animationSpec = infiniteRepeatable(
-            animation = tween(10000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "BgColor1"
-    )
-    val bgColor2 by infiniteTransition.animateColor(
-        initialValue = MaterialTheme.colorScheme.surface,
-        targetValue = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.12f),
-        animationSpec = infiniteRepeatable(
-            animation = tween(15000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "BgColor2"
-    )
-    
-    // Auto-Refresh on Resume (Phase 52)
-    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current 
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                viewModel.refresh()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
+    val scope = rememberCoroutineScope()
     val theme = uiState.dynamicTheme
-
+    val pagerState = rememberPagerState(pageCount = { 3 })
+    
+    var showLogoPicker by remember { mutableStateOf(false) }
+    var logoPickerSystemName by remember { mutableStateOf("") }
+    
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(bgColor1, bgColor2, MaterialTheme.colorScheme.surface)
-                    )
-                )
-        ) {
         Scaffold(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-            TopAppBar(
-                title = { 
-                    Row(
-                        modifier = Modifier.clickable {
-                            scope.launch {
-                                // Scroll to Systems Grid (Item index 3: Stats=0, Continue=1, Favorites=2, Systems=3)
-                                listState.animateScrollToItem(3)
-                            }
-                        },
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "🎮 RetroPlay",
-                            style = MaterialTheme.typography.headlineMedium,
+                TabRow(
+                    selectedTabIndex = pagerState.currentPage,
+                    containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            imageVector = Icons.Default.ExpandMore,
-                            contentDescription = "Scroll to Systems",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        }
-    ) { padding ->
-        if (uiState.isLoading) {
-            com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
-                message = "Refreshing Library..."
-            )
-        } else if (uiState.systems.isEmpty()) {
-            com.retroplayarch.browser.retroplay.ui.components.WelcomeHero(
-                onRefresh = { viewModel.refresh() },
-                onSettings = onSettingsClick
-            )
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                // NEW: Action Hero Gallery (Replaces SearchBar)
-                var galleryVisible by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) { galleryVisible = true }
-
-                AnimatedVisibility(
-                    visible = galleryVisible,
-                    enter = fadeIn(tween(800)) + expandVertically(tween(800))
+                    },
+                    divider = {}
                 ) {
-                    ActionHeroGallery(
-                        onSearchClick = { onGlobalSearch("") },
-                        onShuffleClick = { 
-                            viewModel.shuffleAndLaunch()?.let { game ->
-                                onShowGameDetails(game)
-                            }
-                        },
-                        onGenreClick = onGenreClick,
-                        genres = uiState.availableGenres
+                    Tab(
+                        selected = pagerState.currentPage == 0,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
+                        text = { Text("Accueil", style = MaterialTheme.typography.labelLarge) }
+                    )
+                    Tab(
+                        selected = pagerState.currentPage == 1,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
+                        text = { Text("Consoles", style = MaterialTheme.typography.labelLarge) }
+                    )
+                    Tab(
+                        selected = pagerState.currentPage == 2,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(2) } },
+                        text = { Text("Arcades", style = MaterialTheme.typography.labelLarge) }
                     )
                 }
-
-                LazyColumn(
-                    state = listState,
+            }
+        ) { padding ->
+            if (uiState.isLoading) {
+                com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
+                    message = "Optimisation Phoenix..."
+                )
+            } else {
+                HorizontalPager(
+                    state = pagerState,
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(32.dp)
-                ) {
-                    // Statistics Banner
-                    item {
-                        var visible by remember { mutableStateOf(false) }
-                        LaunchedEffect(Unit) { visible = true }
-                        AnimatedVisibility(
-                            visible = visible,
-                            enter = fadeIn(tween(800, delayMillis = 200)) + slideInVertically(tween(800, delayMillis = 200)) { 40 }
-                        ) {
-                            StatsBanner(
-                                totalGames = uiState.totalGames,
-                                totalPlaytime = uiState.totalPlaytime,
-                                totalSessions = uiState.totalSessions,
-                                mostPlayedSystem = uiState.mostPlayedSystem
-                            )
-                        }
+                        .fillMaxSize()
+                        .padding(padding),
+                    verticalAlignment = Alignment.Top
+                ) { pageIndex ->
+                    when (pageIndex) {
+                        0 -> DashboardHeroPage(
+                            uiState = uiState,
+                            onGameClick = onGameClick,
+                            onSettingsClick = onSettingsClick,
+                            onGlobalSearch = onGlobalSearch,
+                            onGenreClick = onGenreClick,
+                            onOrphanGamesClick = onOrphanGamesClick,
+                            onManualSync = { viewModel.manualSync() }
+                        )
+                        1 -> DashboardSystemsPage(
+                            headerContent = {
+                                CategoryHeroBanner(
+                                    imagePath = "logosLightColor/console.png",
+                                    onSettingsClick = onSettingsClick
+                                )
+                            },
+                            systems = uiState.systems.filter { 
+                                val isArcade = it.name.contains("Arcade", ignoreCase = true) || 
+                                              it.name.contains("MAME", ignoreCase = true) || 
+                                              it.name.contains("FBNeo", ignoreCase = true) ||
+                                              it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true
+                                !isArcade
+                            },
+                            onSystemClick = onSystemClick,
+                            onSystemLongClick = { system ->
+                                logoPickerSystemName = system.name
+                                showLogoPicker = true
+                            },
+                            showSectionHeaders = false
+                        )
+                        2 -> DashboardSystemsPage(
+                            headerContent = {
+                                CategoryHeroBanner(
+                                    imagePath = "logosLightColor/arcade.png",
+                                    onSettingsClick = onSettingsClick
+                                )
+                            },
+                            systems = uiState.systems.filter { 
+                                it.name.contains("Arcade", ignoreCase = true) || 
+                                it.name.contains("MAME", ignoreCase = true) || 
+                                it.name.contains("FBNeo", ignoreCase = true) ||
+                                it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
+                                it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
+                                it.parentSystem?.contains("FBNeo", ignoreCase = true) == true
+                            },
+                            onSystemClick = onSystemClick,
+                            onSystemLongClick = { system ->
+                                logoPickerSystemName = system.name
+                                showLogoPicker = true
+                            },
+                            showSectionTitle = false
+                        )
                     }
+                }
+            }
+        }
 
-                    // Continue Playing Section
-                    item {
-                        var visible by remember { mutableStateOf(false) }
-                        LaunchedEffect(Unit) { visible = true }
-                        AnimatedVisibility(
-                            visible = visible,
-                            enter = fadeIn(tween(800, delayMillis = 400)) + slideInVertically(tween(800, delayMillis = 400)) { 40 }
-                        ) {
-                            com.retroplayarch.browser.retroplay.ui.components.ContinuePlayingSection(
-                                games = uiState.continuePlayingGames,
-                                onGameClick = onGameClick
-                            )
-                        }
-                    }
-                    
-                    // Favorites Section
-                    item {
-                        var visible by remember { mutableStateOf(false) }
-                        LaunchedEffect(Unit) { visible = true }
-                        AnimatedVisibility(
-                            visible = visible,
-                            enter = fadeIn(tween(800, delayMillis = 600)) + slideInVertically(tween(800, delayMillis = 600)) { 40 }
-                        ) {
-                            com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
-                                games = uiState.favoriteGames,
-                                onGameClick = onGameClick
-                            )
-                        }
-                    }
-                    
-                    // Systems Grid Section
-                    item {
-                        var visible by remember { mutableStateOf(false) }
-                        LaunchedEffect(Unit) { visible = true }
-                        AnimatedVisibility(
-                            visible = visible,
-                            enter = fadeIn(tween(800, delayMillis = 800)) + slideInVertically(tween(800, delayMillis = 800)) { 40 }
-                        ) {
-                            com.retroplayarch.browser.retroplay.ui.components.SystemsGrid(
-                                systems = uiState.systems,
-                                onSystemClick = onSystemClick
-                            )
-                        }
-                    }
+        if (showLogoPicker) {
+            LogoPicker(
+                onDismiss = { showLogoPicker = false },
+                onLogoSelected = { path ->
+                    viewModel.updateSystemLogo(logoPickerSystemName, path)
+                    showLogoPicker = false
                 }
-                }
+            )
+        }
+    }
+}
+@Composable
+fun DashboardHeroPage(
+    uiState: DashboardUiState,
+    onGameClick: (GameItem) -> Unit,
+    onSettingsClick: () -> Unit,
+    onGlobalSearch: (String) -> Unit,
+    onGenreClick: (String) -> Unit,
+    onOrphanGamesClick: () -> Unit,
+    onManualSync: () -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // 1. Hero Banner
+        item {
+            uiState.heroGame?.let { game ->
+                com.retroplayarch.browser.retroplay.ui.components.HeroGameBanner(
+                    game = game,
+                    isRefreshing = uiState.isRefreshing,
+                    onClick = { onGameClick(game) },
+                    onSettingsClick = onSettingsClick,
+                    onBrandingClick = onManualSync // Refresh on logo click
+                )
+            }
+        }
+
+        // 2. Action Gallery
+        item {
+            ActionHeroGallery(
+                onSearchClick = { onGlobalSearch("") },
+                onShuffleClick = { /* Handled in VM */ },
+                onGenreClick = onGenreClick,
+                onOrphanGamesClick = onOrphanGamesClick,
+                genres = uiState.availableGenres
+            )
+        }
+
+        // 3. Stats
+        item {
+            StatsBanner(
+                totalGames = uiState.totalGames,
+                totalPlaytime = uiState.totalPlaytime,
+                totalSessions = uiState.totalSessions,
+                mostPlayedSystem = uiState.mostPlayedSystem
+            )
+        }
+
+        // 4. Categorized Continue Rows
+        if (uiState.continueConsoles.isNotEmpty()) {
+            item {
+                ContinueSection(
+                    title = "🕒 Continuer Consoles",
+                    games = uiState.continueConsoles,
+                    onGameClick = onGameClick
+                )
+            }
+        }
+
+        if (uiState.continueMame.isNotEmpty()) {
+            item {
+                ContinueSection(
+                    title = "🕹️ Continuer MAME",
+                    games = uiState.continueMame,
+                    onGameClick = onGameClick
+                )
+            }
+        }
+
+        if (uiState.continueFbNeo.isNotEmpty()) {
+            item {
+                ContinueSection(
+                    title = "🔥 Continuer FBNeo",
+                    games = uiState.continueFbNeo,
+                    onGameClick = onGameClick
+                )
+            }
+        }
+
+        // 5. Favorites
+        if (uiState.favoriteGames.isNotEmpty()) {
+            item {
+                com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
+                    games = uiState.favoriteGames,
+                    onGameClick = onGameClick
+                )
             }
         }
     }
 }
+
+@Composable
+fun DashboardSystemsPage(
+    headerContent: @Composable (() -> Unit)? = null,
+    systems: List<SystemItem>,
+    onSystemClick: (SystemItem) -> Unit,
+    onSystemLongClick: (SystemItem) -> Unit = {},
+    showSectionHeaders: Boolean = true,
+    showSectionTitle: Boolean = true
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            headerContent?.invoke()
+        }
+
+        item {
+            com.retroplayarch.browser.retroplay.ui.components.SystemsGrid(
+                systems = systems,
+                onSystemClick = onSystemClick,
+                onSystemLongClick = onSystemLongClick,
+                showSectionHeaders = showSectionHeaders,
+                showSectionTitle = showSectionTitle
+            )
+        }
+    }
 }
+
+@Composable
+fun ContinueSection(
+    title: String,
+    games: List<GameItem>,
+    onGameClick: (GameItem) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        androidx.compose.foundation.lazy.LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(games) { game ->
+                com.retroplayarch.browser.retroplay.ui.components.GameCard(
+                    game = game,
+                    onClick = { onGameClick(game) },
+                    modifier = Modifier.width(140.dp)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun StatsBanner(
     totalGames: Int,
@@ -267,13 +347,13 @@ fun StatsBanner(
             StatItem(
                 label = "Collection",
                 value = "$totalGames Jeux",
-                icon = androidx.compose.material.icons.Icons.Default.Dashboard,
+                icon = Icons.Default.Dashboard,
                 modifier = Modifier.weight(1f)
             )
             StatItem(
                 label = "Temps de Jeu",
                 value = totalPlaytime,
-                icon = androidx.compose.material.icons.Icons.Default.History,
+                icon = Icons.Default.History,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -286,7 +366,7 @@ fun StatsBanner(
                 StatItem(
                     label = "Sessions",
                     value = "$totalSessions Lancements",
-                    icon = androidx.compose.material.icons.Icons.Filled.PlaylistPlay,
+                    icon = Icons.AutoMirrored.Filled.PlaylistPlay,
                     modifier = Modifier.weight(1f)
                 )
                 if (mostPlayedSystem.isNotEmpty()) {
@@ -294,7 +374,7 @@ fun StatsBanner(
                     StatItem(
                         label = "Préféré",
                         value = cleanSys,
-                        icon = androidx.compose.material.icons.Icons.Default.Star,
+                        icon = Icons.Default.Star,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -308,6 +388,7 @@ fun ActionHeroGallery(
     onSearchClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onGenreClick: (String) -> Unit,
+    onOrphanGamesClick: () -> Unit,
     genres: List<String>,
     modifier: Modifier = Modifier
 ) {
@@ -330,6 +411,10 @@ fun ActionHeroGallery(
             )
             ShuffleCard(
                 onClick = onShuffleClick,
+                modifier = Modifier.weight(1f)
+            )
+            MaintenanceCard(
+                onClick = onOrphanGamesClick,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -560,6 +645,172 @@ fun StatItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+@Composable
+fun TopPlayedSection(
+    games: List<com.retroplayarch.browser.retroplay.GameItem>,
+    onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val maxTime = games.firstOrNull()?.runtimeTotalSeconds ?: 1L
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = "🏆 Top 5 Temps de Jeu",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                games.forEachIndexed { index, game ->
+                    TopGameItem(
+                        game = game,
+                        rank = index + 1,
+                        progress = game.runtimeTotalSeconds.toFloat() / maxTime.toFloat(),
+                        onClick = { onGameClick(game) }
+                    )
+                    if (index < games.size - 1) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TopGameItem(
+    game: com.retroplayarch.browser.retroplay.GameItem,
+    rank: Int,
+    progress: Float,
+    onClick: () -> Unit
+) {
+    val hours = game.runtimeTotalSeconds / 3600
+    val minutes = (game.runtimeTotalSeconds % 3600) / 60
+    val timeStr = if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier.size(32.dp),
+            shape = RoundedCornerShape(8.dp),
+            color = if (rank == 1) Color(0xFFFFD700) else MaterialTheme.colorScheme.secondaryContainer
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    rank.toString(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (rank == 1) Color.Black else MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
+
+        Spacer(Modifier.width(16.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = game.title,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = timeStr,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            
+            Spacer(Modifier.height(8.dp))
+            
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+            )
+        }
+    }
+}
+
+@Composable
+fun MaintenanceCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val primaryColor = MaterialTheme.colorScheme.tertiary
+    val secondaryColor = MaterialTheme.colorScheme.surfaceVariant
+    
+    Card(
+        onClick = onClick,
+        modifier = modifier.height(100.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f)),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            primaryColor.copy(alpha = 0.8f),
+                            secondaryColor.copy(alpha = 0.6f)
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Build,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = Color.White
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "MAINTENANCE\nMETADATA",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp
+                    ),
+                    color = Color.White
                 )
             }
         }

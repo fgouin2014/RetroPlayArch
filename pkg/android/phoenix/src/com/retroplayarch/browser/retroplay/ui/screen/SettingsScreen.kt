@@ -240,9 +240,9 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
-                    title = "Réinitialiser la Base de Données (Flush)",
-                    status = "Supprimer TOUS les jeux et playlists (Irréversible)",
-                    iconRes = R.drawable.ic_delete_24,
+                    title = "Master Reset (Reconstruction)",
+                    status = "Wipe DB + Cache + Full Re-Sync (Irréversible)",
+                    iconRes = R.drawable.ic_build_24,
                     onClick = { showFlushConfirm1 = true }
                 )
             }
@@ -424,8 +424,8 @@ fun SettingsScreen(
     if (showFlushConfirm1) {
         AlertDialog(
             onDismissRequest = { showFlushConfirm1 = false },
-            title = { Text("Purge de la Base de Données") },
-            text = { Text("Voulez-vous flusher toutes les tables de données ?") },
+            title = { Text("Master Reset Phoenix") },
+            text = { Text("Voulez-vous réinitialiser complètement votre base de données et reconstruire vos index Phoenix ?") },
             confirmButton = {
                 TextButton(onClick = { 
                     showFlushConfirm1 = false
@@ -442,18 +442,33 @@ fun SettingsScreen(
     if (showFlushConfirm2) {
         AlertDialog(
             onDismissRequest = { showFlushConfirm2 = false },
-            title = { Text("Confirmation Finale") },
-            text = { Text("Êtes-vous sûr ? Cette action est irréversible et supprimera TOUS vos jeux et playlists de la base interne.") },
+            title = { Text("Confirmation de Reconstruction") },
+            text = { Text("Cela va vider la base interne, effacer le cache et relancer une détection complète. Êtes-vous sûr ?") },
             confirmButton = {
                 TextButton(onClick = { 
                     showFlushConfirm2 = false
-                    viewModel.flushDatabase()
+                    viewModel.masterReset()
                 }) { 
-                    Text("TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
+                    Text("TOUT RECONSTRUIRE", color = MaterialTheme.colorScheme.error) 
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showFlushConfirm2 = false }) { Text("ANNULER") }
+            }
+        )
+    }
+
+    // Restart Required Dialog
+    if (uiState.needsRestart) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearRestartRequest() },
+            title = { Text("Reconstruction terminée") },
+            text = { Text("Le Master Reset est terminé. L'application va maintenant se fermer pour finaliser les changements et rafraîchir la mémoire.") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    viewModel.clearRestartRequest()
+                    (context as? android.app.Activity)?.finishAffinity()
+                }) { Text("OK (S'IL VOUS PLAÎT)") }
             }
         )
     }

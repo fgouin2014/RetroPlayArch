@@ -44,8 +44,13 @@ fun GameCard(
     onClick: () -> Unit = {}
 ) {
     // State to track which candidate we are currently trying
-    var candidateIndex by remember(game.path, game.thumbnailCandidates) { mutableIntStateOf(0) }
-    val candidates = (game.thumbnailCandidates + game.screenshotCandidates).distinct()
+    var candidateIndex by remember(game.path) { mutableIntStateOf(0) }
+    val candidates = remember(game.path) {
+        (listOfNotNull(game.saveStateThumbnailPath, game.imagePath, game.screenshotPath, game.titleScreenPath) + 
+         game.thumbnailCandidates + 
+         game.screenshotCandidates +
+         game.titleScreenCandidates).distinct().filter { it.isNotEmpty() }
+    }
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 
     // Dynamic Color Extraction
@@ -123,12 +128,9 @@ fun GameCard(
 
             // 2. Main Artwork
             val context = androidx.compose.ui.platform.LocalContext.current
-            val imageRequest = androidx.compose.runtime.remember(model) {
-                buildImageRequest(context, model)
-            }
 
             AsyncImage(
-                model = imageRequest,
+                model = model,
                 contentDescription = game.title,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
@@ -217,6 +219,31 @@ fun GameCard(
                                 text = timeText,
                                 color = MaterialTheme.colorScheme.primary
                             )
+                        }
+
+                        // Arcade Content Badge (NEW)
+                        if (game.arcadeButtons > 0) {
+                            val orientationIcon = if (game.orientation.lowercase() == "vertical") "↕️" else "↔️"
+                            Surface(
+                                color = Color(0xFFFFA000).copy(alpha = 0.9f),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.3f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "$orientationIcon ${game.arcadeButtons}B",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp, 
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = Color.Black,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
                     }
 

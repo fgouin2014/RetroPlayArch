@@ -49,47 +49,76 @@ fun CoreSelectorDialog(
                 fontWeight = FontWeight.Bold,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                 color = primaryColor
-            ) 
+            )
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                if (compatibleCores.isEmpty()) {
+                // State to track if we should show all cores
+                var showAllInstalled by remember { mutableStateOf(false) }
+                val scope = rememberCoroutineScope()
+                var allLocalCores by remember { mutableStateOf<List<com.retroplayarch.browser.retroplay.CoreInfo>>(emptyList()) }
+                var isLoadingAll by remember { mutableStateOf(false) }
+
+                // Initial Empty State OR Standard List
+                if (compatibleCores.isEmpty() && !showAllInstalled) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            Icons.Default.Info, 
-                            contentDescription = null, 
+                            Icons.Default.Info,
+                            contentDescription = null,
                             modifier = Modifier.size(48.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            "Aucun cœur installé trouvé pour ce système.",
+                            "Aucun cœur compatible détecté.",
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(24.dp))
-                        Button(
-                            onClick = { 
+
+                        // Show All Button (The Fix)
+                        FilledTonalButton(
+                           onClick = {
+                                isLoadingAll = true
+                                scope.launch {
+                                    allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                                    showAllInstalled = true
+                                    isLoadingAll = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (isLoadingAll) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("AFFICHER TOUS LES CŒURS")
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        TextButton(
+                            onClick = {
                                 onInstallCoreClick()
                                 onDismiss()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                            colors = ButtonDefaults.textButtonColors(contentColor = primaryColor)
                         ) {
                             Text("TÉLÉCHARGER DES CŒURS")
                         }
                     }
                 } else {
-                    var showAllInstalled by remember { mutableStateOf(false) }
-                    val scope = rememberCoroutineScope()
-                    var allLocalCores by remember { mutableStateOf<List<com.retroplayarch.browser.retroplay.CoreInfo>>(emptyList()) }
-                    
-                    val consoleNameForMapping = systemName.ifEmpty { 
-                        com.retroplayarch.browser.retroplay.CoreMapping.getConsoleNames().find { 
-                            it.contains(currentCore.substringAfterLast("/").substringBefore("_libretro"), ignoreCase = true) 
+                    // List View (Compatible OR All)
+
+                    val consoleNameForMapping = systemName.ifEmpty {
+                        com.retroplayarch.browser.retroplay.CoreMapping.getConsoleNames().find {
+                            it.contains(currentCore.substringAfterLast("/").substringBefore("_libretro"), ignoreCase = true)
                         } ?: ""
                     }
 
@@ -105,68 +134,84 @@ fun CoreSelectorDialog(
                             .weight(1f) // Use weight to allow the list to scroll while keeping footer visible
                     ) {
                         if (!showAllInstalled) {
+                            // 1. RECOMMANDÉS
                             if (recommendedList.isNotEmpty()) {
-                                item { 
-                                    SectionHeader("RECOMMANDÉS (STRICT)") 
+                                item {
+                                    SectionHeader("RECOMMANDÉS (STRICT)")
                                 }
                                 items(recommendedList) { coreId ->
                                     CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
                                 }
                             }
 
+                            // 2. AUTRES COMPATIBLES
                             if (otherCompatible.isNotEmpty()) {
-                                item { 
-                                    SectionHeader("COMPATIBLES (DÉTECTÉS)") 
+                                item {
+                                    SectionHeader("COMPATIBLES (DÉTECTÉS)")
                                 }
                                 items(otherCompatible) { coreId ->
                                     CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
                                 }
                             }
-                            
+
+                            // 3. SHOW ALL BUTTON (Footer of Compatible List)
                             item {
                                 TextButton(
-                                    onClick = { 
+                                    onClick = {
+                                        isLoadingAll = true
                                         scope.launch {
                                             allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
                                             showAllInstalled = true
+                                            isLoadingAll = false
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp),
+                                    enabled = !isLoadingAll
                                 ) {
-                                    Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
+                                     if (isLoadingAll) {
+                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
+                                    }
                                 }
                             }
                         } else {
-                            item { SectionHeader("TOUS LES CŒURS INSTALLÉS") }
-                            items(allLocalCores) { core ->
-                                CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
-                            }
-                        }
+                            // SHOWING ALL CORES (Separated)
+                            val arcadeCores = allLocalCores.filter { it.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE }
+                            val consoleCores = allLocalCores.filter { it.type != com.retroplayarch.browser.retroplay.CoreType.ARCADE }
 
-                        if (!showAllInstalled && compatibleCores.isEmpty()) {
-                            item {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Text("Aucun cœur détecté pour ce système.", textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // 1. CONSOLES
+                            if (consoleCores.isNotEmpty()) {
+                                item { SectionHeader("CONSOLES") }
+                                items(consoleCores) { core ->
+                                    CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
+                                }
+                            }
+
+                            // 2. ARCADES
+                            if (arcadeCores.isNotEmpty()) {
+                                item { SectionHeader("ARCADES") }
+                                items(arcadeCores) { core ->
+                                    CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
                                 }
                             }
                         }
-                        
+
+                        // INSTALL BUTTON (Always at bottom)
                         item {
                             Spacer(modifier = Modifier.height(16.dp))
                             OutlinedButton(
                                 onClick = onInstallCoreClick,
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 8.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = primaryColor),
                                 border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f))
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("INSTALLER UN CŒUR", style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }

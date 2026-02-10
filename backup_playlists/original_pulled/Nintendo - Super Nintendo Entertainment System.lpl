@@ -1,0 +1,156 @@
+{
+  "default_core_name": "Nintendo - SNES / SFC (bsnes 2014 Performance)",
+  "default_core_path": "/data/user/0/com.retroplayarch.aarch64/cores/bsnes2014_performance_libretro_android.so",
+  "items": [
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Castlevania - Dracula X (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Castlevania - Dracula X (USA).zip#Castlevania - Dracula X (U) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Desert Strike - Return to the Gulf (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Desert Strike - Return to the Gulf (USA).zip#Desert Strike - Return to the Gulf (U) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Donkey Kong Country (U) (V1.2) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Donkey Kong Country (U) (V1.2) [!].zip#Donkey Kong Country (U) (V1.2) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Final Fantasy - Mystic Quest (U) (V1.1)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Final Fantasy - Mystic Quest (USA).zip#Final Fantasy - Mystic Quest (U) (V1.1).smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Final Fantasy II (U) (V1.1)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Final Fantasy II (USA).zip#Final Fantasy II (U) (V1.1).smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Final Fantasy III (U) (V1.1) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Final Fantasy III (USA).zip#Final Fantasy III (U) (V1.1) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Jungle Strike (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Jungle Strike (USA).zip#Jungle Strike (U) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "RoboCop 3 (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/RoboCop 3 (USA).zip#RoboCop 3 (USA).sfc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "RoboCop versus The Terminator (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/RoboCop versus The Terminator (USA).zip#RoboCop versus The Terminator (USA).sfc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Robocop VS The Terminator (E)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Robocop VS The Terminator (E).zip#Robocop VS The Terminator (E).smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Super Castlevania IV (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Super Castlevania IV (USA).zip#Super Castlevania IV (U) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Super Mario World (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Super Mario World (U) [!].zip#Super Mario World (U) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Super Metroid (JU) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Super Metroid (Japan, USA).zip#Super Metroid (JU) [!].smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "T2 - The Arcade Game (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/T2 - The Arcade Game (USA).zip#T2 - The Arcade Game (USA).sfc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Terminator 2 - Judgment Day (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Terminator 2 - Judgment Day (USA).zip#Terminator 2 - Judgment Day (USA).sfc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Terminator, The (Beta)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Terminator, The (Beta).zip#Terminator, The (Beta).smc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Timecop (USA)",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Timecop (USA).zip#Timecop (USA).sfc"
+    },
+    {
+      "core_name": "DETECT",
+      "core_path": "DETECT",
+      "crc32": "00000000|crc",
+      "db_name": "Nintendo - Super Nintendo Entertainment System.lpl",
+      "label": "Urban Strike (U) [!]",
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Super Nintendo Entertainment System/Urban Strike (USA).zip#Urban Strike (U) [!].smc"
+    }
+  ],
+  "label_display_mode": 0,
+  "left_thumbnail_mode": 0,
+  "name": "",
+  "right_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "version": "1.5"
+}

@@ -82,10 +82,18 @@ public final class ConfigFile {
 		String key = tokens[0];
 		String value = tokens[1];
 
-		if (value.startsWith("\""))
-			value = value.substring(1, value.lastIndexOf('\"'));
-		else
+		if (value.startsWith("\"")) {
+			int lastQuoteIndex = value.lastIndexOf('\"');
+			if (lastQuoteIndex > 0) {
+				value = value.substring(1, lastQuoteIndex);
+			} else {
+				// Malformed: single quote or starting quote with no end. Strip the start and
+				// take the rest.
+				value = value.substring(1);
+			}
+		} else {
 			value = value.split(" ")[0];
+		}
 
 		if (value.length() > 0) {
 			map.put(key, decode(value));

@@ -9,7 +9,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,56 +39,145 @@ import androidx.compose.runtime.setValue
 @Composable
 fun SystemsGrid(
     systems: List<SystemItem>,
-    onSystemClick: (String) -> Unit = {}
+    onSystemClick: (SystemItem) -> Unit = {},
+    onSystemLongClick: (SystemItem) -> Unit = {},
+    showSectionHeaders: Boolean = true,
+    showSectionTitle: Boolean = true
 ) {
-    Column {
-        Text(
-            text = "🎮 Systems",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-        
-        // Horizontal scrollable row for systems if we want 1 row, 
-        // or a fixed height grid. Let's start with a simple flow-like row or grid.
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Chunked systems for 2 per row
-            systems.chunked(3).forEach { rowSystems ->
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        // Group systems by their occurrence after headers
+        val sections = remember(systems) {
+            val result = mutableListOf<Pair<SystemItem, List<SystemItem>>>()
+            var currentHeader: SystemItem? = null
+            var currentItems = mutableListOf<SystemItem>()
+            
+            systems.forEach { system ->
+                if (system.type == com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER) {
+                    if (currentHeader != null) {
+                        result.add(currentHeader!! to currentItems)
+                    }
+                    currentHeader = system
+                    currentItems = mutableListOf()
+                } else {
+                    currentItems.add(system)
+                }
+            }
+            if (currentHeader != null) {
+                result.add(currentHeader!! to currentItems)
+            }
+            // Fallback for items without a header (e.g. if list starts with items)
+            if (currentHeader == null && currentItems.isNotEmpty()) {
+                // Create a dummy header or handle gracefully? 
+                // For now, if we disable headers anyway, it doesn't matter much contextually.
+                // But the grouping logic relies on headers. 
+            }
+            result
+        }
+
+        sections.forEach { (header, items) ->
+            SystemSection(
+                header = header,
+                items = items,
+                onSystemClick = onSystemClick,
+                onSystemLongClick = onSystemLongClick,
+                showSectionHeader = showSectionHeaders,
+                showSectionTitle = showSectionTitle
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SystemSection(
+    header: SystemItem,
+    items: List<SystemItem>,
+    onSystemClick: (SystemItem) -> Unit,
+    onSystemLongClick: (SystemItem) -> Unit,
+    showSectionHeader: Boolean,
+    showSectionTitle: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // HEADER HERO
+        if (showSectionHeader) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .combinedClickable(
+                        onClick = {},
+                        onLongClick = { onSystemLongClick(header) }
+                    ),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = if (showSectionTitle) 20.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (!showSectionTitle) Arrangement.Center else Arrangement.Start
                 ) {
-                    rowSystems.forEach { system ->
-                        SystemCard(
-                            system = system,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onSystemClick(system.name) }
+                    AsyncImage(
+                        model = header.logo,
+                        contentDescription = null,
+                        modifier = if (showSectionTitle) Modifier.size(48.dp) else Modifier.fillMaxSize(),
+                        contentScale = if (showSectionTitle) ContentScale.Fit else ContentScale.FillBounds
+                    )
+                    
+                    if (showSectionTitle) {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = header.name.uppercase(),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 2.sp
+                            ),
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    
-                    // Fill empty spots with invisible boxes if row not full
-                    repeat(3 - rowSystems.size) {
-                        Box(modifier = Modifier.weight(1f))
-                    }
                 }
+            }
+        }
+
+        // ITEMS GRID (UNIFORM 3-COLUMN)
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = 3
+        ) {
+            items.forEach { system ->
+                // Uniform sizing for a cleaner, consistent look
+                val widthFraction = 0.315f
+                val cardHeight = 85.dp
+                
+                SystemCard(
+                    system = system,
+                    modifier = Modifier
+                        .fillMaxWidth(widthFraction)
+                        .height(cardHeight),
+                    onClick = { onSystemClick(system) },
+                    onLongClick = { onSystemLongClick(system) }
+                )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SystemCard(
     system: SystemItem,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val logoFile = system.logo
-    val primaryColor = MaterialTheme.colorScheme.primary
-    
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -97,32 +187,59 @@ fun SystemCard(
     )
 
     Surface(
-        onClick = onClick,
-        interactionSource = interactionSource,
         modifier = modifier
-            .height(90.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            },
+            }
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(0.5.dp, primaryColor.copy(alpha = 0.3f)),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)),
         tonalElevation = if (isPressed) 0.dp else 2.dp
     ) {
         Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            AsyncImage(
-                model = logoFile,
-                contentDescription = system.name,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-                error = androidx.compose.ui.res.painterResource(id = com.retroplayarch.R.drawable.ic_gamepad_24)
-            )
+            // Logo
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp) // Tighter padding for "serré" look
+            ) {
+                AsyncImage(
+                    model = system.logo,
+                    contentDescription = system.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    error = androidx.compose.ui.res.painterResource(id = com.retroplayarch.R.drawable.ic_gamepad_24)
+                )
+            }
+
+            // Game Count Badge
+            if (system.gameCount > 0) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                    shape = RoundedCornerShape(bottomStart = 8.dp),
+                    modifier = Modifier.align(Alignment.TopEnd)
+                ) {
+                    Text(
+                        text = system.gameCount.toString(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
     }
 }

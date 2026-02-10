@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.browser.mainmenu.MainMenuActivity
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
+import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardScreen
 import com.retroplayarch.browser.retroplay.ui.screen.DashboardViewModel
 import com.retroplayarch.browser.retroplay.ui.screen.GameDetailsScreen
@@ -133,8 +134,14 @@ class MainActivity : ComponentActivity() {
                             onSettingsClick = {
                                 navController.navigate("settings")
                             },
-                            onSystemClick = { systemName ->
-                                navController.navigate("library/$systemName")
+                            onSystemClick = { systemItem ->
+                                if (systemItem.parentSystem != null) {
+                                    // Virtual System (e.g. Capcom under FBNeo)
+                                    navController.navigate("library/${systemItem.parentSystem}?manufacturer=${systemItem.filterValue}")
+                                } else {
+                                    // Regular System
+                                    navController.navigate("library/${systemItem.name}")
+                                }
                             },
                             onGameClick = { game ->
                                 android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.title}")
@@ -151,12 +158,15 @@ class MainActivity : ComponentActivity() {
                             },
                             onGenreClick = { genre ->
                                 navController.navigate("library/Any?global=true&genre=$genre")
+                            },
+                            onOrphanGamesClick = {
+                                navController.navigate("library/Any?manufacturer=UNKNOWN_ORPHAN&global=true")
                             }
                         )
                     }
                     
                     composable(
-                        "library/{systemName}?search={search}&global={global}&search_open={search_open}&genre={genre}",
+                        "library/{systemName}?search={search}&global={global}&search_open={search_open}&genre={genre}&manufacturer={manufacturer}",
                         arguments = listOf(
                             navArgument("systemName") { type = NavType.StringType },
                             navArgument("search") { 
@@ -176,12 +186,19 @@ class MainActivity : ComponentActivity() {
                                 type = NavType.StringType
                                 nullable = true
                                 defaultValue = null
+                            },
+                            navArgument("manufacturer") {
+                                type = NavType.StringType
+                                nullable = true
+                                defaultValue = null
                             }
                         )
                     ) { backStackEntry ->
                         val systemName = backStackEntry.arguments?.getString("systemName") ?: ""
+                        val manufacturer = backStackEntry.arguments?.getString("manufacturer")
                         LibraryScreen(
                             systemName = systemName,
+                            initialManufacturer = manufacturer,
                             onBackClick = { 
                                 navController.popBackStack("dashboard", inclusive = false) 
                             },
@@ -368,7 +385,7 @@ class MainActivity : ComponentActivity() {
         // or if we're coming from a state where data might have gone stale.
         // Returning from a game usually doesn't require a full sync of 5000 games.
         val state = viewModel.uiState.value
-        if (state.systems.isEmpty() || state.continuePlayingGames.isEmpty()) {
+        if (state.systems.isEmpty() || (state.continueConsoles.isEmpty() && state.heroGame == null)) {
             android.util.Log.d("PhoenixUI", "UI empty, triggering refresh")
             viewModel.refresh()
         }
