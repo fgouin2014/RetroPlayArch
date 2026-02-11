@@ -197,8 +197,7 @@ object GameDataManager {
     
     /**
      * Toggle favorite status for a game
-     * If adding to favorites, immediately exports to content_favorites.lpl
-     * If removing from favorites, removes from content_favorites.lpl
+     * Updates DB and delegates .lpl sync to PlaylistManager
      */
     suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
         val database = GameDatabase.getDatabase(context)
@@ -210,73 +209,22 @@ object GameDataManager {
         if (isFavorite) {
             // Remove from favorites: delete from DB and .lpl
             dao.deleteGamesByPaths(listOf(gamePath))
-            removeFavoriteFromLpl(context, gamePath)
+            // Delegate to PlaylistManager for .lpl removal
+            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc32, game.dbName)
             false
         } else {
             // Add to favorites: insert to DB and .lpl
             val favoriteGame = game.copy(playlistName = "content_favorites")
             dao.insertGames(listOf(favoriteGame))
-            exportFavoriteToLpl(context, favoriteGame)
+            // Delegate to PlaylistManager for .lpl addition
+            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc32, game.dbName)
             true
         }
     }
     
     /**
-     * Export a single favorite game to content_favorites.lpl immediately
-     */
-    private suspend fun exportFavoriteToLpl(context: Context, game: GameEntity) = withContext(Dispatchers.IO) {
-        try {
-            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
-            val favoritesFile = File(playlistDir, "content_favorites.lpl")
-            
-            // Create playlist item
-            val item = PlaylistManager.LplItem(
-                path = game.path,
-                label = game.label,
-                core_path = game.corePath,
-                core_name = game.coreName,
-                crc32 = game.crc32,
-                db_name = game.dbName
-            )
-            
-            // Read existing favorites
-            val existing = if (favoritesFile.exists()) {
-                PlaylistManager.readPlaylist(favoritesFile.absolutePath)
-            } else {
-                emptyList()
-            }
-            
-            // Add if not already present
-            if (existing.none { it.path == game.path }) {
-                val updated = existing + item
-                PlaylistManager.writePlaylist(favoritesFile.absolutePath, updated)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-    
-    /**
-     * Remove a favorite from content_favorites.lpl
-     */
-    private suspend fun removeFavoriteFromLpl(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
-        try {
-            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
-            val favoritesFile = File(playlistDir, "content_favorites.lpl")
-            
-            if (!favoritesFile.exists()) return@withContext
-            
-            val existing = PlaylistManager.readPlaylist(favoritesFile.absolutePath)
-            val updated = existing.filterNot { it.path == gamePath }
-            
-            PlaylistManager.writePlaylist(favoritesFile.absolutePath, updated)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-    
-    /**
      * Batch sync all favorites from DB to content_favorites.lpl
+     * Re-writes entire favorites playlist from DB state
      */
     suspend fun syncFavorites(context: Context) = withContext(Dispatchers.IO) {
         try {
@@ -284,9 +232,18 @@ object GameDataManager {
             val dao = database.gameDao()
             val favorites = dao.getGamesByPlaylistList("content_favorites")
             
-            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
+            // Get playlist directory
+            val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+            val playlistDir = if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                File(configDirRaw, "builtin")
+            } else {
+                File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/builtin")
+            }
+            
+            playlistDir.mkdirs()
             val favoritesFile = File(playlistDir, "content_favorites.lpl")
             
+            // Create LPL playlist object
             val items = favorites.map { game ->
                 PlaylistManager.LplItem(
                     path = game.path,
@@ -298,7 +255,26 @@ object GameDataManager {
                 )
             }
             
-            PlaylistManager.writePlaylist(favoritesFile.absolutePath, items)
+            val playlist = PlaylistManager.LplPlaylist(
+                version = "1.5",
+                default_core_path = "",
+                default_core_name = "",
+                label_display_mode = 0,
+                right_thumbnail_mode = 0,
+                left_thumbnail_mode = 0,
+                sort_mode = 0,
+                items = items
+            )
+            
+            // Write to file
+            val json = com.google.gson.GsonBuilder()
+                .setPrettyPrinting()
+                .disableHtmlEscaping()
+                .create()
+                .toJson(playlist)
+            
+            favoritesFile.writeText(json)
+            PlaylistManager.clearCache()
         } catch (e: Exception) {
             e.printStackTrace()
         }
