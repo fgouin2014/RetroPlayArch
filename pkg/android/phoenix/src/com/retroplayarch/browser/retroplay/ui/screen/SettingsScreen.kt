@@ -111,7 +111,7 @@ fun SettingsScreen(
                     status = "Scanner uniquement les consoles (SNES, etc.)",
                     iconRes = R.drawable.ic_gamepad_24,
                     onClick = {
-                        val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"
+                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
                         
@@ -130,7 +130,7 @@ fun SettingsScreen(
                     status = "Scanner MAME, FBNeo, CPS, etc.",
                     iconRes = R.drawable.ic_games_24,
                     onClick = {
-                        val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"
+                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
                         
@@ -149,7 +149,7 @@ fun SettingsScreen(
                     status = "Scanner toute la bibliothèque",
                     iconRes = R.drawable.ic_storage_24,
                     onClick = {
-                        val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"
+                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
                         
