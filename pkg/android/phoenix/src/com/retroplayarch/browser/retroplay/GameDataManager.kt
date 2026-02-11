@@ -176,6 +176,136 @@ object GameDataManager {
         dao.updateGame(mapItemToEntity(game.copy(isUserModified = true)))
     }
 
+    // ========== LPL Decoupling - Phase 43.2 ==========
+    
+    /**
+     * Track game launch in Phoenix's own history (independent of content_history.lpl)
+     */
+    suspend fun trackGameLaunch(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val game = dao.getGameByPath(gamePath) ?: return@withContext
+        
+        val updatedGame = game.copy(
+            lastPlayed = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                .format(java.util.Date()),
+            playCount = game.playCount + 1
+        )
+        
+        dao.updateGame(updatedGame)
+    }
+    
+    /**
+     * Toggle favorite status for a game
+     * If adding to favorites, immediately exports to content_favorites.lpl
+     * If removing from favorites, removes from content_favorites.lpl
+     */
+    suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val game = dao.getGameByPath(gamePath) ?: return@withContext false
+        
+        val isFavorite = game.playlistName == "content_favorites"
+        
+        if (isFavorite) {
+            // Remove from favorites: delete from DB and .lpl
+            dao.deleteGamesByPaths(listOf(gamePath))
+            removeFavoriteFromLpl(context, gamePath)
+            false
+        } else {
+            // Add to favorites: insert to DB and .lpl
+            val favoriteGame = game.copy(playlistName = "content_favorites")
+            dao.insertGames(listOf(favoriteGame))
+            exportFavoriteToLpl(context, favoriteGame)
+            true
+        }
+    }
+    
+    /**
+     * Export a single favorite game to content_favorites.lpl immediately
+     */
+    private suspend fun exportFavoriteToLpl(context: Context, game: GameEntity) = withContext(Dispatchers.IO) {
+        try {
+            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
+            val favoritesFile = File(playlistDir, "content_favorites.lpl")
+            
+            // Create playlist item
+            val item = PlaylistManager.LplItem(
+                path = game.path,
+                label = game.label,
+                core_path = game.corePath,
+                core_name = game.coreName,
+                crc32 = game.crc32,
+                db_name = game.dbName
+            )
+            
+            // Read existing favorites
+            val existing = if (favoritesFile.exists()) {
+                PlaylistManager.readPlaylist(favoritesFile.absolutePath)
+            } else {
+                emptyList()
+            }
+            
+            // Add if not already present
+            if (existing.none { it.path == game.path }) {
+                val updated = existing + item
+                PlaylistManager.writePlaylist(favoritesFile.absolutePath, updated)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    
+    /**
+     * Remove a favorite from content_favorites.lpl
+     */
+    private suspend fun removeFavoriteFromLpl(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
+        try {
+            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
+            val favoritesFile = File(playlistDir, "content_favorites.lpl")
+            
+            if (!favoritesFile.exists()) return@withContext
+            
+            val existing = PlaylistManager.readPlaylist(favoritesFile.absolutePath)
+            val updated = existing.filterNot { it.path == gamePath }
+            
+            PlaylistManager.writePlaylist(favoritesFile.absolutePath, updated)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    
+    /**
+     * Batch sync all favorites from DB to content_favorites.lpl
+     */
+    suspend fun syncFavorites(context: Context) = withContext(Dispatchers.IO) {
+        try {
+            val database = GameDatabase.getDatabase(context)
+            val dao = database.gameDao()
+            val favorites = dao.getGamesByPlaylistList("content_favorites")
+            
+            val playlistDir = PlaylistManager.resolvePlaylistsDirectory(context)
+            val favoritesFile = File(playlistDir, "content_favorites.lpl")
+            
+            val items = favorites.map { game ->
+                PlaylistManager.LplItem(
+                    path = game.path,
+                    label = game.label,
+                    core_path = game.corePath,
+                    core_name = game.coreName,
+                    crc32 = game.crc32,
+                    db_name = game.dbName
+                )
+            }
+            
+            PlaylistManager.writePlaylist(favoritesFile.absolutePath, items)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    
+    // ========== End LPL Decoupling - Phase 43.2 ==========
+
     suspend fun ensureInitialized(context: Context) = withContext(Dispatchers.IO) {
         if (pathToSystemMap.isNotEmpty()) return@withContext
         
