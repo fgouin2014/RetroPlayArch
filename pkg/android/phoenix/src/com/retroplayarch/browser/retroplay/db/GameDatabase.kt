@@ -19,7 +19,7 @@ class Converters {
     }
 }
 
-@Database(entities = [GameEntity::class, PlaylistEntity::class, PlaylistSync::class, SystemConfigEntity::class], version = 13, exportSchema = false)
+@Database(entities = [GameEntity::class, PlaylistEntity::class, PlaylistSync::class, SystemConfigEntity::class], version = 14, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
@@ -107,6 +107,15 @@ abstract class GameDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_13_14 = object : androidx.room.migration.Migration(13, 14) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // LPL Decoupling - Phase 43: Add scan tracking fields
+                db.execSQL("ALTER TABLE games ADD COLUMN scanStatus TEXT NOT NULL DEFAULT 'ENRICHED'")
+                db.execSQL("ALTER TABLE games ADD COLUMN discoveredAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE games ADD COLUMN enrichedAt INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getDatabase(context: Context): GameDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -114,7 +123,7 @@ abstract class GameDatabase : RoomDatabase() {
                     GameDatabase::class.java,
                     "game_database"
                 )
-                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13) // Add migrations
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14) // Add migrations
                 .fallbackToDestructiveMigration()
                 .build()
                 INSTANCE = instance

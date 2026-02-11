@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import com.retroplayarch.browser.retroplay.scan.ScanStatus
 
 @Parcelize
 data class GameItem(
@@ -30,6 +31,11 @@ data class GameItem(
     val genre: String = "",
     val released: String = "",
     val players: String = "",
+    
+    // Scan Status (LPL Decoupling - Phase 43)
+    val scanStatus: ScanStatus = ScanStatus.ENRICHED,
+    val discoveredAt: Long = 0,
+    val enrichedAt: Long = 0,
     
     // Play Statistics (Consolidated)
     val lastPlayed: String = "",

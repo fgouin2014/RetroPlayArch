@@ -37,6 +37,11 @@ data class GameEntity(
     // UI & Sync Flags
     val isUserModified: Boolean = false,
     
+    // Scan Tracking (LPL Decoupling - Phase 43)
+    val scanStatus: String = "ENRICHED", // DISCOVERED, ENRICHED, FAILED
+    val discoveredAt: Long = 0,
+    val enrichedAt: Long = 0,
+    
     // Phase 5: Static Architecture
     val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO
 )

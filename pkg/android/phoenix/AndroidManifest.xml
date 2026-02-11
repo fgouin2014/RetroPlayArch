@@ -34,7 +34,15 @@
         </activity>
         
         <!-- MainActivity: The new Compose-based Home Dashboard Entry Point -->
-        <activity android:name="com.retroplayarch.browser.retroplay.MainActivity"
+            <activity android:name="com.retroplayarch.browser.debug.DatabaseInspectorActivity"
+                      android:exported="true"
+                      android:label="Database Inspector"
+                      android:launchMode="singleInstance"
+                      android:taskAffinity="com.retroplayarch.browser.debug.inspector"
+                      android:windowSoftInputMode="adjustResize">
+            </activity>
+
+            <activity android:name="com.retroplayarch.browser.retroplay.MainActivity"
                   android:exported="true"
                   android:screenOrientation="portrait"
                   android:theme="@style/Theme.KITT">
@@ -44,7 +52,7 @@
             </intent-filter>
         </activity>
         
-        <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleInstance">
+        <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleInstance" android:taskAffinity="com.retroplayarch.gameplay">
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />
             <meta-data android:name="android.app.func_name" android:value="ANativeActivity_onCreate" />
         </activity>
