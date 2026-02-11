@@ -70,6 +70,19 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSystemConfig(config: SystemConfigEntity)
 
+    // Scan Status Queries (LPL Decoupling - Phase 43)
+    @Query("SELECT * FROM games WHERE scanStatus = :status")
+    suspend fun getByStatus(status: String): List<GameEntity>
+    
+    @Query("SELECT * FROM games WHERE system = :system AND scanStatus = :status")
+    suspend fun getBySystemAndStatus(system: String, status: String): List<GameEntity>
+    
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrReplace(game: GameEntity)
+    
+    @Query("DELETE FROM games")
+    suspend fun deleteAll()
+
     @Query("SELECT DISTINCT playlistName FROM games")
     suspend fun getDistinctPlaylists(): List<String>
 }

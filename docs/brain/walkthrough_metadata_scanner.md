@@ -36,9 +36,9 @@ Implemented a robust metadata editing system for the `Database Explorer` (`DbIns
 ### 5. **Scan Report & Missing Games**
 - **Tracking**: `GameDataManager` now tracks games that failed metadata lookup during sync.
 - **Persistence**: Misses are saved to `scan_report.json` in external files.
-- **UI**: Added "Missing" tab to `DbExplorerScreen` with a table view of:
+- **UI**: Added "Unknown" tab to `DbExplorerScreen` with a table view of:
+    - Filename (Primary)
     - System
-    - Label / Filename
     - Reason (e.g., "No OpenVGDB match")
 
 ## Verification Results
