@@ -214,7 +214,7 @@ object RomDiscoveryScanner {
                 return "Sony - PlayStation"
         }
         
-        // Priority 3: File extension (less reliable)
+         // Priority 3: File extension (less reliable)
         when (ext) {
             "nes", "fds", "unf", "unif" -> return "Nintendo - Nintendo Entertainment System"
             "smc", "sfc", "swc", "fig" -> return "Nintendo - Super Nintendo Entertainment System"
@@ -230,6 +230,19 @@ object RomDiscoveryScanner {
                 // Need more context for disc images
                 if (parentDir.contains("psx") || parentDir.contains("playstation")) {
                     return "Sony - PlayStation"
+                }
+                return null
+            }
+            // For compressed archives, try generic parent directory detection
+            "zip", "7z" -> {
+                // Try to infer from parent directory even if not exact match
+                when {
+                    parentDir.isNotEmpty() -> {
+                        // Return the parent directory name as-is if it exists
+                        // This allows archives in any properly named directory to be detected
+                        val normalized = file.parentFile?.name ?: return null
+                        return normalized
+                    }
                 }
                 return null
             }
