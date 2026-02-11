@@ -19,6 +19,8 @@ import java.util.zip.ZipFile
  */
 object RomDiscoveryScanner {
     
+    private const val TAG = "RomDiscoveryScanner"
+    
     data class DiscoveryResult(
         val discovered: Int,
         val skipped: Int,
@@ -48,9 +50,27 @@ object RomDiscoveryScanner {
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
+        // Validate root path exists
+        val rootDir = File(rootPath)
+        android.util.Log.d(TAG, "Scanning directory: $rootPath")
+        android.util.Log.d(TAG, "Directory exists: ${rootDir.exists()}, isDirectory: ${rootDir.isDirectory}")
+        
+        if (!rootDir.exists() || !rootDir.isDirectory) {
+            errors.add("Directory does not exist or is not a directory: $rootPath")
+            android.util.Log.e(TAG, "Invalid directory: $rootPath")
+            return@withContext DiscoveryResult(
+                discovered = 0,
+                skipped = 0,
+                errors = errors,
+                duration = System.currentTimeMillis() - startTime
+            )
+        }
+        
         // 1. Collect ROM files
         val romFiles = collectRomFiles(rootPath, systemFilter)
         val totalFiles = romFiles.size
+        
+        android.util.Log.d(TAG, "Found $totalFiles ROM files to process")
         
         romFiles.forEachIndexed { index, file ->
             progressCallback(index + 1, totalFiles, file.name)
@@ -59,6 +79,7 @@ object RomDiscoveryScanner {
                 // 2. Identify system
                 val system = identifySystem(file, rootPath)
                 if (system == null) {
+                    android.util.Log.d(TAG, "Skipped (no system): ${file.name}")
                     skipped++
                     return@forEachIndexed
                 }
@@ -86,13 +107,17 @@ object RomDiscoveryScanner {
                 )
                 
                 gameDao.insertOrReplace(entity)
+                android.util.Log.d(TAG, "Discovered: ${file.name} -> $system")
                 discovered++
                 
             } catch (e: Exception) {
+                android.util.Log.e(TAG, "Error processing ${file.name}: ${e.message}", e)
                 errors.add("${file.name}: ${e.message}")
                 skipped++
             }
         }
+        
+        android.util.Log.d(TAG, "Scan complete: discovered=$discovered, skipped=$skipped, errors=${errors.size}")
         
         DiscoveryResult(
             discovered = discovered,

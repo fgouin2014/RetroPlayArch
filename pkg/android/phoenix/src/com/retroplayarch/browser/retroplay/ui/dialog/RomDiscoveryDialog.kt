@@ -3,7 +3,6 @@ package com.retroplayarch.browser.retroplay.ui.dialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -13,18 +12,22 @@ import kotlinx.coroutines.launch
 /**
  * ROM Discovery Dialog
  * 
- * Allows user to scan directories for ROM files and insert them into the database
- * with DISCOVERED status.
+ * Scans the configured ROM directory for new files.
+ * Uses path from SharedPreferences "last_scan_path".
  * 
  * Part of LPL Decoupling - Phase 43.3
  */
 @Composable
 fun RomDiscoveryDialog(
-    onDismiss: () -> Unit,
-    rootPath: String = "/storage/emulated/0/ROMs"
+    onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    
+    // Get ROM path from SharedPreferences (same as other scan buttons)
+    val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+    val defaultPath = "/storage/emulated/0/retroplayarch/roms"
+    val scanPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
     
     var isScanning by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -54,9 +57,14 @@ fun RomDiscoveryDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text("Scan directory: $rootPath")
+                // Show scan path
+                Text(
+                    text = "Scan directory:\n$scanPath",
+                    style = MaterialTheme.typography.bodyMedium
+                )
                 
                 // System filter dropdown
+                Text("Filter by system:", style = MaterialTheme.typography.labelMedium)
                 Box {
                     var expanded by remember { mutableStateOf(false) }
                     
@@ -106,7 +114,11 @@ fun RomDiscoveryDialog(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                            containerColor = if (res.discovered > 0) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.errorContainer
+                            }
                         )
                     ) {
                         Column(
@@ -123,9 +135,24 @@ fun RomDiscoveryDialog(
                             
                             if (res.errors.isNotEmpty()) {
                                 Text(
-                                    "Errors: ${res.errors.size}",
+                                    "Errors:",
+                                    style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.error
                                 )
+                                res.errors.take(3).forEach { error ->
+                                    Text(
+                                        "• $error",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                                if (res.errors.size > 3) {
+                                    Text(
+                                        "... and ${res.errors.size - 3} more",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }
@@ -140,7 +167,7 @@ fun RomDiscoveryDialog(
                         scope.launch {
                             val scanResult = RomDiscoveryScanner.scanDirectory(
                                 context = context,
-                                rootPath = rootPath,
+                                rootPath = scanPath,
                                 systemFilter = selectedSystem,
                                 progressCallback = { current, totalFiles, file ->
                                     progress = current
