@@ -21,6 +21,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.DirectoryPicker
 import com.retroplayarch.browser.retroplay.PlaylistManager
+import com.retroplayarch.browser.retroplay.ui.dialog.RomDiscoveryDialog
+import com.retroplayarch.browser.retroplay.ui.dialog.MetadataEnrichmentDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +45,10 @@ fun SettingsScreen(
     var showDirectoryPicker by remember { mutableStateOf(false) }
     var pickerInitialPath by remember { mutableStateOf<String?>(null) }
     var onDirectorySelected by remember { mutableStateOf<((File) -> Unit)?>(null) }
+    
+    // LPL Decoupling Dialogs (Phase 43.3)
+    var showRomDiscoveryDialog by remember { mutableStateOf(false) }
+    var showMetadataEnrichmentDialog by remember { mutableStateOf(false) }
     
     var showConfigDump by remember { mutableStateOf<String?>(null) }
 
@@ -170,6 +176,25 @@ fun SettingsScreen(
                     }
                 )
             }
+            
+            // LPL Decoupling - Phase 43.3: Modular Scanner UI
+            item {
+                SettingsCard(
+                    title = "Découvrir les ROMs",
+                    status = "Scanner un répertoire pour de nouveaux ROM files",
+                    iconRes = R.drawable.ic_search_24,
+                    onClick = { showRomDiscoveryDialog = true }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Enrichir les Métadonnées",
+                    status = "Ajouter metadata RDB/OpenVGDB aux ROMs découverts",
+                    iconRes = R.drawable.ic_sync_24,
+                    onClick = { showMetadataEnrichmentDialog = true }
+                )
+            }
+            
             item {
                 SettingsCard(
                     title = "Répertoire des Playlists",
@@ -508,6 +533,19 @@ fun SettingsScreen(
                     (context as? android.app.Activity)?.finishAffinity()
                 }) { Text("OK (S'IL VOUS PLAÎT)") }
             }
+        )
+    }
+    
+    // LPL Decoupling - Phase 43.3: Scanner Dialogs
+    if (showRomDiscoveryDialog) {
+        RomDiscoveryDialog(
+            onDismiss = { showRomDiscoveryDialog = false }
+        )
+    }
+    
+    if (showMetadataEnrichmentDialog) {
+        MetadataEnrichmentDialog(
+            onDismiss = { showMetadataEnrichmentDialog = false }
         )
     }
 }
