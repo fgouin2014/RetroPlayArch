@@ -24,10 +24,9 @@ fun RomDiscoveryDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     
-    // Get ROM path from SharedPreferences (same as other scan buttons)
-    val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
-    val defaultPath = "/storage/emulated/0/retroplayarch/roms"
-    val scanPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+    // Always use the root ROM directory for ROM Discovery
+    // (last_scan_path is only for the old scanners that use subdirectories)
+    val basePath = "/storage/emulated/0/retroplayarch/roms"
     
     var isScanning by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -48,6 +47,15 @@ fun RomDiscoveryDialog(
         "Sega - Master System - Mark III" to "Master System",
         "Sony - PlayStation" to "PlayStation"
     )
+    
+    // Calculate scan path based on selected system
+    val scanPath = remember(selectedSystem) {
+        if (selectedSystem == null) {
+            basePath
+        } else {
+            "$basePath/$selectedSystem"
+        }
+    }
     
     AlertDialog(
         onDismissRequest = { if (!isScanning) onDismiss() },
@@ -85,6 +93,7 @@ fun RomDiscoveryDialog(
                                 text = { Text(displayName) },
                                 onClick = {
                                     selectedSystem = systemId
+                                    result = null // Reset result when changing system
                                     expanded = false
                                 }
                             )
