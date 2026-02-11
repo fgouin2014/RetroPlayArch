@@ -63,13 +63,19 @@ object PlaylistScanner {
         val totalGames: Int,
         val newGames: Int,
         val updatedPlaylists: Int,
+        val updatedPlaylistNames: List<String>,
         val errors: List<String>,
         val skippedFiles: List<String>
     )
 
-    suspend fun scanDirectory(context: Context, rootDir: File, updateCallback: (String) -> Unit): ScanResult {
+    suspend fun scanDirectory(
+        context: Context, 
+        rootDir: File, 
+        target: GameDataManager.ScanTarget = GameDataManager.ScanTarget.ALL,
+        updateCallback: (String) -> Unit
+    ): ScanResult {
         if (!rootDir.exists() || !rootDir.isDirectory) {
-            return ScanResult(0, 0, 0, listOf("Invalid directory: ${rootDir.absolutePath}"), emptyList())
+            return ScanResult(0, 0, 0, emptyList(), listOf("Invalid directory: ${rootDir.absolutePath}"), emptyList())
         }
 
         val playlistsMap = mutableMapOf<String, MutableList<LplItem>>()
@@ -99,14 +105,33 @@ object PlaylistScanner {
         // Ensure Arcade Mapping is loaded for disambiguation
         com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
 
-        // 1. Recursive Walk
-        Log.d(TAG, "Starting recursive walk in: ${rootDir.absolutePath}")
+        // 1. Recursive Walk with Target Filtering
+        Log.d(TAG, "Starting recursive walk in: ${rootDir.absolutePath} (Target: $target)")
         var totalWalked = 0
         
         val logBuffer = mutableListOf<String>()
-        logBuffer.add("Walk Details:")
+        logBuffer.add("Walk Details (Target: $target):")
 
-        rootDir.walk().forEach { file ->
+        // Filter directories so we don't even enter irrelevant ones (Optimization & Safety)
+        val walker = rootDir.walk().onEnter { dir ->
+            if (target == GameDataManager.ScanTarget.ALL) return@onEnter true
+            
+            // If the folder explicitly identifies as the OPPOSITE target, skip it
+            val info = PlaylistManager.identifySystemFromPath(dir.absolutePath)
+            if (info != null) {
+                if (target == GameDataManager.ScanTarget.CONSOLES && info.isArcade) {
+                    // Log.d(TAG, "Skipping Arcade folder in Console scan: ${dir.name}")
+                    return@onEnter false
+                }
+                if (target == GameDataManager.ScanTarget.ARCADES && !info.isArcade) {
+                    // Log.d(TAG, "Skipping Console folder in Arcade scan: ${dir.name}")
+                    return@onEnter false
+                }
+            }
+            true // Enter ambiguous/neutral folders or matching folders
+        }
+
+        walker.forEach { file ->
             if (file.isFile) {
                 totalWalked++
                 val ext = ".${file.extension.lowercase()}"
@@ -115,27 +140,47 @@ object PlaylistScanner {
                 val systemResult = identifySystemExtended(file, ext)
                 val systemName = systemResult.first
                 
+                // VERBOSE DEBUGGING FOR USER
+                // Log.d(TAG, "File: ${file.name} | Sys: $systemName | SKIP: ${systemResult.second}")
+                
                 if (systemName != null) {
-                    logBuffer.add("  [OK] ${file.name} -> $systemName")
-                    val cleanName = cleanFilename(file.nameWithoutExtension)
-                    val item = LplItem(
-                        path = file.absolutePath,
-                        label = cleanName,
-                        core_path = "DETECT",
-                        core_name = "DETECT",
-                        crc32 = "DETECT",
-                        db_name = "$systemName.lpl"
-                    )
-
-                    if (!playlistsMap.containsKey(systemName)) {
-                        playlistsMap[systemName] = mutableListOf()
-                        updateCallback("Found system: $systemName")
+                    // FINAL CHECK: Does the identified system match our Target?
+                    val isArcadeSystem = systemName.contains("MAME", ignoreCase = true) || 
+                                         systemName.contains("FBNeo", ignoreCase = true) || 
+                                         systemName.contains("Arcade", ignoreCase = true) ||
+                                         systemName.contains("Capcom", ignoreCase = true)
+                                         
+                    val matchesTarget = when (target) {
+                        GameDataManager.ScanTarget.ALL -> true
+                        GameDataManager.ScanTarget.CONSOLES -> !isArcadeSystem
+                        GameDataManager.ScanTarget.ARCADES -> isArcadeSystem
                     }
-                    playlistsMap[systemName]?.add(item)
-                    foundCount++
-                    
-                    if (!existingPaths.contains(file.absolutePath)) {
-                        newCount++
+
+                    if (matchesTarget) {
+                        logBuffer.add("  [OK] ${file.name} -> $systemName")
+                        val cleanName = cleanFilename(file.nameWithoutExtension)
+                        val crc32 = calculateCRC32(file)
+                        val item = LplItem(
+                            path = file.absolutePath,
+                            label = cleanName,
+                            core_path = "DETECT",
+                            core_name = "DETECT",
+                            crc32 = crc32,
+                            db_name = "$systemName.lpl"
+                        )
+    
+                        if (!playlistsMap.containsKey(systemName)) {
+                            playlistsMap[systemName] = mutableListOf()
+                            updateCallback("Found system: $systemName")
+                        }
+                        playlistsMap[systemName]?.add(item)
+                        foundCount++
+                        
+                        if (!existingPaths.contains(file.absolutePath)) {
+                            newCount++
+                        }
+                    } else {
+                        // Log.d(TAG, "Skipping $systemName file due to target mismatch")
                     }
                 } else if (systemResult.second != null) {
                     logBuffer.add("  [SKIP] ${file.name} | Reason: ${systemResult.second}")
@@ -151,6 +196,7 @@ object PlaylistScanner {
 
         // 2. Write Playlists
         var savedCount = 0
+        val savedPlaylists = mutableListOf<String>()
         val gsonPretty = GsonBuilder().setPrettyPrinting().create()
 
         playlistsMap.forEach { (systemName, items) ->
@@ -172,13 +218,14 @@ object PlaylistScanner {
             try {
                 playlistFile.writeText(gsonPretty.toJson(playlistObj))
                 savedCount++
+                savedPlaylists.add(systemName)
             } catch (e: Exception) {
                 errors.add("Failed to write $systemName: ${e.message}")
                 Log.e(TAG, "Error writing playlist", e)
             }
         }
 
-        val result = ScanResult(foundCount, newCount, savedCount, errors, skippedFiles)
+        val result = ScanResult(foundCount, newCount, savedCount, savedPlaylists, errors, skippedFiles)
         saveScanLog(result, logBuffer, totalWalked)
         return result
     }
@@ -317,5 +364,45 @@ object PlaylistScanner {
         clean = clean.trim()
         
         return clean.ifEmpty { name }
+    }
+
+    private fun calculateCRC32(file: File): String {
+        val ext = file.extension.lowercase()
+        
+        // 1. Optimized ZIP Handling: Read CRC from Central Directory (Instant)
+        if (ext == "zip") {
+            try {
+                java.util.zip.ZipFile(file).use { zip ->
+                    val entries = zip.entries().toList()
+                    // Heuristic: The largest file inside is likely the ROM.
+                    val bestEntry = entries
+                        .filter { !it.isDirectory }
+                        .maxByOrNull { it.size }
+                    
+                    if (bestEntry != null) {
+                        // ZipEntry.crc returns a Long checksum
+                        return "%08X".format(bestEntry.crc)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read hash from ZIP: ${file.name}", e)
+                // Fallthrough to full file read if ZIP structure read fails
+            }
+        }
+        
+        // 2. Standard File CRC (Full Read)
+        return try {
+            val crc = java.util.zip.CRC32()
+            val buffer = ByteArray(8192)
+            file.inputStream().use { input ->
+                var bytesRead: Int
+                while (input.read(buffer).also { bytesRead = it } != -1) {
+                    crc.update(buffer, 0, bytesRead)
+                }
+            }
+            "%08X".format(crc.value)
+        } catch (e: Exception) {
+            "DETECT"
+        }
     }
 }

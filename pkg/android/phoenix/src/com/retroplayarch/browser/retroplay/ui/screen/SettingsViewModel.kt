@@ -144,28 +144,69 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /**
      * Starts the library scan process.
      */
-    fun startScan(rootDir: File) {
-        _uiState.value = _uiState.value.copy(isScanning = true, scanProgressMessage = "Initializing scan...")
+    /**
+     * Starts the library scan process.
+     */
+    fun startScan(rootDir: File, target: GameDataManager.ScanTarget = GameDataManager.ScanTarget.ALL) {
+        val targetLabel = when (target) {
+            GameDataManager.ScanTarget.CONSOLES -> "Consoles"
+            GameDataManager.ScanTarget.ARCADES -> "Arcades"
+            GameDataManager.ScanTarget.ALL -> "Full"
+        }
+        _uiState.value = _uiState.value.copy(
+            isScanning = true, 
+            scanProgressMessage = "Initializing $targetLabel scan..."
+        )
         
         viewModelScope.launch(Dispatchers.IO) {
-            val result = PlaylistScanner.scanDirectory(getApplication(), rootDir) { status ->
+            // STEP 1: File System Scan
+            val result = PlaylistScanner.scanDirectory(getApplication(), rootDir, target) { status ->
                 _uiState.value = _uiState.value.copy(scanProgressMessage = status)
             }
             
-            // Persist this path as the "official" ROMs directory for future Master Resets
+            // Persist this path as the "official" ROMs directory
             prefs.edit().putString("last_scan_path", rootDir.absolutePath).apply()
             
-            // Auto-sync the database after scan to apply new metadata (arcade buttons, etc)
-            _uiState.update { it.copy(scanProgressMessage = "Synchronisation de la base de données...") }
+            // Auto-sync the database after scan to apply new metadata
+            _uiState.update { it.copy(scanProgressMessage = "Synchronisation ($targetLabel)...") }
+            
             // Clear cache AGAIN to ensure we read the fresh LPL files
             GameDataManager.clearCache()
             
             var lastUpdate = 0L
-            com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true) { status ->
-                val now = System.currentTimeMillis()
-                if (now - lastUpdate > 100) { // Throttle UI updates to 10 FPS to avoid frame drops
-                    _uiState.update { it.copy(scanProgressMessage = status) }
-                    lastUpdate = now
+            
+            // STEP 2: Metadata Sync (Targeted vs Full)
+            // If the scanner explicitly updated specific playlists, we ONLY sync those.
+            // This prevents "scanning NES" when you only touched "GBC".
+            if (result.updatedPlaylistNames.isNotEmpty()) {
+                result.updatedPlaylistNames.forEach { playlistName ->
+                    _uiState.update { it.copy(scanProgressMessage = "Sync: $playlistName") }
+                    com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(
+                        getApplication(),
+                        target = target,
+                        forceRefresh = true,
+                        specificPlaylist = playlistName
+                    ) { status ->
+                        // Optional inner progress
+                    }
+                }
+            } else {
+                // Fallback: If no playlists updated (or legacy/full scan), do standard sync
+                // But only if we actually found something or if it's a full scan request
+                if (target == GameDataManager.ScanTarget.ALL || result.totalGames > 0) {
+                     com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(
+                        getApplication(), 
+                        target = target,
+                        forceRefresh = true
+                    ) { status ->
+                        val now = System.currentTimeMillis()
+                        if (now - lastUpdate > 100) { 
+                            _uiState.update { it.copy(scanProgressMessage = status) }
+                            lastUpdate = now
+                        }
+                    }
+                } else {
+                     _uiState.update { it.copy(scanProgressMessage = "Aucun changement détecté.") }
                 }
             }
             
@@ -177,6 +218,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
+
+    fun scanConsoles(rootDir: File) = startScan(rootDir, GameDataManager.ScanTarget.CONSOLES)
+    fun scanArcades(rootDir: File) = startScan(rootDir, GameDataManager.ScanTarget.ARCADES)
 
     /**
      * Starts the async playlist repair process.

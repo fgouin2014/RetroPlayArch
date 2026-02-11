@@ -56,10 +56,29 @@ fun DashboardScreen(
     val scope = rememberCoroutineScope()
     val theme = uiState.dynamicTheme
     val pagerState = rememberPagerState(pageCount = { 3 })
+    val context = androidx.compose.ui.platform.LocalContext.current
     
+    // UI State for Context Menu & Dialogs
     var showLogoPicker by remember { mutableStateOf(false) }
     var logoPickerSystemName by remember { mutableStateOf("") }
     
+    var showSystemMenu by remember { mutableStateOf(false) }
+    var selectedSystemForMenu by remember { mutableStateOf<com.retroplayarch.browser.retroplay.ui.common.SystemItem?>(null) }
+    
+    var showCoreSelector by remember { mutableStateOf(false) }
+    var compatibleCoresForSelector by remember { mutableStateOf<List<String>>(emptyList()) }
+    var selectorTargetSystem by remember { mutableStateOf("") }
+
+    var editingGame by remember { mutableStateOf<GameItem?>(null) }
+
+    fun onAssignCoreClick(game: GameItem) {
+        scope.launch {
+            compatibleCoresForSelector = viewModel.getCompatibleCores(game.system)
+            selectorTargetSystem = game.system
+            showCoreSelector = true
+        }
+    }
+
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -114,7 +133,10 @@ fun DashboardScreen(
                             onGlobalSearch = onGlobalSearch,
                             onGenreClick = onGenreClick,
                             onOrphanGamesClick = onOrphanGamesClick,
-                            onManualSync = { viewModel.manualSync() }
+                            onManualSync = { viewModel.manualSync() },
+                            onToggleFavorite = { viewModel.toggleFavorite(context, it) },
+                            onEdit = { editingGame = it },
+                            onAssignCore = { onAssignCoreClick(it) }
                         )
                         1 -> DashboardSystemsPage(
                             headerContent = {
@@ -134,8 +156,8 @@ fun DashboardScreen(
                             },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
-                                logoPickerSystemName = system.name
-                                showLogoPicker = true
+                                selectedSystemForMenu = system
+                                showSystemMenu = true
                             },
                             showSectionHeaders = false
                         )
@@ -156,12 +178,84 @@ fun DashboardScreen(
                             },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
-                                logoPickerSystemName = system.name
-                                showLogoPicker = true
+                                selectedSystemForMenu = system
+                                showSystemMenu = true
                             },
                             showSectionTitle = false
                         )
                     }
+                }
+            }
+        }
+
+        // --- CONTEXT MENU (Bottom Sheet) ---
+        if (showSystemMenu && selectedSystemForMenu != null) {
+            val system = selectedSystemForMenu!!
+            ModalBottomSheet(
+                onDismissRequest = { showSystemMenu = false },
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                Column(modifier = Modifier.padding(bottom = 24.dp)) {
+                    // Header
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        system.logo?.let {
+                            AsyncImage(
+                                model = it,
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                            )
+                            Spacer(Modifier.width(16.dp))
+                        }
+                        Text(
+                            text = system.name,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    HorizontalDivider()
+
+                    // Option: Scan System
+                    ListItem(
+                        headlineContent = { Text("Scanner ce système") },
+                        supportingContent = { Text("Rechercher les nouveaux jeux") },
+                        leadingContent = { Icon(Icons.Default.Sync, null) },
+                        modifier = Modifier.clickable {
+                            showSystemMenu = false
+                            viewModel.scanSystem(system.parentSystem ?: system.name)
+                        }
+                    )
+
+                    // Option 1: Change Image
+                    ListItem(
+                        headlineContent = { Text("Changer l'image du système") },
+                        leadingContent = { Icon(Icons.Default.Image, null) },
+                        modifier = Modifier.clickable {
+                            showSystemMenu = false
+                            logoPickerSystemName = system.name
+                            showLogoPicker = true
+                        }
+                    )
+
+                    // Option 2: Set Default Core
+                    ListItem(
+                        headlineContent = { Text("Définir le Cœur par Défaut") },
+                        supportingContent = { Text("S'applique aux jeux sans override manuel") },
+                        leadingContent = { Icon(Icons.Default.SettingsApplications, null) },
+                        modifier = Modifier.clickable {
+                            // Launch loader
+                            scope.launch {
+                                compatibleCoresForSelector = viewModel.getCompatibleCores(system.name)
+                                selectorTargetSystem = system.name
+                                showSystemMenu = false
+                                showCoreSelector = true
+                            }
+                        }
+                    )
                 }
             }
         }
@@ -175,6 +269,40 @@ fun DashboardScreen(
                 }
             )
         }
+        
+        if (showCoreSelector) {
+            val prefs = context.getSharedPreferences("RetroPlayPrefs", android.content.Context.MODE_PRIVATE)
+            val currentDefault = prefs.getString("DEFAULT_CORE_$selectorTargetSystem", "") ?: ""
+            
+            com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog(
+                compatibleCores = compatibleCoresForSelector,
+                currentCore = currentDefault,
+                systemName = selectorTargetSystem,
+                onCoreSelected = { corePath, forceOverride -> 
+                    viewModel.setDefaultCore(context, selectorTargetSystem, corePath, forceOverride)
+                    showCoreSelector = false
+                },
+                onInstallCoreClick = {
+                    showCoreSelector = false
+                    // Navigate to Core Manager? (Ideally yes, but simple dismiss for now)
+                },
+                onDismiss = { showCoreSelector = false },
+                showApplyToPlaylist = true, // SHOW checkbox
+                checkboxLabel = "Force Override (Écraser manuels)" // Custom Label
+            )
+        }
+
+        if (editingGame != null) {
+            com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog(
+                game = editingGame!!,
+                onDismiss = { editingGame = null },
+                onConfirm = { updated -> 
+                    viewModel.updateGame(context, updated)
+                    editingGame = null
+                },
+                onScrape = { viewModel.scrapeGame(context, editingGame!!) }
+            )
+        }
     }
 }
 @Composable
@@ -185,8 +313,15 @@ fun DashboardHeroPage(
     onGlobalSearch: (String) -> Unit,
     onGenreClick: (String) -> Unit,
     onOrphanGamesClick: () -> Unit,
-    onManualSync: () -> Unit
+    onManualSync: () -> Unit,
+    onToggleFavorite: (GameItem) -> Unit = {},
+    onEdit: (GameItem) -> Unit = {},
+    onAssignCore: (GameItem) -> Unit = {}
 ) {
+    val isGameFavorite: (GameItem) -> Boolean = { game ->
+        uiState.favoriteGames.any { it.path == game.path }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -200,7 +335,11 @@ fun DashboardHeroPage(
                     isRefreshing = uiState.isRefreshing,
                     onClick = { onGameClick(game) },
                     onSettingsClick = onSettingsClick,
-                    onBrandingClick = onManualSync // Refresh on logo click
+                    onBrandingClick = onManualSync,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore,
+                    isFavorite = isGameFavorite(game)
                 )
             }
         }
@@ -232,7 +371,11 @@ fun DashboardHeroPage(
                 ContinueSection(
                     title = "🕒 Continuer Consoles",
                     games = uiState.continueConsoles,
-                    onGameClick = onGameClick
+                    onGameClick = onGameClick,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore,
+                    isFavorite = isGameFavorite
                 )
             }
         }
@@ -242,7 +385,11 @@ fun DashboardHeroPage(
                 ContinueSection(
                     title = "🕹️ Continuer MAME",
                     games = uiState.continueMame,
-                    onGameClick = onGameClick
+                    onGameClick = onGameClick,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore,
+                    isFavorite = isGameFavorite
                 )
             }
         }
@@ -252,7 +399,11 @@ fun DashboardHeroPage(
                 ContinueSection(
                     title = "🔥 Continuer FBNeo",
                     games = uiState.continueFbNeo,
-                    onGameClick = onGameClick
+                    onGameClick = onGameClick,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore,
+                    isFavorite = isGameFavorite
                 )
             }
         }
@@ -262,7 +413,10 @@ fun DashboardHeroPage(
             item {
                 com.retroplayarch.browser.retroplay.ui.components.FavoritesSection(
                     games = uiState.favoriteGames,
-                    onGameClick = onGameClick
+                    onGameClick = onGameClick,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore
                 )
             }
         }
@@ -303,7 +457,11 @@ fun DashboardSystemsPage(
 fun ContinueSection(
     title: String,
     games: List<GameItem>,
-    onGameClick: (GameItem) -> Unit
+    onGameClick: (GameItem) -> Unit,
+    onToggleFavorite: (GameItem) -> Unit = {},
+    onEdit: (GameItem) -> Unit = {},
+    onAssignCore: (GameItem) -> Unit = {},
+    isFavorite: (GameItem) -> Boolean = { false }
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -316,11 +474,27 @@ fun ContinueSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(games) { game ->
-                com.retroplayarch.browser.retroplay.ui.components.GameCard(
-                    game = game,
-                    onClick = { onGameClick(game) },
-                    modifier = Modifier.width(140.dp)
-                )
+                Box {
+                    var menuExpanded by remember { mutableStateOf(false) }
+                    
+                    com.retroplayarch.browser.retroplay.ui.components.GameCard(
+                        game = game,
+                        onClick = { onGameClick(game) },
+                        onLongClick = { menuExpanded = true },
+                        modifier = Modifier.width(140.dp)
+                    )
+
+                    com.retroplayarch.browser.retroplay.ui.components.GameContextMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        game = game,
+                        isFavorite = isFavorite(game),
+                        onPlay = { onGameClick(game) },
+                        onToggleFavorite = { onToggleFavorite(game) },
+                        onEdit = { onEdit(game) },
+                        onAssignCore = { onAssignCore(game) }
+                    )
+                }
             }
         }
     }

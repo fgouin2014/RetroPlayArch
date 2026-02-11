@@ -6,6 +6,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -18,7 +22,10 @@ import com.retroplayarch.browser.retroplay.ui.components.GameCardVariant
 @Composable
 fun FavoritesSection(
     games: List<GameItem>,
-    onGameClick: (GameItem) -> Unit = {}
+    onGameClick: (GameItem) -> Unit = {},
+    onToggleFavorite: (GameItem) -> Unit = {},
+    onEdit: (GameItem) -> Unit = {},
+    onAssignCore: (GameItem) -> Unit = {}
 ) {
     if (games.isEmpty()) return
 
@@ -37,12 +44,28 @@ fun FavoritesSection(
             verticalAlignment = Alignment.Bottom
         ) {
             items(games) { game ->
-                GameCard(
-                    game = game,
-                    modifier = Modifier, // Let width adapt (Masonry)
-                    variant = GameCardVariant.Masonry,
-                    onClick = { onGameClick(game) }
-                )
+                Box {
+                    var menuExpanded by remember { mutableStateOf(false) }
+                    
+                    GameCard(
+                        game = game,
+                        modifier = Modifier, // Let width adapt (Masonry)
+                        variant = GameCardVariant.Masonry,
+                        onClick = { onGameClick(game) },
+                        onLongClick = { menuExpanded = true }
+                    )
+
+                    com.retroplayarch.browser.retroplay.ui.components.GameContextMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        game = game,
+                        isFavorite = true, // We are in Favorites Section
+                        onPlay = { onGameClick(game) },
+                        onToggleFavorite = { onToggleFavorite(game) },
+                        onEdit = { onEdit(game) },
+                        onAssignCore = { onAssignCore(game) }
+                    )
+                }
             }
         }
     }

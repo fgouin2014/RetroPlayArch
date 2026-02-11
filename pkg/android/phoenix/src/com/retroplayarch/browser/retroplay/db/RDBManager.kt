@@ -40,16 +40,11 @@ object RDBManager {
         }
         
         // Priority 3: Fuzzy / Clean Name Match
-        // Remove parenthesis, brackets, and extra spaces.
-        // e.g. "Super Mario Bros. (USA)" -> "Super Mario Bros."
         val cleanLabel = sanitizeName(gameLabel)
         if (index.byCleanName.containsKey(cleanLabel)) {
             return index.byCleanName[cleanLabel]
         }
         
-        // Priority 4: Try matching filebase name if label fails (fallback)
-        // (Not implemented here to keep it simple, but could be added)
-
         return null
     }
 

@@ -133,6 +133,28 @@ class DashboardViewModel(
             }
         }
     }
+
+    fun scanSystem(systemName: String) {
+         viewModelScope.launch {
+             _uiState.update { it.copy(isRefreshing = true) }
+             try {
+                 withContext(Dispatchers.IO) {
+                     GameDataManager.syncDatabase(
+                         getApplication(), 
+                         forceRefresh = true,
+                         specificPlaylist = systemName
+                     )
+                 }
+                 // Refresh dashboard data to reflect changes (e.g. game counts)
+                 loadDashboardDataInternal()
+             } catch (e: Exception) {
+                 android.util.Log.e("DashboardVM", "System Scan Failed: ${e.message}")
+                 _uiState.update { it.copy(error = "Scan Failed: ${e.message}") }
+             } finally {
+                 _uiState.update { it.copy(isRefreshing = false) }
+             }
+         }
+    }
     
     private fun loadDashboardData() {
         viewModelScope.launch {
@@ -229,8 +251,9 @@ class DashboardViewModel(
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 val db = GameDatabase.getDatabase(getApplication())
-                val config = db.gameDao().getSystemConfig(systemName) ?: SystemConfigEntity(systemName)
-                db.gameDao().insertSystemConfig(config.copy(customLogoPath = logoPath))
+                val config = db.gameDao().getSystemConfig(systemName)?.copy(customLogoPath = logoPath) 
+                    ?: SystemConfigEntity(systemName, customLogoPath = logoPath)
+                db.gameDao().insertSystemConfig(config)
                 
                 // Refresh Systems list immediately
                 val context = getApplication<Application>().applicationContext
@@ -238,5 +261,105 @@ class DashboardViewModel(
                 _uiState.update { it.copy(systems = updatedSystems) }
             }
         }
+    }
+
+    fun setDefaultCore(context: android.content.Context, systemName: String, corePath: String, forceOverride: Boolean = false) {
+        viewModelScope.launch {
+             // 1. Always update Preference (Pristine games)
+             val prefs = context.getSharedPreferences("RetroPlayPrefs", android.content.Context.MODE_PRIVATE)
+             prefs.edit().putString("DEFAULT_CORE_$systemName", corePath).apply()
+             
+             // 2. If Force Override, update modified games in DB
+             if (forceOverride) {
+                 val coreName = java.io.File(corePath).name
+                 withContext(Dispatchers.IO) {
+                     val db = GameDatabase.getDatabase(getApplication())
+                     // Update all games for this system that satisfy 'isUserModified = 1'
+                     // For Arcade, we might need to be careful with system name mapping, 
+                     // but broadly updating based on the dashboard system name is the expected behavior here.
+                     db.gameDao().updateCoresForSystemOverrides(systemName, corePath, coreName)
+                 }
+                 android.util.Log.d("DashboardVM", "Force Override applied for $systemName")
+             } else {
+                 android.util.Log.d("DashboardVM", "Set Default Core for $systemName to $corePath (Prefs only)")
+             }
+        }
+    }
+
+    suspend fun getCompatibleCores(systemName: String): List<String> {
+        return withContext(Dispatchers.IO) {
+            val context = getApplication<Application>().applicationContext
+            val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+            val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(systemName).toSet()
+
+            val recommended = allLocalCores
+                .filter { suggestedByMapping.contains(it.id) }
+                .map { it.id }
+
+            val isArcadeSystem = systemName.contains("Arcade", true) || systemName.contains("MAME", true) || systemName.contains("FBNeo", true)
+            
+            val metadataCompatible = allLocalCores
+                .filter { core -> 
+                    !recommended.contains(core.id) && (
+                        core.systems.any { sys ->
+                            sys.contains(systemName, ignoreCase = true) || 
+                            systemName.contains(sys, ignoreCase = true) ||
+                            com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == systemName
+                        } || (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
+                    )
+                }
+                .map { it.id }
+
+            recommended + metadataCompatible
+        }
+    }
+
+
+    fun toggleFavorite(context: android.content.Context, game: GameItem) {
+        viewModelScope.launch {
+             val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
+                context, 
+                game.path, 
+                game.label, 
+                game.corePath, 
+                game.coreName, 
+                game.crc32, 
+                game.dbName
+            )
+            val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            
+            // Refresh Dashboard data
+            loadDashboardDataInternal() 
+        }
+    }
+
+    fun updateGame(context: android.content.Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.updateGameMetadata(context, game)
+            // Refresh Dashboard data
+            loadDashboardDataInternal()
+        }
+    }
+    
+    fun scrapeGame(context: android.content.Context, game: GameItem) {
+         viewModelScope.launch {
+            val scraped = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false) 
+            if (scraped != null) {
+                val updated = game.copy(
+                    description = scraped["description"] ?: "",
+                    genre = scraped["genre"] ?: "",
+                    released = scraped["releaseDate"] ?: "",
+                    developer = scraped["developer"] ?: "",
+                    publisher = scraped["publisher"] ?: "",
+                    players = scraped["players"] ?: "",
+                    isUserModified = true
+                )
+                updateGame(context, updated)
+                android.widget.Toast.makeText(context, "Métadonnées récupérées !", android.widget.Toast.LENGTH_SHORT).show()
+            } else {
+                android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
+            }
+         }
     }
 }

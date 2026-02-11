@@ -30,14 +30,30 @@ fun CoreSelectorDialog(
     onCoreSelected: (String, Boolean) -> Unit,
     onInstallCoreClick: () -> Unit,
     onDismiss: () -> Unit,
-    showApplyToPlaylist: Boolean = true
+    showApplyToPlaylist: Boolean = true,
+    checkboxLabel: String = "Appliquer à toute la playlist"
 ) {
     val context = LocalContext.current
     var selectedCoreId by remember { 
         mutableStateOf(currentCore.substringAfterLast("/").replace("_libretro_android.so", "").replace(".so", "").takeIf { it.isNotEmpty() }) 
     }
     var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) } // Default to true if not shown
-
+    // If we are showing the checkbox (showApplyToPlaylist=true), default to FALSE (require user action).
+    // If we are NOT showing it (implied), default to TRUE (or whatever the call site expects, but usually hidden means implied or handled elsewhere).
+    // However, for the "Force Override" case, we want it unchecked by default.
+    // Let's refine: 
+    // - Library: Hidden -> Implied Context -> applyToPlaylist is irrelevant for the Library call? No, Library uses it for... actually Library doesn't use CoreSelectorDialog for setting defaults in the code I saw, it uses it for overrides? 
+    // Wait, LibraryScreen uses it for `setDefaultCore` with `showApplyToPlaylist = false`.
+    // DashboardScreen uses it for `setDefaultCore` with `showApplyToPlaylist = true` (now).
+    
+    // logic fix: 
+    // if showApplyToPlaylist is TRUE, we default to FALSE (let user opt-in to specific behavior like Force).
+    // if showApplyToPlaylist is FALSE, we default to FALSE (no-op) or TRUE?
+    // In the previous code: `var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) }`
+    // If hidden (false), it was true.
+    // If shown (true), it was false.
+    // This seems correct for the "Apply to Playlist" context in GameDetails (overriding a single game -> option to apply to all).
+    
     val primaryColor = MaterialTheme.colorScheme.primary
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
@@ -82,7 +98,7 @@ fun CoreSelectorDialog(
                         )
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        // Show All Button (The Fix)
+                        // Show All Button
                         FilledTonalButton(
                            onClick = {
                                 isLoadingAll = true
@@ -212,6 +228,7 @@ fun CoreSelectorDialog(
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
+                                Text("TÉLÉCHARGER DES CŒURS")
                             }
                         }
                     }
@@ -246,7 +263,7 @@ fun CoreSelectorDialog(
                                             colors = CheckboxDefaults.colors(checkedColor = primaryColor)
                                         )
                                         Text(
-                                            "Appliquer à toute la playlist",
+                                            checkboxLabel,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = primaryColor,
                                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace

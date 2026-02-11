@@ -92,9 +92,10 @@ class OverlayViewModel : ViewModel() {
                 var recommended: File? = null
                 if (romPath != null) {
                     val system = OverlayManager.resolveRealSystemName(romPath, systemName ?: "")
-                    if (system.equals("MAME", ignoreCase = true) || 
-                        system.equals("Arcade", ignoreCase = true) || 
-                        system.equals("FinalBurn Neo", ignoreCase = true)) {
+                    if (system.contains("MAME", ignoreCase = true) || 
+                        system.contains("Arcade", ignoreCase = true) || 
+                        system.contains("FinalBurn", ignoreCase = true) ||
+                        system.contains("FBNeo", ignoreCase = true)) {
                         
                         val overlaysDir = AssetsDownloader.getOverlaysPath(context)
                         val arcadeCycler = File(File(overlaysDir), "gamepads/arcade/arcade.cfg")

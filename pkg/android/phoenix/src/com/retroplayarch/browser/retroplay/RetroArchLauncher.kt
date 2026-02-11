@@ -70,6 +70,10 @@ object RetroArchLauncher {
             }
             
             // 4. Handle Config Overrides
+            // Ensure assets are present (Arcade Auto & Cycler)
+            com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeAutoOverlays(context)
+            com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeCycler(context)
+
             if (coreName != null) {
                 com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, coreName, romPath)
             }
