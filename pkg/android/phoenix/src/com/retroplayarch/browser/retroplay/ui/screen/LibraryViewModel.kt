@@ -276,6 +276,65 @@ class LibraryViewModel(
         }
     }
 
+    fun toggleFavorite(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
+                context, 
+                game.path, 
+                game.label, 
+                game.corePath, 
+                game.coreName, 
+                game.crc32, 
+                game.dbName
+            )
+            val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            
+            // If we are IN the Favorites playlist, we must refresh the list to remove the item
+            val state = _uiState.value
+            if (state is LibraryUiState.Success && state.selectedSystem == "Favorites") {
+                refreshLibrary(context)
+            }
+        }
+    }
+
+    fun updateGame(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.updateGameMetadata(context, game)
+            // Refresh local list to show changes
+            val state = _uiState.value
+            if (state is LibraryUiState.Success) {
+                // Update the item in the list directly without full reload
+                val newAllGames = state.allGames.map { if (it.path == game.path) game else it }
+                val newDisplayGames = state.displayGames.map { if (it.path == game.path) game else it }
+                 _uiState.update { 
+                    if (it is LibraryUiState.Success) it.copy(allGames = newAllGames, displayGames = newDisplayGames) else it
+                }
+            }
+        }
+    }
+    
+    fun scrapeGame(context: Context, game: GameItem) {
+         viewModelScope.launch {
+            val scraped = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false) 
+            if (scraped != null) {
+                val updated = game.copy(
+                    description = scraped["description"] ?: "",
+                    genre = scraped["genre"] ?: "",
+                    released = scraped["releaseDate"] ?: "",
+                    developer = scraped["developer"] ?: "",
+                    publisher = scraped["publisher"] ?: "",
+                    players = scraped["players"] ?: "",
+                    isUserModified = true
+                )
+                updateGame(context, updated)
+                android.widget.Toast.makeText(context, "Métadonnées récupérées !", android.widget.Toast.LENGTH_SHORT).show()
+            } else {
+                android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
+            }
+         }
+    }
+
      /**
      * Filters by search query. Note: Search overrides Alphabet filter.
      */

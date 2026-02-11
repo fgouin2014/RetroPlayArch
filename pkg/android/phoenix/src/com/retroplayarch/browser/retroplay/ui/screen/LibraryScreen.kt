@@ -63,6 +63,7 @@ fun LibraryScreen(
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
+    var editingGame by remember { mutableStateOf<GameItem?>(null) }
 
     LaunchedEffect(systemName, initialManufacturer) {
         viewModel.loadPlaylist(context, systemName, initialManufacturer)
@@ -317,13 +318,31 @@ fun LibraryScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(state.displayGames) { game ->
-                                GameCard(
-                                    game = game,
-                                    showSystemBadge = state.globalSearchEnabled,
-                                    onClick = {
-                                        onGameClick(game)
-                                    }
-                                )
+                                Box {
+                                    var menuExpanded by remember { mutableStateOf(false) }
+                                    
+                                    GameCard(
+                                        game = game,
+                                        showSystemBadge = state.globalSearchEnabled,
+                                        onClick = {
+                                            onGameClick(game)
+                                        },
+                                        onLongClick = {
+                                            menuExpanded = true
+                                        }
+                                    )
+
+                                    com.retroplayarch.browser.retroplay.ui.components.GameContextMenu(
+                                        expanded = menuExpanded,
+                                        onDismissRequest = { menuExpanded = false },
+                                        game = game,
+                                        isFavorite = game.playlistName == "Favorites" || game.playlistName == "content_favorites",
+                                        onPlay = { onGameClick(game) },
+                                        onToggleFavorite = { viewModel.toggleFavorite(context, game) },
+                                        onEdit = { editingGame = game },
+                                        onAssignCore = { showCoreDialog = true }
+                                    )
+                                }
                             }
                         }
                     }
@@ -363,6 +382,18 @@ fun LibraryScreen(
                     onCoresClick(systemName)
                 },
                 showApplyToPlaylist = false // Already implied in Library
+            )
+        }
+
+        if (editingGame != null) {
+            com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog(
+                game = editingGame!!,
+                onDismiss = { editingGame = null },
+                onConfirm = { updated -> 
+                    viewModel.updateGame(context, updated)
+                    editingGame = null
+                },
+                onScrape = { viewModel.scrapeGame(context, editingGame!!) }
             )
         }
     }

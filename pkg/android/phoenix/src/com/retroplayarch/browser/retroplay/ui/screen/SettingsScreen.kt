@@ -101,8 +101,46 @@ fun SettingsScreen(
             item { SettingsHeader("Bibliothèque & Chemins") }
             item {
                 SettingsCard(
-                    title = "Scanner la Bibliothèque",
-                    status = "Rechercher des jeux sur le stockage",
+                    title = "Scan Consoles",
+                    status = "Scanner uniquement les consoles (SNES, etc.)",
+                    iconRes = R.drawable.ic_gamepad_24,
+                    onClick = {
+                        val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"
+                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+                        
+                        pickerInitialPath = lastPath
+                        onDirectorySelected = { selectedFile ->
+                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+                            viewModel.scanConsoles(selectedFile)
+                        }
+                        showDirectoryPicker = true
+                    }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Scan Arcades",
+                    status = "Scanner MAME, FBNeo, CPS, etc.",
+                    iconRes = R.drawable.ic_games_24,
+                    onClick = {
+                        val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"
+                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+                        
+                        pickerInitialPath = lastPath
+                        onDirectorySelected = { selectedFile ->
+                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+                            viewModel.scanArcades(selectedFile)
+                        }
+                        showDirectoryPicker = true
+                    }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Scan Complet (Tout)",
+                    status = "Scanner toute la bibliothèque",
                     iconRes = R.drawable.ic_storage_24,
                     onClick = {
                         val defaultPath = "/storage/emulated/0/GameLibrary-Data/roms"

@@ -214,7 +214,7 @@ fun DbExplorerScreen(
                     modifier = Modifier.weight(1f)
                 )
                 DbTableOption(
-                    title = "Missing (${uiState.missingGames.size})",
+                    title = "Unknown (${uiState.missingGames.size})",
                     isSelected = uiState.selectedTable == DbTable.Missing,
                     onClick = { vm.setSelectedTable(DbTable.Missing) },
                     modifier = Modifier.weight(1f)
@@ -479,8 +479,8 @@ fun MissingGamesTable(
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(vertical = 8.dp)
         ) {
+            TableCell(text = "Filename", width = 300.dp, isHeader = true)
             TableCell(text = "System", width = 150.dp, isHeader = true)
-            TableCell(text = "Label (Title)", width = 300.dp, isHeader = true)
             TableCell(text = "Reason", width = 200.dp, isHeader = true)
             TableCell(text = "Path", width = 300.dp, isHeader = true)
         }
@@ -492,8 +492,8 @@ fun MissingGamesTable(
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
                 ) {
+                    TableCell(text = game.label, width = 300.dp) // Label is now Filename
                     TableCell(text = game.system, width = 150.dp)
-                    TableCell(text = game.label, width = 300.dp)
                     TableCell(text = game.reason, width = 200.dp)
                     TableCell(text = game.path, width = 300.dp)
                 }

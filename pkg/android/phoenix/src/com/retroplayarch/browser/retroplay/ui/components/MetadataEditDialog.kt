@@ -18,7 +18,8 @@ import com.retroplayarch.browser.retroplay.GameItem
 fun MetadataEditDialog(
     game: GameItem,
     onDismiss: () -> Unit,
-    onConfirm: (GameItem) -> Unit
+    onConfirm: (GameItem) -> Unit,
+    onScrape: () -> Unit
 ) {
     var title by remember { mutableStateOf(game.title) }
     var developer by remember { mutableStateOf(game.developer) }
@@ -27,6 +28,7 @@ fun MetadataEditDialog(
     var released by remember { mutableStateOf(game.released) }
     var players by remember { mutableStateOf(game.players) }
     var description by remember { mutableStateOf(game.description) }
+    var arcadeButtons by remember { mutableStateOf(game.arcadeButtons.toString()) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -94,6 +96,14 @@ fun MetadataEditDialog(
                 )
 
                 OutlinedTextField(
+                    value = arcadeButtons,
+                    onValueChange = { if (it.all { char -> char.isDigit() }) arcadeButtons = it },
+                    label = { Text("Boutons Arcade (Nombre)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                )
+
+                OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Description") },
@@ -106,6 +116,19 @@ fun MetadataEditDialog(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
+                    // SCRAPE BUTTON
+                    TextButton(
+                        onClick = { 
+                            onScrape()
+                            onDismiss() // Close dialog to see results/loading
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
+                    ) {
+                        Text("SCRAPE")
+                    }
+                    
+                    Spacer(Modifier.weight(1f)) // Push Cancel/Save to right
+                    
                     TextButton(onClick = onDismiss) {
                         Text("Annuler")
                     }
@@ -120,6 +143,7 @@ fun MetadataEditDialog(
                                 released = released,
                                 players = players,
                                 description = description,
+                                arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
                                 isUserModified = true
                             ))
                         },

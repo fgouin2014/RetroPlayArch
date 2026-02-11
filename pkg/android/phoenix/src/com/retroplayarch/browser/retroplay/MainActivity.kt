@@ -242,7 +242,8 @@ class MainActivity : ComponentActivity() {
                                     navController.popBackStack() 
                                 },
                                 onLaunchGame = { g, statePath ->
-                                    launchGame(g, statePath)
+                                    // FORCE CORE: Pass the user-visible core from GameDetails logic
+                                    launchGame(g, statePath, forceCore = g.corePath)
                                 },
                                 onInstallCoreClick = {
                                     navController.navigate("cores?system=${game.system}")
@@ -255,6 +256,10 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onSettingsClick = {
                                     navController.navigate("settings")
+                                },
+                                onConfigEditorClick = { path ->
+                                    val encodedPath = java.net.URLEncoder.encode(path, "UTF-8").replace("+", "%20")
+                                    navController.navigate("config_editor?path=$encodedPath")
                                 }
                             )
                         } else if (uiState.isLoading) {
@@ -307,12 +312,21 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("db_explorer") {
-                        DbExplorerScreen(
-                            onBackClick = { navController.popBackStack() }
-                        )
+                    // Start the Inspector as a separate Activity
+                    androidx.compose.runtime.LaunchedEffect(Unit) {
+                        try {
+                             val intent = android.content.Intent(this@MainActivity, com.retroplayarch.browser.debug.DatabaseInspectorActivity::class.java)
+                             intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                             startActivity(intent)
+                             // Pop back immediately to avoid empty screen in backstack, 
+                             // but keep dashboard active
+                             navController.popBackStack() 
+                        } catch (e: Exception) {
+                            android.util.Log.e("MainActivity", "Failed to launch Inspector", e)
+                        }
                     }
-
-                    composable(
+                }
+      composable(
                         "cheat_manager/{system}/{game}?path={path}",
                         arguments = listOf(
                             navArgument("system") { type = NavType.StringType },
@@ -337,25 +351,56 @@ class MainActivity : ComponentActivity() {
                             onNavigateBack = { navController.popBackStack() }
                         )
                     }
+
+                    composable(
+                        "config_editor?path={path}",
+                        arguments = listOf(
+                            navArgument("path") { 
+                                type = NavType.StringType
+                                nullable = true
+                            }
+                        )
+                    ) { backStackEntry ->
+                        val configPath = backStackEntry.arguments?.getString("path") ?: ""
+                        
+                        com.retroplayarch.browser.retroplay.ui.screen.ConfigEditorScreen(
+                            filePath = configPath,
+                            onBackClick = { navController.popBackStack() }
+                        )
+                    }
                 }
             }
         }
     }
 
-    private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?) {
+    private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?, forceCore: String? = null) {
         android.util.Log.d("PhoenixUI", "Launching game: ${game.title}")
         android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
         
-        // RESOLVE CORE: Respect User Preference for this system
-        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-        val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+        // RESOLVE CORE:
+        // 1. Force Core: Explicit selection from Game Details (Highest Priority)
+        // 2. System Default: User Preference for this system (Medium Priority)
+        // 3. Game Item Core: Database (Lowest Priority / Auto-Detected)
         
-        val finalCorePath = if (defaultCorePath != null && File(defaultCorePath).exists()) {
-            android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
-            defaultCorePath
+        val finalCorePath = if (forceCore != null && forceCore.isNotEmpty()) {
+            android.util.Log.i("PhoenixUI", "  Using Forced Core (User Selection): $forceCore")
+            forceCore
         } else {
-            android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
-            game.corePath
+            val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+            val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+            
+            // Should we respect isUserModified here too?
+            // Ideally yes, but GameItem passed here comes from Dashboard which might not have "isUserModified" checked recently?
+            // Actually game object is from DB.
+            val isModified = game.isUserModified
+            
+            if (defaultCorePath != null && File(defaultCorePath).exists() && !isModified) {
+                android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
+                defaultCorePath
+            } else {
+                android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
+                game.corePath
+            }
         }
         
         android.util.Log.d("PhoenixUI", "  State Path: $statePath")

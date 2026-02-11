@@ -58,8 +58,15 @@ fun GameDetailsScreen(
     onLaunchGame: (GameItem, String?) -> Unit = { _, _ -> },
     onInstallCoreClick: () -> Unit = {},
     onManageCheatsClick: (GameItem) -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onConfigEditorClick: (String) -> Unit = {}
 ) {
+    // ... (existing code, ensure it matches surrounding lines if we use a larger chunk)
+    // To make this chunk safer, let's target the DropDownMenuItem part mainly, 
+    // but we need to update the signature first.
+    // I will do this in two steps if needed, but replace_file_content can handle it if I provide enough context.
+    // Actually, I'll update the signature first at the top.
+
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     var isQuickLoadExpanded by remember { mutableStateOf(false) }
@@ -770,6 +777,22 @@ fun GameDetailsScreen(
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Éditeur de Configuration") },
+                                leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    // Fix: Use generic Core ID for folder name (e.g. "Snes9x" instead of "snes9x_libretro_android.so")
+                                    val coreId = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, uiState.selectedCoreName.ifEmpty { game.coreName })
+                                    
+                                    val romFile = java.io.File(game.path)
+                                    // RA uses the ROM filename without extension for overrides
+                                    val configName = romFile.nameWithoutExtension
+                                    val configPath = android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/config/$coreId/$configName.cfg"
+                                    
+                                    onConfigEditorClick(configPath)
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Paramètres Phoenix") },
                                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                                 onClick = {
@@ -821,7 +844,8 @@ fun GameDetailsScreen(
             onConfirm = { updatedGame ->
                 viewModel.updateMetadata(context, updatedGame)
                 showEditDialog = false
-            }
+            },
+            onScrape = { viewModel.scrapeGame(context, game) }
         )
     }
     }

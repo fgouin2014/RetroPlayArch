@@ -4,6 +4,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,26 +32,48 @@ import com.retroplayarch.browser.retroplay.GameItem
  * HeroGameBanner - A cinematic header for the Phoenix Dashboard.
  * Showcases the last played game with immersive visuals.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HeroGameBanner(
     game: GameItem?,
     isRefreshing: Boolean = false,
     onClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onBrandingClick: () -> Unit = {}
+    onBrandingClick: () -> Unit = {},
+    onToggleFavorite: (GameItem) -> Unit = {},
+    onEdit: (GameItem) -> Unit = {},
+    onAssignCore: (GameItem) -> Unit = {},
+    isFavorite: Boolean = false
 ) {
     if (game == null) return
 
     val backgroundPath = game.saveStateThumbnailPath ?: listOf(game.screenshotPath, game.imagePath, game.titleScreenPath).firstOrNull { it.isNotEmpty() } ?: ""
     
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(280.dp),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Black)
-    ) {
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    Box {
+        com.retroplayarch.browser.retroplay.ui.components.GameContextMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+            game = game,
+            isFavorite = isFavorite,
+            onPlay = onClick,
+            onToggleFavorite = { onToggleFavorite(game) },
+            onEdit = { onEdit(game) },
+            onAssignCore = { onAssignCore(game) }
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(280.dp)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = { menuExpanded = true }
+                ),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.Black)
+        ) {
         Box(modifier = Modifier.fillMaxSize()) {
             
             // 1. Background Artwork (Optimized: No blur for performance)
@@ -220,4 +244,5 @@ fun HeroGameBanner(
             }
         }
     }
+}
 }

@@ -3,6 +3,7 @@ package com.retroplayarch.browser.retroplay.ui.components
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -32,7 +33,7 @@ import coil.compose.AsyncImage
 import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.GameItem
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun GameCard(
     game: GameItem,
@@ -41,7 +42,8 @@ fun GameCard(
     showSystemBadge: Boolean = true,
     variant: GameCardVariant = GameCardVariant.Unlocked, // Default: Waterfall
     titleOverride: String? = null,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
 ) {
     // State to track which candidate we are currently trying
     var candidateIndex by remember(game.path) { mutableIntStateOf(0) }
@@ -88,8 +90,6 @@ fun GameCard(
     }
 
     Card(
-        onClick = onClick,
-        interactionSource = interactionSource,
         modifier = modifier
             .then(if (variant != GameCardVariant.Masonry) Modifier.fillMaxWidth() else Modifier) // Only fill width if NOT masonry
             .then(sizeModifier)
@@ -99,7 +99,13 @@ fun GameCard(
                 shadowElevation = if (isPressed) 4f else 12f
                 spotShadowColor = dynamicColor
                 ambientShadowColor = dynamicColor
-            },
+            }
+            .combinedClickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material.ripple.rememberRipple(),
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         colors = CardDefaults.cardColors(
             containerColor = dynamicColor.copy(alpha = 0.15f) // Subtle tint of game color
         ),

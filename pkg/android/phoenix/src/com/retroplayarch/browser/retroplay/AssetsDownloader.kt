@@ -521,7 +521,8 @@ object AssetsDownloader {
                 if (fileName == "arcade-auto.cfg") {
                     // Logic: Instead of a marker, we make it an "include" or copy of landscape-6b
                     // to ensure it WORKS if redirection fails.
-                    targetFile.writeText("# PHOENIX SMART OVERLAY\n# Fallback to 6 buttons\ninput_remapping_directory = \"/data/user/0/com.retroplayarch/overlays/gamepads/arcade-auto/\"\ninput_overlay = \"/data/user/0/com.retroplayarch/overlays/gamepads/arcade-auto/landscape-6b.cfg\"\n")
+                    val dataDir = context.applicationInfo.dataDir
+                    targetFile.writeText("# PHOENIX SMART OVERLAY\n# Fallback to 6 buttons\ninput_remapping_directory = \"$dataDir/overlays/gamepads/arcade-auto/\"\ninput_overlay = \"$dataDir/overlays/gamepads/arcade-auto/landscape-6b.cfg\"\n")
                 } else {
                     context.assets.open("overlays/gamepads/arcade-auto/$fileName").use { input ->
                         targetFile.outputStream().use { output ->

@@ -39,6 +39,9 @@ interface GameDao {
     @Query("UPDATE games SET preferredOverlay = :overlayPath WHERE path = :path")
     suspend fun updatePreferredOverlay(path: String, overlayPath: String)
 
+    @Query("UPDATE games SET corePath = :corePath, coreName = :coreName WHERE system = :system AND isUserModified = 1")
+    suspend fun updateCoresForSystemOverrides(system: String, corePath: String, coreName: String)
+
     @Update
     suspend fun updateGame(game: GameEntity)
 

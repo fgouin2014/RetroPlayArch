@@ -105,7 +105,8 @@ class GameDetailsViewModel : ViewModel() {
 
                     // Determine final path to use
                     val currentDcp = defaultCorePath
-                    val usePref = currentDcp != null && java.io.File(currentDcp).exists()
+                    // FIXED: Respect User-Modified Games (Database Override) over System Defaults
+                    val usePref = currentDcp != null && java.io.File(currentDcp).exists() && !game.isUserModified
                     var finalPath = if (usePref) currentDcp!! else game.corePath
                     var finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
 
@@ -195,12 +196,22 @@ class GameDetailsViewModel : ViewModel() {
                 )
             }
 
+            // Persistence to Database (CRITICAL FIX)
+            // Ensure the DB entity is updated so that UI reflects the change on next load
+            val updatedGame = game.copy(
+                 corePath = corePath, 
+                 coreName = coreName,
+                 isUserModified = true
+            )
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+
             // Update UI
             applyCore(context, corePath)
             
             // Refresh Auto-Load/Save status for new core
             _uiState.update { 
                 it.copy(
+                    game = updatedGame, // Update local game object too
                     isAutoLoadEnabled = checkConfigValue(context, game, coreName, "savestate_auto_load"),
                     isAutoSaveEnabled = checkConfigValue(context, game, coreName, "savestate_auto_save")
                 ) 
@@ -345,6 +356,27 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
             _uiState.update { it.copy(game = updatedGame) }
+        }
+    }
+
+    fun scrapeGame(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                // 1. Download Thumbnails (Images)
+                downloadThumbnails(context)
+                
+                // 2. Refresh Text Metadata (XML/RDB)
+                refreshMetadata(context, game)
+                
+                // 3. Notify user (Toast or similar would be good, but for now state update is enough)
+                // The isLoading = false will happen in downloadThumbnails/refreshMetadata implicitly via flow updates or we explicitly unset it here?
+                // Actually downloadThumbnails calls loadGame which sets isLoading=true then false.
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Scrape failed", e)
+            } finally {
+                 _uiState.update { it.copy(isLoading = false) }
+            }
         }
     }
 }
