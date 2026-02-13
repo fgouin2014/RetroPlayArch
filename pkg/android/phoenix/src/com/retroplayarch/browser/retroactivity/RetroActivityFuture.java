@@ -105,19 +105,23 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // Extract game parameters from new intent
     String newRom = intent.getStringExtra("ROM");
     String newCore = intent.getStringExtra("LIBRETRO");
+    boolean forceReload = intent.getBooleanExtra("FORCE_RELOAD", false);
 
     // Get current intent parameters for comparison
     Intent currentIntent = getIntent();
     String currentRom = currentIntent != null ? currentIntent.getStringExtra("ROM") : null;
     String currentCore = currentIntent != null ? currentIntent.getStringExtra("LIBRETRO") : null;
 
-    // Check if we're trying to launch different content
-    if ((newRom != null && !newRom.equals(currentRom)) ||
+    // Check if we're trying to launch different content OR if a reload is forced
+    if (forceReload || (newRom != null && !newRom.equals(currentRom)) ||
         (newCore != null && !newCore.equals(currentCore))) {
-      // Different game content - exit cleanly and let launcher restart us
+      Log.i("RetroActivityFuture", "onNewIntent: Content changed or FORCE_RELOAD requested. Restarting.");
+      // Different game content or forced reload - exit cleanly and let launcher
+      // restart us
       finish();
       System.exit(0);
     } else {
+      Log.i("RetroActivityFuture", "onNewIntent: Same content, updating intent only.");
       // Same content, just update intent
       setIntent(intent);
     }

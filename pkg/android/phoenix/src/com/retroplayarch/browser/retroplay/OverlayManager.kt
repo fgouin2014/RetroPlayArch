@@ -90,15 +90,20 @@ object OverlayManager {
     }
 
     suspend fun setGameOverlay(context: Context, overlayFile: File, coreName: String, romPath: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        android.util.Log.i("OverlayManager", "Setting Game Overlay: ${overlayFile.absolutePath} for Core: $coreName / ROM: $romPath")
+        
         // 1. Update Database (for Phoenix persistence)
         val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
         db.gameDao().updatePreferredOverlay(romPath, overlayFile.absolutePath)
 
         // 2. Update RetroArch Override (for technical application)
-        ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
+        val result = ConfigFileHelper.updateGameOverride(context, coreName, romPath, mapOf(
             "input_overlay" to "\"${overlayFile.absolutePath}\"",
             "input_overlay_enable" to "\"true\""
         ))
+        
+        android.util.Log.i("OverlayManager", "Result of updateGameOverride: $result")
+        result
     }
 
     /**

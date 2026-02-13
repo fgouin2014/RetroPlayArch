@@ -219,7 +219,7 @@ object StrictCoreMapping {
         "snes9x2002_libretro" to "Snes9x 2002",
         "snes9x2005_libretro" to "Snes9x 2005",
         "snes9x2005_plus_libretro" to "Snes9x 2005 Plus",
-        "snes9x2010_libretro" to "Snes9x 2010",
+        "snes9x2010_libretro" to "Snes9x", // Use standard folder for compatibility
         "snes9x_libretro" to "Snes9x",
         "squirreljme_libretro" to "SquirrelJME",
         "stella2014_libretro" to "Stella 2014",

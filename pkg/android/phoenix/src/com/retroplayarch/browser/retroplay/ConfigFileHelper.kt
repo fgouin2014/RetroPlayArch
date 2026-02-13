@@ -138,74 +138,87 @@ object ConfigFileHelper {
      * Generates a temporary fused configuration file for a game launch.
      * This combines the main retroarch.cfg with the Kiosk restrictions.
      */
-    fun generateRuntimeConfig(context: Context): String {
+    /**
+     * Surgically applies or removes Kiosk mode settings in the main retroarch.cfg.
+     * This ensures the settings are respected by the RetroArch core and Java wrapper.
+     */
+    fun setKioskMode(context: Context, enabled: Boolean) {
         try {
-            ensureKioskSource(context)
-            
-            // 1. Identification du Kiosk
-            val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
-            val kioskFile = File(kioskPath)
-            if (!kioskFile.exists()) ensureKioskSource(context)
-            
-            val kioskContent = if (kioskFile.exists()) kioskFile.readText().trim() else ""
-
-            // 2. Identification de la config principale pour les chemins
             val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
-            val mainFile = File(mainConfigPath)
-            val mainLines = if (mainFile.exists()) mainFile.readLines() else emptyList()
-            
-            // On ne garde que les chemins et réglages vidéo/audio globaux
-            val validPaths = mainLines.filter { line ->
-                val key = line.substringBefore("=").trim()
-                (key.endsWith("_directory") || key.endsWith("_path") || key == "libretro_directory" ||
-                 key.startsWith("video_") || key.startsWith("aspect_ratio_") || key.startsWith("audio_")) && 
-                !key.startsWith("#") && 
-                key != "config_directory"
-            }.joinToString("\n")
+            val updates = mutableMapOf<String, String>()
 
-            // 3. Fusion Propre (Kiosk + Chemins)
-            val fusedContent = buildString {
-                append("# PHOENIX KIOSK RUNTIME\n")
-                append(kioskContent)
-                append("\n\n")
-                append("# MANDATORY VIDEO STABILITY\n")
-                append("video_allow_rotate = \"true\"\n")
-                append("video_rotation = \"0\"\n")
-                append("video_aspect_ratio_auto = \"true\"\n")
+            if (enabled) {
+                // Read from the kiosk asset file
+                ensureKioskSource(context)
+                val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
+                val kioskFile = File(kioskPath)
+                if (kioskFile.exists()) {
+                    kioskFile.readLines().forEach { line ->
+                        if (line.contains("=") && !line.startsWith("#")) {
+                            val key = line.substringBefore("=").trim()
+                            val value = line.substringAfter("=").trim()
+                            updates[key] = value
+                        }
+                    }
+                }
+                android.util.Log.i("ConfigFileHelper", "Injecting Kiosk settings into $mainConfigPath")
+            } else {
+                // Disable kiosk mode and restore visibility
+                updates["kiosk_mode_enable"] = "\"false\""
+                updates["menu_show_advanced_settings"] = "\"true\"" // Critical: Restore top-level settings
+                updates["menu_driver_navigation"] = "\"true\""      // Critical: Restore navigation
+                updates["menu_show_load_core"] = "\"true\""
+                updates["menu_show_load_content"] = "\"true\""
+                updates["menu_show_online_updater"] = "\"true\""
+                updates["menu_show_core_updater"] = "\"true\""
+                updates["menu_show_information"] = "\"true\""
+                updates["menu_show_configurations"] = "\"true\""
+                updates["menu_show_help"] = "\"true\""
+                updates["menu_show_reboot"] = "\"true\""
+                updates["menu_show_restart_retroarch"] = "\"true\""
                 
-                val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-                append("config_directory = \"$externalRoot/retroplayarch/config\"\n")
-                
-                append("\n# INJECTED SYSTEM PATHS\n")
-                append(validPaths)
+                // Content settings
+                updates["content_show_settings"] = "\"true\""
+                updates["content_show_favorites"] = "\"true\""
+                updates["content_show_history"] = "\"true\""
+                updates["content_show_playlists"] = "\"true\""
+                updates["content_show_playlist_tabs"] = "\"true\""
+                updates["content_show_explore"] = "\"true\""
+                updates["content_show_add"] = "\"true\""
+                android.util.Log.i("ConfigFileHelper", "Disabling Kiosk mode in $mainConfigPath")
             }
-            
-            val runtimeFile = File(context.getExternalFilesDir(null), "retroarch-runtime.cfg")
-            runtimeFile.writeText(fusedContent)
-            
-            return runtimeFile.absolutePath
+
+            if (updates.isNotEmpty()) {
+                com.retroplayarch.browser.preferences.util.ConfigFile.writeSurgically(mainConfigPath, updates)
+            }
         } catch (e: Exception) {
-            android.util.Log.e("ConfigFileHelper", "Error generating runtime config", e)
-            return UserPreferences.getDefaultConfigPath(context)
+            android.util.Log.e("ConfigFileHelper", "Failed to set kiosk mode (enabled=$enabled)", e)
         }
     }
 
+    /**
+     * Now returns the main configuration path.
+     * Kiosk mode is now handled via setKioskMode(true) before launch.
+     */
+    fun generateRuntimeConfig(context: Context): String {
+        return UserPreferences.getDefaultConfigPath(context)
+    }
 
     /**
      * Ensures the retroarch-kiosk.cfg file is extracted from assets to the files directory.
      */
-    fun ensureKioskSource(context: Context) {
+    fun ensureKioskSource(context: Context, force: Boolean = false) {
         val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
         val kioskFile = File(kioskPath)
         
-        if (!kioskFile.exists()) {
+        if (!kioskFile.exists() || force) {
             try {
                 context.assets.open("retroarch-kiosk.cfg").use { input ->
                     kioskFile.outputStream().use { output ->
                         input.copyTo(output)
                     }
                 }
-                android.util.Log.i("ConfigFileHelper", "Extracted retroarch-kiosk.cfg from assets")
+                android.util.Log.i("ConfigFileHelper", "Extracted retroarch-kiosk.cfg from assets (force=$force)")
             } catch (e: Exception) {
                 android.util.Log.e("ConfigFileHelper", "Failed to extract kiosk asset", e)
             }

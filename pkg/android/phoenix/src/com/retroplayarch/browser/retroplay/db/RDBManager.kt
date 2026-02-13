@@ -23,7 +23,7 @@ object RDBManager {
     private val loadingSystems = ConcurrentHashMap.newKeySet<String>() 
     private val mutex = Mutex()
 
-    fun getMetadata(context: Context, systemName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
+    fun getMetadata(systemName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
         val index = systemCache[systemName] ?: return null
         
         // Priority 1: CRC Match (Exact & Fastest)
@@ -47,6 +47,59 @@ object RDBManager {
         }
         
         return null
+    }
+
+    /**
+     * Searches for games matching the query string (fuzzy/partial match).
+     * Returns a list of candidates sorted by relevance.
+     */
+    fun findCandidates(systemName: String, query: String): List<Map<String, Any>> {
+        val index = systemCache[systemName]
+        if (index == null) {
+            android.util.Log.e("RDBManager", "System not loaded: $systemName")
+            return emptyList()
+        }
+        if (query.length < 2) return emptyList()
+
+        val results = mutableListOf<Map<String, Any>>()
+        val seenNames = HashSet<String>()
+        val lowerQuery = query.lowercase().trim()
+
+        // 1. Search in byName (Keys are game names)
+        index.byName.keys.forEach { name ->
+            if (name.contains(lowerQuery, ignoreCase = true)) {
+                index.byName[name]?.forEach { entry ->
+                    val entryName = entry["name"] as? String
+                    if (entryName != null && seenNames.add(entryName)) {
+                        results.add(entry)
+                    }
+                }
+            }
+        }
+
+        // 2. Sort by Relevance
+        // - Starts with Query (High priority)
+        // - Exact Clean Match
+        // - Contains Query
+        val finalResults = results.sortedByDescending { entry ->
+            val name = (entry["name"] as? String) ?: ""
+            var score = 0
+            
+            if (name.equals(query, ignoreCase = true)) score += 100
+            else if (name.startsWith(query, ignoreCase = true)) score += 50
+            else if (sanitizeName(name).equals(sanitizeName(query), ignoreCase = true)) score += 40
+            
+            // Region preference (Europe/World/USA)
+            val region = detectRegion(name)
+            if (region == "Europe") score += 5
+            if (region == "World") score += 4
+            if (region == "USA") score += 3
+
+            score
+        }.take(30)
+        
+        android.util.Log.d("RDBManager", "Search '$query' in $systemName found ${finalResults.size} candidates")
+        return finalResults
     }
 
     private fun findBestMatch(candidates: List<Map<String, Any>>, originalLabel: String, hintPath: String?): Map<String, Any> {
@@ -111,10 +164,20 @@ object RDBManager {
             
             try {
                 withContext(Dispatchers.IO) {
-                    val rdbDir = File(context.applicationInfo.dataDir, "database/rdb")
-                    val rdbFile = File(rdbDir, "$systemName.rdb")
+                    val internalDir = File(context.applicationInfo.dataDir, "database/rdb")
+                    var rdbFile = File(internalDir, "$systemName.rdb")
+                    
+                    // Fallback to external storage if internal RDB is missing
+                    if (!rdbFile.exists()) {
+                        val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/database/rdb")
+                        val altFile = File(externalDir, "$systemName.rdb")
+                        if (altFile.exists()) {
+                            rdbFile = altFile
+                        }
+                    }
                     
                     if (rdbFile.exists()) {
+                        android.util.Log.i("RDBManager", "Loading RDB for $systemName from ${rdbFile.name}")
                         val entries = RMsgPack(rdbFile).readAllEntries()
                         
                         val mapName = HashMap<String, MutableList<Map<String, Any>>>()
@@ -154,6 +217,9 @@ object RDBManager {
                         }
                         
                         systemCache[systemName] = SystemIndex(mapName, mapCrc, mapClean)
+                        android.util.Log.i("RDBManager", "Loaded ${entries.size} entries for $systemName")
+                    } else {
+                        android.util.Log.w("RDBManager", "RDB file not found for system: $systemName (Checked: $rdbFile)")
                     }
                 }
             } catch (e: Exception) {

@@ -27,7 +27,22 @@ fun RomDiscoveryDialog(
     
     // Always use the root ROM directory for ROM Discovery
     // (last_scan_path is only for the old scanners that use subdirectories)
+    // Always use the root ROM directory for ROM Discovery
     val basePath = "/storage/emulated/0/retroplayarch/roms"
+    
+    val folders = remember {
+        val root = java.io.File(basePath)
+        if (root.exists() && root.isDirectory) {
+            root.listFiles { file -> file.isDirectory }?.map { it.name }?.sortedWith(String.CASE_INSENSITIVE_ORDER) ?: emptyList()
+        } else {
+            emptyList()
+        }
+    }
+    
+    val systems = remember(folders) {
+        listOf("ALL_CONSOLES" to "All Consoles", "ALL_ARCADES" to "All Arcade") + 
+        folders.map { it to it }
+    }
     
     var isScanning by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -35,24 +50,6 @@ fun RomDiscoveryDialog(
     var currentFile by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<RomDiscoveryScanner.DiscoveryResult?>(null) }
     var selectedSystem by remember { mutableStateOf<String?>("ALL_CONSOLES") }
-    
-    val systems = listOf(
-        "ALL_CONSOLES" to "All Consoles",
-        "Nintendo - Nintendo Entertainment System" to "NES",
-        "Nintendo - Super Nintendo Entertainment System" to "SNES",
-        "Nintendo - Game Boy" to "Game Boy",
-        "Nintendo - Game Boy Color" to "Game Boy Color",
-        "Nintendo - Game Boy Advance" to "Game Boy Advance",
-        "Nintendo - Nintendo 64" to "Nintendo 64",
-        "Nintendo - Nintendo DS" to "Nintendo DS",
-        "Sega - Mega Drive - Genesis" to "Genesis/Mega Drive",
-        "Sega - Master System - Mark III" to "Master System",
-        "Sony - PlayStation" to "PlayStation",
-        
-        "ALL_ARCADES" to "All Arcade",
-        "MAME" to "MAME",
-        "FBNeo - Arcade Games" to "FBNeo Arcade"
-    )
     
     // Calculate scan path based on selected system
     val scanPath = remember(selectedSystem) {

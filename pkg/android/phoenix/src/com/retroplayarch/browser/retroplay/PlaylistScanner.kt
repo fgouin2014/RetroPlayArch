@@ -34,16 +34,28 @@ object PlaylistScanner {
         "Sega - Game Gear" to listOf(".gg") + COMPRESSED_EXTS,
         "Sega - Dreamcast" to listOf(".gdi", ".cdi", ".chd"),
         "Sega - Saturn" to listOf(".cue", ".bin", ".iso", ".chd"),
+        "Sega - CD" to listOf(".cue", ".bin", ".chd", ".iso"),
+        "Sega - Mega-CD - Sega CD" to listOf(".cue", ".bin", ".chd", ".iso"),
+        "Sega - 32X" to listOf(".32x", ".bin") + COMPRESSED_EXTS,
         "Atari - 2600" to listOf(".a26", ".bin") + COMPRESSED_EXTS,
+        "Atari - 5200" to listOf(".a52", ".bin") + COMPRESSED_EXTS,
         "Atari - 7800" to listOf(".a78", ".bin") + COMPRESSED_EXTS,
         "Atari - Lynx" to listOf(".lnx") + COMPRESSED_EXTS,
+        "Atari - Jaguar" to listOf(".jag", ".j64") + COMPRESSED_EXTS,
+        "Atari - 8-bit" to listOf(".atr", ".xfd", ".cas", ".bin"),
+        "Atari - ST" to listOf(".st", ".stx", ".msa", ".dim"),
         "NEC - PC Engine - TurboGrafx 16" to listOf(".pce", ".cue", ".chd") + COMPRESSED_EXTS,
         "SNK - Neo Geo Pocket" to listOf(".ngp") + COMPRESSED_EXTS,
         "SNK - Neo Geo Pocket Color" to listOf(".ngc") + COMPRESSED_EXTS,
         "Commodore - 64" to listOf(".d64", ".t64", ".tap", ".prg", ".crt") + COMPRESSED_EXTS,
+        "Commodore - Amiga" to listOf(".adf", ".uae", ".lha", ".ipf", ".dms"),
+        "Commodore - VIC-20" to listOf(".prg", ".crt"),
+        "Commodore - Plus-4" to listOf(".prg", ".d64"),
         "ZX Spectrum" to listOf(".tzx", ".tap", ".z80", ".szx") + COMPRESSED_EXTS,
         "Amstrad - CPC" to listOf(".dsk", ".cdt") + COMPRESSED_EXTS,
         "MSX" to listOf(".mx1", ".mx2", ".rom", ".dsk") + COMPRESSED_EXTS,
+        "Magnavox - Odyssey2" to listOf(".bin") + COMPRESSED_EXTS,
+        "Fairchild - Channel F" to listOf(".bin", ".chf") + COMPRESSED_EXTS,
         "FBNeo - Arcade Games" to COMPRESSED_EXTS,
         "MAME" to COMPRESSED_EXTS
     )
@@ -95,7 +107,7 @@ object PlaylistScanner {
             if (file.extension == "lpl") {
                 try {
                     val playlist = gson.fromJson(file.readText(), LplPlaylist::class.java)
-                    playlist.items?.forEach { it.path?.let { p -> existingPaths.add(p) } }
+                    playlist.items.forEach { it.path.let { p -> existingPaths.add(p) } }
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to load existing playlist ${file.name}", e)
                 }
