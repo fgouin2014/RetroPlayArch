@@ -22,7 +22,11 @@ import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.DirectoryPicker
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.ui.dialog.RomDiscoveryDialog
-import com.retroplayarch.browser.retroplay.ui.dialog.MetadataEnrichmentDialog
+import com.retroplayarch.browser.retroplay.ui.dialog.ScanEnrichmentDialog
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Sync
+import android.os.Environment
+import android.widget.Toast
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +44,7 @@ fun SettingsScreen(
     var showThemeDialog by remember { mutableStateOf(false) }
     var showFlushConfirm1 by remember { mutableStateOf(false) }
     var showFlushConfirm2 by remember { mutableStateOf(false) }
+    var showClearDbConfirm by remember { mutableStateOf(false) }
     
     // Directory Picker State
     var showDirectoryPicker by remember { mutableStateOf(false) }
@@ -103,96 +108,121 @@ fun SettingsScreen(
                 )
             }
 
-            // --- LIBRARY & PATHS ---
-            item { SettingsHeader("Bibliothèque & Chemins") }
+            // --- LIBRARY: NEW PHOENIX FLOW ---
+            item { SettingsHeader("Bibliothèque (Scanner Phoenix)") }
             item {
-                SettingsCard(
-                    title = "Scan Consoles",
-                    status = "Scanner uniquement les consoles (SNES, etc.)",
-                    iconRes = R.drawable.ic_gamepad_24,
-                    onClick = {
-                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
-                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
-                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
-                        
-                        pickerInitialPath = lastPath
-                        onDirectorySelected = { selectedFile ->
-                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
-                            viewModel.scanConsoles(selectedFile)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        onClick = { showRomDiscoveryDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(8.dp))
+                            Text("Découvrir", style = MaterialTheme.typography.titleSmall)
                         }
-                        showDirectoryPicker = true
                     }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Scan Arcades",
-                    status = "Scanner MAME, FBNeo, CPS, etc.",
-                    iconRes = R.drawable.ic_games_24,
-                    onClick = {
-                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
-                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
-                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
-                        
-                        pickerInitialPath = lastPath
-                        onDirectorySelected = { selectedFile ->
-                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
-                            viewModel.scanArcades(selectedFile)
+                    Surface(
+                        onClick = { showMetadataEnrichmentDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                            Spacer(Modifier.height(8.dp))
+                            Text("Enrichir", style = MaterialTheme.typography.titleSmall)
                         }
-                        showDirectoryPicker = true
                     }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Scan Complet (Tout)",
-                    status = "Scanner toute la bibliothèque",
-                    iconRes = R.drawable.ic_storage_24,
-                    onClick = {
-                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
-                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
-                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
-                        
-                        pickerInitialPath = lastPath
-                        onDirectorySelected = { selectedFile ->
-                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
-                            viewModel.startScan(selectedFile)
-                        }
-                        showDirectoryPicker = true
-                    }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Réparer les Playlists",
-                    status = "Corriger les chemins et entrées invalides",
-                    iconRes = R.drawable.ic_build_24,
-                    onClick = {
-                        pickerInitialPath = uiState.romsDir
-                        onDirectorySelected = { selectedFile ->
-                            viewModel.startRepair(selectedFile)
-                        }
-                        showDirectoryPicker = true
-                    }
-                )
+                }
             }
             
-            // LPL Decoupling - Phase 43.3: Modular Scanner UI
+            // --- LIBRARY: HERITAGE / PATHS ---
+            item { SettingsHeader("Compatibilité & Chemins") }
             item {
+                var showHeritageMenu by remember { mutableStateOf(false) }
                 SettingsCard(
-                    title = "Découvrir les ROMs",
-                    status = "Scanner un répertoire pour de nouveaux ROM files",
-                    iconRes = R.drawable.ic_search_24,
-                    onClick = { showRomDiscoveryDialog = true }
+                    title = "Générateur de Playlists (.lpl)",
+                    status = "Scan classique (Console, Arcade, Réparation)",
+                    iconRes = R.drawable.ic_build_24,
+                    onClick = { showHeritageMenu = true }
                 )
-            }
-            item {
-                SettingsCard(
-                    title = "Enrichir les Métadonnées",
-                    status = "Ajouter metadata RDB/OpenVGDB aux ROMs découverts",
-                    iconRes = R.drawable.ic_sync_24,
-                    onClick = { showMetadataEnrichmentDialog = true }
-                )
+                
+                if (showHeritageMenu) {
+                    AlertDialog(
+                        onDismissRequest = { showHeritageMenu = false },
+                        title = { Text("Playlists Rétro (Legacy)") },
+                        text = {
+                            Column {
+                                ListItem(
+                                    headlineContent = { Text("Scan Consoles") },
+                                    supportingContent = { Text("SNES, Genesis, NES, etc.") },
+                                    modifier = Modifier.clickable { 
+                                        showHeritageMenu = false
+                                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
+                                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+                                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+                                        pickerInitialPath = lastPath
+                                        onDirectorySelected = { selectedFile ->
+                                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+                                            viewModel.scanConsoles(selectedFile)
+                                        }
+                                        showDirectoryPicker = true
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Scan Arcades") },
+                                    supportingContent = { Text("MAME, FBNeo, CPS") },
+                                    modifier = Modifier.clickable { 
+                                        showHeritageMenu = false
+                                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
+                                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+                                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+                                        pickerInitialPath = lastPath
+                                        onDirectorySelected = { selectedFile ->
+                                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+                                            viewModel.scanArcades(selectedFile)
+                                        }
+                                        showDirectoryPicker = true
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Scan Complet") },
+                                    supportingContent = { Text("Toute la bibliothèque") },
+                                    modifier = Modifier.clickable { 
+                                        showHeritageMenu = false
+                                        val defaultPath = "/storage/emulated/0/retroplayarch/roms"
+                                        val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
+                                        val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
+                                        pickerInitialPath = lastPath
+                                        onDirectorySelected = { selectedFile ->
+                                            prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
+                                            viewModel.startScan(selectedFile)
+                                        }
+                                        showDirectoryPicker = true
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Réparer les Chemins") },
+                                    supportingContent = { Text("Vérifier entrées invalides") },
+                                    modifier = Modifier.clickable { 
+                                        showHeritageMenu = false
+                                        pickerInitialPath = uiState.romsDir
+                                        onDirectorySelected = { selectedFile ->
+                                            viewModel.startRepair(selectedFile)
+                                        }
+                                        showDirectoryPicker = true
+                                    }
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showHeritageMenu = false }) { Text("FERMER") }
+                        }
+                    )
+                }
             }
             
             item {
@@ -265,49 +295,127 @@ fun SettingsScreen(
                 )
             }
 
-            // --- TROUBLESHOOTING ---
-            item { SettingsHeader("Dépannage") }
+            // --- TROUBLESHOOTING & MAINTENANCE ---
+            item { SettingsHeader("Maintenance & Diagnostic") }
             item {
                 SettingsCard(
-                    title = "Export Config Dump",
-                    status = "Sauvegarder retroarch.cfg pour debug",
-                    iconRes = R.drawable.ic_code_24,
-                    onClick = {
-                        showConfigDump = viewModel.dumpConfig()
-                    }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Synchroniser la Base de Données",
-                    status = "Forcer la mise à jour des métadonnées (Boutons Arcade, etc.)",
-                    iconRes = R.drawable.ic_sync_24,
-                    onClick = { viewModel.forceSyncDatabase() }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Inspecter la Base de Données",
-                    status = "Vue technique de la collection (Room/SQLite)",
+                    title = "Explorateur de Données (SQLite)",
+                    status = "Vue technique et filtres avancés (Room)",
                     iconRes = R.drawable.ic_storage_24,
                     onClick = onNavigateToDbExplorer
                 )
             }
             item {
                 SettingsCard(
-                    title = "Exporter la Base de Données Room",
-                    status = "Dump externe vers /retroplayarch/backups",
-                    iconRes = R.drawable.ic_save_24,
-                    onClick = { viewModel.dumpDatabase() }
+                    title = "Synchroniser / Forcer l'Enrichissement",
+                    status = "Réappliquer métadonnées et boutons Arcade",
+                    iconRes = R.drawable.ic_sync_24,
+                    onClick = { viewModel.forceSyncDatabase() }
                 )
             }
             item {
+                var showResetOptions by remember { mutableStateOf(false) }
                 SettingsCard(
-                    title = "Master Reset (Reconstruction)",
-                    status = "Wipe DB + Cache + Full Re-Sync (Irréversible)",
-                    iconRes = R.drawable.ic_build_24,
-                    onClick = { showFlushConfirm1 = true }
+                    title = "Réinitialiser la Bibliothèque",
+                    status = "Wipe DB, Cache ou Reset Total (Nuclear)",
+                    iconRes = R.drawable.ic_delete_24,
+                    onClick = { showResetOptions = true }
                 )
+                
+                if (showResetOptions) {
+                    AlertDialog(
+                        onDismissRequest = { showResetOptions = false },
+                        title = { Text("Options de Réinitialisation") },
+                        text = {
+                            Column {
+                                ListItem(
+                                    headlineContent = { Text("Vider la Base (Simple)") },
+                                    supportingContent = { Text("Efface jeux et cache. Nécessite un re-scan.") },
+                                    modifier = Modifier.clickable { 
+                                        showResetOptions = false
+                                        showClearDbConfirm = true 
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Master Reset (Nuclear)") },
+                                    supportingContent = { Text("Efface TOUT (Playlists + DB) et reconstruit.") },
+                                    modifier = Modifier.clickable { 
+                                        showResetOptions = false
+                                        showFlushConfirm1 = true 
+                                    }
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showResetOptions = false }) { Text("ANNULER") }
+                        }
+                    )
+                }
+            }
+            
+            item {
+                var showDebugMenu by remember { mutableStateOf(false) }
+                SettingsCard(
+                    title = "Outils de Diagnostic",
+                    status = "Sauvegarde de config, DB et logs système",
+                    iconRes = R.drawable.ic_build_24,
+                    onClick = { showDebugMenu = true }
+                )
+                
+                if (showDebugMenu) {
+                    AlertDialog(
+                        onDismissRequest = { showDebugMenu = false },
+                        title = { Text("Outils Diagnostic") },
+                        text = {
+                            Column {
+                                ListItem(
+                                    headlineContent = { Text("Exporter RetroArch.cfg") },
+                                    supportingContent = { Text("Dump du fichier de configuration") },
+                                    modifier = Modifier.clickable { 
+                                        showDebugMenu = false
+                                        showConfigDump = viewModel.dumpConfig()
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Exporter Base Room (Dump)") },
+                                    supportingContent = { Text("Vers /backups pour inspection externe") },
+                                    modifier = Modifier.clickable { 
+                                        showDebugMenu = false
+                                        viewModel.dumpDatabase()
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Logs de dernière session") },
+                                    supportingContent = { Text("Consulter les logs de scan/enrichissement") },
+                                    modifier = Modifier.clickable { 
+                                        showDebugMenu = false
+                                        // Logic to show last scan log if exists
+                                        val logFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs/last_scan.txt")
+                                        if (logFile.exists()) {
+                                            val logContent = logFile.readText()
+                                            val scrollView = android.widget.ScrollView(context)
+                                            val textView = android.widget.TextView(context)
+                                            textView.text = logContent
+                                            textView.setPadding(30, 20, 30, 20)
+                                            textView.textSize = 12f
+                                            scrollView.addView(textView)
+                                            android.app.AlertDialog.Builder(context)
+                                                .setTitle("Journal de Scan")
+                                                .setView(scrollView)
+                                                .setPositiveButton("OK", null)
+                                                .show()
+                                        } else {
+                                            Toast.makeText(context, "Aucun log trouvé.", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showDebugMenu = false }) { Text("FERMER") }
+                        }
+                    )
+                }
             }
         }
     }
@@ -544,7 +652,7 @@ fun SettingsScreen(
     }
     
     if (showMetadataEnrichmentDialog) {
-        MetadataEnrichmentDialog(
+        ScanEnrichmentDialog(
             onDismiss = { showMetadataEnrichmentDialog = false }
         )
     }
