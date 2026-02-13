@@ -219,7 +219,37 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun scanConsoles(rootDir: File) = startScan(rootDir, GameDataManager.ScanTarget.CONSOLES)
+    fun scanConsoles(rootDir: File) {
+        _uiState.value = _uiState.value.copy(
+            isScanning = true, 
+            scanProgressMessage = "Scanning Consoles (Direct DB)..."
+        )
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            // DIRECT DB SCAN (No LPLs)
+            val result = com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner.scanDirectory(
+                getApplication(), 
+                rootDir.absolutePath, 
+                "ALL_CONSOLES"
+            ) { current, total, file ->
+                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
+            }
+            
+            // Trigger UI Refresh
+            _uiState.update { it.copy(scanProgressMessage = "Refreshing Dashboard...") }
+            GameDataManager.refreshUiData(getApplication())
+            
+            withContext(Dispatchers.Main) {
+                _uiState.value = _uiState.value.copy(
+                    isScanning = false,
+                    scanProgressMessage = "Scan Complete: ${result.discovered} games added.",
+                    // We don't populate scanResult (legacy LPL stats) but we show a toaster or message
+                    dumpMessage = "Scan terminé : ${result.discovered} jeux ajoutés (Direct DB)"
+                )
+                refreshStatus()
+            }
+        }
+    }
     fun scanArcades(rootDir: File) = startScan(rootDir, GameDataManager.ScanTarget.ARCADES)
 
     /**
@@ -385,6 +415,39 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     _uiState.update { it.copy(
                         isScanning = false,
                         dumpMessage = "Erreur lors du flush: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
+
+    /**
+     * Simple database clear - wipes DB tables and cache only.
+     * No automatic rescan/reconstruction. Useful for testing migrations.
+     */
+    fun clearDatabase() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Clearing database...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val context = getApplication<Application>()
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                db.clearAllTables()
+                GameDataManager.clearCache()
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Database cleared successfully.",
+                        needsRestart = true
+                    ) }
+                    refreshStatus()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Error clearing database: ${e.message}"
                     ) }
                 }
             }

@@ -373,8 +373,8 @@ fun LibraryScreen(
                 compatibleCores = state.compatibleCores,
                 currentCore = state.currentDefaultCorePath,
                 onDismiss = { showCoreDialog = false },
-                onCoreSelected = { corePath, _ -> 
-                    viewModel.setDefaultCore(context, corePath)
+                onCoreSelected = { corePath, coreId, _ -> 
+                    viewModel.setDefaultCore(context, corePath, coreId)
                     showCoreDialog = false
                 },
                 onInstallCoreClick = {

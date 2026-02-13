@@ -50,7 +50,8 @@ fun DashboardScreen(
     onShowGameDetails: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
     onGlobalSearch: (String) -> Unit = {},
     onGenreClick: (String) -> Unit = {},
-    onOrphanGamesClick: () -> Unit = {}
+    onOrphanGamesClick: () -> Unit = {},
+    onInstallCoreClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
@@ -278,13 +279,13 @@ fun DashboardScreen(
                 compatibleCores = compatibleCoresForSelector,
                 currentCore = currentDefault,
                 systemName = selectorTargetSystem,
-                onCoreSelected = { corePath, forceOverride -> 
-                    viewModel.setDefaultCore(context, selectorTargetSystem, corePath, forceOverride)
+                onCoreSelected = { corePath, coreId, forceOverride -> 
+                    viewModel.setDefaultCore(context, selectorTargetSystem, corePath, coreId, forceOverride)
                     showCoreSelector = false
                 },
                 onInstallCoreClick = {
                     showCoreSelector = false
-                    // Navigate to Core Manager? (Ideally yes, but simple dismiss for now)
+                    onInstallCoreClick(selectorTargetSystem)
                 },
                 onDismiss = { showCoreSelector = false },
                 showApplyToPlaylist = true, // SHOW checkbox
@@ -329,17 +330,22 @@ fun DashboardHeroPage(
     ) {
         // 1. Hero Banner
         item {
-            uiState.heroGame?.let { game ->
+            if (uiState.heroGame != null) {
                 com.retroplayarch.browser.retroplay.ui.components.HeroGameBanner(
-                    game = game,
+                    game = uiState.heroGame!!,
                     isRefreshing = uiState.isRefreshing,
-                    onClick = { onGameClick(game) },
+                    onClick = { onGameClick(uiState.heroGame!!) },
                     onSettingsClick = onSettingsClick,
                     onBrandingClick = onManualSync,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite(game)
+                    isFavorite = isGameFavorite(uiState.heroGame!!)
+                )
+            } else {
+                com.retroplayarch.browser.retroplay.ui.components.EmptyStateBanner(
+                    onSettingsClick = onSettingsClick,
+                    onBrandingClick = onManualSync
                 )
             }
         }

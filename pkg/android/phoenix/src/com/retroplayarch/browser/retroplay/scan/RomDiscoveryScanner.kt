@@ -90,10 +90,10 @@ object RomDiscoveryScanner {
                 // 4. Insert into DB
                 val entity = GameEntity(
                     path = file.absolutePath,
-                    title = file.nameWithoutExtension,
-                    label = file.nameWithoutExtension,
+                    title = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension),
+                    label = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension),
                     system = system,
-                    playlistName = system, // Use system name as playlist temporarily
+                    playlistName = mapSystemToDbName(system).removeSuffix(".rdb"), // Use standard DB name as playlist name
                     corePath = "",
                     coreName = "",
                     crc32 = crc32,
@@ -103,7 +103,8 @@ object RomDiscoveryScanner {
                     enrichedAt = 0,
                     lastPlayed = "",
                     playCount = 0,
-                    runtimeTotalSeconds = 0
+                    runtimeTotalSeconds = 0,
+                    systemCategory = if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" else if (system.contains("FBNeo", ignoreCase = true) || system.contains("Arcade", ignoreCase = true)) "ARCADE_FBNEO" else "CONSOLE"
                 )
                 
                 gameDao.insertOrReplace(entity)
@@ -127,6 +128,8 @@ object RomDiscoveryScanner {
         )
     }
     
+    private val ARCADE_SYSTEMS = listOf("MAME", "FBNeo - Arcade Games")
+
     /**
      * Collect all ROM files from directory tree
      */
@@ -163,7 +166,13 @@ object RomDiscoveryScanner {
         return File(rootPath).walkTopDown()
             .filter { it.isFile && it.extension.lowercase() in validExtensions }
             .filter { file ->
-                systemFilter == null || identifySystem(file, rootPath) == systemFilter
+                val system = identifySystem(file, rootPath)
+                when (systemFilter) {
+                    "ALL_CONSOLES" -> system != null && system !in ARCADE_SYSTEMS
+                    "ALL_ARCADES" -> system != null && system in ARCADE_SYSTEMS
+                    null -> true
+                    else -> system == systemFilter
+                }
             }
             .toList()
     }
@@ -212,6 +221,10 @@ object RomDiscoveryScanner {
             parentDir.contains("game gear") -> return "Sega - Game Gear"
             parentDir.contains("psx") || parentDir.contains("playstation") && !parentDir.contains("playstation 2") -> 
                 return "Sony - PlayStation"
+            
+            // Arcades (Priority 2)
+            parentDir == "mame" || parentDir.contains("mame 20") || parentDir.contains("mame20") -> "MAME"
+            parentDir.contains("fbneo") || parentDir.contains("finalburn") -> "FBNeo - Arcade Games"
         }
         
          // Priority 3: File extension (less reliable)
@@ -237,6 +250,10 @@ object RomDiscoveryScanner {
             "zip", "7z" -> {
                 // Try to infer from parent directory even if not exact match
                 when {
+                    // Start with specific arcade checks again for safety if they weren't caught by parentDir check above (e.g. mixed case)
+                    parentDir.contains("mame") -> return "MAME"
+                    parentDir.contains("fbneo") || parentDir.contains("finalburn") -> return "FBNeo - Arcade Games"
+                    
                     parentDir.isNotEmpty() -> {
                         // Return the parent directory name as-is if it exists
                         // This allows archives in any properly named directory to be detected

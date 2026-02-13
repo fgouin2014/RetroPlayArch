@@ -250,3 +250,21 @@ tasks.register("outputVersionCode") {
     println getPlayStoreVersionCode()
   }
 }
+
+// Custom Task: Bundle compiled RDBs from libretro-database
+tasks.register("copyCustomRdbs", Copy) {
+    description = "Copies custom compiled RDB files into app assets"
+    // Source: libretro-database/rdb (relative to pkg/android/phoenix)
+    from "../../../libretro-database/rdb"
+    include "*.rdb"
+    
+    // Destination: assets/rdb (matches sourceSets config)
+    into "assets/rdb"
+    
+    doLast {
+        println "Bundled custom RDBs from libretro-database into assets/rdb"
+    }
+}
+
+// Ensure RDBs are copied before build starts
+preBuild.dependsOn copyCustomRdbs

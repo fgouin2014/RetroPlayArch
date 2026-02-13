@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -74,35 +75,212 @@ fun HeroGameBanner(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.Black)
         ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            
-            // 1. Background Artwork (Optimized: No blur for performance)
-            if (backgroundPath.isNotEmpty()) {
-                AsyncImage(
-                    model = backgroundPath,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    alpha = 0.5f // Dimmed for readability
-                )
-            }
+            Box(modifier = Modifier.fillMaxSize()) {
+                
+                // 1. Background Artwork (Optimized: No blur for performance)
+                if (backgroundPath.isNotEmpty()) {
+                    AsyncImage(
+                        model = backgroundPath,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        alpha = 0.5f // Dimmed for readability
+                    )
+                }
 
-            // 2. Cinematic Gradient Overlay (Darker at top and bottom for controls)
+                // 2. Cinematic Gradient Overlay (Darker at top and bottom for controls)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = 0.6f),
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.9f)
+                                )
+                            )
+                        )
+                )
+ 
+                // 2.1 Top Controls (Integrated Header)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Branding Logo (Replaces TopAppBar Title)
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(enabled = !isRefreshing) { onBrandingClick() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                        } else {
+                            Text(
+                                "🔥",
+                                modifier = Modifier.padding(end = 4.dp)
+                            )
+                        }
+                        Text(
+                            "PHOENIX",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                        if (!isRefreshing) {
+                            Icon(
+                                imageVector = Icons.Default.ExpandMore,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+ 
+                    // Settings Icon (Replaces TopAppBar Action)
+                    IconButton(
+                        onClick = onSettingsClick,
+                        modifier = Modifier.background(Color.Black.copy(alpha = 0.3f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Paramètres",
+                            tint = Color.White
+                        )
+                    }
+                }
+
+                // 3. Content Layout
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    // Game Cover / Thumbnail (Small & Sharp)
+                    var boxartIndex by remember(game.path) { mutableStateOf(0) }
+                    Surface(
+                        modifier = Modifier
+                            .size(100.dp, 140.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                        color = Color.DarkGray
+                    ) {
+                        AsyncImage(
+                            model = if (game.thumbnailCandidates.isNotEmpty() && boxartIndex < game.thumbnailCandidates.size) {
+                                game.thumbnailCandidates[boxartIndex] 
+                            } else {
+                                // Unified fallback: Title -> Screenshot -> Image
+                                listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+                            },
+                            contentDescription = game.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                            onError = {
+                                if (boxartIndex < game.thumbnailCandidates.size - 1) {
+                                    boxartIndex++
+                                }
+                            }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    // Text Information
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = if (game.saveStateThumbnailPath != null) "DERNIÈRE PARTIE" else "CONTINUER",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            letterSpacing = 2.sp
+                        )
+                        
+                        Text(
+                            text = game.title,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.ExtraBold
+                            ),
+                            color = Color.White,
+                            maxLines = 2
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = game.system.replace("Nintendo - ", "").replace("Sega - ", ""),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    }
+
+                    // Play FAB
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        tonalElevation = 8.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = "Reprendre",
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fallback Banner for Empty States.
+ * Crucial for providing access to Settings/Scan when the library is empty.
+ */
+@Composable
+fun EmptyStateBanner(
+    onSettingsClick: () -> Unit,
+    onBrandingClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(200.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Background branding/gradient
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color.Black.copy(alpha = 0.6f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.9f)
+                                Color.Black.copy(alpha = 0.8f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                             )
                         )
                     )
             )
- 
-            // 2.1 Top Controls (Integrated Header)
+
+            // Header Row (Branding + Settings)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -110,27 +288,15 @@ fun HeroGameBanner(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Branding Logo (Replaces TopAppBar Title)
+                // Branding
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(enabled = !isRefreshing) { onBrandingClick() }
+                        .clickable { onBrandingClick() }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isRefreshing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    } else {
-                        Text(
-                            "🔥",
-                            modifier = Modifier.padding(end = 4.dp)
-                        )
-                    }
+                    Text("🔥", modifier = Modifier.padding(end = 4.dp))
                     Text(
                         "PHOENIX",
                         style = MaterialTheme.typography.titleLarge.copy(
@@ -138,17 +304,9 @@ fun HeroGameBanner(
                             color = MaterialTheme.colorScheme.primary
                         )
                     )
-                    if (!isRefreshing) {
-                        Icon(
-                            imageVector = Icons.Default.ExpandMore,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
                 }
- 
-                // Settings Icon (Replaces TopAppBar Action)
+
+                // Settings Button
                 IconButton(
                     onClick = onSettingsClick,
                     modifier = Modifier.background(Color.Black.copy(alpha = 0.3f), CircleShape)
@@ -161,88 +319,29 @@ fun HeroGameBanner(
                 }
             }
 
-            // 3. Content Layout
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.Bottom
+            // Central Message
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Game Cover / Thumbnail (Small & Sharp)
-                var boxartIndex by remember(game.path) { mutableStateOf(0) }
-                Surface(
-                    modifier = Modifier
-                        .size(100.dp, 140.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                    color = Color.DarkGray
-                ) {
-                    AsyncImage(
-                        model = if (game.thumbnailCandidates.isNotEmpty() && boxartIndex < game.thumbnailCandidates.size) {
-                            game.thumbnailCandidates[boxartIndex] 
-                        } else {
-                            // Unified fallback: Title -> Screenshot -> Image
-                            listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
-                        },
-                        contentDescription = game.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                        onError = {
-                            if (boxartIndex < game.thumbnailCandidates.size - 1) {
-                                boxartIndex++
-                            }
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                // Text Information
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = if (game.saveStateThumbnailPath != null) "DERNIÈRE PARTIE" else "CONTINUER",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        letterSpacing = 2.sp
-                    )
-                    
-                    Text(
-                        text = game.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.ExtraBold
-                        ),
-                        color = Color.White,
-                        maxLines = 2
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = game.system.replace("Nintendo - ", "").replace("Sega - ", ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                }
-
-                // Play FAB
-                Surface(
-                    modifier = Modifier.size(64.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    tonalElevation = 8.dp
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Reprendre",
-                            modifier = Modifier.size(32.dp),
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                }
+                Icon(
+                    imageVector = Icons.Default.Dashboard, 
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier.size(48.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Bibliothèque Vide",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
+                )
+                Text(
+                    text = "Ouvrez les paramètres pour scanner vos jeux",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.7f)
+                )
             }
         }
     }
-}
 }

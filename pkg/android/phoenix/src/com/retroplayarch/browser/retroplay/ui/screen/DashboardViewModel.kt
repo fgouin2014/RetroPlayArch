@@ -112,10 +112,11 @@ class DashboardViewModel(
                 val favs = GameDataManager.enrichGames(context, _uiState.value.favoriteGames)
                 
                 _uiState.update { it.copy(favoriteGames = favs) }
+                
+                // Refresh Systems/History/Favorites as DB content changed
+                loadDashboardDataInternal()
             }
         }
-
-        loadDashboardData()
     }
 
     fun manualSync() {
@@ -263,7 +264,7 @@ class DashboardViewModel(
         }
     }
 
-    fun setDefaultCore(context: android.content.Context, systemName: String, corePath: String, forceOverride: Boolean = false) {
+    fun setDefaultCore(context: android.content.Context, systemName: String, corePath: String, coreId: String, forceOverride: Boolean = false) {
         viewModelScope.launch {
              // 1. Always update Preference (Pristine games)
              val prefs = context.getSharedPreferences("RetroPlayPrefs", android.content.Context.MODE_PRIVATE)
@@ -271,13 +272,12 @@ class DashboardViewModel(
              
              // 2. If Force Override, update modified games in DB
              if (forceOverride) {
-                 val coreName = java.io.File(corePath).name
                  withContext(Dispatchers.IO) {
                      val db = GameDatabase.getDatabase(getApplication())
                      // Update all games for this system that satisfy 'isUserModified = 1'
                      // For Arcade, we might need to be careful with system name mapping, 
                      // but broadly updating based on the dashboard system name is the expected behavior here.
-                     db.gameDao().updateCoresForSystemOverrides(systemName, corePath, coreName)
+                     db.gameDao().updateCoresForSystemOverrides(systemName, corePath, coreId)
                  }
                  android.util.Log.d("DashboardVM", "Force Override applied for $systemName")
              } else {

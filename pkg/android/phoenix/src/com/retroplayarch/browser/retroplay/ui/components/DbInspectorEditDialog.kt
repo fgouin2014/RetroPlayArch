@@ -22,7 +22,7 @@ import com.retroplayarch.browser.retroplay.CoreInfo
 fun DbInspectorEditDialog(
     game: GameItem,
     availableCores: List<CoreInfo>,
-    dataDir: String,
+    context: android.content.Context,
     onDismiss: () -> Unit,
     onConfirm: (GameItem) -> Unit,
     onScrap: (GameItem) -> Unit
@@ -110,9 +110,10 @@ fun DbInspectorEditDialog(
                             DropdownMenuItem(
                                 text = { Text(core.displayName) },
                                 onClick = {
-                                    selectedCoreName = core.coreName
-                                    // Construct valid .so path: dataDir/cores/coreID_libretro_android.so
-                                    selectedCorePath = "$dataDir/cores/${core.id}_libretro_android.so"
+                                    selectedCoreName = core.id
+                                    // Construct valid .so path using findCorePath (or fallback if new download pending)
+                                    selectedCorePath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, core.id) 
+                                        ?: "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${core.id}_libretro_android.so"
                                     coreDropdownExpanded = false
                                 }
                             )

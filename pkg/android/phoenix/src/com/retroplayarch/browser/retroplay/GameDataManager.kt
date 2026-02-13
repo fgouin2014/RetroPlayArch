@@ -157,8 +157,8 @@ object GameDataManager {
         }
     }
 
-    suspend fun loadAllGames(context: Context, forceRefresh: Boolean = false): List<GameItem> {
-        syncDatabase(context, forceRefresh = forceRefresh)
+    suspend fun loadAllGames(context: Context, forceRefresh: Boolean = false, target: ScanTarget = ScanTarget.CONSOLES): List<GameItem> {
+        syncDatabase(context, target = target, forceRefresh = forceRefresh)
         return _allGamesFlow.value
     }
 
@@ -382,19 +382,21 @@ object GameDataManager {
                     dao.insertGames(entities)
                     dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
                     // Update Sync Info
-                    database.playlistSyncDao().updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlist.name, System.currentTimeMillis(), currentHash))
+            database.playlistSyncDao().updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlist.name, System.currentTimeMillis(), currentHash))
                     needsUiRefresh = true
                 }
             }
             
-            // CLEANUP: Remove games whose playlist files no longer exist (Orphan Cleanup)
+            // CLEANUP: Orphan Cleanup disabled for LPL Decoupling (Phase 43)
+            // We now support DB-only playlists, so missing .lpl files does NOT mean the data is invalid.
+            /*
             val currentPlaylistNames = playlists.map { it.name }.toSet()
             val allDatabasePlaylists = dao.getDistinctPlaylists()
             val orphanPlaylists = allDatabasePlaylists.filter { name -> 
                 !currentPlaylistNames.contains(name) && 
                 !name.startsWith("content_") && 
-                name != "Favorites" && 
-                name != "History" 
+                !name.startsWith("Favorites") && 
+                !name.startsWith("History") 
             }
             
             if (orphanPlaylists.isNotEmpty()) {
@@ -404,6 +406,7 @@ object GameDataManager {
                 }
                 needsUiRefresh = true
             }
+            */
 
 
 
@@ -511,8 +514,21 @@ object GameDataManager {
         val syncDao = database.playlistSyncDao()
 
         // 1. Resolve LPL metadata (need the path for timestamp check)
+        // 1. Resolve LPL metadata (need the path for timestamp check)
         val allPlaylists = PlaylistManager.loadPlaylists(context)
-        val playlist = allPlaylists.find { it.name == playlistName } ?: return@withContext emptyList()
+        val playlist = allPlaylists.find { it.name == playlistName }
+        
+        // LPL Decoupling Main Fix:
+        // If no LPL file exists (Direct-DB scan), we MUST return the DB content directly
+        // instead of aborting.
+        if (playlist == null) {
+            val directDbGames = gameDao.getGamesByPlaylistList(playlistName)
+            val items = directDbGames.map { mapEntityToItem(context, it) }
+            val finalItems = enrichGames(context, items)
+            playlistCache[playlistName] = finalItems
+            return@withContext finalItems
+        }
+        
         val lplFile = File(playlist.filePath)
 
         // 2. Resolve synchronization state
@@ -623,9 +639,16 @@ object GameDataManager {
     }
 
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
-        val playlistNames = PlaylistManager.loadPlaylistNames(context)
+        // LPL Decoupling: Load playlist names from BOTH files and Database
+        val filePlaylists = PlaylistManager.loadPlaylistNames(context)
         val database = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
+        
+        // Fetch all distinct playlist names from DB (Direct-DB support)
+        val dbPlaylists = gameDao.getDistinctPlaylists()
+        
+        // Merge and deduplicate
+        val playlistNames = (filePlaylists + dbPlaylists).distinct()
         val result = mutableListOf<SystemItem>()
 
         // 1. CONSOLES HEADER
@@ -976,7 +999,14 @@ object GameDataManager {
                        resolvedSystem.contains("Capcom", ignoreCase = true) ||
                        resolvedSystem.contains("CPS", ignoreCase = true) ||
                        resolvedSystem.contains("PGM", ignoreCase = true) ||
-                       playlistName.contains("CPS", ignoreCase = true))
+                       resolvedSystem.contains("NeoGeo", ignoreCase = true) ||
+                       resolvedSystem.contains("Neo Geo", ignoreCase = true) ||
+                       playlistName.contains("MAME", ignoreCase = true) ||
+                       playlistName.contains("FBNeo", ignoreCase = true) ||
+                       playlistName.contains("FinalBurn", ignoreCase = true) ||
+                       playlistName.contains("Arcade", ignoreCase = true) ||
+                       playlistName.contains("CPS", ignoreCase = true) ||
+                       playlistName.contains("NeoGeo", ignoreCase = true))
         
         // PIPELINE SPLIT: Strict separation between Arcade and Console logic
         if (isArcade) {
@@ -1131,6 +1161,37 @@ object GameDataManager {
         return resolveMediaPaths(game, thumbnailsDir)
     }
 
+    suspend fun refreshUiData(context: Context) = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            val database = GameDatabase.getDatabase(context)
+            val dao = database.gameDao()
+            
+            // Just reload the flow from DB
+            val allEntities = dao.getAllGamesList()
+            val allItems = withContext(Dispatchers.Default) {
+                // Batch processing for mapping to avoid thread thrashing
+                allEntities.chunked(500).flatMap { chunk ->
+                    chunk.map { mapEntityToItem(context, it) }
+                }
+            }
+            
+            pathToSystemMap.clear()
+            allItems.forEach { item ->
+                if (!item.playlistName.startsWith("content_")) {
+                    val normPath = item.path.replace("\\", "/").lowercase()
+                    pathToSystemMap[normPath] = Pair(item.system, item.label)
+                }
+            }
+            
+            val deduplicated = allItems
+                .sortedWith(compareBy<GameItem> { it.systemCategory == "CONSOLE" }.thenByDescending { it.system.length })
+                .distinctBy { it.path }
+            
+            _allGamesFlow.value = deduplicated
+            cachedAllGames = deduplicated
+        }
+    }
+
     fun mapItemToEntity(i: GameItem) = GameEntity(
         path = i.path, title = i.title, label = i.label, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc32 = i.crc32, dbName = i.dbName,
         developer = i.developer, publisher = i.publisher, genre = i.genre, released = i.released, players = i.players, description = i.description,
@@ -1143,8 +1204,8 @@ object GameDataManager {
         val thumbnailsDir = getThumbnailsDirectory(context)
         val item = GameItem(
             title = e.title, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc32 = e.crc32, dbName = e.dbName,
-            playlistName = e.playlistName, developer = e.developer, publisher = e.publisher,
-            genre = e.genre, released = e.released, players = e.players,
+            playlistName = e.playlistName, 
+            developer = e.developer, publisher = e.publisher, genre = e.genre, released = e.released, players = e.players,
             playCount = e.playCount, runtimeTotalSeconds = e.runtimeTotalSeconds, lastPlayed = e.lastPlayed,
             arcadeButtons = e.arcadeButtons, orientation = e.orientation, resolution = e.resolution, preferredOverlay = e.preferredOverlay,
             isUserModified = e.isUserModified, systemCategory = e.systemCategory

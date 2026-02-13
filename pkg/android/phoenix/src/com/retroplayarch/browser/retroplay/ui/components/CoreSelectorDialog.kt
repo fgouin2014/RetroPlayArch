@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 
 @Composable
@@ -27,41 +29,30 @@ fun CoreSelectorDialog(
     compatibleCores: List<String>,
     currentCore: String = "",
     systemName: String = "",
-    onCoreSelected: (String, Boolean) -> Unit,
+    onCoreSelected: (String, String, Boolean) -> Unit,
     onInstallCoreClick: () -> Unit,
     onDismiss: () -> Unit,
     showApplyToPlaylist: Boolean = true,
     checkboxLabel: String = "Appliquer à toute la playlist"
 ) {
     val context = LocalContext.current
-    var selectedCoreId by remember { 
-        mutableStateOf(currentCore.substringAfterLast("/").replace("_libretro_android.so", "").replace(".so", "").takeIf { it.isNotEmpty() }) 
+    var selectedCoreId by remember(currentCore) {
+        mutableStateOf(currentCore.substringAfterLast("/").replace("_libretro_android.so", "").replace(".so", "").takeIf { it.isNotEmpty() })
     }
-    var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) } // Default to true if not shown
-    // If we are showing the checkbox (showApplyToPlaylist=true), default to FALSE (require user action).
-    // If we are NOT showing it (implied), default to TRUE (or whatever the call site expects, but usually hidden means implied or handled elsewhere).
-    // However, for the "Force Override" case, we want it unchecked by default.
-    // Let's refine: 
-    // - Library: Hidden -> Implied Context -> applyToPlaylist is irrelevant for the Library call? No, Library uses it for... actually Library doesn't use CoreSelectorDialog for setting defaults in the code I saw, it uses it for overrides? 
-    // Wait, LibraryScreen uses it for `setDefaultCore` with `showApplyToPlaylist = false`.
-    // DashboardScreen uses it for `setDefaultCore` with `showApplyToPlaylist = true` (now).
-    
-    // logic fix: 
-    // if showApplyToPlaylist is TRUE, we default to FALSE (let user opt-in to specific behavior like Force).
-    // if showApplyToPlaylist is FALSE, we default to FALSE (no-op) or TRUE?
-    // In the previous code: `var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) }`
-    // If hidden (false), it was true.
-    // If shown (true), it was false.
-    // This seems correct for the "Apply to Playlist" context in GameDetails (overriding a single game -> option to apply to all).
-    
+    // Correct default logic: IF shown, default to false (opt-in). IF hidden, default to false (safe) or true (context dependent).
+    // In GameDetails (hidden), it defaults to false (logic in GameDetailsScreen overrides it anyway: hardcoded false).
+    // In Library/Dashboard (hidden/shown), it might matter.
+    // Let's keep existing logic: !showApplyToPlaylist.
+    var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) }
+
     val primaryColor = MaterialTheme.colorScheme.primary
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { 
+        title = {
             Text(
-                "SÉLECTION DU CORE", 
+                "SÉLECTION DU CORE",
                 fontWeight = FontWeight.Bold,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                 color = primaryColor
@@ -100,7 +91,7 @@ fun CoreSelectorDialog(
 
                         // Show All Button
                         FilledTonalButton(
-                           onClick = {
+                            onClick = {
                                 isLoadingAll = true
                                 scope.launch {
                                     allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
@@ -131,7 +122,6 @@ fun CoreSelectorDialog(
                     }
                 } else {
                     // List View (Compatible OR All)
-
                     val consoleNameForMapping = systemName.ifEmpty {
                         com.retroplayarch.browser.retroplay.CoreMapping.getConsoleNames().find {
                             it.contains(currentCore.substringAfterLast("/").substringBefore("_libretro"), ignoreCase = true)
@@ -144,11 +134,7 @@ fun CoreSelectorDialog(
                     }
                     val otherCompatible = compatibleCores.filter { !recommendedList.contains(it) }
 
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f) // Use weight to allow the list to scroll while keeping footer visible
-                    ) {
+                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
                         if (!showAllInstalled) {
                             // 1. RECOMMANDÉS
                             if (recommendedList.isNotEmpty()) {
@@ -186,7 +172,7 @@ fun CoreSelectorDialog(
                                         .padding(top = 8.dp),
                                     enabled = !isLoadingAll
                                 ) {
-                                     if (isLoadingAll) {
+                                    if (isLoadingAll) {
                                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     } else {
                                         Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
@@ -231,83 +217,63 @@ fun CoreSelectorDialog(
                                 Text("TÉLÉCHARGER DES CŒURS")
                             }
                         }
-                    }
+                    } // End LazyColumn
+                } // End Box Weight 1f
 
-                    // Sticky Footer Area
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
+                // RESTORED CHECKBOX AREA
+                if (showApplyToPlaylist) {
+                    HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Surface(
+                        color = primaryColor.copy(alpha = 0.05f),
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        HorizontalDivider(color = primaryColor.copy(alpha = 0.2f))
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Surface(
-                            color = primaryColor.copy(alpha = 0.05f),
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { applyToPlaylist = !applyToPlaylist }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                if (showApplyToPlaylist) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .clickable { applyToPlaylist = !applyToPlaylist }
-                                            .padding(vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Checkbox(
-                                            checked = applyToPlaylist,
-                                            onCheckedChange = { applyToPlaylist = it },
-                                            colors = CheckboxDefaults.colors(checkedColor = primaryColor)
-                                        )
-                                        Text(
-                                            checkboxLabel,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = primaryColor,
-                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                                        )
-                                    }
-                                    Spacer(Modifier.height(8.dp))
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    OutlinedButton(
-                                        onClick = onDismiss,
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
-                                    ) {
-                                        Text("ANNULER", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                                    }
-
-                                    Button(
-                                        onClick = { 
-                                            selectedCoreId?.let { id ->
-                                                val path = "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
-                                                onCoreSelected(path, applyToPlaylist) 
-                                            }
-                                        },
-                                        enabled = selectedCoreId != null,
-                                        modifier = Modifier.weight(1.5f),
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
-                                    ) {
-                                        Text("VALIDER", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    }
-                                }
-                            }
+                            Checkbox(
+                                checked = applyToPlaylist,
+                                onCheckedChange = { applyToPlaylist = it },
+                                colors = CheckboxDefaults.colors(checkedColor = primaryColor)
+                            )
+                            Text(
+                                checkboxLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = primaryColor,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                            )
                         }
                     }
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
+            } // End Column
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    selectedCoreId?.let { id ->
+                        val path = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, id)
+                            ?: "${com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)}/${id}_libretro_android.so"
+                        onCoreSelected(path, id, applyToPlaylist)
+                    }
+                },
+                enabled = selectedCoreId != null
+            ) {
+                Text("VALIDER")
             }
         },
-        confirmButton = {},
-        dismissButton = {}
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("ANNULER")
+            }
+        }
     )
 }
 
@@ -335,19 +301,19 @@ private fun CoreItem(coreId: String, isSelected: Boolean, onSelect: (String) -> 
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
     ) {
         ListItem(
-            headlineContent = { 
+            headlineContent = {
                 Text(
-                    displayName, 
+                    displayName,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                     color = if (isSelected) onPrimaryColor else MaterialTheme.colorScheme.onSurface
-                ) 
+                )
             },
-            supportingContent = { 
+            supportingContent = {
                 Text(
                     coreId,
                     fontSize = 11.sp,
                     color = if (isSelected) onPrimaryColor.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
-                ) 
+                )
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )

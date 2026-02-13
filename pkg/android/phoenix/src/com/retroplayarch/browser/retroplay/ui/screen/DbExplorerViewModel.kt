@@ -24,7 +24,16 @@ data class DbExplorerUiState(
     val error: String? = null,
     val isDumping: Boolean = false,
     val dumpMessage: String = "",
-    val missingGames: List<com.retroplayarch.browser.retroplay.MissingGame> = emptyList()
+    val missingGames: List<com.retroplayarch.browser.retroplay.MissingGame> = emptyList(),
+    
+    // Phase 53: Column Management
+    val visibleColumns: Set<String> = setOf(
+        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+        "Played", "Runtime", "Last Played", "Genre", "Btns", 
+        "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+        "Overlay", "Status", "Description"
+    ),
+    val columnFilters: Map<String, String> = emptyMap()
 )
 
 enum class DbTable {
@@ -97,17 +106,19 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun getFilteredGames(): List<GameEntity> {
-        val query = _uiState.value.searchQuery
-        val playlistFilter = _uiState.value.activePlaylistFilter
+        val state = _uiState.value
+        val query = state.searchQuery
+        val playlistFilter = state.activePlaylistFilter
+        val colFilters = state.columnFilters
 
-        var result = _uiState.value.games
+        var result = state.games
 
-        // 1. Apply Playlist Filter first
+        // 1. Apply Playlist Filter
         if (playlistFilter != null) {
             result = result.filter { it.playlistName == playlistFilter }
         }
 
-        // 2. Apply Search Query
+        // 2. Apply Global Search Query
         if (query.isNotEmpty()) {
             result = result.filter {
                 it.title.contains(query, ignoreCase = true) ||
@@ -116,7 +127,69 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             }
         }
 
+        // 3. Apply Column-specific filters
+        if (colFilters.isNotEmpty()) {
+            result = result.filter { game ->
+                colFilters.all { (col, filterText) ->
+                    val fieldVal = when(col) {
+                        "Title" -> game.title
+                        "System" -> game.system
+                        "Playlist" -> game.playlistName
+                        "Core" -> game.coreName
+                        "CRC32" -> game.crc32
+                        "Path" -> game.path
+                        "Played" -> game.playCount.toString()
+                        "Genre" -> game.genre
+                        "Players" -> game.players
+                        "Dev" -> game.developer
+                        "Pub" -> game.publisher
+                        "Released" -> game.released
+                        "Status" -> game.scanStatus
+                        "Description" -> game.description
+                        else -> ""
+                    }
+                    fieldVal.contains(filterText, ignoreCase = true)
+                }
+            }
+        }
+
         return result
+    }
+
+    fun toggleColumn(columnName: String) {
+        _uiState.update { state ->
+            val newVisible = if (state.visibleColumns.contains(columnName)) {
+                state.visibleColumns - columnName
+            } else {
+                state.visibleColumns + columnName
+            }
+            state.copy(visibleColumns = newVisible)
+        }
+    }
+
+    fun setColumnFilter(columnName: String, filter: String) {
+        _uiState.update { state ->
+            val newFilters = if (filter.isEmpty()) {
+                state.columnFilters - columnName
+            } else {
+                state.columnFilters + (columnName to filter)
+            }
+            state.copy(columnFilters = newFilters)
+        }
+    }
+
+    fun resetColumnManagement() {
+        _uiState.update { state ->
+            state.copy(
+                columnFilters = emptyMap(),
+                visibleColumns = setOf(
+                    "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                    "Played", "Runtime", "Last Played", "Genre", "Btns", 
+                    "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+                    "Overlay", "Status", "Description"
+                )
+            )
+        }
     }
 
     fun getFilteredPlaylists(): List<PlaylistEntity> {
@@ -180,7 +253,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
         
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val dbFile = getApplication<Application>().getDatabasePath("game_database")
+                val dbFile = getApplication<Application>().getDatabasePath("game_database_v15")
                 val dbShm = java.io.File(dbFile.absolutePath + "-shm")
                 val dbWal = java.io.File(dbFile.absolutePath + "-wal")
                 

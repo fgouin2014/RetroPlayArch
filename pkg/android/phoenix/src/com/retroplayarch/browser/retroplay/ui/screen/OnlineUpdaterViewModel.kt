@@ -44,6 +44,14 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    fun installBundledDatabases() {
+        startTask("Local Database Install") {
+            AssetsDownloader.extractBundledDatabases(getApplication()) { progress, status ->
+                updateProgress(progress, status)
+            }
+        }
+    }
+
     fun downloadAssets() {
         startTask("Assets") {
             AssetsDownloader.downloadAssets(getApplication()) { progress, status ->

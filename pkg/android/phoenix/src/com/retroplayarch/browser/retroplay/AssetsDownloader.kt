@@ -149,7 +149,7 @@ object AssetsDownloader {
             connection.readTimeout = 15000
             
             val totalSize = connection.contentLength
-            progressCallback(10, "Downloading info.zip...")
+            progressCallback(10, "Downloading info.zip (${totalSize / 1024 / 1024} MB)...")
             
             val inputStream = connection.inputStream
             val zipStream = ZipInputStream(inputStream)
@@ -196,6 +196,56 @@ object AssetsDownloader {
         }
     }
     
+    /**
+     * Extracts bundled RDBs from APK assets (assets/rdb) to internal storage.
+     * Use this instead of downloadDatabases if you have custom compiled RDBs bundled.
+     */
+    fun extractBundledDatabases(context: Context, progressCallback: (Int, String) -> Unit): Boolean {
+        return try {
+            val dbDir = File(getDatabasePath(context))
+            dbDir.mkdirs()
+            
+            // List files in assets/rdb
+            val assetFiles = context.assets.list("rdb") ?: emptyArray()
+            
+            if (assetFiles.isEmpty()) {
+                progressCallback(0, "Error: No bundled RDBs found in APK")
+                return false
+            }
+            
+            progressCallback(0, "Found ${assetFiles.size} bundled databases...")
+            
+            var processedFiles = 0
+            assetFiles.forEach { fileName ->
+                if (fileName.endsWith(".rdb")) {
+                    val outputFile = File(dbDir, fileName)
+                    
+                    context.assets.open("rdb/$fileName").use { input ->
+                        outputFile.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    
+                    processedFiles++
+                    val progress = (processedFiles * 100 / assetFiles.size).coerceAtMost(100)
+                    progressCallback(progress, "Extracted $fileName")
+                }
+            }
+            
+            // Save last update timestamp
+            saveUpdateTimestamp(context, "db_last_update")
+            
+            progressCallback(100, "Installed $processedFiles custom databases!")
+            Log.i(TAG, "Extracted $processedFiles bundled database files")
+            true
+            
+        } catch (e: Exception) {
+            Log.e(TAG, "Error extracting bundled databases: ${e.message}", e)
+            progressCallback(0, "Error: ${e.message}")
+            false
+        }
+    }
+
     /**
      * Downloads and extracts database.zip
      * @param progressCallback (progress: Int, status: String) -> Unit

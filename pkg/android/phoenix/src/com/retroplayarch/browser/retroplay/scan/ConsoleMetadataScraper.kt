@@ -2,7 +2,6 @@ package com.retroplayarch.browser.retroplay.scan
 
 import android.content.Context
 import com.retroplayarch.browser.retroplay.GameDataManager
-import com.retroplayarch.browser.retroplay.db.OpenVGDBManager
 import com.retroplayarch.browser.retroplay.db.RDBManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,13 +28,14 @@ object ConsoleMetadataScraper {
      * 
      * @param context Android context
      * @param systemFilter Optional system filter (null = all systems)
-     * @param progressCallback Progress updates (current, total, currentGame)
+     * @param progressCallback Progress updates (current, total, currentGame, logMessage)
      * @return Enrichment result with statistics
      */
     suspend fun enrichGames(
         context: Context,
         systemFilter: String? = null,
-        progressCallback: (current: Int, total: Int, currentGame: String) -> Unit = { _, _, _ -> }
+        forceRefresh: Boolean = false,
+        progressCallback: (current: Int, total: Int, currentGame: String, logMessage: String?) -> Unit = { _, _, _, _ -> }
     ): EnrichmentResult = withContext(Dispatchers.IO) {
         
         val startTime = System.currentTimeMillis()
@@ -45,39 +45,114 @@ object ConsoleMetadataScraper {
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
-        // 1. Query: DISCOVERED games only
+        // 1. Query games: Unified pass for DISCOVERED and FAILED, or ALL if forceRefresh
         val games = if (systemFilter != null) {
-            gameDao.getBySystemAndStatus(systemFilter, ScanStatus.DISCOVERED.name)
+            if (forceRefresh) {
+                gameDao.getGamesBySystemList(systemFilter)
+            } else {
+                gameDao.getBySystemAndStatus(systemFilter, ScanStatus.DISCOVERED.name) +
+                gameDao.getBySystemAndStatus(systemFilter, ScanStatus.FAILED.name)
+            }
         } else {
-            gameDao.getByStatus(ScanStatus.DISCOVERED.name)
+            if (forceRefresh) {
+                gameDao.getAllGamesList()
+            } else {
+                gameDao.getByStatus(ScanStatus.DISCOVERED.name) +
+                gameDao.getByStatus(ScanStatus.FAILED.name)
+            }
         }
         
         val totalGames = games.size
         
-        games.forEachIndexed { index, game ->
-            progressCallback(index + 1, totalGames, game.label)
+        // 2. Session Cache: We only need to track loaded RDBs for efficiency within the loop
+        val loadedSystems = mutableSetOf<String>()
+        
+        var currentIndex = 0
+        for (game in games) {
+            currentIndex++
+            progressCallback(currentIndex, totalGames, game.label, null)
             
+            // 3. Skip internal files (content_*.lpl)
+            if (game.path.contains("content_") || game.path.endsWith(".lpl", ignoreCase = true)) {
+                progressCallback(currentIndex, totalGames, game.label, "[SKIP] Ignoré: ${game.path.substringAfterLast('/')}")
+                gameDao.updateGame(game.copy(
+                    scanStatus = ScanStatus.FAILED.name, // Mark as "failed" but essentially skipped
+                    enrichedAt = System.currentTimeMillis()
+                ))
+                failed++
+                continue
+            }
+
             try {
-                // 2. Lookup RDB (priority)
+                // 4. Ensure RDB is loaded (O(1) after first load per system)
+                val systemName = game.dbName.removeSuffix(".rdb")
+                if (!loadedSystems.contains(systemName)) {
+                    // forceReload=false ensures O(1) if already in RDBManager cache
+                    RDBManager.loadSystem(context, systemName, forceReload = false) 
+                    loadedSystems.add(systemName)
+                }
+                
+                // 5. Lookup RDB with Path Hint for Region Scoring
                 val rdbMetadata = RDBManager.getMetadata(
                     context, 
-                    game.dbName.removeSuffix(".rdb"), // Extract system name from dbName
+                    systemName,
                     game.label,
-                    game.crc32
+                    game.crc32,
+                    hintPath = game.path
                 )
                 
-                // 3. Lookup OpenVGDB (fallback for description only)
-                val description = (rdbMetadata?.get("description") as? String)
-                    ?: (OpenVGDBManager.getMetadataByName(game.label, game.path)?.get("description") as? String)
-                    ?: ""
+                if (rdbMetadata == null) {
+                    progressCallback(currentIndex, totalGames, game.label, "[--] Non trouvé: ${game.label}")
+                    failed++
+                    continue
+                }
                 
-                // 4. Update entity with enriched metadata
+                // If we reach here, we have a match
+                progressCallback(currentIndex, totalGames, game.label, "[OK] Matched: ${game.label}")
+                
+                // 6. Update entity with enriched metadata (Robust Mapping)
+                fun getRdbValue(vararg keys: String): String {
+                    for (key in keys) {
+                        val value = rdbMetadata[key]
+                        if (value != null) return value.toString().trim()
+                    }
+                    return ""
+                }
+
+                val playersCount = getRdbValue("Users", "users", "players", "Players")
+                val released = getRdbValue("Release", "release", "Year", "releaseyear")
+                val developer = getRdbValue("Developer", "developer")
+                val publisher = getRdbValue("Publisher", "publisher")
+                val genre = getRdbValue("Genre", "genre")
+                val description = getRdbValue("Description", "description")
+
+                val newLabel = rdbMetadata["name"]?.toString() ?: game.label
+                
+                // Audit Log: If fields are still empty, show what was available
+                if (genre.isEmpty() || developer.isEmpty() || released.isEmpty()) {
+                    val availableKeys = rdbMetadata.keys.joinToString(", ")
+                    progressCallback(currentIndex, totalGames, newLabel, "[DEBUG] RDB Keys: $availableKeys")
+                }
+                
+                val logMsg = if (newLabel != game.label) {
+                    "Matched: $newLabel"
+                } else if (genre.isNotEmpty() && game.genre.isEmpty()) {
+                    "Enriched details for $newLabel"
+                } else {
+                    null
+                }
+                
+                if (logMsg != null) {
+                    progressCallback(currentIndex, totalGames, newLabel, logMsg)
+                }
+
                 val enrichedGame = game.copy(
-                    genre = (rdbMetadata?.get("genre") as? String) ?: "",
-                    players = (rdbMetadata?.get("users") as? String) ?: "",
-                    released = (rdbMetadata?.get("releaseyear") as? String) ?: "",
-                    developer = (rdbMetadata?.get("developer") as? String) ?: "",
-                    publisher = (rdbMetadata?.get("publisher") as? String) ?: "",
+                    label = newLabel,
+                    genre = genre,
+                    players = playersCount,
+                    released = released,
+                    developer = developer,
+                    publisher = publisher,
                     description = description,
                     scanStatus = ScanStatus.ENRICHED.name,
                     enrichedAt = System.currentTimeMillis()
@@ -87,9 +162,10 @@ object ConsoleMetadataScraper {
                 enriched++
                 
             } catch (e: Exception) {
+                val errorMsg = "Error: ${e.message}"
                 errors.add("${game.label}: ${e.message}")
+                progressCallback(currentIndex, totalGames, game.label, errorMsg)
                 
-                // Mark as FAILED but keep in DB
                 gameDao.updateGame(game.copy(
                     scanStatus = ScanStatus.FAILED.name,
                     enrichedAt = System.currentTimeMillis()
@@ -117,7 +193,7 @@ object ConsoleMetadataScraper {
     suspend fun retryFailedGames(
         context: Context,
         systemFilter: String? = null,
-        progressCallback: (current: Int, total: Int, currentGame: String) -> Unit = { _, _, _ -> }
+        progressCallback: (current: Int, total: Int, currentGame: String, logMessage: String?) -> Unit = { _, _, _, _ -> }
     ): EnrichmentResult = withContext(Dispatchers.IO) {
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
@@ -134,6 +210,10 @@ object ConsoleMetadataScraper {
         }
         
         // Re-run enrichment
-        enrichGames(context, systemFilter, progressCallback)
+        enrichGames(
+            context = context,
+            systemFilter = systemFilter,
+            progressCallback = progressCallback
+        )
     }
 }

@@ -1007,4 +1007,30 @@ object CoreDownloader {
             )
         }.sortedBy { it.displayName }
     }
+
+    /**
+     * Resolves the absolute path of a core .so file given its Core ID.
+     * Handles standard "_libretro_android.so", legacy "_libretro.so", and simple ".so" suffixes.
+     * 
+     * @param context Context to access data directory
+     * @param coreId The core ID (e.g. "snes9x", "mgba")
+     * @return The absolute path to the .so file, or null if not found.
+     */
+    fun findCorePath(context: Context, coreId: String): String? {
+        val coresPath = getCoresPath(context)
+        
+        // 1. Standard Android Suffix
+        val standard = File(coresPath, "${coreId}_libretro_android.so")
+        if (standard.exists()) return standard.absolutePath
+        
+        // 2. Legacy/Desktop Suffix
+        val legacy = File(coresPath, "${coreId}_libretro.so")
+        if (legacy.exists()) return legacy.absolutePath
+        
+        // 3. Simple Suffix
+        val simple = File(coresPath, "${coreId}.so")
+        if (simple.exists()) return simple.absolutePath
+        
+        return null // Not found
+    }
 }

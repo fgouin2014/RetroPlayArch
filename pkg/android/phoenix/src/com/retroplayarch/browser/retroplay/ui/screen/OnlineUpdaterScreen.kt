@@ -79,10 +79,19 @@ fun OnlineUpdaterScreen(
 
                 item {
                     UpdaterCard(
-                        title = "Bases de données",
-                        description = "Fichiers RDB pour le scan des jeux",
+                        title = "Bases de données (En Ligne)",
+                        description = "Télécharger les officiels (Sans metadata custom)",
                         iconRes = R.drawable.ic_cloud_download_24,
                         onClick = { viewModel.downloadDatabases() }
+                    )
+                }
+
+                item {
+                    UpdaterCard(
+                        title = "Bases de données (Locales)",
+                        description = "Installer vos RDBs compilés (MaxUsers, etc.)",
+                        iconRes = R.drawable.ic_save_24,
+                        onClick = { viewModel.installBundledDatabases() }
                     )
                 }
 
@@ -288,12 +297,17 @@ fun OnlineUpdaterScreen(
         )
     }
 
-    // --- Error Toast / Snackbar ---
-    uiState.error?.let { err ->
-        LaunchedEffect(err) {
-            // In a real app we'd use SnackbarHostState, but for brevity:
-            // Toast.makeText(...) could be used or a simple error dialog
-        }
+    // --- Error Dialog ---
+    if (uiState.error != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearResult() },
+            title = { Text("Erreur") },
+            text = { Text(uiState.error!!) },
+            confirmButton = {
+                Button(onClick = { viewModel.clearResult() }) { Text("OK") }
+            },
+            icon = { Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+        )
     }
 }
 
