@@ -1,0 +1,22 @@
+> Task :checkKotlinGradlePluginConfigurationErrors
+> Task :copyCustomRdbs UP-TO-DATE
+> Task :preBuild UP-TO-DATE
+> Task :preNormalDebugBuild UP-TO-DATE
+> Task :dataBindingMergeDependencyArtifactsNormalDebug UP-TO-DATE
+> Task :generateNormalDebugResValues UP-TO-DATE
+> Task :generateNormalDebugResources UP-TO-DATE
+> Task :mergeNormalDebugResources UP-TO-DATE
+> Task :packageNormalDebugResources UP-TO-DATE
+> Task :parseNormalDebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesNormalDebug UP-TO-DATE
+> Task :generateNormalDebugBuildConfig
+> Task :checkNormalDebugAarMetadata UP-TO-DATE
+> Task :mapNormalDebugSourceSetPaths UP-TO-DATE
+> Task :createNormalDebugCompatibleScreenManifests
+> Task :extractDeepLinksNormalDebug UP-TO-DATE
+> Task :processNormalDebugMainManifest
+> Task :processNormalDebugManifest
+> Task :processNormalDebugManifestForPackage
+> Task :processNormalDebugResources
+> Task :kaptGenerateStubsNormalDebugKotlin
+> Task :kaptNormalDebugKotlin
