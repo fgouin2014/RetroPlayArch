@@ -93,8 +93,9 @@ class MainActivity : ComponentActivity() {
         // PHOENIX: Load in background to prevent frame skipping in Dashboard
         lifecycleScope.launch(Dispatchers.IO) {
             com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
-            // Sync new console logos from assets to internal storage
+            // Sync new console logos and kiosk config from assets to internal storage
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
+            com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
         }
         
         checkAndRequestPermissions()
@@ -341,7 +342,6 @@ class MainActivity : ComponentActivity() {
                         val game = backStackEntry.arguments?.getString("game") ?: ""
                         val path = backStackEntry.arguments?.getString("path") ?: ""
                         
-                        val cheatInput = com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel()
                         // Manual scope/init since we don't use Hilt
                         val cheatViewModel: com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel = viewModel()
                         
@@ -409,9 +409,6 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("PhoenixUI", "  State Path: $statePath")
         
         try {
-            val publicConfig = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(this)
-            android.util.Log.d("PhoenixUI", "  Config File: $publicConfig")
-            
             com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
                 context = this,
                 romPath = game.path,
@@ -428,6 +425,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
+        
+        // SAFETY: Only unlock Kiosk Mode if the game is NOT running.
+        if (com.retroplayarch.browser.retroactivity.RetroActivityFuture.isRunning) {
+            android.util.Log.i("PhoenixUI", "onResume: Game is running (or launching), keeping Kiosk Mode LOCKED.")
+            return
+        }
+        
+        // Ensure Kiosk Mode is disabled when back in the main UI
+        com.retroplayarch.browser.retroplay.ConfigFileHelper.setKioskMode(this, false)
         
         // Smart Refresh: Only trigger a full refresh if the UI is completely empty
         // or if we're coming from a state where data might have gone stale.

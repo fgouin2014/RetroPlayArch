@@ -51,6 +51,12 @@ object PlaylistManager {
         SystemInfo("Atari - 7800"),
         SystemInfo("Atari - Lynx"),
         SystemInfo("Atari - Jaguar"),
+        SystemInfo("Atari - 8-bit"),
+        SystemInfo("Atari - ST"),
+        SystemInfo("Commodore - 64"),
+        SystemInfo("Commodore - Amiga"),
+        SystemInfo("Commodore - VIC-20"),
+        SystemInfo("Commodore - Plus-4"),
         SystemInfo("SNK - Neo Geo Pocket"),
         SystemInfo("SNK - Neo Geo Pocket Color"),
         SystemInfo("SNK - Neo Geo CD"),
@@ -62,6 +68,12 @@ object PlaylistManager {
         SystemInfo("Bandai - WonderSwan Color"),
         SystemInfo("Microsoft - MSX"),
         SystemInfo("Microsoft - MSX2"),
+        SystemInfo("Sinclair - ZX Spectrum"),
+        SystemInfo("Amstrad - CPC"),
+        SystemInfo("Magnavox - Odyssey2"),
+        SystemInfo("Fairchild - Channel F"),
+        SystemInfo("VTech - V.Smile"),
+        SystemInfo("Tiger - Game.com"),
         
         // Arcade
         SystemInfo("MAME", isArcade = true),
@@ -71,7 +83,9 @@ object PlaylistManager {
         SystemInfo("Capcom - CP System II", isArcade = true),
         SystemInfo("Capcom - CP System III", isArcade = true),
         SystemInfo("SNK - Neo Geo", isArcade = true),
-        SystemInfo("PolyGame Master", isArcade = true)
+        SystemInfo("PolyGame Master", isArcade = true),
+        SystemInfo("Sega - Mega-CD - Sega CD"),
+        SystemInfo("Sega - 32X")
     )
 
     fun identifySystemFromPath(path: String): SystemInfo? {

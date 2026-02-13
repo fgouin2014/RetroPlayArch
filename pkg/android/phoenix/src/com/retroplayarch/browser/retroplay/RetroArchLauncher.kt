@@ -37,7 +37,7 @@ object RetroArchLauncher {
         try {
             val intent = Intent()
             intent.setClassName(context, TARGET_ACTIVITY)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) - Removed for integrated task behavior
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
             // 1. Handle ROM (Content)
@@ -78,6 +78,9 @@ object RetroArchLauncher {
                 com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, coreName, romPath)
             }
 
+            // PHOENIX: Inject Kiosk Mode directly into main retroarch.cfg
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.setKioskMode(context, true)
+
             // Standard RetroArch overrides (config/<Core>/<Game>.cfg) handle everything now.
             val finalConfig = if (configFile != null) {
                 configFile
@@ -100,6 +103,13 @@ object RetroArchLauncher {
             intent.putExtra("EXTERNAL", context.getExternalFilesDir(null)?.parentFile?.absolutePath)
             intent.putExtra("IME", android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD))
 
+            // FORCE RELOAD: Ensure RetroArch restarts to pick up new Overrides (like Overlay changes)
+            // even if the ROM/Core hasn't changed.
+            intent.putExtra("FORCE_RELOAD", true)
+
+            // CRITICAL: Pre-set running flag to prevent MainActivity from unlocking Kiosk
+            // if it resumes during the transition.
+            com.retroplayarch.browser.retroactivity.RetroActivityFuture.isRunning = true
 
             Log.d(TAG, "Launching RetroArc via Intent: ROM=$romPath, Core=$corePath, State=$statePath")
             context.startActivity(intent)

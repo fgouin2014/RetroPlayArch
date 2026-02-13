@@ -159,6 +159,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         )
         
         viewModelScope.launch(Dispatchers.IO) {
+            // Ensure latest Kiosk config is used
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
             // STEP 1: File System Scan
             val result = PlaylistScanner.scanDirectory(getApplication(), rootDir, target) { status ->
                 _uiState.value = _uiState.value.copy(scanProgressMessage = status)
@@ -226,6 +228,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         )
         
         viewModelScope.launch(Dispatchers.IO) {
+            // Ensure latest Kiosk config is used
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
+            
             // DIRECT DB SCAN (No LPLs)
             val result = com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner.scanDirectory(
                 getApplication(), 
@@ -362,6 +367,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Also refresh Kiosk config during Sync
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
+                
                 var lastUpdate = 0L
                 com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true) { status ->
                     val now = System.currentTimeMillis()
@@ -462,6 +470,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val context = getApplication<Application>()
+                
+                // Refresh kiosk config from assets (ensure latest version is used)
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(context, force = true)
+                
                 val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
                 db.clearAllTables()
                 GameDataManager.clearCache()

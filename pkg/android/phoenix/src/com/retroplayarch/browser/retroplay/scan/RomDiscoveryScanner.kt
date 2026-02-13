@@ -1,11 +1,14 @@
 package com.retroplayarch.browser.retroplay.scan
 
 import android.content.Context
+import android.os.Environment
 import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.db.GameEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
 import java.util.zip.CRC32
 import java.util.zip.ZipFile
 
@@ -20,6 +23,9 @@ import java.util.zip.ZipFile
 object RomDiscoveryScanner {
     
     private const val TAG = "RomDiscoveryScanner"
+    
+    private val discoveryLog = mutableListOf<String>()
+    private var availableRdbs = setOf<String>()
     
     data class DiscoveryResult(
         val discovered: Int,
@@ -47,6 +53,13 @@ object RomDiscoveryScanner {
         val errors = mutableListOf<String>()
         var discovered = 0
         var skipped = 0
+        
+        discoveryLog.clear()
+        discoveryLog.add("--- Discovery Scan Started: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())} ---")
+        
+        // Load available RDBs for dynamic matching
+        availableRdbs = getAvailableRdbSystems(context)
+        discoveryLog.add("Loaded ${availableRdbs.size} available RDB systems for matching.")
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
@@ -77,7 +90,7 @@ object RomDiscoveryScanner {
             
             try {
                 // 2. Identify system
-                val system = identifySystem(file, rootPath)
+                val system = identifySystem(file)
                 if (system == null) {
                     android.util.Log.d(TAG, "Skipped (no system): ${file.name}")
                     skipped++
@@ -108,11 +121,15 @@ object RomDiscoveryScanner {
                 )
                 
                 gameDao.insertOrReplace(entity)
-                android.util.Log.d(TAG, "Discovered: ${file.name} -> $system")
+                val status = "[OK] ${file.name} -> $system"
+                android.util.Log.d(TAG, status)
+                discoveryLog.add(status)
                 discovered++
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error processing ${file.name}: ${e.message}", e)
+                val error = "[ERR] ${file.name}: ${e.message}"
+                android.util.Log.e(TAG, error, e)
+                discoveryLog.add(error)
                 errors.add("${file.name}: ${e.message}")
                 skipped++
             }
@@ -120,12 +137,70 @@ object RomDiscoveryScanner {
         
         android.util.Log.d(TAG, "Scan complete: discovered=$discovered, skipped=$skipped, errors=${errors.size}")
         
-        DiscoveryResult(
+        val result = DiscoveryResult(
             discovered = discovered,
             skipped = skipped,
             errors = errors,
             duration = System.currentTimeMillis() - startTime
         )
+        
+        saveDiscoveryLog(result)
+        return@withContext result
+    }
+    
+    private fun getAvailableRdbSystems(context: Context): Set<String> {
+        val systems = mutableSetOf<String>()
+        
+        // 1. Internal RDBs
+        val internalDir = File(context.applicationInfo.dataDir, "database/rdb")
+        if (internalDir.exists()) {
+            internalDir.listFiles()?.filter { it.extension.lowercase() == "rdb" }?.forEach {
+                systems.add(it.name.removeSuffix(".rdb"))
+            }
+        }
+        
+        // 2. External RDBs (RetroPlayArch standard path)
+        val externalRoot = Environment.getExternalStorageDirectory().absolutePath
+        val externalDir = File(externalRoot, "retroplayarch/database/rdb")
+        if (externalDir.exists()) {
+            externalDir.listFiles()?.filter { it.extension.lowercase() == "rdb" }?.forEach {
+                systems.add(it.name.removeSuffix(".rdb"))
+            }
+        }
+        
+        return systems
+    }
+
+    private fun saveDiscoveryLog(result: DiscoveryResult) {
+        try {
+            val logDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs")
+            if (!logDir.exists()) logDir.mkdirs()
+            val logFile = File(logDir, "last_scan.txt")
+            
+            val sb = StringBuilder()
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+            sb.append("--- RetroPlay Discovery Log (${format.format(Date())}) ---\n\n")
+            sb.append("Summary:\n")
+            sb.append("- Duration: ${result.duration / 1000}s\n")
+            sb.append("- Total Files Processed: ${result.discovered + result.skipped}\n")
+            sb.append("- Total Games Discovered: ${result.discovered}\n")
+            sb.append("- Errors: ${result.errors.size}\n")
+            sb.append("- Skipped Files: ${result.skipped}\n\n")
+            
+            if (result.errors.isNotEmpty()) {
+                sb.append("Errors:\n")
+                result.errors.forEach { sb.append("! $it\n") }
+                sb.append("\n")
+            }
+
+            sb.append("Detailed Discovery Output:\n")
+            discoveryLog.forEach { sb.append(it).append("\n") }
+            
+            logFile.writeText(sb.toString())
+            android.util.Log.i(TAG, "Discovery log saved to: ${logFile.absolutePath}")
+        } catch (e: Exception) {
+            android.util.Log.e(TAG, "Failed to save discovery log", e)
+        }
     }
     
     private val ARCADE_SYSTEMS = listOf("MAME", "FBNeo - Arcade Games")
@@ -145,15 +220,17 @@ object RomDiscoveryScanner {
             "gba",
             "n64", "z64", "v64",
             "nds",
+            "rvz", "iso", "wua", // GC/Wii/WiiU
+            "3ds", "cia", // 3DS
             // Sega
             "sms", "gg",
             "md", "gen", "smd", "bin",
             "32x",
-            "gg",
+            "cd", "cue", "iso", "chd",
             // Sony
             "cue", "chd", "iso", "pbp",
             // Atari
-            "a26", "a52", "a78",
+            "a26", "a52", "a78", "lnx", "jag",
             // NEC
             "pce", "sgx",
             // SNK
@@ -166,7 +243,7 @@ object RomDiscoveryScanner {
         return File(rootPath).walkTopDown()
             .filter { it.isFile && it.extension.lowercase() in validExtensions }
             .filter { file ->
-                val system = identifySystem(file, rootPath)
+                val system = identifySystem(file)
                 when (systemFilter) {
                     "ALL_CONSOLES" -> system != null && system !in ARCADE_SYSTEMS
                     "ALL_ARCADES" -> system != null && system in ARCADE_SYSTEMS
@@ -185,7 +262,7 @@ object RomDiscoveryScanner {
      * 2. Parent directory name
      * 3. File extension
      */
-    private fun identifySystem(file: File, rootPath: String): String? {
+    private fun identifySystem(file: File): String? {
         val name = file.nameWithoutExtension.lowercase()
         val ext = file.extension.lowercase()
         val parentDir = file.parentFile?.name?.lowercase() ?: ""
@@ -203,31 +280,38 @@ object RomDiscoveryScanner {
                 return "Sega - Mega Drive - Genesis"
             name.contains("(sms)") || name.contains("[sms]") -> return "Sega - Master System - Mark III"
             name.contains("(psx)") || name.contains("[psx]") -> return "Sony - PlayStation"
+            name.contains("(mame)") || name.contains("[mame]") -> return "MAME"
+            name.contains("(fbneo)") || name.contains("[fbneo]") -> return "FBNeo - Arcade Games"
         }
         
-        // Priority 2: Parent directory name
-        when {
-            parentDir.contains("nes") && !parentDir.contains("snes") -> return "Nintendo - Nintendo Entertainment System"
-            parentDir.contains("snes") || parentDir.contains("super nintendo") -> 
-                return "Nintendo - Super Nintendo Entertainment System"
-            parentDir.contains("n64") || parentDir.contains("nintendo 64") -> return "Nintendo - Nintendo 64"
-            parentDir.contains("game boy advance") || parentDir.contains("gba") -> return "Nintendo - Game Boy Advance"
-            parentDir.contains("game boy color") || parentDir.contains("gbc") -> return "Nintendo - Game Boy Color"
-            parentDir.contains("game boy") || parentDir.contains("gameboy") -> return "Nintendo - Game Boy"
-            parentDir.contains("nds") || parentDir.contains("nintendo ds") -> return "Nintendo - Nintendo DS"
-            parentDir.contains("genesis") || parentDir.contains("mega drive") || parentDir.contains("megadrive") -> 
-                return "Sega - Mega Drive - Genesis"
-            parentDir.contains("master system") || parentDir.contains("sms") -> return "Sega - Master System - Mark III"
-            parentDir.contains("game gear") -> return "Sega - Game Gear"
-            parentDir.contains("psx") || parentDir.contains("playstation") && !parentDir.contains("playstation 2") -> 
-                return "Sony - PlayStation"
+        // Priority 2: RDB-based Match against Parent Folder Name
+        if (parentDir.isNotEmpty()) {
+            val normalizedDir = normalizeForMatch(parentDir)
             
-            // Arcades (Priority 2)
-            parentDir == "mame" || parentDir.contains("mame 20") || parentDir.contains("mame20") -> "MAME"
-            parentDir.contains("fbneo") || parentDir.contains("finalburn") -> "FBNeo - Arcade Games"
+            // Try normalized match against available RDBs
+            val match = availableRdbs.find { normalizeForMatch(it) == normalizedDir }
+            if (match != null) return match
+
+            // Try fuzzy match: list RDBs that contain the normalized folder name
+            val fuzzyMatch = availableRdbs.find { normalizeForMatch(it).contains(normalizedDir) }
+            if (fuzzyMatch != null) return fuzzyMatch
+            
+            // Special shorthand mappings for folders
+            when (parentDir) {
+                "sms" -> return "Sega - Master System - Mark III"
+                "megadrive", "genesis", "md" -> return "Sega - Mega Drive - Genesis"
+                "pce", "tg16" -> return "NEC - PC Engine - TurboGrafx 16"
+                "sfc", "superfamicom" -> return "Nintendo - Super Nintendo Entertainment System"
+                "nes", "famicom" -> return "Nintendo - Nintendo Entertainment System"
+                "c64" -> return "Commodore - 64"
+                "a2600" -> return "Atari - 2600"
+                "a5200" -> return "Atari - 5200"
+                "a7800" -> return "Atari - 7800"
+                "segacd", "scd" -> return "Sega - Mega-CD - Sega CD"
+            }
         }
         
-         // Priority 3: File extension (less reliable)
+        // Priority 3: Extension Matching
         when (ext) {
             "nes", "fds", "unf", "unif" -> return "Nintendo - Nintendo Entertainment System"
             "smc", "sfc", "swc", "fig" -> return "Nintendo - Super Nintendo Entertainment System"
@@ -236,36 +320,45 @@ object RomDiscoveryScanner {
             "gba" -> return "Nintendo - Game Boy Advance"
             "n64", "z64", "v64" -> return "Nintendo - Nintendo 64"
             "nds" -> return "Nintendo - Nintendo DS"
-            "md", "gen", "smd", "bin" -> return "Sega - Mega Drive - Genesis"
+            "md", "gen", "smd" -> return "Sega - Mega Drive - Genesis"
             "sms" -> return "Sega - Master System - Mark III"
             "gg" -> return "Sega - Game Gear"
+            "32x" -> return "Sega - 32X"
+            "pce", "sgx" -> return "NEC - PC Engine - TurboGrafx 16"
+            "ngp", "ngc" -> return "SNK - Neo Geo Pocket Color"
+            "a26" -> return "Atari - 2600"
+            "a52" -> return "Atari - 5200"
+            "a78" -> return "Atari - 7800"
+            "lnx" -> return "Atari - Lynx"
+            "jag", "j64" -> return "Atari - Jaguar"
+            "st", "msa" -> return "Atari - ST"
+            "d64", "t64", "prg", "crt" -> return "Commodore - 64"
+            "adf", "uae" -> return "Commodore - Amiga"
+            "ws", "wsc" -> return "Bandai - WonderSwan Color"
+            "vb" -> return "Nintendo - Virtual Boy"
             "cue", "chd", "iso", "pbp" -> {
-                // Need more context for disc images
-                if (parentDir.contains("psx") || parentDir.contains("playstation")) {
-                    return "Sony - PlayStation"
+                val dir = parentDir.lowercase()
+                return when {
+                    dir.contains("psx") || dir.contains("playstation") -> "Sony - PlayStation"
+                    dir.contains("segacd") || dir.contains("mega-cd") || dir.contains("megacd") -> "Sega - Mega-CD - Sega CD"
+                    dir.contains("saturn") -> "Sega - Saturn"
+                    dir.contains("dreamcast") -> "Sega - Dreamcast"
+                    dir.contains("pcecd") || dir.contains("turbografx-cd") -> "NEC - PC Engine CD"
+                    dir.contains("3do") -> "The 3DO Company - 3DO"
+                    dir.contains("psp") -> "Sony - PlayStation Portable"
+                    else -> null
                 }
-                return null
-            }
-            // For compressed archives, try generic parent directory detection
-            "zip", "7z" -> {
-                // Try to infer from parent directory even if not exact match
-                when {
-                    // Start with specific arcade checks again for safety if they weren't caught by parentDir check above (e.g. mixed case)
-                    parentDir.contains("mame") -> return "MAME"
-                    parentDir.contains("fbneo") || parentDir.contains("finalburn") -> return "FBNeo - Arcade Games"
-                    
-                    parentDir.isNotEmpty() -> {
-                        // Return the parent directory name as-is if it exists
-                        // This allows archives in any properly named directory to be detected
-                        val normalized = file.parentFile?.name ?: return null
-                        return normalized
-                    }
-                }
-                return null
             }
         }
         
         return null
+    }
+
+    private fun normalizeForMatch(input: String): String {
+        return input.lowercase()
+            .replace(" ", "")
+            .replace("-", "")
+            .replace("_", "")
     }
     
     /**

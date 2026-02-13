@@ -1037,7 +1037,7 @@ object GameDataManager {
 
         // 3. RDB Fallback (Rare for Arcade)
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32) else null
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc32) else null
 
         // 4. MAPPING
         val metaDeveloper = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("developer") ?: rdbMeta?.get("developer") as? String ?: "")
@@ -1107,7 +1107,7 @@ object GameDataManager {
         val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
         
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, item.crc32) else null
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc32) else null
         
         val rdbDev = rdbMeta?.get("developer") as? String
         val metaDeveloper = StringCache.get(if (!rdbDev.isNullOrEmpty()) rdbDev else vgdbMeta?.get("developer") ?: "")

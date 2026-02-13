@@ -98,7 +98,7 @@ object SystemProvider {
                 sectionItems.add(SystemItem(
                     name = manufacturer,
                     logo = GameDataManager.resolveConsoleLogo(context, config?.customLogoPath, manufacturer),
-                    parentSystem = gamesInGroup.first().playlistName, // Root playlist for this manufacturer
+                    parentSystem = headerName, // Use Friendly Header Name (e.g. "FBNeo Arcade")
                     filterValue = manufacturer,
                     gameCount = gamesInGroup.size
                 ))
@@ -115,7 +115,7 @@ object SystemProvider {
             sectionItems.add(SystemItem(
                 name = "Autres Arcade",
                 logo = GameDataManager.resolveConsoleLogo(context, null, "unknown"),
-                parentSystem = games.first().playlistName,
+                parentSystem = headerName,
                 filterValue = "OTHERS_GROUPED",
                 gameCount = orphanCount
             ))

@@ -112,6 +112,8 @@ class LibraryViewModel(
                 val targetPlaylist = when(playlistName) {
                     "Favorites" -> "content_favorites"
                     "History" -> "content_history"
+                    "FBNeo Arcade" -> "FBNeo Arcade" // Keep stay as friendly for now
+                    "MAME Arcade" -> "MAME Arcade" 
                     else -> playlistName
                 }
 
@@ -232,8 +234,10 @@ class LibraryViewModel(
                                               
                         val rawGames = when {
                             isSpecialPlaylist -> allPlatformGames.filter { it.playlistName == targetPlaylist }
-                            targetPlaylist == "MAME Arcade" -> allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
-                            targetPlaylist == "FBNeo Arcade" -> allPlatformGames.filter { it.systemCategory == "ARCADE_FBNEO" }
+                            targetPlaylist == "MAME Arcade" || targetPlaylist == "MAME" -> 
+                                allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
+                            targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" || targetPlaylist.contains("FinalBurn", ignoreCase = true) -> 
+                                allPlatformGames.filter { it.systemCategory == "ARCADE_FBNEO" }
                             else -> {
                                 // CONSOLE PAGE: Use the 'system' field for filtering to ensure consistency
                                 // even if the LPL file is dirty.

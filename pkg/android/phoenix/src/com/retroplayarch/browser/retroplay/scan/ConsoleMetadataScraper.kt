@@ -94,7 +94,6 @@ object ConsoleMetadataScraper {
                 
                 // 5. Lookup RDB with Path Hint for Region Scoring
                 val rdbMetadata = RDBManager.getMetadata(
-                    context, 
                     systemName,
                     game.label,
                     game.crc32,

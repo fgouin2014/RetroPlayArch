@@ -21,14 +21,14 @@ fun MetadataEditDialog(
     onConfirm: (GameItem) -> Unit,
     onScrape: () -> Unit
 ) {
-    var title by remember { mutableStateOf(game.title) }
-    var developer by remember { mutableStateOf(game.developer) }
-    var publisher by remember { mutableStateOf(game.publisher) }
-    var genre by remember { mutableStateOf(game.genre) }
-    var released by remember { mutableStateOf(game.released) }
-    var players by remember { mutableStateOf(game.players) }
-    var description by remember { mutableStateOf(game.description) }
-    var arcadeButtons by remember { mutableStateOf(game.arcadeButtons.toString()) }
+    var title by remember(game) { mutableStateOf(game.title) }
+    var developer by remember(game) { mutableStateOf(game.developer) }
+    var publisher by remember(game) { mutableStateOf(game.publisher) }
+    var genre by remember(game) { mutableStateOf(game.genre) }
+    var released by remember(game) { mutableStateOf(game.released) }
+    var players by remember(game) { mutableStateOf(game.players) }
+    var description by remember(game) { mutableStateOf(game.description) }
+    var arcadeButtons by remember(game) { mutableStateOf(game.arcadeButtons.toString()) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -116,15 +116,15 @@ fun MetadataEditDialog(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    // SCRAPE BUTTON
+                    // ENRICH BUTTON
                     TextButton(
                         onClick = { 
                             onScrape()
-                            onDismiss() // Close dialog to see results/loading
+                            // Do NOT dismiss, wait for enrichment result to update fields
                         },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
                     ) {
-                        Text("SCRAPE")
+                        Text("ENRICHIR")
                     }
                     
                     Spacer(Modifier.weight(1f)) // Push Cancel/Save to right

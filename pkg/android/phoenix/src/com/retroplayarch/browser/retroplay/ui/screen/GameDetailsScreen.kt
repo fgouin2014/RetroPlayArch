@@ -47,6 +47,8 @@ import com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog
 import com.retroplayarch.browser.retroplay.ui.components.MetadataBadge
 import com.retroplayarch.browser.retroplay.ui.components.SaveStateCard
 import com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog
+import com.retroplayarch.browser.retroplay.ui.components.EnrichmentDialog
+import com.retroplayarch.browser.retroplay.ui.components.EnrichmentSelectionDialog
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -73,6 +75,9 @@ fun GameDetailsScreen(
     var showCoreDialog by remember { mutableStateOf(false) }
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
+    var showEnrichmentDialog by remember { mutableStateOf(false) }
+    var showEnrichmentSelectionDialog by remember { mutableStateOf(false) }
+    var selectedEnrichmentCandidate by remember { mutableStateOf<Map<String, Any>?>(null) }
 
     LaunchedEffect(game) {
         viewModel.loadGame(context, game)
@@ -833,7 +838,7 @@ fun GameDetailsScreen(
         OverlaySelectorDialog(
             onDismiss = { showOverlayDialog = false },
             target = OverlayTarget.GAME,
-            coreName = uiState.selectedCoreName,
+            coreName = uiState.selectedCorePath.ifEmpty { game.corePath },
             systemName = game.system,
             romPath = game.path
         )
@@ -841,13 +846,48 @@ fun GameDetailsScreen(
 
     if (showEditDialog) {
         MetadataEditDialog(
-            game = game,
+            game = game, // Game updates automatically when enrichment is applied
             onDismiss = { showEditDialog = false },
             onConfirm = { updatedGame ->
                 viewModel.updateMetadata(context, updatedGame)
                 showEditDialog = false
             },
-            onScrape = { viewModel.scrapeGame(context, game) }
+            onScrape = { 
+                // Launch Enrichment Flow
+                viewModel.searchMetadata(context, game.title)
+                showEnrichmentDialog = true 
+            }
+        )
+    }
+
+    if (showEnrichmentDialog) {
+        EnrichmentDialog(
+            initialQuery = game.title,
+            results = uiState.enrichmentResults,
+            isLoading = uiState.isLoading,
+            onSearch = { query -> viewModel.searchMetadata(context, query) },
+            onResultSelected = { metadata ->
+                selectedEnrichmentCandidate = metadata
+                showEnrichmentDialog = false
+                showEnrichmentSelectionDialog = true
+            },
+            onDismiss = { showEnrichmentDialog = false }
+        )
+    }
+
+    if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
+        EnrichmentSelectionDialog(
+            currentGame = game,
+            candidate = selectedEnrichmentCandidate!!,
+            onConfirm = { selectedFields ->
+                viewModel.applyEnrichment(context, selectedEnrichmentCandidate!!, selectedFields)
+                showEnrichmentSelectionDialog = false
+                selectedEnrichmentCandidate = null
+            },
+            onDismiss = { 
+                showEnrichmentSelectionDialog = false 
+                selectedEnrichmentCandidate = null
+            }
         )
     }
 }

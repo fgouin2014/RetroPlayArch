@@ -24,7 +24,8 @@ data class GameDetailsUiState(
     val compatibleCores: List<String> = emptyList(),
     val isAutoLoadEnabled: Boolean = false,
     val isAutoSaveEnabled: Boolean = false,
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val enrichmentResults: List<Map<String, Any>> = emptyList()
 )
 
 class GameDetailsViewModel : ViewModel() {
@@ -333,7 +334,7 @@ class GameDetailsViewModel : ViewModel() {
             // 2. Try RDB
             val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
             val rdbMeta = if (dbName.isNotEmpty()) {
-                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.title, game.crc32)
+                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, game.title, game.crc32)
             } else null
 
             // 3. Extract New Description
@@ -374,5 +375,61 @@ class GameDetailsViewModel : ViewModel() {
                  _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+    fun searchMetadata(context: Context, query: String) {
+        val game = uiState.value.game ?: return
+        if (query.length < 2) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                // Use the RDB system name from the game item
+                // Remove ".lpl" or ".rdb" suffix if present in dbName, or use system property
+                val systemName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb").ifEmpty { game.system }
+                
+                val results = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    // Ensure the system RDB is loaded before searching
+                    com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, systemName)
+                    com.retroplayarch.browser.retroplay.db.RDBManager.findCandidates(systemName, query)
+                }
+                
+                _uiState.update { it.copy(enrichmentResults = results) }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Enrichment search failed", e)
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun applyEnrichment(context: Context, metadata: Map<String, Any>, selectedFields: Set<String>) {
+        val game = uiState.value.game ?: return
+        
+        val newTitle = if(selectedFields.contains("name")) metadata["name"] as? String ?: game.title else game.title
+        val newDesc = if(selectedFields.contains("description")) metadata["description"] as? String ?: game.description else game.description
+        val newDev = if(selectedFields.contains("developer")) metadata["developer"] as? String ?: game.developer else game.developer
+        val newPub = if(selectedFields.contains("publisher")) metadata["publisher"] as? String ?: game.publisher else game.publisher
+        
+        val metaYear = (metadata["releaseyear"] as? String) ?: (metadata["released"] as? String)?.take(4)
+        val newYear = if(selectedFields.contains("releaseyear")) metaYear ?: game.released else game.released
+        
+        val newGenre = if(selectedFields.contains("genre")) metadata["genre"] as? String ?: game.genre else game.genre
+        val newPlayers = if(selectedFields.contains("users")) metadata["users"] as? String ?: game.players else game.players
+
+        val updatedGame = game.copy(
+            title = newTitle,
+            description = newDesc,
+            developer = newDev,
+            publisher = newPub,
+            released = newYear,
+            genre = newGenre,
+            players = newPlayers,
+            isUserModified = true
+        )
+
+        updateMetadata(context, updatedGame)
+        
+        // Clear results after application
+        _uiState.update { it.copy(enrichmentResults = emptyList()) }
     }
 }

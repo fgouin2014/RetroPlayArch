@@ -60,6 +60,37 @@ object AssetHelper {
     }
 
     /**
+     * Synchronizes the kiosk configuration from assets.
+     * Overwrites the internal file if the app version has changed.
+     */
+    fun syncKioskConfig(context: Context) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val packageInfo = try {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        } catch (e: Exception) {
+            null
+        }
+        
+        val lastUpdateTime = packageInfo?.lastUpdateTime ?: 0L
+        val lastSyncTime = prefs.getLong("last_kiosk_sync_time", -1L)
+
+        android.util.Log.d("AssetHelper", "Kiosk Sync Check: APK UpdateTime=$lastUpdateTime, LastSync=$lastSyncTime")
+
+        // Sync if the app was reinstalled/updated (time changed)
+        if (lastUpdateTime != lastSyncTime) {
+            android.util.Log.i("AssetHelper", "Refreshing kiosk config from assets (Installation changed)")
+            try {
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(context, force = true)
+                prefs.edit()
+                    .putLong("last_kiosk_sync_time", lastUpdateTime)
+                    .apply()
+            } catch (e: Exception) {
+                android.util.Log.e("AssetHelper", "Failed to sync kiosk config", e)
+            }
+        }
+    }
+
+    /**
      * Gets the absolute path to the internal logos directory.
      */
     fun getInternalLogoDir(context: Context): String {
