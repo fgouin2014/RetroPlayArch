@@ -19,7 +19,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -99,6 +101,9 @@ fun DbExplorerScreen(
                     }
                 },
                 actions = {
+                    if (uiState.selectedTable == DbTable.Games) {
+                        ColumnManagementMenu(uiState, vm)
+                    }
                     IconButton(onClick = { vm.dumpDatabase() }) {
                         Icon(
                             imageVector = Icons.Default.Download,
@@ -301,34 +306,47 @@ fun GamesTable(
         // But since we are outside the scope, let's inject a new Composable wrapper or modify GameDetailDialog
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Horizontal Header
+    @Composable
+    fun TableHeader() {
         Row(
             modifier = Modifier
                 .horizontalScroll(scrollState)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(vertical = 8.dp)
         ) {
-            TableCell(text = "Title", width = 200.dp, isHeader = true)
-            TableCell(text = "System", width = 150.dp, isHeader = true)
-            TableCell(text = "Playlist", width = 150.dp, isHeader = true)
-            TableCell(text = "Core", width = 150.dp, isHeader = true)
-            TableCell(text = "CRC32", width = 100.dp, isHeader = true)
-            TableCell(text = "Path", width = 400.dp, isHeader = true)
-            TableCell(text = "Played", width = 80.dp, isHeader = true)
-            TableCell(text = "Runtime", width = 100.dp, isHeader = true)
-            TableCell(text = "Last Played", width = 150.dp, isHeader = true)
-            TableCell(text = "Genre", width = 120.dp, isHeader = true)
-            TableCell(text = "Btns", width = 60.dp, isHeader = true)
-            TableCell(text = "Players", width = 60.dp, isHeader = true)
-            TableCell(text = "Orient", width = 80.dp, isHeader = true)
-            TableCell(text = "Res", width = 100.dp, isHeader = true)
-            TableCell(text = "Dev", width = 120.dp, isHeader = true)
-            TableCell(text = "Pub", width = 120.dp, isHeader = true)
-            TableCell(text = "Released", width = 100.dp, isHeader = true)
-            TableCell(text = "Overlay", width = 300.dp, isHeader = true)
-            TableCell(text = "Description", width = 500.dp, isHeader = true)
+            val columns = listOf(
+                "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                "Played", "Runtime", "Last Played", "Genre", "Btns", 
+                "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+                "Overlay", "Status", "Description"
+            )
+            val widths = mapOf(
+                "Title" to 200.dp, "System" to 150.dp, "Playlist" to 150.dp,
+                "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
+                "Played" to 80.dp, "Runtime" to 100.dp, "Last Played" to 150.dp,
+                "Genre" to 120.dp, "Btns" to 60.dp, "Players" to 60.dp,
+                "Orient" to 80.dp, "Res" to 100.dp, "Dev" to 120.dp,
+                "Pub" to 120.dp, "Released" to 100.dp, "Overlay" to 300.dp,
+                "Status" to 100.dp, "Description" to 500.dp
+            )
+
+            // Collect uiState locally or use parent's (it's in the same file/scope)
+            val vm: DbExplorerViewModel = viewModel()
+            val uiState by vm.uiState.collectAsState()
+
+            columns.forEach { col ->
+                if (uiState.visibleColumns.contains(col)) {
+                    TableCell(text = col, width = widths[col] ?: 100.dp, isHeader = true)
+                }
+            }
         }
+    }
+
+    val vm: DbExplorerViewModel = viewModel()
+    val uiState by vm.uiState.collectAsState()
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        TableHeader()
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(games) { game ->
@@ -338,28 +356,54 @@ fun GamesTable(
                         .clickable { selectedGame = game }
                         .padding(vertical = 4.dp)
                 ) {
-                    TableCell(text = game.title, width = 200.dp)
-                    TableCell(text = game.system, width = 150.dp)
-                    TableCell(text = game.playlistName, width = 150.dp)
-                    TableCell(text = game.coreName, width = 150.dp)
-                    TableCell(text = game.crc32, width = 100.dp)
-                    TableCell(text = game.path, width = 400.dp)
-                    TableCell(text = game.playCount.toString(), width = 80.dp)
-                    val totalSec = game.runtimeTotalSeconds
-                    val hours = totalSec / 3600
-                    val minutes = (totalSec % 3600) / 60
-                    TableCell(text = "${hours}h ${minutes}m", width = 100.dp)
-                    TableCell(text = game.lastPlayed, width = 150.dp)
-                    TableCell(text = game.genre, width = 120.dp)
-                    TableCell(text = game.arcadeButtons.toString(), width = 60.dp)
-                    TableCell(text = game.players, width = 60.dp)
-                    TableCell(text = game.orientation, width = 80.dp)
-                    TableCell(text = game.resolution, width = 100.dp)
-                    TableCell(text = game.developer, width = 120.dp)
-                    TableCell(text = game.publisher, width = 120.dp)
-                    TableCell(text = game.released, width = 100.dp)
-                    TableCell(text = game.preferredOverlay, width = 300.dp)
-                    TableCell(text = game.description, width = 500.dp)
+                    val columns = listOf(
+                        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                        "Played", "Runtime", "Last Played", "Genre", "Btns", 
+                        "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+                        "Overlay", "Status", "Description"
+                    )
+                    val widths = mapOf(
+                        "Title" to 200.dp, "System" to 150.dp, "Playlist" to 150.dp,
+                        "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
+                        "Played" to 80.dp, "Runtime" to 100.dp, "Last Played" to 150.dp,
+                        "Genre" to 120.dp, "Btns" to 60.dp, "Players" to 60.dp,
+                        "Orient" to 80.dp, "Res" to 100.dp, "Dev" to 120.dp,
+                        "Pub" to 120.dp, "Released" to 100.dp, "Overlay" to 300.dp,
+                        "Status" to 100.dp, "Description" to 500.dp
+                    )
+
+                    columns.forEach { col ->
+                        if (uiState.visibleColumns.contains(col)) {
+                            val text = when (col) {
+                                "Title" -> game.title
+                                "System" -> game.system
+                                "Playlist" -> game.playlistName
+                                "Core" -> game.coreName
+                                "CRC32" -> game.crc32
+                                "Path" -> game.path
+                                "Played" -> game.playCount.toString()
+                                "Runtime" -> {
+                                    val hours = game.runtimeTotalSeconds / 3600
+                                    val minutes = (game.runtimeTotalSeconds % 3600) / 60
+                                    "${hours}h ${minutes}m"
+                                }
+                                "Last Played" -> game.lastPlayed
+                                "Genre" -> game.genre
+                                "Btns" -> game.arcadeButtons.toString()
+                                "Players" -> game.players
+                                "Orient" -> game.orientation
+                                "Res" -> game.resolution
+                                "Dev" -> game.developer
+                                "Pub" -> game.publisher
+                                "Released" -> game.released
+                                "Overlay" -> game.preferredOverlay
+                                "Status" -> game.scanStatus
+                                "Description" -> game.description
+                                else -> ""
+                            }
+                            TableCell(text = text, width = widths[col] ?: 100.dp)
+                        }
+                    }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
@@ -519,7 +563,7 @@ fun GameDetailDialog(
         DbInspectorEditDialog(
             game = item,
             availableCores = availableCores,
-            dataDir = context.applicationInfo.dataDir,
+            context = context,
             onDismiss = { showEditDialog = false },
             onConfirm = { updatedItem ->
                 val updatedEntity = GameDataManager.mapItemToEntity(updatedItem)
@@ -647,6 +691,111 @@ fun TableCell(
 }
 
 @Composable
+fun ColumnManagementMenu(
+    uiState: DbExplorerUiState,
+    vm: DbExplorerViewModel
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var showFilterDialogForCol by remember { mutableStateOf<String?>(null) }
+    
+    val allColumns = listOf(
+        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+        "Played", "Runtime", "Last Played", "Genre", "Btns", 
+        "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+        "Overlay", "Status", "Description"
+    )
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Default.Settings, contentDescription = "Manage Columns", tint = if (uiState.columnFilters.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        }
+        
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Text(
+                "Visibility & Column Filters",
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.primary
+            )
+            HorizontalDivider()
+            
+            Column(modifier = Modifier.sizeIn(maxHeight = 400.dp, maxWidth = 300.dp).verticalScroll(rememberScrollState())) {
+                allColumns.forEach { col ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = uiState.visibleColumns.contains(col),
+                            onCheckedChange = { vm.toggleColumn(col) }
+                        )
+                        Text(
+                            text = col,
+                            modifier = Modifier.weight(1f).clickable { vm.toggleColumn(col) },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        IconButton(onClick = { 
+                            showFilterDialogForCol = col 
+                            expanded = false
+                        }) {
+                            val isFiltered = uiState.columnFilters.containsKey(col)
+                            Icon(
+                                imageVector = if (isFiltered) Icons.Default.FilterList else Icons.Default.Search,
+                                contentDescription = "Filter $col",
+                                tint = if (isFiltered) MaterialTheme.colorScheme.primary else Color.Gray,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider()
+            TextButton(
+                onClick = { vm.resetColumnManagement(); expanded = false },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Reset All")
+            }
+        }
+    }
+
+    if (showFilterDialogForCol != null) {
+        val col = showFilterDialogForCol!!
+        var filterText by remember { mutableStateOf(uiState.columnFilters[col] ?: "") }
+        
+        AlertDialog(
+            onDismissRequest = { showFilterDialogForCol = null },
+            title = { Text("Filter column: $col") },
+            text = {
+                OutlinedTextField(
+                    value = filterText,
+                    onValueChange = { filterText = it },
+                    label = { Text("Search in $col...") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = { 
+                    vm.setColumnFilter(col, filterText)
+                    showFilterDialogForCol = null 
+                }) {
+                    Text("Apply")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    vm.setColumnFilter(col, "")
+                    showFilterDialogForCol = null 
+                }) {
+                    Text("Clear Filter")
+                }
+            }
+        )
+    }
+}
+
+@Composable
 fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
     val filteredCount = when(state.selectedTable) {
         DbTable.Games -> vm.getFilteredGames().size
@@ -706,7 +855,7 @@ fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
                 Spacer(modifier = Modifier.width(8.dp))
                 
                 Text(
-                    text = "v12", // DB Version
+                    text = "v${com.retroplayarch.browser.retroplay.db.GameDatabase.VERSION}", // DB Version
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )

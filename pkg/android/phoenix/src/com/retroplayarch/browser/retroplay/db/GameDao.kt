@@ -77,6 +77,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE system = :system AND scanStatus = :status")
     suspend fun getBySystemAndStatus(system: String, status: String): List<GameEntity>
     
+    @Query("SELECT * FROM games WHERE system = :system")
+    suspend fun getGamesBySystemList(system: String): List<GameEntity>
+    
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(game: GameEntity)
     
@@ -85,6 +88,9 @@ interface GameDao {
 
     @Query("SELECT DISTINCT playlistName FROM games")
     suspend fun getDistinctPlaylists(): List<String>
+
+    @Query("SELECT DISTINCT system FROM games WHERE system IS NOT NULL AND system != '' ORDER BY system ASC")
+    suspend fun getDistinctSystems(): List<String>
 }
 
 data class ManufacturerCount(

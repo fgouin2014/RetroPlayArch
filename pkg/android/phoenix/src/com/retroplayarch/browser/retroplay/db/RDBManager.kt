@@ -13,9 +13,9 @@ object RDBManager {
 
     // Data Holder for System Cache
     private data class SystemIndex(
-        val byName: Map<String, Map<String, Any>>,
+        val byName: Map<String, List<Map<String, Any>>>,
         val byCrc: Map<String, Map<String, Any>>,
-        val byCleanName: Map<String, Map<String, Any>>
+        val byCleanName: Map<String, List<Map<String, Any>>>
     )
 
     private val systemCache = ConcurrentHashMap<String, SystemIndex>()
@@ -23,38 +23,89 @@ object RDBManager {
     private val loadingSystems = ConcurrentHashMap.newKeySet<String>() 
     private val mutex = Mutex()
 
-    fun getMetadata(context: Context, systemName: String, gameLabel: String, crc: String? = null): Map<String, Any>? {
+    fun getMetadata(context: Context, systemName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
         val index = systemCache[systemName] ?: return null
         
         // Priority 1: CRC Match (Exact & Fastest)
         if (!crc.isNullOrEmpty() && crc != "DETECT" && crc != "00000000") {
-             // RetroArch playlists sometimes uppercase CRC, ensure consistency
              val cleanCrc = crc.trim().uppercase()
              val entry = index.byCrc[cleanCrc]
              if (entry != null) return entry
         }
         
-        // Priority 2: Exact Name Match
-        if (index.byName.containsKey(gameLabel)) {
-            return index.byName[gameLabel]
+        // Priority 2: Exact Name Match (with Region Disambiguation)
+        val exactCandidates = index.byName[gameLabel]
+        if (!exactCandidates.isNullOrEmpty()) {
+            return findBestMatch(exactCandidates, gameLabel, hintPath)
         }
         
         // Priority 3: Fuzzy / Clean Name Match
         val cleanLabel = sanitizeName(gameLabel)
-        if (index.byCleanName.containsKey(cleanLabel)) {
-            return index.byCleanName[cleanLabel]
+        val cleanCandidates = index.byCleanName[cleanLabel]
+        if (!cleanCandidates.isNullOrEmpty()) {
+            return findBestMatch(cleanCandidates, gameLabel, hintPath)
         }
         
         return null
     }
 
-    suspend fun loadSystem(context: Context, systemName: String) {
+    private fun findBestMatch(candidates: List<Map<String, Any>>, originalLabel: String, hintPath: String?): Map<String, Any> {
+        if (candidates.size == 1) return candidates[0]
+        
+        // Score based on region found in label or path
+        return candidates.maxByOrNull { entry ->
+            val entryName = entry["name"] as? String ?: ""
+            calculateScore(entryName, originalLabel, hintPath)
+        } ?: candidates[0]
+    }
+
+    private fun calculateScore(dbName: String, originalLabel: String, hintPath: String?): Int {
+        var score = 0
+        val dbRegion = detectRegion(dbName)
+        val romRegion = detectRegion(originalLabel) ?: (hintPath?.let { detectRegion(it) })
+        
+        // 1. Matching Region (+50)
+        if (romRegion != null && dbRegion == romRegion) {
+            score += 50
+        }
+        
+        // 2. Default Priority if ROM region is unknown
+        if (romRegion == null) {
+            score += when (dbRegion) {
+                "USA" -> 30
+                "World" -> 25
+                "Europe" -> 20
+                else -> 0
+            }
+        }
+        
+        // 3. Exact String match in RDB name (+10)
+        if (dbName.contains(originalLabel, ignoreCase = true)) score += 10
+        
+        return score
+    }
+
+    private fun detectRegion(text: String): String? {
+        val t = text.uppercase()
+        return when {
+            t.contains(" (USA)") || t.contains(" (CANADA)") -> "USA"
+            t.contains(" (JAPAN)") -> "Japan"
+            t.contains(" (WORLD)") -> "World"
+            t.contains(" (EUROPE)") || t.contains(" (FRANCE)") || t.contains(" (GERMANY)") || 
+            t.contains(" (SPAIN)") || t.contains(" (ITALY)") || t.contains(" (UK)") -> "Europe"
+            t.contains(" (ASIA)") || t.contains(" (CHINA)") || t.contains(" (KOREA)") -> "Asia"
+            t.contains(" (BRAZIL)") -> "Brazil"
+            else -> null
+        }
+    }
+
+    suspend fun loadSystem(context: Context, systemName: String, forceReload: Boolean = false) {
         // Double-check optimization (fast path without lock)
-        if (systemCache.containsKey(systemName)) return
+        if (!forceReload && systemCache.containsKey(systemName)) return
 
         mutex.withLock {
             // Re-check state inside lock
-            if (systemCache.containsKey(systemName) || loadingSystems.contains(systemName)) return
+            if (!forceReload && (systemCache.containsKey(systemName) || loadingSystems.contains(systemName))) return
             
             loadingSystems.add(systemName)
             
@@ -66,35 +117,29 @@ object RDBManager {
                     if (rdbFile.exists()) {
                         val entries = RMsgPack(rdbFile).readAllEntries()
                         
-                        val mapName = HashMap<String, Map<String, Any>>()
+                        val mapName = HashMap<String, MutableList<Map<String, Any>>>()
                         val mapCrc = HashMap<String, Map<String, Any>>()
-                        val mapClean = HashMap<String, Map<String, Any>>()
+                        val mapClean = HashMap<String, MutableList<Map<String, Any>>>()
                         
                         entries.forEach { entry ->
                             // Index by Name
                             val name = entry["name"] as? String
                             if (name != null) {
-                                mapName[name] = entry
+                                mapName.getOrPut(name) { mutableListOf() }.add(entry)
                                 
                                 // Index by Clean Name
                                 val clean = sanitizeName(name)
                                 if (clean.isNotEmpty()) {
-                                    // If collision, keep existing (usually first entry is 'World' or main region)
-                                    // or overwrite? Let's keep first found for stability.
-                                    if (!mapClean.containsKey(clean)) {
-                                        mapClean[clean] = entry
-                                    }
+                                    mapClean.getOrPut(clean) { mutableListOf() }.add(entry)
                                 }
                             }
                             
                             // Index by CRC
                             val crc = entry["crc"] as? ByteArray
                             if (crc != null) {
-                                 // Convert ByteArray to Hex String
                                  val crcString = crc.joinToString("") { "%02X".format(it) }
                                  mapCrc[crcString] = entry
                             } else {
-                                 // Sometimes CRC is String in JSON/Map?
                                  val crcStr = entry["crc"] as? String
                                  if (crcStr != null) {
                                      mapCrc[crcStr.uppercase()] = entry
@@ -104,10 +149,7 @@ object RDBManager {
                             // Serial? (For PSX etc)
                             val serial = entry["serial"] as? String
                             if (serial != null) {
-                                // mapCrc[serial.uppercase()] = entry // Reuse CRC map for Serial? 
-                                // Or separate map. For simplicity, CRC map can hold Serials if keys don't collide.
-                                // Serial is usually things like "SLUS-12345". CRC is 8 hex chars.
-                                mapCrc[serial.trim().uppercase()] = entry
+                                 mapCrc[serial.trim().uppercase()] = entry
                             }
                         }
                         

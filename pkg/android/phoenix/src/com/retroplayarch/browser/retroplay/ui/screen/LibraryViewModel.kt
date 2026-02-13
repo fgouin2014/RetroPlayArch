@@ -261,14 +261,12 @@ class LibraryViewModel(
         }
     }
 
-    fun setDefaultCore(context: Context, corePath: String) {
+    fun setDefaultCore(context: Context, corePath: String, coreId: String) {
         val state = _uiState.value as? LibraryUiState.Success ?: return
         val playlistName = state.selectedSystem
-        val coreFile = java.io.File(corePath)
-        val coreName = coreFile.name
 
         viewModelScope.launch {
-            if (com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(context, playlistName, corePath, coreName)) {
+            if (com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(context, playlistName, corePath, coreId)) {
                 _uiState.update { 
                     if (it is LibraryUiState.Success) it.copy(currentDefaultCorePath = corePath) else it
                 }

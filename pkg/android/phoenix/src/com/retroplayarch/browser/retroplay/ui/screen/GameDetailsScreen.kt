@@ -809,22 +809,24 @@ fun GameDetailsScreen(
     // Removed extra Scaffold-end brace
     // Removed extra brace (Theme/GameDetails remains open correctly)
 
-    if (showCoreDialog) {
-                CoreSelectorDialog(
-                    compatibleCores = uiState.compatibleCores,
-                    currentCore = uiState.selectedCorePath,
-                    systemName = uiState.game?.system ?: "",
-                    onDismiss = { showCoreDialog = false },
-                onCoreSelected = { corePath, applyToPlaylist ->
-                    viewModel.setCore(context, corePath, applyToPlaylist)
+
+        if (showCoreDialog) {
+            CoreSelectorDialog(
+                compatibleCores = uiState.compatibleCores,
+                currentCore = uiState.selectedCorePath,
+                systemName = uiState.game?.system ?: "",
+                onDismiss = { showCoreDialog = false },
+                onCoreSelected = { corePath, coreName, _ ->
+                    viewModel.setCore(context, corePath, coreName, false)
                     showCoreDialog = false
                 },
                 onInstallCoreClick = {
                     showCoreDialog = false
                     onInstallCoreClick()
                 },
-                showApplyToPlaylist = true
+                showApplyToPlaylist = false
             )
+        }
     }
 
     if (showOverlayDialog) {
@@ -847,7 +849,6 @@ fun GameDetailsScreen(
             },
             onScrape = { viewModel.scrapeGame(context, game) }
         )
-    }
     }
 }
 

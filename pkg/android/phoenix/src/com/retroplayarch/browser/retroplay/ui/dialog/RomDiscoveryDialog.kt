@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
+import com.retroplayarch.browser.retroplay.GameDataManager
 import kotlinx.coroutines.launch
 
 /**
@@ -33,27 +34,31 @@ fun RomDiscoveryDialog(
     var total by remember { mutableStateOf(0) }
     var currentFile by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<RomDiscoveryScanner.DiscoveryResult?>(null) }
-    var selectedSystem by remember { mutableStateOf<String?>(null) }
+    var selectedSystem by remember { mutableStateOf<String?>("ALL_CONSOLES") }
     
     val systems = listOf(
-        null to "All Systems",
+        "ALL_CONSOLES" to "All Consoles",
         "Nintendo - Nintendo Entertainment System" to "NES",
         "Nintendo - Super Nintendo Entertainment System" to "SNES",
         "Nintendo - Game Boy" to "Game Boy",
         "Nintendo - Game Boy Color" to "Game Boy Color",
         "Nintendo - Game Boy Advance" to "Game Boy Advance",
         "Nintendo - Nintendo 64" to "Nintendo 64",
+        "Nintendo - Nintendo DS" to "Nintendo DS",
         "Sega - Mega Drive - Genesis" to "Genesis/Mega Drive",
         "Sega - Master System - Mark III" to "Master System",
-        "Sony - PlayStation" to "PlayStation"
+        "Sony - PlayStation" to "PlayStation",
+        
+        "ALL_ARCADES" to "All Arcade",
+        "MAME" to "MAME",
+        "FBNeo - Arcade Games" to "FBNeo Arcade"
     )
     
     // Calculate scan path based on selected system
     val scanPath = remember(selectedSystem) {
-        if (selectedSystem == null) {
-            basePath
-        } else {
-            "$basePath/$selectedSystem"
+        when (selectedSystem) {
+            "ALL_CONSOLES", "ALL_ARCADES", null -> basePath
+            else -> "$basePath/$selectedSystem"
         }
     }
     
@@ -81,7 +86,7 @@ fun RomDiscoveryDialog(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !isScanning
                     ) {
-                        Text(systems.find { it.first == selectedSystem }?.second ?: "All Systems")
+                        Text(systems.find { it.first == selectedSystem }?.second ?: "All Consoles")
                     }
                     
                     DropdownMenu(
@@ -185,6 +190,8 @@ fun RomDiscoveryDialog(
                                 }
                             )
                             result = scanResult
+                            // Trigger UI Refresh via Flow
+                            GameDataManager.refreshUiData(context)
                             isScanning = false
                         }
                     },

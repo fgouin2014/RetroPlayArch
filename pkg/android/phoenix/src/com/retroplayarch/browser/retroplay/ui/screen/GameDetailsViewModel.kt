@@ -152,11 +152,9 @@ class GameDetailsViewModel : ViewModel() {
     // Helper for tuple-like return in initialize
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
-    fun applyCore(context: Context, corePath: String) {
+    fun applyCore(context: Context, corePath: String, coreName: String) {
         val game = uiState.value.game ?: return
-        val coreFile = File(corePath)
-        val coreName = coreFile.name
-
+        
         viewModelScope.launch {
             // Reload states for the new core
             val saves = loadSaveStates(context, game.path, coreName)
@@ -171,10 +169,8 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
-    fun setCore(context: Context, corePath: String, applyToPlaylist: Boolean) {
+    fun setCore(context: Context, corePath: String, coreName: String, applyToPlaylist: Boolean) {
         val game = uiState.value.game ?: return
-        val coreFile = File(corePath)
-        val coreName = coreFile.name
         
         viewModelScope.launch {
             // 1. App Preference
@@ -206,7 +202,7 @@ class GameDetailsViewModel : ViewModel() {
             com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
 
             // Update UI
-            applyCore(context, corePath)
+            applyCore(context, corePath, coreName)
             
             // Refresh Auto-Load/Save status for new core
             _uiState.update { 

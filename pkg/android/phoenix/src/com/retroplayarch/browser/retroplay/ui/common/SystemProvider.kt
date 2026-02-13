@@ -13,26 +13,38 @@ object SystemProvider {
         
         // 1. Get all unique system names from DB with their categories
         val allGames = gameDao.getAllGamesList() 
-        val systemGroups = allGames.groupBy { it.system }
+        val coreGames = allGames.filter { 
+            !it.playlistName.startsWith("content_") && 
+            it.playlistName != "Favorites" && 
+            it.playlistName != "History" 
+        }
+        val systemGroups = coreGames.groupBy { it.system }
         
         // 2. Get Custom Configs
         val configs = gameDao.getAllSystemConfigs().associateBy { it.systemName }
         
         val result = mutableListOf<SystemItem>()
         
-        // --- CONSOLES SECTION ---
+        // --- LIBRARY SECTION ---
         result.add(SystemItem(
-            name = "Consoles",
+            name = "Bibliothèque",
             type = SystemType.HEADER,
-            logo = GameDataManager.resolveConsoleLogo(context, null, "console")
+            logo = GameDataManager.resolveConsoleLogo(context, null, "library")
         ))
         
         // Specials
         result.add(SystemItem("Favorites", "favorites", GameDataManager.resolveConsoleLogo(context, "favorites", "Favorites")))
         result.add(SystemItem("History", "history", GameDataManager.resolveConsoleLogo(context, "history", "History")))
 
+        // --- CONSOLES SECTION ---
+        result.add(SystemItem(
+            name = "Consoles",
+            type = SystemType.HEADER,
+            logo = GameDataManager.resolveConsoleLogo(context, null, "console")
+        ))
+
         // Group by Category
-        val consoles = allGames.filter { it.systemCategory == "CONSOLE" && !it.system.startsWith("content_") }
+        val consoles = coreGames.filter { it.systemCategory == "CONSOLE" }
             .map { it.system }.distinct().sorted()
             
         consoles.forEach { sys ->
@@ -46,12 +58,12 @@ object SystemProvider {
         }
 
         // --- ARCADE SECTION ---
-        val mameGames = allGames.filter { it.systemCategory == "ARCADE_MAME" }
+        val mameGames = coreGames.filter { it.systemCategory == "ARCADE_MAME" }
         if (mameGames.isNotEmpty()) {
             processArcadeCategory(context, "MAME Arcade", "MAME", mameGames, configs, result)
         }
         
-        val fbneoGames = allGames.filter { it.systemCategory == "ARCADE_FBNEO" }
+        val fbneoGames = coreGames.filter { it.systemCategory == "ARCADE_FBNEO" }
         if (fbneoGames.isNotEmpty()) {
             processArcadeCategory(context, "FBNeo Arcade", "Final Burn Neo", fbneoGames, configs, result)
         }

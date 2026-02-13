@@ -161,6 +161,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onOrphanGamesClick = {
                                 navController.navigate("library/Any?manufacturer=UNKNOWN_ORPHAN&global=true")
+                            },
+                            onInstallCoreClick = { system ->
+                                navController.navigate("cores?system=$system")
                             }
                         )
                     }
@@ -213,7 +216,7 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("game_details/$encodedPath")
                             },
                             onCoresClick = { consoleName ->
-                                navController.navigate("cores/$consoleName")
+                                navController.navigate("cores?system=$consoleName")
                             }
                         )
                     }
