@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
+import com.retroplayarch.browser.retroplay.ui.components.SectionHeader
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
@@ -102,45 +104,28 @@ fun SystemSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // HEADER HERO
+        // HEADER HERO
         if (showSectionHeader) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .combinedClickable(
-                        onClick = {},
-                        onLongClick = { onSystemLongClick(header) }
-                    ),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = if (showSectionTitle) 20.dp else 0.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (!showSectionTitle) Arrangement.Center else Arrangement.Start
-                ) {
-                    AsyncImage(
-                        model = header.logo,
-                        contentDescription = null,
-                        modifier = if (showSectionTitle) Modifier.size(48.dp) else Modifier.fillMaxSize(),
-                        contentScale = if (showSectionTitle) ContentScale.Fit else ContentScale.FillBounds
-                    )
-                    
-                    if (showSectionTitle) {
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            text = header.name.uppercase(),
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 2.sp
-                            ),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+            val isLargeBanner = header.name == "MAME Arcade" || 
+                              header.name == "FBNeo Arcade" || 
+                              header.name == "Arcade Hacks & Prototypes"
+
+            if (isLargeBanner) {
+                 LargeSystemHeader(
+                    logo = header.logo,
+                    onHeaderClick = { onSystemClick(header) },
+                    onHeaderLongClick = { onSystemLongClick(header) },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            } else {
+                SectionHeader(
+                    title = header.name,
+                    logo = header.logo,
+                    onHeaderClick = { onSystemClick(header) },
+                    onHeaderLongClick = { onSystemLongClick(header) },
+                    showExploreBadge = true,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
             }
         }
 

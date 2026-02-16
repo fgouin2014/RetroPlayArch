@@ -39,11 +39,12 @@ import androidx.compose.ui.draw.clip
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 import com.retroplayarch.browser.retroplay.ui.components.LogoPicker
 import com.retroplayarch.browser.retroplay.ui.components.CategoryHeroBanner
+import com.retroplayarch.browser.retroplay.ui.components.SectionHeader
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DashboardScreen(
-    viewModel: DashboardViewModel = viewModel(),
+    dashboardViewModel: DashboardViewModel = viewModel(),
     onSettingsClick: () -> Unit = {},
     onSystemClick: (com.retroplayarch.browser.retroplay.ui.common.SystemItem) -> Unit = {},
     onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {},
@@ -53,7 +54,7 @@ fun DashboardScreen(
     onOrphanGamesClick: () -> Unit = {},
     onInstallCoreClick: (String) -> Unit = {}
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by dashboardViewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
     val theme = uiState.dynamicTheme
     val pagerState = rememberPagerState(pageCount = { 3 })
@@ -74,7 +75,7 @@ fun DashboardScreen(
 
     fun onAssignCoreClick(game: GameItem) {
         scope.launch {
-            compatibleCoresForSelector = viewModel.getCompatibleCores(game.system)
+            compatibleCoresForSelector = dashboardViewModel.getCompatibleCores(game.system)
             selectorTargetSystem = game.system
             showCoreSelector = true
         }
@@ -84,34 +85,80 @@ fun DashboardScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                TabRow(
-                    selectedTabIndex = pagerState.currentPage,
-                    containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp),
-                    contentColor = MaterialTheme.colorScheme.primary,
-                    indicator = { tabPositions ->
-                        TabRowDefaults.SecondaryIndicator(
-                            Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    divider = {}
-                ) {
-                    Tab(
-                        selected = pagerState.currentPage == 0,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
-                        text = { Text("Accueil", style = MaterialTheme.typography.labelLarge) }
-                    )
-                    Tab(
-                        selected = pagerState.currentPage == 1,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
-                        text = { Text("Consoles", style = MaterialTheme.typography.labelLarge) }
-                    )
-                    Tab(
-                        selected = pagerState.currentPage == 2,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(2) } },
-                        text = { Text("Arcades", style = MaterialTheme.typography.labelLarge) }
-                    )
+                var expanded by remember { mutableStateOf(false) }
+                val pageName = when(pagerState.currentPage) {
+                    0 -> "ACCUEIL"
+                    1 -> "CONSOLES"
+                    2 -> "ARCADES"
+                    else -> "PHOENIX"
                 }
+                
+                TopAppBar(
+                    title = {
+                        Box {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { expanded = true }
+                                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f))
+                                    .padding(vertical = 6.dp, horizontal = 12.dp)
+                            ) {
+                                Text(
+                                    text = pageName,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        letterSpacing = 1.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    Icons.Default.ArrowDropDown,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("ACCUEIL") },
+                                    leadingIcon = { Icon(Icons.Default.Home, null) },
+                                    onClick = {
+                                        scope.launch { pagerState.animateScrollToPage(0) }
+                                        expanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("CONSOLES") },
+                                    leadingIcon = { Icon(Icons.Default.VideogameAsset, null) },
+                                    onClick = {
+                                        scope.launch { pagerState.animateScrollToPage(1) }
+                                        expanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("ARCADES") },
+                                    leadingIcon = { Icon(Icons.Default.SportsEsports, null) },
+                                    onClick = {
+                                        scope.launch { pagerState.animateScrollToPage(2) }
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    actions = {
+                        IconButton(onClick = onSettingsClick) {
+                            Icon(Icons.Default.Settings, contentDescription = "Paramètres")
+                        }
+                    }
+                )
             }
         ) { padding ->
             if (uiState.isLoading) {
@@ -134,8 +181,8 @@ fun DashboardScreen(
                             onGlobalSearch = onGlobalSearch,
                             onGenreClick = onGenreClick,
                             onOrphanGamesClick = onOrphanGamesClick,
-                            onManualSync = { viewModel.manualSync() },
-                            onToggleFavorite = { viewModel.toggleFavorite(context, it) },
+                            onManualSync = { dashboardViewModel.manualSync() },
+                            onToggleFavorite = { dashboardViewModel.toggleFavorite(context, it) },
                             onEdit = { editingGame = it },
                             onAssignCore = { onAssignCoreClick(it) }
                         )
@@ -150,10 +197,12 @@ fun DashboardScreen(
                                 val isArcade = it.name.contains("Arcade", ignoreCase = true) || 
                                               it.name.contains("MAME", ignoreCase = true) || 
                                               it.name.contains("FBNeo", ignoreCase = true) ||
+                                              it.name.contains("Hacks", ignoreCase = true) ||
                                               it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
                                               it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true
-                                !isArcade
+                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("Hacks", ignoreCase = true) == true
+                                !isArcade && it.name != "Hacks & Prototypes" && it.name != "Arcade Hacks & Prototypes"
                             },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
@@ -170,19 +219,23 @@ fun DashboardScreen(
                                 )
                             },
                             systems = uiState.systems.filter { 
-                                it.name.contains("Arcade", ignoreCase = true) || 
-                                it.name.contains("MAME", ignoreCase = true) || 
-                                it.name.contains("FBNeo", ignoreCase = true) ||
-                                it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
-                                it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
-                                it.parentSystem?.contains("FBNeo", ignoreCase = true) == true
+                                val isArcade = it.name.contains("Arcade", ignoreCase = true) || 
+                                              it.name.contains("MAME", ignoreCase = true) || 
+                                              it.name.contains("FBNeo", ignoreCase = true) ||
+                                              it.name.contains("Hacks", ignoreCase = true) ||
+                                              it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true ||
+                                              it.parentSystem?.contains("Hacks", ignoreCase = true) == true
+                                isArcade
                             },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
                                 selectedSystemForMenu = system
                                 showSystemMenu = true
                             },
-                            showSectionTitle = false
+                            showSectionTitle = true,
+                            showSectionHeaders = true
                         )
                     }
                 }
@@ -227,7 +280,7 @@ fun DashboardScreen(
                         leadingContent = { Icon(Icons.Default.Sync, null) },
                         modifier = Modifier.clickable {
                             showSystemMenu = false
-                            viewModel.scanSystem(system.parentSystem ?: system.name)
+                            dashboardViewModel.scanSystem(system.parentSystem ?: system.name)
                         }
                     )
 
@@ -250,7 +303,7 @@ fun DashboardScreen(
                         modifier = Modifier.clickable {
                             // Launch loader
                             scope.launch {
-                                compatibleCoresForSelector = viewModel.getCompatibleCores(system.name)
+                                compatibleCoresForSelector = dashboardViewModel.getCompatibleCores(system.name)
                                 selectorTargetSystem = system.name
                                 showSystemMenu = false
                                 showCoreSelector = true
@@ -265,7 +318,7 @@ fun DashboardScreen(
             LogoPicker(
                 onDismiss = { showLogoPicker = false },
                 onLogoSelected = { path ->
-                    viewModel.updateSystemLogo(logoPickerSystemName, path)
+                    dashboardViewModel.updateSystemLogo(logoPickerSystemName, path)
                     showLogoPicker = false
                 }
             )
@@ -280,7 +333,7 @@ fun DashboardScreen(
                 currentCore = currentDefault,
                 systemName = selectorTargetSystem,
                 onCoreSelected = { corePath, coreId, forceOverride -> 
-                    viewModel.setDefaultCore(context, selectorTargetSystem, corePath, coreId, forceOverride)
+                    dashboardViewModel.setDefaultCore(context, selectorTargetSystem, corePath, coreId, forceOverride)
                     showCoreSelector = false
                 },
                 onInstallCoreClick = {
@@ -298,10 +351,10 @@ fun DashboardScreen(
                 game = editingGame!!,
                 onDismiss = { editingGame = null },
                 onConfirm = { updated -> 
-                    viewModel.updateGame(context, updated)
+                    dashboardViewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onScrape = { viewModel.scrapeGame(context, editingGame!!) }
+                onScrape = { dashboardViewModel.scrapeGame(context, editingGame!!) }
             )
         }
     }
@@ -330,22 +383,23 @@ fun DashboardHeroPage(
     ) {
         // 1. Hero Banner
         item {
-            if (uiState.heroGame != null) {
+            val hero = uiState.heroGame
+            if (hero != null) {
                 com.retroplayarch.browser.retroplay.ui.components.HeroGameBanner(
-                    game = uiState.heroGame!!,
+                    game = hero,
                     isRefreshing = uiState.isRefreshing,
-                    onClick = { onGameClick(uiState.heroGame!!) },
+                    onClick = { onGameClick(hero) },
                     onSettingsClick = onSettingsClick,
-                    onBrandingClick = onManualSync,
+                    onManualSync = onManualSync,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite(uiState.heroGame!!)
+                    isFavorite = isGameFavorite(hero)
                 )
             } else {
                 com.retroplayarch.browser.retroplay.ui.components.EmptyStateBanner(
                     onSettingsClick = onSettingsClick,
-                    onBrandingClick = onManualSync
+                    onManualSync = onManualSync
                 )
             }
         }
@@ -389,7 +443,7 @@ fun DashboardHeroPage(
         if (uiState.continueMame.isNotEmpty()) {
             item {
                 ContinueSection(
-                    title = "🕹️ Continuer MAME",
+                    title = "🕹️ Continuer MAME Arcade",
                     games = uiState.continueMame,
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
@@ -403,8 +457,22 @@ fun DashboardHeroPage(
         if (uiState.continueFbNeo.isNotEmpty()) {
             item {
                 ContinueSection(
-                    title = "🔥 Continuer FBNeo",
+                    title = "🔥 Continuer FBNeo Arcade",
                     games = uiState.continueFbNeo,
+                    onGameClick = onGameClick,
+                    onToggleFavorite = onToggleFavorite,
+                    onEdit = onEdit,
+                    onAssignCore = onAssignCore,
+                    isFavorite = isGameFavorite
+                )
+            }
+        }
+
+        if (uiState.continueHacks.isNotEmpty()) {
+            item {
+                ContinueSection(
+                    title = "👾 Continuer Hacks & Prototypes",
+                    games = uiState.continueHacks,
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
@@ -470,12 +538,14 @@ fun ContinueSection(
     isFavorite: (GameItem) -> Boolean = { false }
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        if (title.isNotEmpty()) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
         androidx.compose.foundation.lazy.LazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
