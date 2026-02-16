@@ -238,6 +238,8 @@ class LibraryViewModel(
                                 allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
                             targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" || targetPlaylist.contains("FinalBurn", ignoreCase = true) -> 
                                 allPlatformGames.filter { it.systemCategory == "ARCADE_FBNEO" }
+                            targetPlaylist == "Arcade Hacks" || targetPlaylist == "Hacks & Prototypes" || targetPlaylist == "Arcade Hacks & Prototypes" ->
+                                allPlatformGames.filter { it.systemCategory == "ARCADE_HACKS" }
                             else -> {
                                 // CONSOLE PAGE: Use the 'system' field for filtering to ensure consistency
                                 // even if the LPL file is dirty.

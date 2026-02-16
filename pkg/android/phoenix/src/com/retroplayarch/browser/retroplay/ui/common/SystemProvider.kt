@@ -67,6 +67,22 @@ object SystemProvider {
         if (fbneoGames.isNotEmpty()) {
             processArcadeCategory(context, "FBNeo Arcade", "Final Burn Neo", fbneoGames, configs, result)
         }
+
+        // --- HACKS & PROTOTYPES SECTION (Phase 89) ---
+        val hackGames = coreGames.filter { it.systemCategory == "ARCADE_HACKS" }
+        if (hackGames.isNotEmpty()) {
+            result.add(SystemItem(
+                name = "Arcade Hacks & Prototypes",
+                type = SystemType.HEADER,
+                logo = GameDataManager.resolveConsoleLogo(context, null, "hacks")
+            ))
+            result.add(SystemItem(
+                name = "Arcade Hacks",
+                logo = GameDataManager.resolveConsoleLogo(context, null, "hacks"),
+                parentSystem = "Arcade Hacks & Prototypes",
+                gameCount = hackGames.size
+            ))
+        }
         
         return result
     }
@@ -113,8 +129,8 @@ object SystemProvider {
         
         if (orphanCount > 0) {
             sectionItems.add(SystemItem(
-                name = "Autres Arcade",
-                logo = GameDataManager.resolveConsoleLogo(context, null, "unknown"),
+                name = "Autres / Divers",
+                logo = GameDataManager.resolveConsoleLogo(context, null, "arcade"),
                 parentSystem = headerName,
                 filterValue = "OTHERS_GROUPED",
                 gameCount = orphanCount
