@@ -40,13 +40,18 @@ fun HeroGameBanner(
     isRefreshing: Boolean = false,
     onClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onBrandingClick: () -> Unit = {},
+    onManualSync: () -> Unit = {},
     onToggleFavorite: (GameItem) -> Unit = {},
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
-    isFavorite: Boolean = false
+    onManageMedia: (GameItem) -> Unit = {},
+    isFavorite: Boolean = false,
+    refreshTrigger: Long = 0L
 ) {
     if (game == null) return
+
+    val context = LocalContext.current
+    var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
 
     val backgroundPath = game.saveStateThumbnailPath ?: listOf(game.screenshotPath, game.imagePath, game.titleScreenPath).firstOrNull { it.isNotEmpty() } ?: ""
     
@@ -61,8 +66,19 @@ fun HeroGameBanner(
             onPlay = onClick,
             onToggleFavorite = { onToggleFavorite(game) },
             onEdit = { onEdit(game) },
-            onAssignCore = { onAssignCore(game) }
+            onAssignCore = { onAssignCore(game) },
+            onManageMedia = { menuExpanded = false; mediaManagerGame = game }
         )
+
+        if (mediaManagerGame != null) {
+            MediaManagerDialog(
+                game = mediaManagerGame!!,
+                onDismiss = { mediaManagerGame = null },
+                onDownloadSpecific = { types ->
+                    onManageMedia(mediaManagerGame!!)
+                }
+            )
+        }
 
         Card(
             modifier = Modifier
@@ -80,7 +96,7 @@ fun HeroGameBanner(
                 // 1. Background Artwork (Optimized: No blur for performance)
                 if (backgroundPath.isNotEmpty()) {
                     AsyncImage(
-                        model = backgroundPath,
+                        model = if (refreshTrigger > 0) "$backgroundPath?t=$refreshTrigger" else backgroundPath,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
@@ -115,13 +131,13 @@ fun HeroGameBanner(
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable(enabled = !isRefreshing) { onBrandingClick() }
+                            .clickable { onManualSync() }
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (isRefreshing) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -178,11 +194,14 @@ fun HeroGameBanner(
                         color = Color.DarkGray
                     ) {
                         AsyncImage(
-                            model = if (game.thumbnailCandidates.isNotEmpty() && boxartIndex < game.thumbnailCandidates.size) {
-                                game.thumbnailCandidates[boxartIndex] 
-                            } else {
-                                // Unified fallback: Title -> Screenshot -> Image
-                                listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+                            model = run {
+                                val base = if (game.thumbnailCandidates.isNotEmpty() && boxartIndex < game.thumbnailCandidates.size) {
+                                    game.thumbnailCandidates[boxartIndex] 
+                                } else {
+                                    // Unified fallback: Title -> Screenshot -> Image
+                                    listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+                                }
+                                if (refreshTrigger > 0 && base.isNotEmpty()) "$base?t=$refreshTrigger" else base
                             },
                             contentDescription = game.title,
                             contentScale = ContentScale.Crop,
@@ -255,7 +274,7 @@ fun HeroGameBanner(
 @Composable
 fun EmptyStateBanner(
     onSettingsClick: () -> Unit,
-    onBrandingClick: () -> Unit,
+    onManualSync: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -292,7 +311,7 @@ fun EmptyStateBanner(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { onBrandingClick() }
+                        .clickable { onManualSync() }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -1,29 +1,26 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.*
-import androidx.compose.ui.text.style.TextOverflow
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.*
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +38,7 @@ import com.retroplayarch.browser.retroplay.ui.components.LogoPicker
 import com.retroplayarch.browser.retroplay.ui.components.CategoryHeroBanner
 import com.retroplayarch.browser.retroplay.ui.components.SectionHeader
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun DashboardScreen(
     dashboardViewModel: DashboardViewModel = viewModel(),
@@ -52,7 +49,8 @@ fun DashboardScreen(
     onGlobalSearch: (String) -> Unit = {},
     onGenreClick: (String) -> Unit = {},
     onOrphanGamesClick: () -> Unit = {},
-    onInstallCoreClick: (String) -> Unit = {}
+    onInstallCoreClick: (String) -> Unit = {},
+    onEdit: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {}
 ) {
     val uiState by dashboardViewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
@@ -63,6 +61,9 @@ fun DashboardScreen(
     // UI State for Context Menu & Dialogs
     var showLogoPicker by remember { mutableStateOf(false) }
     var logoPickerSystemName by remember { mutableStateOf("") }
+    var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
+    
+    var showSearchOverlay by remember { mutableStateOf(false) }
     
     var showSystemMenu by remember { mutableStateOf(false) }
     var selectedSystemForMenu by remember { mutableStateOf<com.retroplayarch.browser.retroplay.ui.common.SystemItem?>(null) }
@@ -183,8 +184,10 @@ fun DashboardScreen(
                             onOrphanGamesClick = onOrphanGamesClick,
                             onManualSync = { dashboardViewModel.manualSync() },
                             onToggleFavorite = { dashboardViewModel.toggleFavorite(context, it) },
-                            onEdit = { editingGame = it },
-                            onAssignCore = { onAssignCoreClick(it) }
+                            onEdit = onEdit, // Pass the DashboardScreen's onEdit parameter
+                            onAssignCore = { onAssignCoreClick(it) },
+                            onManageMedia = { mediaManagerGame = it },
+                            refreshTrigger = uiState.refreshTrigger
                         )
                         1 -> DashboardSystemsPage(
                             headerContent = {
@@ -357,6 +360,16 @@ fun DashboardScreen(
                 onScrape = { dashboardViewModel.scrapeGame(context, editingGame!!) }
             )
         }
+
+        if (mediaManagerGame != null) {
+            com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
+                game = mediaManagerGame!!,
+                onDismiss = { mediaManagerGame = null },
+                onDownloadSpecific = { types ->
+                    dashboardViewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
+                }
+            )
+        }
     }
 }
 @Composable
@@ -370,13 +383,15 @@ fun DashboardHeroPage(
     onManualSync: () -> Unit,
     onToggleFavorite: (GameItem) -> Unit = {},
     onEdit: (GameItem) -> Unit = {},
-    onAssignCore: (GameItem) -> Unit = {}
+    onAssignCore: (GameItem) -> Unit = {},
+    onManageMedia: (GameItem) -> Unit = {},
+    refreshTrigger: Long = 0L
 ) {
     val isGameFavorite: (GameItem) -> Boolean = { game ->
         uiState.favoriteGames.any { it.path == game.path }
     }
 
-    LazyColumn(
+    androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -391,10 +406,12 @@ fun DashboardHeroPage(
                     onClick = { onGameClick(hero) },
                     onSettingsClick = onSettingsClick,
                     onManualSync = onManualSync,
-                    onToggleFavorite = onToggleFavorite,
-                    onEdit = onEdit,
-                    onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite(hero)
+                    onToggleFavorite = { onToggleFavorite(it) },
+                    onEdit = { onEdit(it) },
+                    onAssignCore = { onAssignCore(it) },
+                    onManageMedia = { game -> onManageMedia(game) },
+                    isFavorite = isGameFavorite(hero),
+                    refreshTrigger = refreshTrigger
                 )
             } else {
                 com.retroplayarch.browser.retroplay.ui.components.EmptyStateBanner(
@@ -429,13 +446,15 @@ fun DashboardHeroPage(
         if (uiState.continueConsoles.isNotEmpty()) {
             item {
                 ContinueSection(
-                    title = "🕒 Continuer Consoles",
+                    title = "🎮 Continuer les Consoles",
                     games = uiState.continueConsoles,
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite
+                    onManageMedia = onManageMedia,
+                    isFavorite = isGameFavorite,
+                    refreshTrigger = uiState.refreshTrigger
                 )
             }
         }
@@ -449,7 +468,9 @@ fun DashboardHeroPage(
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite
+                    onManageMedia = onManageMedia,
+                    isFavorite = isGameFavorite,
+                    refreshTrigger = uiState.refreshTrigger
                 )
             }
         }
@@ -463,7 +484,9 @@ fun DashboardHeroPage(
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite
+                    onManageMedia = onManageMedia,
+                    isFavorite = isGameFavorite,
+                    refreshTrigger = uiState.refreshTrigger
                 )
             }
         }
@@ -477,7 +500,9 @@ fun DashboardHeroPage(
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
-                    isFavorite = isGameFavorite
+                    onManageMedia = onManageMedia,
+                    isFavorite = isGameFavorite,
+                    refreshTrigger = uiState.refreshTrigger
                 )
             }
         }
@@ -490,7 +515,9 @@ fun DashboardHeroPage(
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
-                    onAssignCore = onAssignCore
+                    onAssignCore = onAssignCore,
+                    onManageMedia = onManageMedia,
+                    refreshTrigger = uiState.refreshTrigger
                 )
             }
         }
@@ -535,7 +562,9 @@ fun ContinueSection(
     onToggleFavorite: (GameItem) -> Unit = {},
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
-    isFavorite: (GameItem) -> Boolean = { false }
+    onManageMedia: (GameItem) -> Unit = {},
+    isFavorite: (GameItem) -> Boolean = { false },
+    refreshTrigger: Long = 0L
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title.isNotEmpty()) {
@@ -557,6 +586,7 @@ fun ContinueSection(
                         game = game,
                         onClick = { onGameClick(game) },
                         onLongClick = { menuExpanded = true },
+                        refreshTrigger = refreshTrigger,
                         modifier = Modifier.width(140.dp)
                     )
 
@@ -568,7 +598,8 @@ fun ContinueSection(
                         onPlay = { onGameClick(game) },
                         onToggleFavorite = { onToggleFavorite(game) },
                         onEdit = { onEdit(game) },
-                        onAssignCore = { onAssignCore(game) }
+                        onAssignCore = { onAssignCore(game) },
+                        onManageMedia = { onManageMedia(game); menuExpanded = false }
                     )
                 }
             }

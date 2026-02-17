@@ -11,6 +11,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.zip.CRC32
 import java.util.zip.ZipFile
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 
 /**
  * ROM Discovery Scanner
@@ -61,6 +62,9 @@ object RomDiscoveryScanner {
         availableRdbs = getAvailableRdbSystems(context)
         discoveryLog.add("Loaded ${availableRdbs.size} available RDB systems for matching.")
         
+        // Ensure Arcade Mapping is loaded
+        ArcadeMappingManager.ensureLoaded(context)
+        
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
         // Validate root path exists
@@ -100,28 +104,68 @@ object RomDiscoveryScanner {
                 // 3. Calculate CRC32
                 val crc32 = calculateCrc32(file)
                 
-                // 4. Insert into DB
+                // 4. Resolve Metadata (Specialized for Arcade)
+                val isArcade = isArcadeSystem(system)
+                var resolvedTitle = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension)
+                var scanStatus = ScanStatus.DISCOVERED.name
+                
+                var manufacturer = ""
+                var year = ""
+                var orientation = ""
+                var buttons = 0
+                
+                if (isArcade) {
+                    val arcadeEntry = ArcadeMappingManager.getEntry(file.name)
+                    if (arcadeEntry != null) {
+                        resolvedTitle = arcadeEntry.name ?: resolvedTitle
+                        scanStatus = "ENRICHED"
+                        manufacturer = arcadeEntry.manufacturer ?: ""
+                        year = arcadeEntry.year ?: ""
+                        orientation = arcadeEntry.orientation ?: ""
+                        buttons = arcadeEntry.effectiveCount
+                        android.util.Log.d(TAG, "Arcade Mapping found: ${file.name} -> $resolvedTitle ($manufacturer)")
+                    }
+                }
+                
+                // 5. Insert into DB
                 val entity = GameEntity(
                     path = file.absolutePath,
-                    title = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension),
-                    label = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension),
+                    title = resolvedTitle,
+                    label = resolvedTitle, 
                     system = system,
-                    playlistName = mapSystemToDbName(system).removeSuffix(".rdb"), // Use standard DB name as playlist name
+                    playlistName = mapSystemToDbName(system).removeSuffix(".rdb"), 
                     corePath = "",
                     coreName = "",
                     crc32 = crc32,
                     dbName = mapSystemToDbName(system),
-                    scanStatus = ScanStatus.DISCOVERED.name,
+                    scanStatus = scanStatus,
+                    developer = manufacturer,
+                    publisher = manufacturer,
+                    released = year,
+                    orientation = orientation,
+                    arcadeButtons = buttons,
                     discoveredAt = System.currentTimeMillis(),
-                    enrichedAt = 0,
+                    enrichedAt = if (scanStatus == "ENRICHED") System.currentTimeMillis() else 0,
                     lastPlayed = "",
                     playCount = 0,
                     runtimeTotalSeconds = 0,
-                    systemCategory = if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" else if (system.contains("FBNeo", ignoreCase = true) || system.contains("Arcade", ignoreCase = true)) "ARCADE_FBNEO" else "CONSOLE"
-                )
+                    systemCategory = if (isArcade) {
+                        if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" else "ARCADE_FBNEO"
+                    } else "CONSOLE"
+                ).let { 
+                    // Special override: If system was generic but we used an arcade filter, set the real system
+                    if (it.system == "ARCADE_GENERIC") {
+                        val realSystem = if (systemFilter == "MAME") "MAME" else "FBNeo - Arcade Games"
+                        it.copy(
+                            system = realSystem,
+                            playlistName = realSystem,
+                            dbName = "$realSystem.rdb"
+                        )
+                    } else it
+                }
                 
                 gameDao.insertOrReplace(entity)
-                val status = "[OK] ${file.name} -> $system"
+                val status = if (scanStatus == "ENRICHED") "[OK/ARCADE] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
                 android.util.Log.d(TAG, status)
                 discoveryLog.add(status)
                 discovered++
@@ -203,7 +247,16 @@ object RomDiscoveryScanner {
         }
     }
     
-    private val ARCADE_SYSTEMS = listOf("MAME", "FBNeo - Arcade Games")
+    private fun isArcadeSystem(system: String): Boolean {
+        val arcadeKeywords = listOf("MAME", "FBNeo", "FB Alpha", "FBA", "Arcade", "Neo Geo", "CP System", "CPS", "PlaySystem", "Atomiswave", "Naomi", "Model 2", "Model 3")
+        return arcadeKeywords.any { system.contains(it, ignoreCase = true) }
+    }
+
+    private val ARCADE_SYSTEMS = listOf(
+        "MAME", "FBNeo - Arcade Games", "FB Alpha - Arcade Games", 
+        "Capcom - CP System I", "Capcom - CP System II", "Capcom - CP System III",
+        "SNK - Neo Geo"
+    )
 
     /**
      * Collect all ROM files from directory tree
@@ -246,7 +299,9 @@ object RomDiscoveryScanner {
                 val system = identifySystem(file)
                 when (systemFilter) {
                     "ALL_CONSOLES" -> system != null && system !in ARCADE_SYSTEMS
-                    "ALL_ARCADES" -> system != null && system in ARCADE_SYSTEMS
+                    "ALL_ARCADES" -> system != null && (system in ARCADE_SYSTEMS || system == "ARCADE_GENERIC")
+                    "FBNeo - Arcade Games" -> system == "FBNeo - Arcade Games" || system == "ARCADE_GENERIC"
+                    "MAME" -> system == "MAME" || system == "ARCADE_GENERIC"
                     null -> true
                     else -> system == systemFilter
                 }
@@ -308,6 +363,32 @@ object RomDiscoveryScanner {
                 "a5200" -> return "Atari - 5200"
                 "a7800" -> return "Atari - 7800"
                 "segacd", "scd" -> return "Sega - Mega-CD - Sega CD"
+                "arcade", "arcades", "mameroms", "fbneo-roms", "roms", "mame", "fbneo" -> return "ARCADE_GENERIC"
+            }
+
+            // --- Recursive Parent Check (Up to 3 levels) ---
+            var currentParent = file.parentFile
+            var depth = 0
+            while (currentParent != null && depth < 3) {
+                val pName = currentParent.name.lowercase()
+                val pMatched = availableRdbs.find { normalizeForMatch(it) == normalizeForMatch(pName) }
+                if (pMatched != null) return pMatched
+                
+                // Fuzzy parent match
+                val pFuzzy = availableRdbs.find { normalizeForMatch(it).contains(normalizeForMatch(pName)) }
+                if (pFuzzy != null) return pFuzzy
+
+                // Shorthand parent match
+                when (pName) {
+                    "mame", "fbneo", "arcade", "arcades" -> return "ARCADE_GENERIC"
+                    "sms" -> return "Sega - Master System - Mark III"
+                    "genesis", "megadrive" -> return "Sega - Mega Drive - Genesis"
+                    "snes", "sfc" -> return "Nintendo - Super Nintendo Entertainment System"
+                    "nes", "famicom" -> return "Nintendo - Nintendo Entertainment System"
+                }
+                
+                currentParent = currentParent.parentFile
+                depth++
             }
         }
         
@@ -336,6 +417,13 @@ object RomDiscoveryScanner {
             "adf", "uae" -> return "Commodore - Amiga"
             "ws", "wsc" -> return "Bandai - WonderSwan Color"
             "vb" -> return "Nintendo - Virtual Boy"
+            "zip", "7z" -> {
+                // Smart Arcade Identification Fallback
+                if (ArcadeMappingManager.getEntry(file.name) != null) {
+                    return "FBNeo - Arcade Games" // Default to FBNeo for most
+                }
+                return null
+            }
             "cue", "chd", "iso", "pbp" -> {
                 val dir = parentDir.lowercase()
                 return when {

@@ -43,7 +43,7 @@ data class GameEntity(
     val enrichedAt: Long = 0,
     
     // Phase 5: Static Architecture
-    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO
+    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
 )
 
 @Entity(tableName = "system_configs")

@@ -1,5 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -138,6 +141,7 @@ fun GameDetailsScreen(
     ) { padding ->
         // Viewer State
         var showMediaViewer by remember { mutableStateOf(false) }
+        var showMediaManager by remember { mutableStateOf(false) }
         var initialViewerIndex by remember { mutableStateOf(0) }
         
         // Build Image List for Viewer & Display
@@ -209,7 +213,7 @@ fun GameDetailsScreen(
                         }
                 ) {
                    AsyncImage(
-                        model = currentScreenshot,
+                        model = if (uiState.refreshTrigger > 0) "$currentScreenshot?t=${uiState.refreshTrigger}" else currentScreenshot,
                         contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
                             .fillMaxSize()
@@ -238,17 +242,17 @@ fun GameDetailsScreen(
                             )
                     )
 
-                    if (currentBoxart.isEmpty() || (boxartCandidates.isEmpty() && game.imagePath.isEmpty())) {
-                         Button(
-                             onClick = { viewModel.downloadThumbnails(context) },
-                             modifier = Modifier.align(Alignment.Center),
-                             colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.8f))
-                         ) {
-                             Icon(Icons.Default.Download, contentDescription = null)
-                             Spacer(Modifier.width(8.dp))
-                             Text("TÉLÉCHARGER MÉDIAS")
-                         }
-                     }
+                     if (currentBoxart.isEmpty() || (boxartCandidates.isEmpty() && game.imagePath.isEmpty())) {
+                          Button(
+                              onClick = { showMediaManager = true },
+                              modifier = Modifier.align(Alignment.Center),
+                              colors = ButtonDefaults.buttonColors(containerColor = primaryColor.copy(alpha = 0.8f))
+                          ) {
+                              Icon(Icons.Default.Download, contentDescription = null)
+                              Spacer(Modifier.width(8.dp))
+                              Text("MÉDIAS")
+                          }
+                      }
                 }
             }
 
@@ -379,7 +383,7 @@ fun GameDetailsScreen(
                                             elevation = CardDefaults.cardElevation(4.dp)
                                         ) {
                                             AsyncImage(
-                                                model = currentBoxart,
+                                                model = if (uiState.refreshTrigger > 0) "$currentBoxart?t=${uiState.refreshTrigger}" else currentBoxart,
                                                 contentDescription = "Boxart",
                                                 modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.FillBounds,
@@ -667,6 +671,16 @@ fun GameDetailsScreen(
                                         onDismiss = { showGallery = false }
                                     )
                                 }
+                                
+                                if (showMediaManager) {
+                                    com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
+                                        game = game,
+                                        onDismiss = { showMediaManager = false },
+                                        onDownloadSpecific = { types ->
+                                            viewModel.downloadSpecificMedia(context, types)
+                                        }
+                                    )
+                                }
 
                                 // Removed Legacy CheatDialog - Now uses Full Screen Manager
                                 // if (showCheatDialog) { ... }
@@ -782,18 +796,23 @@ fun GameDetailsScreen(
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Gérer les Médias") },
+                                leadingIcon = { Icon(Icons.Default.PermMedia, contentDescription = null) },
+                                onClick = {
+                                    showSettingsMenu = false
+                                    showMediaManager = true
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Éditeur de Configuration") },
                                 leadingIcon = { Icon(Icons.Default.Build, contentDescription = null) },
                                 onClick = {
                                     showSettingsMenu = false
-                                    // Fix: Use generic Core ID for folder name (e.g. "Snes9x" instead of "snes9x_libretro_android.so")
-                                    val coreId = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, uiState.selectedCoreName.ifEmpty { game.coreName })
-                                    
-                                    val romFile = java.io.File(game.path)
                                     // RA uses the ROM filename without extension for overrides
+                                    val coreId = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, uiState.selectedCoreName.ifEmpty { game.coreName })
+                                    val romFile = java.io.File(game.path)
                                     val configName = romFile.nameWithoutExtension
                                     val configPath = android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/config/$coreId/$configName.cfg"
-                                    
                                     onConfigEditorClick(configPath)
                                 }
                             )

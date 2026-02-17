@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,10 +37,10 @@ fun ContinuePlayingSection(
     if (games.isEmpty()) return
 
     Column {
-        Text(
-            text = "⚡ Continue Playing",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+        SectionHeader(
+            title = "🕒 Continuer",
+            icon = Icons.Default.History,
+            onHeaderClick = { /* Scroll to top? */ },
             modifier = Modifier.padding(bottom = 12.dp)
         )
         

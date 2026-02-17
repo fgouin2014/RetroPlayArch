@@ -559,7 +559,7 @@ object AssetsDownloader {
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // List of files to extract
-            val files = mutableListOf("arcade-auto.cfg")
+            val files = mutableListOf("arcade-auto.cfg", "neogeo.cfg")
             for (i in 1..6) {
                 files.add("landscape-${i}b.cfg")
                 files.add("portrait-${i}b.cfg")
@@ -605,17 +605,17 @@ object AssetsDownloader {
     }
 
     /**
-     * Ensures the standard unified arcade overlay (arcade/arcade.cfg) is extracted.
+     * Ensures the standard unified arcade overlay (arcade-cycler/arcade.cfg) is extracted.
      */
     fun ensureArcadeCycler(context: Context) {
         try {
             val overlaysDir = getOverlaysPath(context)
-            val targetDir = File(overlaysDir, "gamepads/arcade")
+            val targetDir = File(overlaysDir, "gamepads/arcade-cycler")
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // Main config
-            val targetFile = File(targetDir, "arcade.cfg")
-            context.assets.open("overlays/gamepads/arcade/arcade.cfg").use { input ->
+            val targetFile = File(targetDir, "arcade-cycle.cfg")
+            context.assets.open("overlays/gamepads/arcade/arcade-cycle.cfg").use { input ->
                 targetFile.outputStream().use { output ->
                     input.copyTo(output)
                 }

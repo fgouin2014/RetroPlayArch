@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     composable("dashboard") {
                         DashboardScreen(
-                            viewModel = viewModel,
+                            dashboardViewModel = viewModel,
                             onSettingsClick = {
                                 navController.navigate("settings")
                             },

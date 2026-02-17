@@ -3,6 +3,8 @@ package com.retroplayarch.browser.retroplay.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.ui.components.GameCardVariant
+import com.retroplayarch.browser.retroplay.ui.components.SectionHeader
 
 /**
  * FavoritesSection - A horizontally scrollable row of game cards marked as favorites.
@@ -25,23 +28,22 @@ fun FavoritesSection(
     onGameClick: (GameItem) -> Unit = {},
     onToggleFavorite: (GameItem) -> Unit = {},
     onEdit: (GameItem) -> Unit = {},
-    onAssignCore: (GameItem) -> Unit = {}
+    onAssignCore: (GameItem) -> Unit = {},
+    onManageMedia: (GameItem) -> Unit = {},
+    refreshTrigger: Long = 0L
 ) {
     if (games.isEmpty()) return
 
     Column {
-        Text(
-            text = "⭐ Favorites",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 12.dp)
+        SectionHeader(
+            title = "💖 Vos Favoris",
+            showExploreBadge = false
         )
         
-        LazyRow(
-            modifier = Modifier.height(280.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(end = 16.dp),
-            verticalAlignment = Alignment.Bottom
+        // Masonry-like grid or simple row
+        androidx.compose.foundation.lazy.LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp)
         ) {
             items(games) { game ->
                 Box {
@@ -51,6 +53,7 @@ fun FavoritesSection(
                         game = game,
                         modifier = Modifier, // Let width adapt (Masonry)
                         variant = GameCardVariant.Masonry,
+                        refreshTrigger = refreshTrigger,
                         onClick = { onGameClick(game) },
                         onLongClick = { menuExpanded = true }
                     )
@@ -63,7 +66,8 @@ fun FavoritesSection(
                         onPlay = { onGameClick(game) },
                         onToggleFavorite = { onToggleFavorite(game) },
                         onEdit = { onEdit(game) },
-                        onAssignCore = { onAssignCore(game) }
+                        onAssignCore = { onAssignCore(game) },
+                        onManageMedia = { onManageMedia(game); menuExpanded = false }
                     )
                 }
             }

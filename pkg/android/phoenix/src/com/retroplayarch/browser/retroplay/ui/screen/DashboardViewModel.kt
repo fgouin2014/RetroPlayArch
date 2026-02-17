@@ -32,6 +32,7 @@ data class DashboardUiState(
     val continueConsoles: List<GameItem> = emptyList(),
     val continueMame: List<GameItem> = emptyList(),
     val continueFbNeo: List<GameItem> = emptyList(),
+    val continueHacks: List<GameItem> = emptyList(),
     val favoriteGames: List<GameItem> = emptyList(),
     val recentGames: List<GameItem> = emptyList(),
     val systems: List<SystemItem> = emptyList(),
@@ -46,7 +47,8 @@ data class DashboardUiState(
     val mostPlayedSystem: String = "",
     val availableGenres: List<String> = emptyList(),
     val topPlayedGames: List<GameItem> = emptyList(),
-    val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
+    val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
+    val refreshTrigger: Long = 0L
 )
 
 /**
@@ -193,6 +195,7 @@ class DashboardViewModel(
                     continueConsoles = history.consoles,
                     continueMame = history.mame,
                     continueFbNeo = history.fbneo,
+                    continueHacks = history.hacks,
                     favoriteGames = GameDataManager.enrichGames(context, favorites),
                     dynamicTheme = themeResult,
                     isLoading = false
@@ -203,6 +206,39 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
+    }
+
+    fun downloadSpecificMedia(context: android.content.Context, game: GameItem, types: Set<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val thumbDir = com.retroplayarch.browser.retroplay.ui.screen.LibraryUiState.getThumbnailsDir(context)
+                val resolvedSystem = com.retroplayarch.browser.retroplay.ThumbnailDownloader.resolveLibretroSystemName(game.system)
+                val destinationDir = "$thumbDir/$resolvedSystem"
+                
+                val romFile = java.io.File(game.path)
+                val romBaseName = romFile.nameWithoutExtension
+
+                val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
+                    context = context,
+                    consoleName = resolvedSystem,
+                    gameName = romBaseName,
+                    destinationDir = destinationDir,
+                    thumbnailsBaseDir = thumbDir,
+                    types = types,
+                    fallbackGameName = game.label,
+                    overwrite = true
+                ) { /* status hook */ }
+                
+                if (result.hasAnyDownload) {
+                    // Update state to trigger UI refresh
+                    _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
+                    // Reload data to update local paths if needed
+                    loadDashboardDataInternal()
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("DashboardViewModel", "Error downloading media", e)
+            }
+        }
     }
 
     private fun updateDashboardStats(allGames: List<GameItem>) {

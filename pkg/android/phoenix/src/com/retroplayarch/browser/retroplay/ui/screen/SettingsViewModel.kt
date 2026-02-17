@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 
 import android.app.Application
 import android.content.Context
+import android.os.Environment
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,6 +29,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val PREFS_NAME = "RetroPlayPrefs"
     private val KEY_THEME = "selected_theme"
+    
+    companion object {
+        private const val TAG = "SettingsVM"
+    }
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -255,7 +260,39 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
-    fun scanArcades(rootDir: File) = startScan(rootDir, GameDataManager.ScanTarget.ARCADES)
+    fun scanArcades(rootDir: File) {
+        _uiState.value = _uiState.value.copy(
+            isScanning = true, 
+            scanProgressMessage = "Scanning Arcades (Direct DB)..."
+        )
+        
+        viewModelScope.launch(Dispatchers.IO) {
+            // Ensure latest Kiosk config is used
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
+            
+            // DIRECT DB SCAN
+            val result = com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner.scanDirectory(
+                getApplication(), 
+                rootDir.absolutePath, 
+                "ALL_ARCADES"
+            ) { current, total, file ->
+                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
+            }
+            
+            // Trigger UI Refresh
+            _uiState.update { it.copy(scanProgressMessage = "Refreshing Dashboard...") }
+            GameDataManager.refreshUiData(getApplication())
+            
+            withContext(Dispatchers.Main) {
+                _uiState.value = _uiState.value.copy(
+                    isScanning = false,
+                    scanProgressMessage = "Scan Complete: ${result.discovered} arcade games added.",
+                    dumpMessage = "Scan terminé : ${result.discovered} jeux arcade ajoutés (Direct DB)"
+                )
+                refreshStatus()
+            }
+        }
+    }
 
     /**
      * Starts the async playlist repair process.
@@ -466,93 +503,48 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Complete reset: Wipe DB, Clear Cache, Full Re-Sync.
      */
     fun masterReset() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Réinitialisation complète...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Master Reset: Wiping everything...") }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val context = getApplication<Application>()
                 
-                // Refresh kiosk config from assets (ensure latest version is used)
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(context, force = true)
-                
+                // 1. Clear Database
                 val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
                 db.clearAllTables()
-                GameDataManager.clearCache()
-
-                // Physically delete LPL files to force a clean reconstruction
-                val externalRoot = android.os.Environment.getExternalStorageDirectory()
-                val playlistDirs = mutableSetOf<File>()
-                playlistDirs.add(File(externalRoot, "retroplayarch/playlists"))
                 
-                val configDirRaw = com.retroplayarch.browser.retroplay.ConfigFileHelper.readConfigValue(context, "playlist_directory")
-                if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
-                    playlistDirs.add(File(configDirRaw))
-                }
-
-                playlistDirs.forEach { dir ->
-                    if (dir.exists()) {
-                        dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
-                            val name = file.name.lowercase()
-                            if (name != "content_favorites.lpl" && name != "content_history.lpl") {
-                                file.delete()
-                            }
-                        }
-                        // Also check builtin subfolder
-                        val builtin = File(dir, "builtin")
-                        if (builtin.exists()) {
-                            builtin.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
-                                val name = file.name.lowercase()
-                                if (name != "content_favorites.lpl" && name != "content_history.lpl") {
-                                    file.delete()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // NEW: Trigger a fresh scan after deletion to reconstruct playlists
-                var romsDirPath = prefs.getString("last_scan_path", "")
-                
-                // FALLBACK: If we don't have a saved path, try the default location
-                if (romsDirPath.isNullOrEmpty()) {
-                    val defaultRoms = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/roms")
-                    if (defaultRoms.exists() && defaultRoms.isDirectory) {
-                        romsDirPath = defaultRoms.absolutePath
-                        Log.d("SettingsViewModel", "No persisted scan path, falling back to: $romsDirPath")
-                    }
-                }
-
-                if (!romsDirPath.isNullOrEmpty()) {
-                    val romsDir = File(romsDirPath)
-                    if (romsDir.exists() && romsDir.isDirectory()) {
-                        Log.i("SettingsViewModel", "Master Reset: Auto-scanning $romsDirPath")
-                        _uiState.update { it.copy(scanProgressMessage = "Re-scanning ROMs: ${romsDir.name}...") }
-                        PlaylistScanner.scanDirectory(context, romsDir) { status ->
-                            _uiState.update { it.copy(scanProgressMessage = status) }
-                        }
-                    } else {
-                        Log.w("SettingsViewModel", "Master Reset: ROMs directory not found at $romsDirPath")
-                    }
-                } else {
-                    Log.w("SettingsViewModel", "Master Reset: Could not find any ROMs directory to scan.")
-                }
-
-                // IMPORTANT: Clear cache AFTER scanning to ensure syncDatabase sees the new files
-                Log.d("SettingsViewModel", "Master Reset: Clearing cache and syncing database.")
+                // 2. Clear Cache
                 GameDataManager.clearCache()
                 
-                var lastUpdate = 0L
-                GameDataManager.syncDatabase(context, forceRefresh = true) { status ->
-                    val now = System.currentTimeMillis()
-                    if (now - lastUpdate > 100) {
-                        _uiState.update { it.copy(scanProgressMessage = status) }
-                        lastUpdate = now
-                    }
+                // 3. Delete all generated LPL files (to force a clean reconstruct)
+                val configPath = UserPreferences.getDefaultConfigPath(context)
+                val config = ConfigFile(configPath)
+                val playlistDirSetting = config.getString("playlist_directory")
+                
+                val possiblePlaylistDirs = mutableSetOf<File>()
+                if (!playlistDirSetting.isNullOrEmpty() && playlistDirSetting != "default") {
+                    possiblePlaylistDirs.add(File(playlistDirSetting))
                 }
                 
+                // Add standard Phoenix/RetroArch paths
+                val externalRootPath = Environment.getExternalStorageDirectory().absolutePath
+                possiblePlaylistDirs.add(File(externalRootPath, "retroplayarch/playlists"))
+                possiblePlaylistDirs.add(File(externalRootPath, "retroplayarch/playlists/builtin"))
+                possiblePlaylistDirs.add(File(externalRootPath, "retroplayarch")) // Some old versions put LPLs here
+
+                possiblePlaylistDirs.forEach { dir ->
+                    if (dir.exists() && dir.isDirectory) {
+                        Log.d(TAG, "Cleaning playlists in: ${dir.absolutePath}")
+                        dir.listFiles { f -> f.extension == "lpl" }?.forEach { 
+                            Log.d(TAG, "Deleting zombie playlist: ${it.name}")
+                            it.delete() 
+                        }
+                    }
+                }
+
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Master Reset terminé. Votre bibliothèque a été reconstruite.",
+                        dumpMessage = "Master Reset terminé. Tout a été effacé.",
                         needsRestart = true
                     ) }
                     refreshStatus()
@@ -562,15 +554,121 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Erreur lors du Master Reset: ${e.message}"
+                        dumpMessage = "Erreur Master Reset: ${e.message}"
                     ) }
                 }
             }
         }
     }
 
+    /**
+     * Scans the database and removes entries where the physical file no longer exists.
+     */
+    fun removeOrphans() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Vérification des fichiers orphelins...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(getApplication())
+                val allGames = db.gameDao().getAllGamesList()
+                var removedCount = 0
+                
+                allGames.forEach { game ->
+                    val file = File(game.path)
+                    if (!file.exists()) {
+                        db.gameDao().delete(game)
+                        removedCount++
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Nettoyage terminé : $removedCount entrées orphelines supprimées."
+                    ) }
+                    GameDataManager.refreshUiData(getApplication())
+                    refreshStatus()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur nettoyage orphelins: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
+
+
     fun clearRestartRequest() {
         _uiState.update { it.copy(needsRestart = false) }
+    }
+
+    fun debugDbPaths() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Audit des chemins en base...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val context = getApplication<android.app.Application>()
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val allGames = db.gameDao().getAllGamesList()
+                val sb = StringBuilder()
+                sb.append("--- Audit de la Base de Données ---\n")
+                sb.append("Total en base : ${allGames.size}\n\n")
+                
+                val unknownGames = allGames.filter { it.scanStatus == "DISCOVERED" }
+                val enrichedGames = allGames.filter { it.scanStatus == "ENRICHED" }
+                
+                sb.append("Statistiques :\n")
+                sb.append("- Enrichis (Métadonnées OK) : ${enrichedGames.size}\n")
+                sb.append("- Inconnus (DISCOVERED) : ${unknownGames.size}\n\n")
+                
+                if (unknownGames.isNotEmpty()) {
+                    sb.append("Répartition des Inconnus :\n")
+                    val systems = unknownGames.groupBy { it.system }
+                    systems.forEach { (system, list) ->
+                        sb.append("- $system : ${list.size}\n")
+                    }
+                    
+                    sb.append("\nExemples d'Inconnus (Top 20) :\n")
+                    unknownGames.take(20).forEach { 
+                        sb.append("- ${File(it.path).name} (${it.system})\n")
+                    }
+                    
+                    // Enregistrement dans un fichier complet
+                    try {
+                        val logDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/logs")
+                        if (!logDir.exists()) logDir.mkdirs()
+                        val auditFile = File(logDir, "unknown_audit.txt")
+                        
+                        val auditContent = StringBuilder()
+                        auditContent.append("--- Audit Complet des Jeux Inconnus ---\n")
+                        auditContent.append("Date : ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())}\n\n")
+                        
+                        unknownGames.sortedBy { it.path }.forEach { 
+                            auditContent.append("[${it.system}] ${it.path}\n")
+                        }
+                        
+                        auditFile.writeText(auditContent.toString())
+                        sb.append("\nAudit complet enregistré dans :\n/retroplayarch/logs/unknown_audit.txt\n")
+                    } catch (fe: Exception) {
+                        sb.append("\nErreur écriture log: ${fe.message}\n")
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = sb.toString()
+                    ) }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(isScanning = false, dumpMessage = "Erreur Audit : ${e.message}") }
+                }
+            }
+        }
     }
 }
 

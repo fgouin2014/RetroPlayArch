@@ -1,0 +1,194 @@
+package com.retroplayarch.browser.retroplay.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import coil.compose.AsyncImage
+import com.retroplayarch.R
+import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+import java.io.File
+
+@Composable
+fun MediaManagerDialog(
+    game: GameItem,
+    onDismiss: () -> Unit,
+    onDownloadSpecific: (Set<ThumbnailType>) -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                // Header
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.PermMedia, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(
+                        text = "Gestionnaire de Médias",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+                
+                Spacer(Modifier.height(16.dp))
+                
+                // Info Text
+                Text(
+                    text = "Gérez les images pour \"${game.title}\"",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                // Media Rows
+                MediaStatusRow(
+                    label = "Boxart",
+                    icon = Icons.Default.Image,
+                    path = game.imagePath,
+                    candidates = game.thumbnailCandidates,
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) }
+                )
+                
+                // Divider
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                MediaStatusRow(
+                    label = "Screenshot",
+                    icon = Icons.Default.Wallpaper,
+                    path = game.screenshotPath,
+                    candidates = game.screenshotCandidates,
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) }
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                MediaStatusRow(
+                    label = "Title Screen",
+                    icon = Icons.Default.Title,
+                    path = game.titleScreenPath,
+                    candidates = game.titleScreenCandidates,
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) }
+                )
+
+                Spacer(Modifier.height(32.dp))
+
+                // Footer Actions
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("FERMER")
+                    }
+                    Button(
+                        onClick = { 
+                            onDownloadSpecific(setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT, ThumbnailType.TITLE))
+                            onDismiss()
+                        },
+                        modifier = Modifier.weight(1.5f)
+                    ) {
+                        Icon(Icons.Default.CloudDownload, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("TOUT TÉLÉCHARGER")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MediaStatusRow(
+    label: String,
+    icon: ImageVector,
+    path: String,
+    candidates: List<String>,
+    onDownload: () -> Unit
+) {
+    // Determine existence based on candidates or direct path
+    // If 'path' is populated in GameItem, it means we found one.
+    // However, let's verify file existence to be sure for the "Live" status.
+    val exists = path.isNotEmpty() && File(path).exists()
+    
+    // Find a valid preview to show
+    val previewPath = if (exists) path else null
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        // Left: Icon + Label + Status
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            // Preview or Icon
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.5f),
+                modifier = Modifier.size(48.dp)
+            ) {
+                if (previewPath != null) {
+                    AsyncImage(
+                        model = File(previewPath),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            
+            Spacer(Modifier.width(16.dp))
+            
+            Column {
+                Text(label, style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (exists) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Présent", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00C853))
+                    } else {
+                        Icon(Icons.Default.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Manquant", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
+
+        // Right: Action Button
+        IconButton(
+            onClick = onDownload,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ) {
+            Icon(Icons.Default.Download, contentDescription = "Download $label")
+        }
+    }
+}

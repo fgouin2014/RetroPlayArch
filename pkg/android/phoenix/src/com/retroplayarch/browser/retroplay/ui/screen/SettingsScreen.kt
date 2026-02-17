@@ -1,6 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import java.io.File
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,6 +47,8 @@ fun SettingsScreen(
     var showFlushConfirm1 by remember { mutableStateOf(false) }
     var showFlushConfirm2 by remember { mutableStateOf(false) }
     var showClearDbConfirm by remember { mutableStateOf(false) }
+    var showResetOptions by remember { mutableStateOf(false) }
+    var showOrphanConfirm by remember { mutableStateOf(false) }
     
     // Directory Picker State
     var showDirectoryPicker by remember { mutableStateOf(false) }
@@ -307,14 +311,21 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
-                    title = "Synchroniser / Forcer l'Enrichissement",
-                    status = "Réappliquer métadonnées et boutons Arcade",
+                    title = "Audit de la Base (Debug)",
+                    status = "Identifier les chemins des 3324 jeux",
+                    iconRes = R.drawable.ic_search_24,
+                    onClick = { viewModel.debugDbPaths() }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = "Forcer la Synchronisation",
+                    status = "Recréer la base depuis les fichiers LPL",
                     iconRes = R.drawable.ic_sync_24,
                     onClick = { viewModel.forceSyncDatabase() }
                 )
             }
             item {
-                var showResetOptions by remember { mutableStateOf(false) }
                 SettingsCard(
                     title = "Réinitialiser la Bibliothèque",
                     status = "Wipe DB, Cache ou Reset Total (Nuclear)",
@@ -334,6 +345,14 @@ fun SettingsScreen(
                                     modifier = Modifier.clickable { 
                                         showResetOptions = false
                                         showClearDbConfirm = true 
+                                    }
+                                )
+                                ListItem(
+                                    headlineContent = { Text("Supprimer les jeux manquants (Orphelins)") },
+                                    supportingContent = { Text("Prune la base des fichiers supprimés manuellement.") },
+                                    modifier = Modifier.clickable { 
+                                        showResetOptions = false
+                                        viewModel.removeOrphans()
                                     }
                                 )
                                 ListItem(
@@ -580,7 +599,21 @@ fun SettingsScreen(
                         CircularProgressIndicator()
                         Spacer(Modifier.height(16.dp))
                     }
-                    Text(uiState.dumpMessage, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    
+                    if (uiState.dumpMessage.isNotEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .heightIn(max = 400.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            Text(
+                                uiState.dumpMessage,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
                 }
             },
             confirmButton = {

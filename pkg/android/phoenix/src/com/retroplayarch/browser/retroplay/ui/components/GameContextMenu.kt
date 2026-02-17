@@ -18,7 +18,8 @@ fun GameContextMenu(
     onPlay: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
-    onAssignCore: () -> Unit
+    onAssignCore: () -> Unit,
+    onManageMedia: () -> Unit
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -69,6 +70,18 @@ fun GameContextMenu(
             onClick = {
                 onDismissRequest()
                 onAssignCore()
+            }
+        )
+
+        HorizontalDivider()
+
+        // 5. MEDIA MANAGER
+        DropdownMenuItem(
+            text = { Text("Gérer les Médias") },
+            leadingIcon = { Icon(Icons.Default.Image, contentDescription = null) },
+            onClick = {
+                onDismissRequest()
+                onManageMedia()
             }
         )
     }

@@ -49,5 +49,5 @@ data class GameItem(
     val preferredOverlay: String = "",
     val isUserModified: Boolean = false,
     val saveStateThumbnailPath: String? = null,
-    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO
+    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
 ) : Parcelable

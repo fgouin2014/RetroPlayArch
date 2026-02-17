@@ -23,18 +23,23 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 
 @Composable
 fun ScanEnrichmentDialog(
+    initialSystem: String? = null,
     onDismiss: () -> Unit,
     viewModel: ScanEnrichmentViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     
-    // Load systems dynamically
+    // Load systems and set initial selection
+    var selectedSystem by remember { mutableStateOf<String?>(initialSystem) }
+    
     LaunchedEffect(Unit) {
         viewModel.loadSystems(context)
+        if (initialSystem != null) {
+            viewModel.setInitialSystem(initialSystem)
+        }
     }
 
-    var selectedSystem by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
 
     // Auto-scroll logs
@@ -68,16 +73,36 @@ fun ScanEnrichmentDialog(
                             onClick = { expanded = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(uiState.systems.find { it.first == selectedSystem }?.second ?: "Tout (All Systems)")
+                            val displayName = if (selectedSystem == null) "Tout (All Systems)" 
+                                            else uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
+                            Text(displayName ?: "")
                         }
                         
                         DropdownMenu(
                             expanded = expanded,
                             onDismissRequest = { expanded = false }
                         ) {
+                            // Separator logic: detect transition between Consoles and Arcades
+                            var hasArcadeHeader = false
+                            
                             uiState.systems.forEach { (systemId, displayName) ->
+                                val isArcade = displayName.contains("Arcade", ignoreCase = true) || 
+                                              displayName.contains("MAME", ignoreCase = true) || 
+                                              displayName.contains("FBNeo", ignoreCase = true)
+                                              
+                                if (isArcade && !hasArcadeHeader && systemId != null) {
+                                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                    hasArcadeHeader = true
+                                }
+                                
                                 DropdownMenuItem(
-                                    text = { Text(displayName) },
+                                    text = { 
+                                        Text(
+                                            text = displayName,
+                                            fontWeight = if (systemId == selectedSystem) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (systemId == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        ) 
+                                    },
                                     onClick = {
                                         selectedSystem = systemId
                                         expanded = false

@@ -1,5 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -263,6 +266,55 @@ class LibraryViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _uiState.value = LibraryUiState.Error(e.message ?: "Failed to load library")
+            }
+        }
+    }
+
+    fun downloadSpecificMedia(
+        context: Context, 
+        game: GameItem, 
+        types: Set<ThumbnailType>
+    ) {
+        viewModelScope.launch {
+            android.widget.Toast.makeText(context, "Téléchargement en cours...", android.widget.Toast.LENGTH_SHORT).show()
+            try {
+                withContext(Dispatchers.IO) {
+                    val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
+                    // 1. Get destination directory
+                    val thumbDir = LibraryUiState.getThumbnailsDir(context)
+                    val destinationDir = thumbDir // Base dir
+                    
+                    // 2. Resolve System Name (Crucial for Arcade/consoles)
+                    val resolvedSystem = com.retroplayarch.browser.retroplay.ThumbnailDownloader.resolveLibretroSystemName(game.system)
+                    val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
+
+                    val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
+                        context = context,
+                        consoleName = resolvedSystem, 
+                        gameName = java.io.File(game.path).nameWithoutExtension,
+                        destinationDir = destinationDirWithSystem,
+                        thumbnailsBaseDir = thumbDir,
+                        fallbackGameName = game.title,
+                        types = types
+                    )
+                    
+                    if (result.hasAnyDownload) {
+                        withContext(Dispatchers.Main) {
+                             android.widget.Toast.makeText(context, "Téléchargement terminé", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                        // Refresh metadata to show new images
+                        updateGame(context, game) 
+                    } else {
+                         withContext(Dispatchers.Main) {
+                             android.widget.Toast.makeText(context, "Aucune image trouvée", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Library download failed", e)
+                withContext(Dispatchers.Main) {
+                    android.widget.Toast.makeText(context, "Erreur de téléchargement", android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -657,6 +709,7 @@ sealed class LibraryUiState {
         val compatibleCores: List<String> = emptyList(),
         val currentPage: Int = 0,
         val totalPages: Int = 0,
+        val refreshTrigger: Long = 0L,
         val alphabetOpen: Boolean = false,
         val searchOpen: Boolean = false,
         val showCategoryExplorer: Boolean = false,
@@ -666,4 +719,18 @@ sealed class LibraryUiState {
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()
+
+    companion object {
+        fun getThumbnailsDir(context: android.content.Context): String {
+            val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
+            val config = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
+            val thumbDirRaw = config.getString("thumbnails_directory")
+            
+            return if (!thumbDirRaw.isNullOrEmpty()) {
+                thumbDirRaw.replace("\"", "").trim()
+            } else {
+                java.io.File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/thumbnails").absolutePath
+            }
+        }
+    }
 }

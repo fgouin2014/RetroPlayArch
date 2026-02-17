@@ -42,6 +42,11 @@ class ScanEnrichmentViewModel : ViewModel() {
         "MAME" to "Arcade (MAME)"
     )
 
+    fun setInitialSystem(system: String?) {
+        _uiState.update { it.copy(result = null) } // Clear previous results if any
+        // Note: The actual selection logic in UI will use the system ID
+    }
+
     fun loadSystems(context: Context) {
         viewModelScope.launch {
             val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
@@ -49,7 +54,7 @@ class ScanEnrichmentViewModel : ViewModel() {
             
             val mappedSystems = distinctSystems.map { sys ->
                 sys to (friendlyNames[sys] ?: sys)
-            }
+            }.sortedBy { it.second.lowercase() }
             
             val allSystems = listOf(null to "Tout (All Systems)") + mappedSystems
             

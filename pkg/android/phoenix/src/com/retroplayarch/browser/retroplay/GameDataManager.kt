@@ -25,6 +25,7 @@ data class CategorizedHistory(
     val consoles: List<GameItem> = emptyList(),
     val mame: List<GameItem> = emptyList(),
     val fbneo: List<GameItem> = emptyList(),
+    val hacks: List<GameItem> = emptyList(),
     val absoluteLast: GameItem? = null
 )
 
@@ -49,7 +50,11 @@ object GameDataManager {
     val MAJOR_BRANDS = setOf(
         "Capcom", "Sega", "Konami", "Namco", "SNK", "Taito", "Data East", "Irem", 
         "Technos", "Atari", "Midway", "Cave", "Psikyo", "Banpresto", "Jaleco", "Visco",
-        "Nintendo", "Sony", "Microsoft", "NEC", "Panasonic", "SNK", "Bandai"
+        "Nintendo", "Sony", "Microsoft", "NEC", "Panasonic", "Bandai", "Williams",
+        "Bally", "Gottlieb", "Exidy", "Universal", "Nichibutsu", "Toaplan", "Seibu",
+        "Raizing", "Eighting", "Mitchell", "Tecmo", "Kaneko", "Sammy", "IGS", "Seta",
+        "Epyx", "Nihon Bussan", "NMK", "UPL", "Valadon", "Stern", "Zaccaria", "Gaelco",
+        "Comad", "Afega", "Aruze", "Video System", "Alpha Denshi"
     )
     internal val MANUFACTURER_NORM = mapOf(
         "Taito Corporation" to "Taito",
@@ -68,8 +73,14 @@ object GameDataManager {
     )
 
     fun getNormalizedManufacturer(rawName: String): String {
+        if (rawName.isEmpty()) return ""
         var normName = MANUFACTURER_NORM[rawName] ?: rawName
-        MAJOR_BRANDS.find { normName.startsWith(it) }?.let { normName = it }
+        
+        // Case-insensitive search for major brands
+        MAJOR_BRANDS.find { brand -> 
+            normName.equals(brand, ignoreCase = true) || normName.startsWith(brand, ignoreCase = true) 
+        }?.let { normName = it }
+        
         return normName
     }
 
@@ -386,29 +397,6 @@ object GameDataManager {
                     needsUiRefresh = true
                 }
             }
-            
-            // CLEANUP: Orphan Cleanup disabled for LPL Decoupling (Phase 43)
-            // We now support DB-only playlists, so missing .lpl files does NOT mean the data is invalid.
-            /*
-            val currentPlaylistNames = playlists.map { it.name }.toSet()
-            val allDatabasePlaylists = dao.getDistinctPlaylists()
-            val orphanPlaylists = allDatabasePlaylists.filter { name -> 
-                !currentPlaylistNames.contains(name) && 
-                !name.startsWith("content_") && 
-                !name.startsWith("Favorites") && 
-                !name.startsWith("History") 
-            }
-            
-            if (orphanPlaylists.isNotEmpty()) {
-                android.util.Log.i("GameDataManager", "Cleaning up orphan playlists: $orphanPlaylists")
-                orphanPlaylists.forEach { orphan -> 
-                    dao.deleteGamesByPlaylist(orphan) 
-                }
-                needsUiRefresh = true
-            }
-            */
-
-
 
             // Report Generation
             if (forceRefresh) {
@@ -466,6 +454,7 @@ object GameDataManager {
             }
         }
     }
+
 
     suspend fun enrichGames(context: Context, games: List<GameItem>): List<GameItem> = withContext(Dispatchers.Default) {
         if (pathToSystemMap.isEmpty()) return@withContext games
@@ -592,18 +581,13 @@ object GameDataManager {
             )
         }
 
-        val consoles = enriched.filter { 
-            !it.system.contains("MAME", ignoreCase = true) && 
-            !it.system.contains("FBNeo", ignoreCase = true) &&
-            !it.system.contains("FinalBurn", ignoreCase = true)
-        }.take(8)
+        val consoles = enriched.filter { it.systemCategory == "CONSOLE" }.take(8)
 
-        val mame = enriched.filter { it.system.contains("MAME", ignoreCase = true) }.take(8)
+        val mame = enriched.filter { it.systemCategory == "ARCADE_MAME" }.take(8)
 
-        val fbneo = enriched.filter { 
-            it.system.contains("FBNeo", ignoreCase = true) || 
-            it.system.contains("FinalBurn", ignoreCase = true) 
-        }.take(8)
+        val fbneo = enriched.filter { it.systemCategory == "ARCADE_FBNEO" }.take(8)
+
+        val hacks = enriched.filter { it.systemCategory == "ARCADE_HACKS" }.take(8)
 
         val absoluteLast = findAbsoluteLastPlayedGame(context, enriched)
 
@@ -611,6 +595,7 @@ object GameDataManager {
             consoles = consoles,
             mame = mame,
             fbneo = fbneo,
+            hacks = hacks,
             absoluteLast = absoluteLast ?: enriched.firstOrNull()
         )
     }
@@ -918,7 +903,8 @@ object GameDataManager {
         val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeTitle = game.title.replace(ILLEGAL_CHAR_REGEX, "_")
-        val sysDir = "$thumbnailsDir/${game.system}"
+        val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
+        val sysDir = "$thumbnailsDir/$resolvedSystem"
         
         // SYSTEM-AWARE PRIORITY: 
         // - Consoles: Prioritize LABEL (e.g. "Super Mario World (USA)")
@@ -1061,6 +1047,23 @@ object GameDataManager {
             missingGamesQueue.add(MissingGame(cleanPath, filename, "Arcade ($system)", "No ArcadeMapping entry"))
         }
 
+        // 6. CATEGORY RESOLUTION (NEW Phase 89)
+        val isHackOrExtra = arcadeMeta == null || 
+                           cleanPath.contains("extras", ignoreCase = true) || 
+                           cleanPath.contains("hacks", ignoreCase = true) || 
+                           cleanPath.contains("homebrew", ignoreCase = true) || 
+                           cleanPath.contains("prototypes", ignoreCase = true) || 
+                           cleanPath.contains("translations", ignoreCase = true) ||
+                           cleanPath.contains("unreleased", ignoreCase = true)
+
+        val resolvedCategory = if (isHackOrExtra) {
+            "ARCADE_HACKS"
+        } else if (system.contains("MAME", ignoreCase = true)) {
+            "ARCADE_MAME"
+        } else {
+            "ARCADE_FBNEO"
+        }
+
         val game = GameItem(
             title = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc32 = item.crc32, dbName = item.db_name,
@@ -1071,11 +1074,19 @@ object GameDataManager {
             preferredOverlay = existingPreferredOverlay.takeIf { !it.isNullOrEmpty() } ?: run {
                 val buttonCount = arcadeMeta?.effectiveCount?.coerceIn(1, 6) ?: 0
                 if (buttonCount > 0) {
+                    val manufacturer = arcadeMeta?.manufacturer?.lowercase() ?: ""
+                    val isNeoGeo = manufacturer.contains("snk") || manufacturer.contains("neo geo") || system.contains("neo geo", ignoreCase = true)
+                    
                     val orientation = if (arcadeMeta?.orientation?.lowercase() == "vertical") "portrait" else "landscape"
-                    "arcade-auto/$orientation-${buttonCount}b.cfg"
+                    
+                    if (isNeoGeo && orientation == "landscape") {
+                        "arcade-auto/neogeo.cfg"
+                    } else {
+                        "arcade-auto/$orientation-${buttonCount}b.cfg"
+                    }
                 } else ""
             },
-            systemCategory = if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" else "ARCADE_FBNEO"
+            systemCategory = resolvedCategory
         )
         return resolveMediaPaths(game, thumbnailsDir)
     }
