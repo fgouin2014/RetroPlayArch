@@ -42,6 +42,7 @@ fun GameCard(
     showSystemBadge: Boolean = true,
     variant: GameCardVariant = GameCardVariant.Unlocked, // Default: Waterfall
     titleOverride: String? = null,
+    refreshTrigger: Long = 0L,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {}
 ) {
@@ -136,7 +137,7 @@ fun GameCard(
             val context = androidx.compose.ui.platform.LocalContext.current
 
             AsyncImage(
-                model = model,
+                model = if (refreshTrigger > 0 && model is String) "$model?t=$refreshTrigger" else model,
                 contentDescription = game.title,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall

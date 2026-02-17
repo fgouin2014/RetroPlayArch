@@ -98,7 +98,7 @@ class OverlayViewModel : ViewModel() {
                         system.contains("FBNeo", ignoreCase = true)) {
                         
                         val overlaysDir = AssetsDownloader.getOverlaysPath(context)
-                        val arcadeCycler = File(File(overlaysDir), "gamepads/arcade/arcade.cfg")
+                        val arcadeCycler = File(File(overlaysDir), "gamepads/arcade-cycler/arcade-cycle.cfg")
                         val arcadeAutoMarker = File(File(overlaysDir), "gamepads/arcade-auto/arcade-auto.cfg")
                         
                         if (arcadeCycler.exists()) {

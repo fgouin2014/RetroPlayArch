@@ -1,5 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -7,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.AssetsDownloader
 import com.retroplayarch.browser.retroplay.CoreDownloader
 import com.retroplayarch.browser.retroplay.PlaylistManager
-import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 import java.io.File
 
 class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(application) {
@@ -121,20 +124,40 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     fun loadPlaylistsForThumbnails() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingPlaylists = true) }
-            val playlists = withContext(Dispatchers.IO) {
+            val allPlaylists = withContext(Dispatchers.IO) {
                 PlaylistManager.loadPlaylists(getApplication()).filter { playlist ->
                     val pathLower = playlist.filePath.lowercase()
-                    // Rule: Ignore anything in builtin folder (History, Favorites, etc.)
-                    !pathLower.contains("/builtin/") && 
+                    val isBuiltin = pathLower.contains("/builtin/") || pathLower.contains("\\builtin\\")
+                    
+                    !isBuiltin && 
                     playlist.name != "content_history" && 
                     playlist.name != "content_favorites"
                 }
             }
-            _uiState.update { it.copy(isLoadingPlaylists = false, playlists = playlists) }
+            
+            val arcadePlaylists = allPlaylists.filter { playlist ->
+                val sysInfo = PlaylistManager.identifySystemFromPath(playlist.filePath) ?: 
+                             PlaylistManager.identifySystemFromPath(playlist.name)
+                sysInfo?.isArcade == true || playlist.name.contains("MAME", true) || playlist.name.contains("FBNeo", true)
+            }.sortedBy { it.name }
+
+            val consolePlaylists = allPlaylists.filter { playlist ->
+                !arcadePlaylists.contains(playlist)
+            }.sortedBy { it.name }
+
+            _uiState.update { it.copy(
+                isLoadingPlaylists = false, 
+                playlists = allPlaylists,
+                arcadePlaylists = arcadePlaylists,
+                consolePlaylists = consolePlaylists
+            ) }
         }
     }
 
-    fun startThumbnailDownload(targetPlaylists: List<PlaylistManager.LplPlaylist>) {
+    fun startThumbnailDownload(
+        targetPlaylists: List<PlaylistManager.LplPlaylist>,
+        types: Set<ThumbnailType>
+    ) {
         viewModelScope.launch {
             val allGames = targetPlaylists.flatMap { playlist ->
                 playlist.items.map { item ->
@@ -208,17 +231,26 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                          }
                     }
 
+                    // APPLY FILTERS (Phase 94)
+                    val filterManufacturer = uiState.value.selectedManufacturer
+                    if (!filterManufacturer.isNullOrEmpty() && (resolvedSystem == "MAME" || resolvedSystem == "FBNeo - Arcade Games")) {
+                        ArcadeMappingManager.ensureLoaded(getApplication())
+                        val entry = ArcadeMappingManager.getEntry(romBaseName)
+                        val manufacturer = entry?.manufacturer ?: ""
+                        if (!manufacturer.contains(filterManufacturer, ignoreCase = true)) {
+                            // Skip this game
+                            return@forEachIndexed
+                        }
+                    }
+
                     val gameThumbnailsDir = "$thumbnailsDir/$resolvedSystem"
                     val result = ThumbnailDownloader.downloadForGame(
                         context = getApplication(),
-                        consoleName = resolvedSystem, // Use the RESOLVED name for remote lookup
+                        consoleName = resolvedSystem, 
                         gameName = romBaseName,
                         destinationDir = gameThumbnailsDir,
                         thumbnailsBaseDir = thumbnailsDir, 
-                        types = setOf(
-                            ThumbnailDownloader.ThumbnailType.BOXART,
-                            ThumbnailDownloader.ThumbnailType.SCREENSHOT
-                        ),
+                        types = types,
                         fallbackGameName = label,
                         overwrite = !uiState.value.skipExisting
                     ) { status ->
@@ -227,8 +259,16 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                     
                     if (result.hasAnyDownload) {
                         if (result.newlyDownloaded) {
-                            // Determine if it was FULL or PARTIAL
-                            if (result.boxartDownloaded && result.screenshotDownloaded) {
+                            // Determine if it was FULL or PARTIAL based on requested types
+                            val allRequestedDownloaded = types.all { type ->
+                                when(type) {
+                                    ThumbnailDownloader.ThumbnailType.BOXART -> result.boxartDownloaded
+                                    ThumbnailDownloader.ThumbnailType.SCREENSHOT -> result.screenshotDownloaded
+                                    ThumbnailDownloader.ThumbnailType.TITLE -> result.titleDownloaded
+                                }
+                            }
+                            
+                            if (allRequestedDownloaded) {
                                 successCount++
                             } else {
                                 partialCount++
@@ -242,6 +282,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         errorLog.add("$label : Introuvable sur le serveur")
                     }
                 }
+
                 
                 // Cleanup Cache
                 ThumbnailDownloader.clearCache()
@@ -330,6 +371,10 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     fun setSkipExisting(skip: Boolean) {
         _uiState.update { it.copy(skipExisting = skip) }
     }
+
+    fun setSelectedManufacturer(manufacturer: String?) {
+        _uiState.update { it.copy(selectedManufacturer = manufacturer) }
+    }
 }
 
 data class OnlineUpdaterUiState(
@@ -339,7 +384,11 @@ data class OnlineUpdaterUiState(
     val isBusy: Boolean = false,
     val isLoadingPlaylists: Boolean = false,
     val playlists: List<PlaylistManager.LplPlaylist> = emptyList(),
+    val arcadePlaylists: List<PlaylistManager.LplPlaylist> = emptyList(),
+    val consolePlaylists: List<PlaylistManager.LplPlaylist> = emptyList(),
     val skipExisting: Boolean = true,
+    val selectedManufacturer: String? = null,
+    val availableManufacturers: List<String> = listOf("Capcom", "SNK", "Namco", "Sega", "Konami", "Taito", "Midway", "Alpha Denshi", "Data East", "Irem", "Kaneko", "Technos", "Toaplan", "Williams"),
     val lastResult: UpdateResult? = null,
     val error: String? = null
 )

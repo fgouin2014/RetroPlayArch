@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -438,6 +439,34 @@ fun PlaylistsTable(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
+
+                val vm: DbExplorerViewModel = viewModel()
+                var showDeleteConfirm by remember { mutableStateOf(false) }
+
+                if (showDeleteConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteConfirm = false },
+                        title = { Text("Supprimer la Playlist") },
+                        text = { Text("Voulez-vous supprimer '${playlist.name}' et tous ses jeux associés de la base de données ?") },
+                        confirmButton = {
+                            TextButton(onClick = { 
+                                vm.deletePlaylist(playlist.name)
+                                showDeleteConfirm = false 
+                            }) { Text("SUPPRIMER", color = MaterialTheme.colorScheme.error) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Annuler") }
+                        }
+                    )
+                }
+
+                IconButton(onClick = { showDeleteConfirm = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Playlist",
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                    )
+                }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
         }
@@ -493,6 +522,34 @@ fun SystemsTable(
 
                 IconButton(onClick = { showLogoPickerForSystem = config.systemName }) {
                     Icon(Icons.Default.Download, contentDescription = "Pick Logo", tint = MaterialTheme.colorScheme.primary)
+                }
+
+                val vm: DbExplorerViewModel = viewModel()
+                var showDeleteConfirm by remember { mutableStateOf(false) }
+
+                if (showDeleteConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showDeleteConfirm = false },
+                        title = { Text("Supprimer le Système") },
+                        text = { Text("Voulez-vous supprimer '${config.systemName}' et tous ses jeux associés de la base de données ?") },
+                        confirmButton = {
+                            TextButton(onClick = { 
+                                vm.deleteSystem(config.systemName)
+                                showDeleteConfirm = false 
+                            }) { Text("SUPPRIMER", color = MaterialTheme.colorScheme.error) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Annuler") }
+                        }
+                    )
+                }
+
+                IconButton(onClick = { showDeleteConfirm = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete System",
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                    )
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))

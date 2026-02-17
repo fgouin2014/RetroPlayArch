@@ -139,7 +139,7 @@ fun CoreSelectorDialog(
                             // 1. RECOMMANDÉS
                             if (recommendedList.isNotEmpty()) {
                                 item {
-                                    SectionHeader("RECOMMANDÉS (STRICT)")
+                                    CoreSelectorDialogSectionHeader("RECOMMANDÉS (STRICT)")
                                 }
                                 items(recommendedList) { coreId ->
                                     CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
@@ -149,7 +149,7 @@ fun CoreSelectorDialog(
                             // 2. AUTRES COMPATIBLES
                             if (otherCompatible.isNotEmpty()) {
                                 item {
-                                    SectionHeader("COMPATIBLES (DÉTECTÉS)")
+                                    CoreSelectorDialogSectionHeader("COMPATIBLES (DÉTECTÉS)")
                                 }
                                 items(otherCompatible) { coreId ->
                                     CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
@@ -186,7 +186,7 @@ fun CoreSelectorDialog(
 
                             // 1. CONSOLES
                             if (consoleCores.isNotEmpty()) {
-                                item { SectionHeader("CONSOLES") }
+                                item { CoreSelectorDialogSectionHeader("CONSOLES") }
                                 items(consoleCores) { core ->
                                     CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
                                 }
@@ -194,7 +194,7 @@ fun CoreSelectorDialog(
 
                             // 2. ARCADES
                             if (arcadeCores.isNotEmpty()) {
-                                item { SectionHeader("ARCADES") }
+                                item { CoreSelectorDialogSectionHeader("ARCADES") }
                                 items(arcadeCores) { core ->
                                     CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
                                 }
@@ -278,7 +278,7 @@ fun CoreSelectorDialog(
 }
 
 @Composable
-private fun SectionHeader(title: String) {
+private fun CoreSelectorDialogSectionHeader(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelSmall,

@@ -195,6 +195,49 @@ object PlaylistManager {
                     }
                 }
             }
+            // Phoenix Integration: Load games from database to create "Virtual" playlists
+            // for games scanned via Direct DB method (Phase 79)
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val allDbGames = db.gameDao().getAllGamesList()
+                
+                val dbPlaylists = allDbGames.groupBy { it.playlistName }
+                dbPlaylists.forEach { (playlistName, games) ->
+                    val existing = playlists.find { it.name == playlistName }
+                    
+                    if (existing == null) {
+                        // Create a virtual playlist for these games
+                        val virtualItems = games.map { entity ->
+                            LplItem(
+                                path = entity.path,
+                                label = entity.label.ifEmpty { entity.title },
+                                core_path = entity.corePath,
+                                core_name = entity.coreName,
+                                crc32 = entity.crc32,
+                                db_name = entity.dbName
+                            )
+                        }
+                        
+                        val virtualPlaylist = LplPlaylist(
+                            version = "1.0",
+                            default_core_path = "",
+                            default_core_name = "",
+                            label_display_mode = 0,
+                            right_thumbnail_mode = 0,
+                            left_thumbnail_mode = 0,
+                            sort_mode = 0,
+                            items = virtualItems
+                        ).apply {
+                            name = playlistName
+                            filePath = "" // Indicator for virtual/DB-only
+                        }
+                        playlists.add(virtualPlaylist)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("PlaylistManager", "Failed to load virtual playlists from DB", e)
+            }
+
             cachedPlaylists = playlists
             playlists
         } finally {

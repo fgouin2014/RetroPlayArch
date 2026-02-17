@@ -1,11 +1,19 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Divider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
@@ -32,6 +40,20 @@ fun OnlineUpdaterScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showThumbnailDialog by remember { mutableStateOf(false) }
     var showResultDialog by remember { mutableStateOf(false) }
+    
+    // Granular Selection
+    var downloadBoxarts by remember { mutableStateOf(true) }
+    var downloadScreenshots by remember { mutableStateOf(true) }
+    var downloadTitles by remember { mutableStateOf(false) }
+    var manufacturerExpanded by remember { mutableStateOf(false) }
+    var selectedPlaylists by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    // Initialize selectedPlaylists when playlists are loaded
+    LaunchedEffect(uiState.playlists) {
+        if (selectedPlaylists.isEmpty() && uiState.playlists.isNotEmpty()) {
+            selectedPlaylists = uiState.playlists.map { it.name }.toSet()
+        }
+    }
 
     LaunchedEffect(uiState.lastResult) {
         if (uiState.lastResult != null) {
@@ -215,11 +237,11 @@ fun OnlineUpdaterScreen(
         }
     }
 
-    // --- Playlist Selection Dialog for Thumbnails ---
+    // --- Multi-Select Playlist & Media Dialog ---
     if (showThumbnailDialog) {
         AlertDialog(
             onDismissRequest = { showThumbnailDialog = false },
-            title = { Text("Télécharger les Miniatures") },
+            title = { Text("Mise à jour des Miniatures") },
             text = {
                 if (uiState.isLoadingPlaylists) {
                     Box(modifier = Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
@@ -229,30 +251,179 @@ fun OnlineUpdaterScreen(
                     Text("Aucune playlist trouvée. Scannez vos jeux d'abord.")
                 } else {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-
-
-                        Divider(modifier = Modifier.padding(bottom = 8.dp))
-                        
-                        DropdownMenuItem(
-                            text = { Text("Toutes les Playlists") },
-                            onClick = {
-                                viewModel.startThumbnailDownload(uiState.playlists)
-                                showThumbnailDialog = false
-                            }
-                        )
-                        uiState.playlists.forEach { playlist ->
-                            DropdownMenuItem(
-                                text = { Text(playlist.name) },
-                                onClick = {
-                                    viewModel.startThumbnailDownload(listOf(playlist))
-                                    showThumbnailDialog = false
-                                }
+                        // 1. Surgical Selection (Phase 96/98)
+                        Text("Options Chirurgicales", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                        ) {
+                            Checkbox(checked = uiState.skipExisting, onCheckedChange = { viewModel.setSkipExisting(it) })
+                            Text(
+                                "Uniquement les manquants", 
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f)
                             )
                         }
+
+                        Divider(Modifier.padding(vertical = 4.dp))
+
+                        // 2. Media Types
+                        Text("Types de Médias", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Checkbox(checked = downloadBoxarts, onCheckedChange = { downloadBoxarts = it })
+                            Text("Boxarts", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(4.dp))
+                            Checkbox(checked = downloadScreenshots, onCheckedChange = { downloadScreenshots = it })
+                            Text("Snaps", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(4.dp))
+                            Checkbox(checked = downloadTitles, onCheckedChange = { downloadTitles = it })
+                            Text("Titres", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        }
+
+                        // 3. Arcade Section (Phase 98)
+                        if (uiState.arcadePlaylists.isNotEmpty()) {
+                            Spacer(Modifier.height(16.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Arcades", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = {
+                                    val arcadeNames = uiState.arcadePlaylists.map { it.name }.toSet()
+                                    selectedPlaylists = if (arcadeNames.all { selectedPlaylists.contains(it) }) {
+                                        selectedPlaylists - arcadeNames
+                                    } else {
+                                        selectedPlaylists + arcadeNames
+                                    }
+                                }) {
+                                    val arcadeNames = uiState.arcadePlaylists.map { it.name }.toSet()
+                                    Text(if (arcadeNames.all { selectedPlaylists.contains(it) }) "Aucun" else "Tous", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+
+                            uiState.arcadePlaylists.forEach { playlist ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedPlaylists = if (selectedPlaylists.contains(playlist.name)) selectedPlaylists - playlist.name else selectedPlaylists + playlist.name
+                                    }
+                                ) {
+                                    Checkbox(
+                                        checked = selectedPlaylists.contains(playlist.name),
+                                        onCheckedChange = { isChecked ->
+                                            selectedPlaylists = if (isChecked) selectedPlaylists + playlist.name else selectedPlaylists - playlist.name
+                                        }
+                                    )
+                                    Text(playlist.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                }
+                            }
+
+                            // Hardware Filter (Moved here for better context)
+                            val hasArcadeSelected = uiState.arcadePlaylists.any { selectedPlaylists.contains(it.name) }
+                            if (hasArcadeSelected) {
+                                Column(modifier = Modifier.padding(start = 32.dp, top = 4.dp, bottom = 8.dp)) {
+                                    Text("Filtrer par Hardware", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                    Box(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                                        Surface(
+                                            modifier = Modifier.fillMaxWidth().clickable { manufacturerExpanded = true },
+                                            color = MaterialTheme.colorScheme.surfaceVariant,
+                                            shape = MaterialTheme.shapes.small
+                                        ) {
+                                            Text(
+                                                text = uiState.selectedManufacturer ?: "Tous les Manufacturers",
+                                                modifier = Modifier.padding(8.dp),
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = manufacturerExpanded,
+                                            onDismissRequest = { manufacturerExpanded = false }
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = { Text("Tous les Manufacturers") },
+                                                onClick = {
+                                                    viewModel.setSelectedManufacturer(null)
+                                                    manufacturerExpanded = false
+                                                }
+                                            )
+                                            uiState.availableManufacturers.forEach { manufacturer ->
+                                                DropdownMenuItem(
+                                                    text = { Text(manufacturer) },
+                                                    onClick = {
+                                                        viewModel.setSelectedManufacturer(manufacturer)
+                                                        manufacturerExpanded = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 4. Console Section (Phase 98)
+                        if (uiState.consolePlaylists.isNotEmpty()) {
+                            Spacer(Modifier.height(16.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Consoles", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = {
+                                    val consoleNames = uiState.consolePlaylists.map { it.name }.toSet()
+                                    selectedPlaylists = if (consoleNames.all { selectedPlaylists.contains(it) }) {
+                                        selectedPlaylists - consoleNames
+                                    } else {
+                                        selectedPlaylists + consoleNames
+                                    }
+                                }) {
+                                    val consoleNames = uiState.consolePlaylists.map { it.name }.toSet()
+                                    Text(if (consoleNames.all { selectedPlaylists.contains(it) }) "Aucun" else "Tous", style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+
+                            uiState.consolePlaylists.forEach { playlist ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        selectedPlaylists = if (selectedPlaylists.contains(playlist.name)) selectedPlaylists - playlist.name else selectedPlaylists + playlist.name
+                                    }
+                                ) {
+                                    Checkbox(
+                                        checked = selectedPlaylists.contains(playlist.name),
+                                        onCheckedChange = { isChecked ->
+                                            selectedPlaylists = if (isChecked) selectedPlaylists + playlist.name else selectedPlaylists - playlist.name
+                                        }
+                                    )
+                                    Text(playlist.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                        
+                        // Final spacing to prevent cut-off at the bottom of the scrollable area
+                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = {
+                Button(
+                    enabled = selectedPlaylists.isNotEmpty() && (downloadBoxarts || downloadScreenshots || downloadTitles),
+                    onClick = {
+                        val types = mutableSetOf<ThumbnailType>()
+                        if (downloadBoxarts) types.add(ThumbnailType.BOXART)
+                        if (downloadScreenshots) types.add(ThumbnailType.SCREENSHOT)
+                        if (downloadTitles) types.add(ThumbnailType.TITLE)
+                        
+                        val targetPlaylists = uiState.playlists.filter { selectedPlaylists.contains(it.name) }
+                        viewModel.startThumbnailDownload(targetPlaylists, types)
+                        showThumbnailDialog = false
+                    }
+                ) { Text("Démarrer") }
+            },
             dismissButton = {
                 TextButton(onClick = { showThumbnailDialog = false }) { Text("Annuler") }
             }

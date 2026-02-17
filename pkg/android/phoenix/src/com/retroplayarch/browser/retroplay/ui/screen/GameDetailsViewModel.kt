@@ -1,5 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,7 +28,8 @@ data class GameDetailsUiState(
     val isAutoLoadEnabled: Boolean = false,
     val isAutoSaveEnabled: Boolean = false,
     val isLoading: Boolean = true,
-    val enrichmentResults: List<Map<String, Any>> = emptyList()
+    val enrichmentResults: List<Map<String, Any>> = emptyList(),
+    val refreshTrigger: Long = 0L
 )
 
 class GameDetailsViewModel : ViewModel() {
@@ -289,34 +293,51 @@ class GameDetailsViewModel : ViewModel() {
     }
 
     fun downloadThumbnails(context: Context) {
+        // Legacy wrapper for "Download All" behavior
+        downloadSpecificMedia(context, setOf(
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.BOXART,
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.SCREENSHOT,
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.TITLE
+        ))
+    }
+
+    fun downloadSpecificMedia(
+        context: Context, 
+        types: Set<ThumbnailType>
+    ) {
         val game = uiState.value.game ?: return
         viewModelScope.launch {
-            val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
-            val config = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
-            var thumbDirRaw = config.getString("thumbnails_directory")
-            
-            val thumbDir = if (!thumbDirRaw.isNullOrEmpty()) {
-                thumbDirRaw.replace("\"", "").trim()
-            } else {
-                File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/thumbnails").absolutePath
-            }
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
+                // 1. Get destination directory
+                val thumbDir = LibraryUiState.getThumbnailsDir(context)
+                val destinationDir = thumbDir // Base dir
+                
+                // 2. Resolve System Name
+                val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
+                val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
 
-            val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
-                context = context,
-                consoleName = game.system,
-                gameName = File(game.path).nameWithoutExtension,
-                destinationDir = "$thumbDir/${game.system}", // Correct subfolder
-                thumbnailsBaseDir = thumbDir,                // Root directory
-                fallbackGameName = game.title
-            )
-            
-            if (result.newlyDownloaded) {
-                // Re-initialize to pick up new images (candidates will be re-scanned if shared logic exists)
-                // Note: GameDataManager logic is usually used for initial creation.
-                // For simplicity, we just trigger a refresh
-                loadGame(context, game)
-                // Lazy Load Metadata (Fix for missing descriptions)
-                refreshMetadata(context, game)
+                val result = ThumbnailDownloader.downloadForGame(
+                    context = context,
+                    consoleName = resolvedSystem,
+                    gameName = File(game.path).nameWithoutExtension,
+                    destinationDir = destinationDirWithSystem,
+                    thumbnailsBaseDir = thumbDir,
+                    fallbackGameName = game.title,
+                    types = types
+                )
+                
+                if (result.newlyDownloaded) {
+                    loadGame(context, game)
+                 // Update trigger to refresh UI
+                _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
+                android.util.Log.d("GameDetailsVM", "Media download triggered refresh: ${_uiState.value.refreshTrigger}")
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Granular download failed", e)
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }

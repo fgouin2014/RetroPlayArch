@@ -9,6 +9,10 @@ import androidx.compose.ui.unit.dp
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.GameDataManager
 import kotlinx.coroutines.launch
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Search
 
 /**
  * ROM Discovery Dialog
@@ -40,8 +44,12 @@ fun RomDiscoveryDialog(
     }
     
     val systems = remember(folders) {
-        listOf("ALL_CONSOLES" to "All Consoles", "ALL_ARCADES" to "All Arcade") + 
-        folders.map { it to it }
+        listOf(
+            "ALL_CONSOLES" to "All Consoles", 
+            "ALL_ARCADES" to "All Arcade",
+            "FBNeo - Arcade Games" to "FBNeo - Arcade Games",
+            "MAME" to "MAME"
+        ) + folders.map { it to it }
     }
     
     var isScanning by remember { mutableStateOf(false) }
@@ -50,6 +58,7 @@ fun RomDiscoveryDialog(
     var currentFile by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<RomDiscoveryScanner.DiscoveryResult?>(null) }
     var selectedSystem by remember { mutableStateOf<String?>("ALL_CONSOLES") }
+    var showEnrichmentDialog by remember { mutableStateOf(false) }
     
     // Calculate scan path based on selected system
     val scanPath = remember(selectedSystem) {
@@ -59,6 +68,16 @@ fun RomDiscoveryDialog(
         }
     }
     
+    if (showEnrichmentDialog) {
+        ScanEnrichmentDialog(
+            initialSystem = if (selectedSystem == "ALL_CONSOLES" || selectedSystem == "ALL_ARCADES") null else selectedSystem,
+            onDismiss = { 
+                showEnrichmentDialog = false
+                onDismiss() 
+            }
+        )
+    }
+
     AlertDialog(
         onDismissRequest = { if (!isScanning) onDismiss() },
         title = { Text("Discover ROMs") },
@@ -90,9 +109,20 @@ fun RomDiscoveryDialog(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
-                        systems.forEach { (systemId, displayName) ->
+                        systems.forEachIndexed { index, (systemId, displayName) ->
+                            // Separator between "All" options and specific folders
+                            if (index == 2) {
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                            }
+                            
                             DropdownMenuItem(
-                                text = { Text(displayName) },
+                                text = { 
+                                    Text(
+                                        text = displayName,
+                                        fontWeight = if (systemId == selectedSystem) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (systemId == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    ) 
+                                },
                                 onClick = {
                                     selectedSystem = systemId
                                     result = null // Reset result when changing system
@@ -143,6 +173,21 @@ fun RomDiscoveryDialog(
                             Text("Discovered: ${res.discovered}")
                             Text("Skipped: ${res.skipped}")
                             Text("Duration: ${res.duration / 1000}s")
+                            
+                            if (res.discovered > 0) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(
+                                    onClick = { showEnrichmentDialog = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary
+                                    )
+                                ) {
+                                    Icon(Icons.Default.Sync, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("ENRICHIR LES JEUX")
+                                }
+                            }
                             
                             if (res.errors.isNotEmpty()) {
                                 Text(

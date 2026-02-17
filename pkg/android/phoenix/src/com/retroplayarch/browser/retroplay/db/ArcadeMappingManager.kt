@@ -67,9 +67,50 @@ object ArcadeMappingManager {
             .substringAfterLast("\\")
             .substringBeforeLast(".")
         
-        map[clean]?.let { return it }
+        var entry = map[clean]
+        
+        // 2. Clone/Parent Fallback (Heuristic Enhancement - Phase 79.1)
+        // If the entry is found but lacks manufacturer, or if not found at all,
+        // try stripping suffixes to find a parent entry.
+        if (entry == null || entry.manufacturer.isNullOrEmpty()) {
+            val originalEntry = entry
+            var parentEntry: ArcadeEntry? = null
+            
+            // Try progressively stripping characters from the end
+            // Arcade clones usually follow patterns like:
+            // "1945kiii" (set 1), "1945k" (parent), "1941r1" (revision 1)
+            if (clean.length >= 3) {
+                for (i in 1..3) {
+                    if (clean.length > i) {
+                        val guess = clean.substring(0, clean.length - i)
+                        val candidate = map[guess]
+                        if (candidate != null && !candidate.manufacturer.isNullOrEmpty()) {
+                            parentEntry = candidate
+                            android.util.Log.d("ArcadeMapping", "Found parent candidate for $clean: $guess")
+                            break
+                        }
+                    }
+                }
+            }
+            
+            if (parentEntry != null) {
+                entry = if (originalEntry != null) {
+                    originalEntry.copy(
+                        manufacturer = parentEntry.manufacturer,
+                        year = originalEntry.year.takeIf { !it.isNullOrEmpty() } ?: parentEntry.year,
+                        orientation = originalEntry.orientation.takeIf { !it.isNullOrEmpty() } ?: parentEntry.orientation,
+                        name = originalEntry.name.takeIf { !it.isNullOrEmpty() } ?: parentEntry.name
+                    )
+                } else {
+                    // Create a synthetic entry based on parent but with local ROM name if missing
+                    parentEntry.copy(name = parentEntry.name ?: clean)
+                }
+            }
+        }
+        
+        if (entry != null) return entry
 
-        // 2. Fuzzy / Label Lookup (Remove parenthesis etc)
+        // 3. Fuzzy / Label Lookup (Remove parenthesis etc)
         if (romNameOrLabel.contains("(") || romNameOrLabel.contains("[")) {
             val fuzzy = romNameOrLabel.substringBefore("(").substringBefore("[").trim().lowercase()
             if (fuzzy.length >= 3) {

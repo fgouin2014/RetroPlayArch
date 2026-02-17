@@ -327,4 +327,19 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             }
         }
     }
+
+    fun deletePlaylist(playlistName: String) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            gameDao.deleteGamesByPlaylist(playlistName)
+            gameDao.deletePlaylistByName(playlistName)
+            loadData()
+        }
+    }
+
+    fun deleteSystem(systemName: String) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            gameDao.deleteGamesBySystem(systemName)
+            loadData()
+        }
+    }
 }

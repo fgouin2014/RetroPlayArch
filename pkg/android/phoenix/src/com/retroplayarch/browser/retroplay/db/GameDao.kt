@@ -91,6 +91,15 @@ interface GameDao {
 
     @Query("SELECT DISTINCT system FROM games WHERE system IS NOT NULL AND system != '' ORDER BY system ASC")
     suspend fun getDistinctSystems(): List<String>
+
+    @Query("DELETE FROM games WHERE system = :system")
+    suspend fun deleteGamesBySystem(system: String)
+
+    @Delete
+    suspend fun delete(game: GameEntity)
+
+    @Query("DELETE FROM playlists WHERE name = :name")
+    suspend fun deletePlaylistByName(name: String)
 }
 
 data class ManufacturerCount(

@@ -1,5 +1,8 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -63,6 +66,8 @@ fun LibraryScreen(
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
+    var showMediaManagerDialog by remember { mutableStateOf(false) }
+    var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
     var editingGame by remember { mutableStateOf<GameItem?>(null) }
 
     LaunchedEffect(systemName, initialManufacturer) {
@@ -340,7 +345,11 @@ fun LibraryScreen(
                                         onPlay = { onGameClick(game) },
                                         onToggleFavorite = { viewModel.toggleFavorite(context, game) },
                                         onEdit = { editingGame = game },
-                                        onAssignCore = { showCoreDialog = true }
+                                        onAssignCore = { showCoreDialog = true },
+                                        onManageMedia = {
+                                            mediaManagerGame = game
+                                            showMediaManagerDialog = true
+                                        }
                                     )
                                 }
                             }
@@ -394,6 +403,20 @@ fun LibraryScreen(
                     editingGame = null
                 },
                 onScrape = { viewModel.scrapeGame(context, editingGame!!) }
+            )
+
+        }
+
+        if (showMediaManagerDialog && mediaManagerGame != null) {
+            com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
+                game = mediaManagerGame!!,
+                onDismiss = { 
+                    showMediaManagerDialog = false 
+                    mediaManagerGame = null
+                },
+                onDownloadSpecific = { types ->
+                    viewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
+                }
             )
         }
     }
