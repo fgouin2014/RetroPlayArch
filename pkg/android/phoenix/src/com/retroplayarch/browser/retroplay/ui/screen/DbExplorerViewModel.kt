@@ -33,7 +33,9 @@ data class DbExplorerUiState(
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
         "Overlay", "Status", "Description"
     ),
-    val columnFilters: Map<String, String> = emptyMap()
+    val columnFilters: Map<String, String> = emptyMap(),
+    val sortOption: String = "Title",
+    val sortAscending: Boolean = true
 )
 
 enum class DbTable {
@@ -121,9 +123,31 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
         // 2. Apply Global Search Query
         if (query.isNotEmpty()) {
             result = result.filter {
-                it.title.contains(query, ignoreCase = true) ||
-                it.path.contains(query, ignoreCase = true) ||
-                it.system.contains(query, ignoreCase = true)
+                it.name.contains(query, ignoreCase = true) ||
+                it.label.contains(query, ignoreCase = true) ||
+                it.path.contains(query, ignoreCase = true)
+            }.sortedBy { game ->
+                val sortKey = when (state.sortOption) {
+                    "Title" -> game.name
+                    "System" -> game.system
+                    "Playlist" -> game.playlistName
+                    "Core" -> game.coreName
+                    "CRC32" -> game.crc
+                    "Path" -> game.path
+                    "Played" -> game.playCount.toString()
+                    "Runtime" -> game.runtimeTotalSeconds.toString()
+                    "Last Played" -> game.lastPlayed
+                    "Genre" -> game.genre
+                    "Players" -> game.users
+                    "Dev" -> game.developer
+                    "Pub" -> game.publisher
+                    "Released" -> game.releaseyear.toString()
+                    "Status" -> game.scanStatus
+                    else -> game.name // Default sort
+                }
+                sortKey.lowercase()
+            }.let { sortedList ->
+                if (state.sortAscending) sortedList else sortedList.reversed()
             }
         }
 
@@ -132,18 +156,18 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             result = result.filter { game ->
                 colFilters.all { (col, filterText) ->
                     val fieldVal = when(col) {
-                        "Title" -> game.title
+                        "Title" -> game.name
                         "System" -> game.system
                         "Playlist" -> game.playlistName
                         "Core" -> game.coreName
-                        "CRC32" -> game.crc32
+                        "CRC32" -> game.crc
                         "Path" -> game.path
                         "Played" -> game.playCount.toString()
                         "Genre" -> game.genre
-                        "Players" -> game.players
+                        "Players" -> game.users
                         "Dev" -> game.developer
                         "Pub" -> game.publisher
-                        "Released" -> game.released
+                        "Released" -> game.releaseyear.toString()
                         "Status" -> game.scanStatus
                         "Description" -> game.description
                         else -> ""
@@ -189,6 +213,16 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                     "Overlay", "Status", "Description"
                 )
             )
+        }
+    }
+
+    fun setSortOption(option: String) {
+        _uiState.update { state ->
+            if (state.sortOption == option) {
+                state.copy(sortAscending = !state.sortAscending)
+            } else {
+                state.copy(sortOption = option, sortAscending = true)
+            }
         }
     }
 
@@ -305,21 +339,21 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             val context = getApplication<Application>()
             com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
             
-            val meta = if (game.crc32.isNotEmpty() && game.crc32 != "00000000" && game.crc32 != "DETECT") {
-                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc32)
+            val meta = if (game.crc.isNotEmpty() && game.crc != "00000000" && game.crc != "DETECT") {
+                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc)
             } else {
                 null
-            } ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.title, game.path)
+            } ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.name, game.path)
 
             if (meta != null) {
                  val updatedGame = game.copy(
-                    title = meta["name"] ?: game.title,
+                    name = meta["name"] ?: game.name,
                     developer = meta["developer"] ?: game.developer,
                     publisher = meta["publisher"] ?: game.publisher,
                     genre = meta["genre"] ?: game.genre,
-                    released = meta["releaseDate"] ?: game.released,
+                    releaseyear = meta["releaseDate"]?.toIntOrNull() ?: game.releaseyear,
                     description = meta["description"] ?: game.description, // Correctly updated
-                    players = meta["players"] ?: game.players,
+                    users = meta["players"] ?: game.users,
                     isUserModified = true
                 )
                 gameDao.updateGame(updatedGame)

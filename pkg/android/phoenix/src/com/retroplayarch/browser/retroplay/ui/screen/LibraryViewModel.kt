@@ -251,11 +251,11 @@ class LibraryViewModel(
                         }
                         
                         val sortedGames = GameDataManager.enrichGames(context, rawGames)
-                            .sortedBy { it.title.lowercase() }
+                            .sortedBy { it.name.lowercase() }
                         
                         allGames = sortedGames
                         globalGames = GameDataManager.enrichGames(context, allPlatformGames)
-                            .sortedBy { it.title.lowercase() }
+                            .sortedBy { it.name.lowercase() }
                         
                         // Update UI with new data
                         android.util.Log.d("LibraryVM", "Data received: ${sortedGames.size} local games, ${globalGames.size} global games")
@@ -294,7 +294,7 @@ class LibraryViewModel(
                         gameName = java.io.File(game.path).nameWithoutExtension,
                         destinationDir = destinationDirWithSystem,
                         thumbnailsBaseDir = thumbDir,
-                        fallbackGameName = game.title,
+                        fallbackGameName = game.name,
                         types = types
                     )
                     
@@ -340,7 +340,7 @@ class LibraryViewModel(
                 game.label, 
                 game.corePath, 
                 game.coreName, 
-                game.crc32, 
+                game.crc, 
                 game.dbName
             )
             val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
@@ -377,10 +377,10 @@ class LibraryViewModel(
                 val updated = game.copy(
                     description = scraped["description"] ?: "",
                     genre = scraped["genre"] ?: "",
-                    released = scraped["releaseDate"] ?: "",
+                    releaseyear = scraped["releaseDate"]?.take(4)?.toIntOrNull() ?: 0,
                     developer = scraped["developer"] ?: "",
                     publisher = scraped["publisher"] ?: "",
-                    players = scraped["players"] ?: "",
+                    users = scraped["players"] ?: "",
                     isUserModified = true
                 )
                 updateGame(context, updated)
@@ -564,9 +564,9 @@ class LibraryViewModel(
         
         // DYNAMIC FILTER EXTRACTION: Update categories based on current base (Global vs System)
         val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet()
-        val availableYears = baseList.mapNotNull { it.released.take(4).takeIf { it.isNotBlank() && it.all { c -> c.isDigit() } } }.toSet()
+        val availableYears = baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet()
         val availableManufacturers = baseList.flatMap { listOfNotNull(it.publisher.takeIf { it.isNotBlank() }, it.developer.takeIf { it.isNotBlank() }) }.toSet()
-        val availablePlayers = baseList.mapNotNull { it.players.takeIf { it.isNotBlank() } }.toSet()
+        val availablePlayers = baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet()
         val availableLetters = baseList.map { getGameLetter(it) }.distinct().toSet()
 
         android.util.Log.d("LibraryVM", "UpdateDisplay - Base: ${if(global) "Global" else "Local"}, Total: ${baseList.size}, Genres: ${availableGenres.size}, Years: ${availableYears.size}")
@@ -578,10 +578,10 @@ class LibraryViewModel(
         
         if (search.isNotEmpty()) {
             val prevSize = sourceList.size
-            sourceList = sourceList.filter { it.title.contains(search, ignoreCase = true) }
+            sourceList = sourceList.filter { it.name.contains(search, ignoreCase = true) }
             android.util.Log.d("LibrarySearch", "Query: '$search', results: ${sourceList.size} (from $prevSize)")
             if (sourceList.size < 5) {
-                sourceList.forEach { android.util.Log.d("LibrarySearch", "Match: ${it.title} [${it.system}]") }
+                sourceList.forEach { android.util.Log.d("LibrarySearch", "Match: ${it.name} [${it.system}]") }
             }
         }
         
@@ -594,7 +594,7 @@ class LibraryViewModel(
         }
 
         if (year.isNotEmpty()) {
-            sourceList = sourceList.filter { it.released.startsWith(year) }
+            sourceList = sourceList.filter { it.releaseyear.toString() == year }
         }
 
         if (manufacturer.isNotEmpty()) {
@@ -629,7 +629,7 @@ class LibraryViewModel(
         }
 
         if (selectedPlayerCount.isNotEmpty()) {
-            sourceList = sourceList.filter { it.players.contains(selectedPlayerCount, ignoreCase = true) }
+            sourceList = sourceList.filter { it.users.contains(selectedPlayerCount, ignoreCase = true) }
         }
         
         val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
@@ -680,7 +680,7 @@ class LibraryViewModel(
     }
 
     private fun getGameLetter(game: GameItem): String {
-        val firstChar = game.title.firstOrNull()?.uppercaseChar() ?: return "#"
+        val firstChar = game.name.firstOrNull()?.uppercaseChar() ?: return "#"
         return if (firstChar.isLetter()) firstChar.toString() else "#"
     }
 }

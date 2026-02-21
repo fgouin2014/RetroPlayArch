@@ -6,14 +6,14 @@ import com.retroplayarch.browser.retroplay.scan.ScanStatus
 
 @Parcelize
 data class GameItem(
-    val title: String,
+    val name: String, // Libretro 'name'
     val label: String = "",
     val description: String,
     val path: String,
     val system: String,
     val corePath: String = "",
     val coreName: String = "",
-    val crc32: String = "",
+    val crc: String = "", // Libretro 'crc'
     val dbName: String = "",
     val playlistName: String = "",
     
@@ -25,19 +25,27 @@ data class GameItem(
     val screenshotCandidates: List<String> = emptyList(),
     val titleScreenCandidates: List<String> = emptyList(),
 
-    // Metadata
+    // Aligned Metadata (Libretro RDB keys)
     val developer: String = "",
     val publisher: String = "",
     val genre: String = "",
-    val released: String = "",
-    val players: String = "",
+    val releaseyear: Int = 0,   // Libretro 'releaseyear'
+    val releasemonth: Int = 0,  // Libretro 'releasemonth'
+    val users: String = "",     // Libretro 'users' (Players)
     
-    // Scan Status (LPL Decoupling - Phase 43)
+    // New Parity Fields
+    val serial: String = "",
+    val md5: String = "",
+    val sha1: String = "",
+    val franchise: String = "",
+    val origin: String = "",
+    
+    // Scan Status
     val scanStatus: ScanStatus = ScanStatus.ENRICHED,
     val discoveredAt: Long = 0,
     val enrichedAt: Long = 0,
     
-    // Play Statistics (Consolidated)
+    // Play Statistics (RetroPlayArch Specific)
     val lastPlayed: String = "",
     val playCount: Int = 0,
     val runtimeTotalSeconds: Long = 0,

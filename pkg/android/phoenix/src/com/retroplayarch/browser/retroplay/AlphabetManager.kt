@@ -63,9 +63,9 @@ class AlphabetManager(
 
     private fun hasGames(letter: String): Boolean {
         return if (letter == "#") {
-            allGames.any { it.title.firstOrNull()?.isDigit() == true }
+            allGames.any { it.name.firstOrNull()?.isDigit() == true }
         } else {
-            allGames.any { it.title.startsWith(letter, ignoreCase = true) }
+            allGames.any { it.name.startsWith(letter, ignoreCase = true) }
         }
     }
 
@@ -108,9 +108,9 @@ class AlphabetManager(
         currentLetter = letter
         
         val filtered = if (letter == "#") {
-            allGames.filter { it.title.firstOrNull()?.isDigit() == true }
+            allGames.filter { it.name.firstOrNull()?.isDigit() == true }
         } else {
-            allGames.filter { it.title.startsWith(letter, ignoreCase = true) }
+            allGames.filter { it.name.startsWith(letter, ignoreCase = true) }
         }
 
         updateButtonStates()

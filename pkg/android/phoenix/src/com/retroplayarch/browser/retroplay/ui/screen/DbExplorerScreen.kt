@@ -376,11 +376,11 @@ fun GamesTable(
                     columns.forEach { col ->
                         if (uiState.visibleColumns.contains(col)) {
                             val text = when (col) {
-                                "Title" -> game.title
+                                "Title" -> game.name
                                 "System" -> game.system
                                 "Playlist" -> game.playlistName
                                 "Core" -> game.coreName
-                                "CRC32" -> game.crc32
+                                "CRC32" -> game.crc
                                 "Path" -> game.path
                                 "Played" -> game.playCount.toString()
                                 "Runtime" -> {
@@ -391,12 +391,12 @@ fun GamesTable(
                                 "Last Played" -> game.lastPlayed
                                 "Genre" -> game.genre
                                 "Btns" -> game.arcadeButtons.toString()
-                                "Players" -> game.players
+                                "Players" -> game.users
                                 "Orient" -> game.orientation
                                 "Res" -> game.resolution
                                 "Dev" -> game.developer
                                 "Pub" -> game.publisher
-                                "Released" -> game.released
+                                "Released" -> game.releaseyear.toString()
                                 "Overlay" -> game.preferredOverlay
                                 "Status" -> game.scanStatus
                                 "Description" -> game.description
@@ -677,19 +677,19 @@ fun GameDetailDialog(
             tonalElevation = 6.dp
         ) {
             Column(modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
-                Text(game.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(game.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(game.system, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 DetailItem("Path", game.path)
                 DetailItem("Core", "${game.coreName}\n(${game.corePath})")
-                DetailItem("CRC32", game.crc32)
+                DetailItem("CRC", game.crc)
                 DetailItem("Playlist", game.playlistName)
                 DetailItem("Genre", game.genre)
                 DetailItem("Developer", game.developer)
                 DetailItem("Publisher", game.publisher)
-                DetailItem("Released", game.released)
-                DetailItem("Players", game.players)
+                DetailItem("Released", game.releaseyear.toString())
+                DetailItem("Players", game.users)
                 DetailItem("Arcade Orientation", game.orientation)
                 DetailItem("Arcade Resolution", game.resolution)
                 DetailItem("Smart Overlay", game.preferredOverlay)
@@ -912,7 +912,7 @@ fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
                 Spacer(modifier = Modifier.width(8.dp))
                 
                 Text(
-                    text = "v${com.retroplayarch.browser.retroplay.db.GameDatabase.VERSION}", // DB Version
+                    text = "DB Active", 
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                 )

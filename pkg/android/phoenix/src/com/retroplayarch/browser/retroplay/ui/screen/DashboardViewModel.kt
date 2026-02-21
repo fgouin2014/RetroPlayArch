@@ -76,7 +76,7 @@ class DashboardViewModel(
                 emptyList()
             } else {
                 currentAllGames.filter { 
-                    it.title.contains(query, ignoreCase = true) || 
+                    it.name.contains(query, ignoreCase = true) || 
                     it.system.contains(query, ignoreCase = true)
                 }.take(20)
             }
@@ -359,7 +359,7 @@ class DashboardViewModel(
                 game.label, 
                 game.corePath, 
                 game.coreName, 
-                game.crc32, 
+                game.crc, 
                 game.dbName
             )
             val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
@@ -385,10 +385,10 @@ class DashboardViewModel(
                 val updated = game.copy(
                     description = scraped["description"] ?: "",
                     genre = scraped["genre"] ?: "",
-                    released = scraped["releaseDate"] ?: "",
+                    releaseyear = scraped["releaseDate"]?.take(4)?.toIntOrNull() ?: 0,
                     developer = scraped["developer"] ?: "",
                     publisher = scraped["publisher"] ?: "",
-                    players = scraped["players"] ?: "",
+                    users = scraped["players"] ?: "",
                     isUserModified = true
                 )
                 updateGame(context, updated)

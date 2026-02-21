@@ -27,13 +27,13 @@ fun DbInspectorEditDialog(
     onConfirm: (GameItem) -> Unit,
     onScrap: (GameItem) -> Unit
 ) {
-    var title by remember { mutableStateOf(game.title) }
+    var title by remember { mutableStateOf(game.name) }
     // ... (rest of state)
     var developer by remember { mutableStateOf(game.developer) }
     var publisher by remember { mutableStateOf(game.publisher) }
     var genre by remember { mutableStateOf(game.genre) }
-    var released by remember { mutableStateOf(game.released) }
-    var players by remember { mutableStateOf(game.players) }
+    var released by remember { mutableStateOf(game.releaseyear.toString()) }
+    var players by remember { mutableStateOf(game.users) }
     var description by remember { mutableStateOf(game.description) }
     var arcadeButtons by remember { mutableStateOf(game.arcadeButtons.toString()) }
     var selectedCoreName by remember { mutableStateOf(game.coreName) }
@@ -41,12 +41,12 @@ fun DbInspectorEditDialog(
     var coreDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
-        title = game.title
+        title = game.name
         developer = game.developer
         publisher = game.publisher
         genre = game.genre
-        released = game.released
-        players = game.players
+        released = game.releaseyear.toString()
+        players = game.users
         description = game.description
         arcadeButtons = game.arcadeButtons.toString()
         selectedCoreName = game.coreName
@@ -185,12 +185,12 @@ fun DbInspectorEditDialog(
                     Button(
                         onClick = {
                             onConfirm(game.copy(
-                                title = title,
+                                name = title,
                                 developer = developer,
                                 publisher = publisher,
                                 genre = genre,
-                                released = released,
-                                players = players,
+                                releaseyear = released.toIntOrNull() ?: 0,
+                                users = players,
                                 description = description,
                                 arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
                                 coreName = selectedCoreName,

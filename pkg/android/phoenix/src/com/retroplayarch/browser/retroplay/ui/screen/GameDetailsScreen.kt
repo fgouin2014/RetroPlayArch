@@ -269,7 +269,7 @@ fun GameDetailsScreen(
                     }
             ) {
                 Text(
-                    text = game.title,
+                    text = game.name,
                     style = MaterialTheme.typography.headlineLarge.merge(
                         androidx.compose.ui.text.TextStyle(
                             fontWeight = FontWeight.Black,
@@ -321,14 +321,14 @@ fun GameDetailsScreen(
                                 DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
 
                                 // Players
-                                val playersText = if (game.players.isNotEmpty()) {
-                                     val count = game.players.filter { it.isDigit() || it == '-' }
+                                val usersText = if (game.users.isNotEmpty()) {
+                                     val count = game.users.filter { it.isDigit() || it == '-' }
                                      if (count.isNotEmpty()) "${count}P" else "N/A"
                                 } else "N/A"
-                                DetailBadge(icon = Icons.Default.Person, text = playersText, color = primaryColor)
+                                DetailBadge(icon = Icons.Default.Person, text = usersText, color = primaryColor)
 
                                 // Released
-                                val yearText = if (game.released.isNotEmpty()) game.released.take(4) else "N/A"
+                                val yearText = if (game.releaseyear > 0) game.releaseyear.toString() else "N/A"
                                 DetailBadge(icon = Icons.Default.CalendarToday, text = yearText, color = primaryColor)
 
                                 // Arcade Buttons
@@ -688,7 +688,7 @@ fun GameDetailsScreen(
                                 if (showSaveDialog) {
                                      SaveBrowserDialog(
                                         gamePath = game.path,
-                                        gameTitle = game.title,
+                                        gameTitle = game.name,
                                         coreFileName = uiState.selectedCoreName,
                                         onDismiss = { showSaveDialog = false }
                                     )
@@ -873,7 +873,7 @@ fun GameDetailsScreen(
             },
             onScrape = { 
                 // Launch Enrichment Flow
-                viewModel.searchMetadata(context, game.title)
+                viewModel.searchMetadata(context, game.name)
                 showEnrichmentDialog = true 
             }
         )
@@ -881,7 +881,7 @@ fun GameDetailsScreen(
 
     if (showEnrichmentDialog) {
         EnrichmentDialog(
-            initialQuery = game.title,
+            initialQuery = game.name,
             results = uiState.enrichmentResults,
             isLoading = uiState.isLoading,
             onSearch = { query -> viewModel.searchMetadata(context, query) },

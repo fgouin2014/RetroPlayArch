@@ -11,7 +11,7 @@ interface GameDao {
     @Query("SELECT * FROM games")
     suspend fun getAllGamesList(): List<GameEntity>
 
-    @Query("SELECT * FROM games WHERE playlistName = :playlistName ORDER BY title ASC")
+    @Query("SELECT * FROM games WHERE playlistName = :playlistName ORDER BY name ASC")
     fun getGamesByPlaylist(playlistName: String): Flow<List<GameEntity>>
 
     @Query("SELECT * FROM games WHERE path = :path LIMIT 1")
@@ -26,7 +26,7 @@ interface GameDao {
     @Query("DELETE FROM games WHERE playlistName = :playlistName")
     suspend fun deleteGamesByPlaylist(playlistName: String)
 
-    @Query("SELECT * FROM games WHERE title LIKE '%' || :query || '%' OR system LIKE '%' || :query || '%' ORDER BY title ASC LIMIT 50")
+    @Query("SELECT * FROM games WHERE name LIKE '%' || :query || '%' OR system LIKE '%' || :query || '%' ORDER BY name ASC LIMIT 50")
     fun searchGames(query: String): Flow<List<GameEntity>>
 
     // Playlist tracking
