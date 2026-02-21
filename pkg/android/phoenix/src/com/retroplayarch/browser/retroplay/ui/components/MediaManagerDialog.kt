@@ -52,7 +52,7 @@ fun MediaManagerDialog(
                 
                 // Info Text
                 Text(
-                    text = "Gérez les images pour \"${game.title}\"",
+                    text = "Gérez les images pour \"${game.name}\"",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

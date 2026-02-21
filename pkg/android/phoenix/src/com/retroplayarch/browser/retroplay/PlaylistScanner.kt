@@ -177,7 +177,7 @@ object PlaylistScanner {
                             label = cleanName,
                             core_path = "DETECT",
                             core_name = "DETECT",
-                            crc32 = crc32,
+                            crc = crc32,
                             db_name = "$systemName.lpl"
                         )
     

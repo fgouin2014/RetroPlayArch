@@ -32,13 +32,13 @@ fun EnrichmentSelectionDialog(
     // Prepare Data
     val fields = remember(currentGame, candidate) {
         listOf(
-            MetadataField("name", "Titre", currentGame.title, candidate["name"] as? String ?: ""),
+            MetadataField("name", "Titre", currentGame.name, candidate["name"] as? String ?: ""),
             MetadataField("description", "Description", currentGame.description, candidate["description"] as? String ?: "", true),
             MetadataField("developer", "Développeur", currentGame.developer, candidate["developer"] as? String ?: ""),
             MetadataField("publisher", "Éditeur", currentGame.publisher, candidate["publisher"] as? String ?: ""),
             MetadataField("genre", "Genre", currentGame.genre, candidate["genre"] as? String ?: ""),
-            MetadataField("releaseyear", "Année", currentGame.released, (candidate["releaseyear"] as? String) ?: (candidate["released"] as? String)?.take(4) ?: ""),
-            MetadataField("users", "Joueurs", currentGame.players, candidate["users"] as? String ?: "")
+            MetadataField("releaseyear", "Année", currentGame.releaseyear.toString(), candidate["releaseyear"]?.toString() ?: (candidate["released"] as? String)?.take(4) ?: ""),
+            MetadataField("users", "Joueurs", currentGame.users, candidate["users"]?.toString() ?: "")
         )
     }
 

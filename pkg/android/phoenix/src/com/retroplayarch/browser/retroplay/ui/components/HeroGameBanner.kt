@@ -203,7 +203,7 @@ fun HeroGameBanner(
                                 }
                                 if (refreshTrigger > 0 && base.isNotEmpty()) "$base?t=$refreshTrigger" else base
                             },
-                            contentDescription = game.title,
+                            contentDescription = game.name,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                             onError = {
@@ -228,7 +228,7 @@ fun HeroGameBanner(
                         )
                         
                         Text(
-                            text = game.title,
+                            text = game.name,
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.ExtraBold
                             ),
@@ -275,6 +275,7 @@ fun HeroGameBanner(
 fun EmptyStateBanner(
     onSettingsClick: () -> Unit,
     onManualSync: () -> Unit,
+    onRequestPermissions: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -360,6 +361,17 @@ fun EmptyStateBanner(
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.7f)
                 )
+                
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = onRequestPermissions,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Icon(Icons.Default.Dashboard, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("AUTORISER L'ACCÈS")
+                }
             }
         }
     }

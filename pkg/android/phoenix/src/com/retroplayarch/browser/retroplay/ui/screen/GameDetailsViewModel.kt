@@ -148,7 +148,7 @@ class GameDetailsViewModel : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
-                android.util.Log.e("PhoenixUI", "Error initializing GameDetails for ${game.title}", e)
+                android.util.Log.e("PhoenixUI", "Error initializing GameDetails for ${game.name}", e)
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
@@ -282,10 +282,10 @@ class GameDetailsViewModel : ViewModel() {
             val newStatus = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
                 context,
                 game.path,
-                game.title,
+                game.name,
                 game.corePath,
                 game.coreName,
-                game.crc32,
+                game.crc,
                 "${game.system}.lpl"
             )
             _uiState.update { it.copy(isFavorite = newStatus) }
@@ -324,7 +324,7 @@ class GameDetailsViewModel : ViewModel() {
                     gameName = File(game.path).nameWithoutExtension,
                     destinationDir = destinationDirWithSystem,
                     thumbnailsBaseDir = thumbDir,
-                    fallbackGameName = game.title,
+                    fallbackGameName = game.name,
                     types = types
                 )
                 
@@ -355,7 +355,7 @@ class GameDetailsViewModel : ViewModel() {
             // 2. Try RDB
             val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
             val rdbMeta = if (dbName.isNotEmpty()) {
-                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, game.title, game.crc32)
+                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, game.name, game.crc)
             } else null
 
             // 3. Extract New Description
@@ -416,7 +416,7 @@ class GameDetailsViewModel : ViewModel() {
                 
                 _uiState.update { it.copy(enrichmentResults = results) }
             } catch (e: Exception) {
-                android.util.Log.e("PhoenixUI", "Enrichment search failed", e)
+                android.util.Log.e("PhoenixUI", "Enrichment search failed for ${game.name}", e)
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -426,25 +426,24 @@ class GameDetailsViewModel : ViewModel() {
     fun applyEnrichment(context: Context, metadata: Map<String, Any>, selectedFields: Set<String>) {
         val game = uiState.value.game ?: return
         
-        val newTitle = if(selectedFields.contains("name")) metadata["name"] as? String ?: game.title else game.title
+        val newName = if(selectedFields.contains("name")) metadata["name"] as? String ?: game.name else game.name
         val newDesc = if(selectedFields.contains("description")) metadata["description"] as? String ?: game.description else game.description
         val newDev = if(selectedFields.contains("developer")) metadata["developer"] as? String ?: game.developer else game.developer
         val newPub = if(selectedFields.contains("publisher")) metadata["publisher"] as? String ?: game.publisher else game.publisher
         
-        val metaYear = (metadata["releaseyear"] as? String) ?: (metadata["released"] as? String)?.take(4)
-        val newYear = if(selectedFields.contains("releaseyear")) metaYear ?: game.released else game.released
+        val newYear = if(selectedFields.contains("releaseyear")) metadata["releaseyear"] as? Int ?: game.releaseyear else game.releaseyear
+        val newUsers = if(selectedFields.contains("users")) metadata["users"] as? String ?: game.users else game.users
         
         val newGenre = if(selectedFields.contains("genre")) metadata["genre"] as? String ?: game.genre else game.genre
-        val newPlayers = if(selectedFields.contains("users")) metadata["users"] as? String ?: game.players else game.players
 
         val updatedGame = game.copy(
-            title = newTitle,
+            name = newName,
             description = newDesc,
             developer = newDev,
             publisher = newPub,
-            released = newYear,
             genre = newGenre,
-            players = newPlayers,
+            releaseyear = newYear,
+            users = newUsers,
             isUserModified = true
         )
 

@@ -21,12 +21,12 @@ fun MetadataEditDialog(
     onConfirm: (GameItem) -> Unit,
     onScrape: () -> Unit
 ) {
-    var title by remember(game) { mutableStateOf(game.title) }
+    var title by remember(game) { mutableStateOf(game.name) }
     var developer by remember(game) { mutableStateOf(game.developer) }
     var publisher by remember(game) { mutableStateOf(game.publisher) }
     var genre by remember(game) { mutableStateOf(game.genre) }
-    var released by remember(game) { mutableStateOf(game.released) }
-    var players by remember(game) { mutableStateOf(game.players) }
+    var released by remember(game) { mutableStateOf(game.releaseyear.toString()) }
+    var players by remember(game) { mutableStateOf(game.users) }
     var description by remember(game) { mutableStateOf(game.description) }
     var arcadeButtons by remember(game) { mutableStateOf(game.arcadeButtons.toString()) }
 
@@ -136,12 +136,12 @@ fun MetadataEditDialog(
                     Button(
                         onClick = {
                             onConfirm(game.copy(
-                                title = title,
+                                name = title,
                                 developer = developer,
                                 publisher = publisher,
                                 genre = genre,
-                                released = released,
-                                players = players,
+                                releaseyear = released.toIntOrNull() ?: 0,
+                                users = players,
                                 description = description,
                                 arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
                                 isUserModified = true

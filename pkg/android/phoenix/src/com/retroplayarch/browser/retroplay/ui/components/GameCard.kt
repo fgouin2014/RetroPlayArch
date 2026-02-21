@@ -138,7 +138,7 @@ fun GameCard(
 
             AsyncImage(
                 model = if (refreshTrigger > 0 && model is String) "$model?t=$refreshTrigger" else model,
-                contentDescription = game.title,
+                contentDescription = game.name,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
                     .padding(bottom = if (showTitle) 48.dp else 0.dp), // Space for text
@@ -178,9 +178,9 @@ fun GameCard(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         // Players Badge
-                        val playersText = if (game.players.isNotEmpty()) {
+                        val playersText = if (game.users.isNotEmpty()) {
                             // Clean up players text (e.g. "1-2" -> "1-2P")
-                            val count = game.players.filter { it.isDigit() || it == '-' }
+                            val count = game.users.filter { it.isDigit() || it == '-' }
                             if (count.isNotEmpty()) "${count}P" else "N/A"
                         } else {
                             "N/A"
@@ -193,8 +193,8 @@ fun GameCard(
                         )
 
                         // Year Badge
-                        val yearText = if (game.released.isNotEmpty() && game.released.length >= 4) {
-                            game.released.take(4)
+                        val yearText = if (game.releaseyear > 0) {
+                            game.releaseyear.toString()
                         } else {
                             "N/A"
                         }
@@ -257,7 +257,7 @@ fun GameCard(
                     // Title
                     if (showTitle) {
                         Text(
-                            text = titleOverride ?: game.title,
+                            text = titleOverride ?: game.name,
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 shadow = androidx.compose.ui.graphics.Shadow(

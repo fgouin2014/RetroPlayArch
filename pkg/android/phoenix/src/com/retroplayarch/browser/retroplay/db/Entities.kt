@@ -6,29 +6,37 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "games", primaryKeys = ["path", "playlistName"])
 data class GameEntity(
     val path: String,
-    val title: String,
+    val name: String, // Libretro 'name'
     val label: String = "",
     val system: String,
     val playlistName: String,
     val corePath: String,
     val coreName: String,
-    val crc32: String,
+    val crc: String, // Libretro 'crc'
     val dbName: String,
     
-    // Metadata
+    // Aligned Metadata (Libretro RDB keys)
     val developer: String = "",
     val publisher: String = "",
     val genre: String = "",
-    val released: String = "",
-    val players: String = "",
+    val releaseyear: Int = 0,   // Libretro 'releaseyear'
+    val releasemonth: Int = 0,  // Libretro 'releasemonth'
+    val users: String = "",     // Libretro 'users' (Players)
     val description: String = "",
     
-    // Play Stats
+    // New Parity Fields
+    val serial: String = "",
+    val md5: String = "",
+    val sha1: String = "",
+    val franchise: String = "",
+    val origin: String = "",
+    
+    // Play Stats (RetroPlayArch Specific)
     val playCount: Int = 0,
     val runtimeTotalSeconds: Long = 0,
     val lastPlayed: String = "",
     
-    // Media & Hardware
+    // Media & Hardware (RetroPlayArch Specific)
     val arcadeButtons: Int = 0,
     val orientation: String = "",
     val resolution: String = "",
@@ -37,12 +45,12 @@ data class GameEntity(
     // UI & Sync Flags
     val isUserModified: Boolean = false,
     
-    // Scan Tracking (LPL Decoupling - Phase 43)
+    // Scan Tracking
     val scanStatus: String = "ENRICHED", // DISCOVERED, ENRICHED, FAILED
     val discoveredAt: Long = 0,
     val enrichedAt: Long = 0,
     
-    // Phase 5: Static Architecture
+    // System Classification
     val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
 )
 

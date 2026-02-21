@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
         }
         
+        // Initial check
         checkAndRequestPermissions()
 
         val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
@@ -145,12 +146,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             onGameClick = { game ->
-                                android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.title}")
+                                android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.name}")
                                 // Direct Launch as requested (Recents/Favorites)
                                 launchGame(game, null)
                             },
                             onShowGameDetails = { game ->
-                                android.util.Log.d("PhoenixUI", "Show Details Request: ${game.title}")
+                                android.util.Log.d("PhoenixUI", "Show Details Request: ${game.name}")
                                 val encodedPath = android.net.Uri.encode(game.path)
                                 navController.navigate("game_details/$encodedPath")
                             },
@@ -254,7 +255,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onManageCheatsClick = { g ->
                                     val sys = android.net.Uri.encode(g.system)
-                                    val title = android.net.Uri.encode(g.title)
+                                    val title = android.net.Uri.encode(g.name)
                                     val path = android.net.Uri.encode(g.path)
                                     navController.navigate("cheat_manager/$sys/$title?path=$path")
                                 },
@@ -377,7 +378,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?, forceCore: String? = null) {
-        android.util.Log.d("PhoenixUI", "Launching game: ${game.title}")
+        android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
         android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
         
         // RESOLVE CORE:
@@ -440,7 +441,8 @@ class MainActivity : ComponentActivity() {
         // Returning from a game usually doesn't require a full sync of 5000 games.
         val state = viewModel.uiState.value
         if (state.systems.isEmpty() || (state.continueConsoles.isEmpty() && state.heroGame == null)) {
-            android.util.Log.d("PhoenixUI", "UI empty, triggering refresh")
+            android.util.Log.d("PhoenixUI", "UI empty, re-checking permissions and triggering refresh")
+            checkAndRequestPermissions(silent = true)
             viewModel.refresh()
         }
     }
@@ -450,10 +452,12 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("PhoenixUI", "MainActivity onRestart")
     }
 
-    private fun checkAndRequestPermissions() {
+    private fun checkAndRequestPermissions(silent: Boolean = false) {
         // Special check for Android 11+ (API 30+) - Complete Storage Access
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (!Environment.isExternalStorageManager()) {
+                if (silent) return // Don't annoy in onResume if already denied
+
                 android.util.Log.d("PhoenixUI", "Requesting MANAGE_EXTERNAL_STORAGE")
                 try {
                     val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
@@ -464,14 +468,13 @@ class MainActivity : ComponentActivity() {
                     val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
                     startActivity(intent)
                 }
-                return // Stop here, user is in settings
+                return 
             }
         }
 
         val permissions = mutableListOf<String>()
         
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Android 13+ permissions (API 33+)
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
                 permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
             }
@@ -481,12 +484,11 @@ class MainActivity : ComponentActivity() {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
             }
-            
-            // Note: For Rom scanning in arbitrary folders, RetroArch usually requires 
-            // MANAGE_EXTERNAL_STORAGE on Android 11+. 
-            // We start with Media for Thumbnails/Playlists if they are in "standard" folders.
+            // Optional: POST_NOTIFICATIONS for background enrichment updates
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
         } else {
-            // Android 6.0 to 12
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
@@ -496,6 +498,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (permissions.isNotEmpty()) {
+            if (silent) return
             android.util.Log.d("PhoenixUI", "Requesting permissions: $permissions")
             requestPermissionLauncher.launch(permissions.toTypedArray())
         } else {

@@ -96,7 +96,7 @@ object ConsoleMetadataScraper {
                 val rdbMetadata = RDBManager.getMetadata(
                     systemName,
                     game.label,
-                    game.crc32,
+                    game.crc,
                     hintPath = game.path
                 )
                 
@@ -148,8 +148,8 @@ object ConsoleMetadataScraper {
                 val enrichedGame = game.copy(
                     label = newLabel,
                     genre = genre,
-                    players = playersCount,
-                    released = released,
+                    users = playersCount,
+                    releaseyear = released.toIntOrNull() ?: 0,
                     developer = developer,
                     publisher = publisher,
                     description = description,

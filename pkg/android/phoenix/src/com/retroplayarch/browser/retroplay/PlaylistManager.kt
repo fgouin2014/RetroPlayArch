@@ -142,7 +142,8 @@ object PlaylistManager {
         val label: String,
         val core_path: String,
         val core_name: String,
-        val crc32: String,
+        @com.google.gson.annotations.SerializedName("crc32")
+        val crc: String,
         val db_name: String,
         val last_played: String? = "1970-01-01 00:00:00",
         val play_count: Int? = 0,
@@ -210,10 +211,10 @@ object PlaylistManager {
                         val virtualItems = games.map { entity ->
                             LplItem(
                                 path = entity.path,
-                                label = entity.label.ifEmpty { entity.title },
+                                label = entity.label.ifEmpty { entity.name },
                                 core_path = entity.corePath,
                                 core_name = entity.coreName,
-                                crc32 = entity.crc32,
+                                crc = entity.crc,
                                 db_name = entity.dbName
                             )
                         }
@@ -413,7 +414,7 @@ object PlaylistManager {
             val newItems = playlist.items.map { item ->
                 if (item.path == gamePath) {
                     updated = true
-                    LplItem(item.path, item.label, corePath, coreName, item.crc32, item.db_name)
+                    LplItem(item.path, item.label, corePath, coreName, item.crc, item.db_name)
                 } else {
                     item
                 }

@@ -416,7 +416,8 @@ fun DashboardHeroPage(
             } else {
                 com.retroplayarch.browser.retroplay.ui.components.EmptyStateBanner(
                     onSettingsClick = onSettingsClick,
-                    onManualSync = onManualSync
+                    onManualSync = onManualSync,
+                    onRequestPermissions = onManualSync
                 )
             }
         }
@@ -1017,7 +1018,7 @@ fun TopGameItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = game.title,
+                    text = game.name,
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

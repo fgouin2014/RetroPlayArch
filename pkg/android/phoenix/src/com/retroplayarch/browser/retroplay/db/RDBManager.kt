@@ -23,6 +23,20 @@ object RDBManager {
     private val loadingSystems = ConcurrentHashMap.newKeySet<String>() 
     private val mutex = Mutex()
 
+    fun isSystemLoaded(systemName: String): Boolean {
+        return systemCache.containsKey(systemName)
+    }
+
+    fun unloadSystem(systemName: String) {
+        systemCache.remove(systemName)
+        android.util.Log.i("RDBManager", "Unloaded $systemName from memory")
+    }
+
+    fun unloadAll() {
+        systemCache.clear()
+        android.util.Log.i("RDBManager", "Cleared all RDB cache")
+    }
+
     fun getMetadata(systemName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
         val index = systemCache[systemName] ?: return null
         

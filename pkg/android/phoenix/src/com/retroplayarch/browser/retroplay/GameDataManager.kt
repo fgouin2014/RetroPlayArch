@@ -146,6 +146,53 @@ object GameDataManager {
         }
     }
 
+    private var enrichmentJob: Job? = null
+    private val enrichmentMutex = Mutex()
+
+    fun triggerBackgroundEnrichment(context: Context) {
+        if (enrichmentJob?.isActive == true) return
+        
+        enrichmentJob = CoroutineScope(Dispatchers.Default).launch {
+             enrichmentMutex.withLock {
+                val db = GameDatabase.getDatabase(context)
+                val dao = db.gameDao()
+                val discovered = dao.getByStatus(com.retroplayarch.browser.retroplay.scan.ScanStatus.DISCOVERED.name).take(100)
+                
+                if (discovered.isEmpty()) return@withLock
+                
+                android.util.Log.i("Enrichment", "Starting background enrichment for ${discovered.size} games")
+                
+                // Identify systems needed
+                val distinctDbs = discovered.map { it.dbName }.filter { it.isNotEmpty() }.toSet()
+                distinctDbs.forEach { com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, it) }
+                
+                val thumbnailsDir = getThumbnailsDirectory(context)
+                
+                discovered.forEach { entity ->
+                    if (!isActive) return@forEach
+                    
+                    val item = mapEntityToItem(context, entity)
+                    val lplItem = PlaylistManager.LplItem(
+                        item.path, item.label, item.corePath, item.coreName, item.crc, item.dbName,
+                        item.lastPlayed, item.playCount, 
+                        (item.runtimeTotalSeconds / 3600).toInt(),
+                        ((item.runtimeTotalSeconds % 3600) / 60).toInt(),
+                        (item.runtimeTotalSeconds % 60).toInt()
+                    )
+                    
+                    val enriched = createGameItem(context, lplItem, item.system, thumbnailsDir, item.corePath, item.coreName, item.preferredOverlay)
+                    if (enriched.scanStatus == com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED) {
+                        // DB is updated inside createGameItem
+                        android.util.Log.d("Enrichment", "Enriched: ${enriched.name}")
+                    }
+                    delay(100) // Be gentle
+                }
+                
+                android.util.Log.i("Enrichment", "Background enrichment batch complete")
+             }
+        }
+    }
+
     private fun ensureLogosInitialized(context: Context) {
         val targetDir = File(context.filesDir, "logos")
         if (targetDir.exists() && targetDir.listFiles()?.isNotEmpty() == true) return
@@ -221,14 +268,14 @@ object GameDataManager {
             // Remove from favorites: delete from DB and .lpl
             dao.deleteGamesByPaths(listOf(gamePath))
             // Delegate to PlaylistManager for .lpl removal
-            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc32, game.dbName)
+            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc, game.dbName)
             false
         } else {
             // Add to favorites: insert to DB and .lpl
             val favoriteGame = game.copy(playlistName = "content_favorites")
             dao.insertGames(listOf(favoriteGame))
             // Delegate to PlaylistManager for .lpl addition
-            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc32, game.dbName)
+            PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc, game.dbName)
             true
         }
     }
@@ -261,7 +308,7 @@ object GameDataManager {
                     label = game.label,
                     core_path = game.corePath,
                     core_name = game.coreName,
-                    crc32 = game.crc32,
+                    crc = game.crc,
                     db_name = game.dbName
                 )
             }
@@ -443,15 +490,25 @@ object GameDataManager {
                 
                 // Only show toast for manual sync (forceRefresh = true)
                 if (forceRefresh && allItems.isNotEmpty()) {
-                    val coreGamesCount = allItems.count { !it.playlistName.startsWith("content_") && it.playlistName != "Favorites" && it.playlistName != "History" }
-                    val message = when (target) {
-                        ScanTarget.CONSOLES -> "Consoles scanned ($coreGamesCount games)"
-                        ScanTarget.ARCADES -> "Arcades scanned ($coreGamesCount games)"
-                        ScanTarget.ALL -> "Full Library synced ($coreGamesCount games)"
-                    }
-                    android.util.Log.i("Phoenix", message)
+                    // 5. Cleanup RDB Memory after heavy sync (Phase 99)
+            com.retroplayarch.browser.retroplay.db.RDBManager.unloadAll()
+            
+            // 6. Trigger Background Enrichment for DISCOVERED games
+            triggerBackgroundEnrichment(context)
+
+            if (needsUiRefresh) {
+                val games = dao.getByStatus("ENRICHED")
+                val coreGamesCount = games.size
+                
+                val message = when (target) {
+                    ScanTarget.ARCADES -> "Librairie Arcade synchronisée ($coreGamesCount jeux)"
+                    ScanTarget.CONSOLES -> "Librairie Console synchronisée ($coreGamesCount jeux)"
+                    ScanTarget.ALL -> "Librairie Phoenix synchronisée ($coreGamesCount jeux)"
                 }
+                android.util.Log.i("Phoenix", message)
             }
+        }
+    }
         }
     }
 
@@ -479,7 +536,7 @@ object GameDataManager {
                                 val thumbnailsDir = getThumbnailsDirectory(context)
                                 createGameItem(
                                     context,
-                                    PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc32, game.dbName),
+                                    PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc, game.dbName),
                                     realSystem,
                                     thumbnailsDir,
                                     game.corePath,
@@ -528,27 +585,38 @@ object GameDataManager {
         // SMART SYNC: If DB has games AND hash matches, return immediately
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
             val items = dbGames.map { mapEntityToItem(context, it) }
+            // No need to enrich if they are all ENRICHED. 
+            // Most games should be ENRICHED already. 
+            // We only trigger background enrichment for DISCOVERED ones.
             val finalItems = enrichGames(context, items)
             playlistCache[playlistName] = finalItems
             return@withContext finalItems
         }
 
         // SYNC TRIGGERED: Load from file, enrich, and update DB
-        android.util.Log.i("Sync", "Syncing playlist [$playlistName] (Hash changed)")
+        android.util.Log.i("Sync", "Syncing playlist [$playlistName] (Hash changed or first run)")
         val thumbnailsDir = getThumbnailsDirectory(context)
 
-        // Batch load all required RDB systems
-        val distinctDbs = playlist.items
-            .map { it.db_name }
-            .filter { it.isNotEmpty() }
-            .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
-            .toMutableSet()
+        // 3. Optimization: Determine which games really need RDB enrichment
+        val lplItems = playlist.items
         
-        // Fallback: The playlist name itself is often the database name
-        distinctDbs.add(playlistName)
+        // Check which items are NOT ENRICHED in the DB
+        val enrichedPaths = dbGames.filter { it.scanStatus == "ENRICHED" }.map { it.path }.toSet()
+        val itemsNeedingRdb = lplItems.filter { !enrichedPaths.contains(it.path) }
+        
+        if (itemsNeedingRdb.isNotEmpty()) {
+            val distinctDbs = itemsNeedingRdb
+                .map { it.db_name }
+                .filter { it.isNotEmpty() }
+                .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
+                .toMutableSet()
+            
+            // Fallback: The playlist name themselves
+            distinctDbs.add(playlistName)
 
-        distinctDbs.forEach { db ->
-            com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
+            distinctDbs.forEach { db ->
+                com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
+            }
         }
 
         val freshItems = coroutineScope {
@@ -902,7 +970,7 @@ object GameDataManager {
         
         val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
-        val safeTitle = game.title.replace(ILLEGAL_CHAR_REGEX, "_")
+        val safeTitle = game.name.replace(ILLEGAL_CHAR_REGEX, "_")
         val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
         val sysDir = "$thumbnailsDir/$resolvedSystem"
         
@@ -964,6 +1032,22 @@ object GameDataManager {
         val safePlaylist = StringCache.get(playlistName)
         val cleanPath = item.path.trim().replace("\r", "").replace("\n", "").replace("\\", "/")
         
+        // OPTIMIZATION: DB-FIRST
+        // Before parsing RDBs or mapping hardware, check if we already have this game ENRICHED in Room
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val cached = dao.getGameByPath(cleanPath)
+        
+        if (cached != null && cached.scanStatus == "ENRICHED" && !cached.isUserModified) {
+            // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
+            val itemFromDb = mapEntityToItem(context, cached)
+            return@withContext itemFromDb.copy(
+                lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
+                playCount = item.play_count ?: itemFromDb.playCount,
+                runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
+            )
+        }
+
         // Smart Categorization: Use folder path to correct generic playlist names (like "Nintendo")
         val pathSystemInfo = PlaylistManager.identifySystemFromPath(cleanPath)
         val lplSystem = if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
@@ -1014,8 +1098,8 @@ object GameDataManager {
         
         // 2. ENRICHMENT: Use OpenVGDB ONLY for Description
         // We DO NOT use OpenVGDB to identify the game or its title, as ArcadeMapping is more accurate for hardware.
-        val vgdbMeta = if (item.crc32.isNotEmpty() && item.crc32 != "00000000" && item.crc32 != "DETECT") {
-             com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc32)
+        val vgdbMeta = if (item.crc.isNotEmpty() && item.crc != "00000000" && item.crc != "DETECT") {
+             com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc)
         } else {
             // Arcade lookup in OpenVGDB is primarily by filename for descriptions
              com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(romBaseName, cleanPath, strict = true) 
@@ -1023,7 +1107,7 @@ object GameDataManager {
 
         // 3. RDB Fallback (Rare for Arcade)
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc32) else null
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
 
         // 4. MAPPING
         val metaDeveloper = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("developer") ?: rdbMeta?.get("developer") as? String ?: "")
@@ -1065,9 +1149,9 @@ object GameDataManager {
         }
 
         val game = GameItem(
-            title = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
-            corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc32 = item.crc32, dbName = item.db_name,
-            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, released = metaReleased, players = metaPlayers,
+            name = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
+            corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
+            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, releaseyear = metaReleased.filter { it.isDigit() }.take(4).toIntOrNull() ?: 0, releasemonth = 0, users = metaPlayers,
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
             arcadeButtons = arcadeMeta?.effectiveCount ?: 0, orientation = arcadeMeta?.orientation ?: "", resolution = arcadeMeta?.resolution ?: "",
@@ -1086,7 +1170,9 @@ object GameDataManager {
                     }
                 } else ""
             },
-            systemCategory = resolvedCategory
+            systemCategory = resolvedCategory,
+            scanStatus = com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED,
+            enrichedAt = System.currentTimeMillis()
         )
         return resolveMediaPaths(game, thumbnailsDir)
     }
@@ -1100,8 +1186,8 @@ object GameDataManager {
         // Disabling OpenVGDB to rely strictly on RDB (which now has CRCs from Scanner)
         val vgdbMeta: Map<String, String>? = null 
         /* 
-        val vgdbMeta = if (item.crc32.isNotEmpty() && item.crc32 != "00000000" && item.crc32 != "DETECT") {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc32)
+        val vgdbMeta = if (item.crc.isNotEmpty() && item.crc != "00000000" && item.crc != "DETECT") {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc)
         } else if (item.label.isNotEmpty() && item.label.length >= 3) {
             val cleanTitle = item.label.substringBefore("(").substringBefore("[").trim()
             if (cleanTitle.length >= 3) {
@@ -1118,7 +1204,7 @@ object GameDataManager {
         val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
         
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc32) else null
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
         
         val rdbDev = rdbMeta?.get("developer") as? String
         val metaDeveloper = StringCache.get(if (!rdbDev.isNullOrEmpty()) rdbDev else vgdbMeta?.get("developer") ?: "")
@@ -1160,14 +1246,21 @@ object GameDataManager {
         }
 
         val game = GameItem(
-            title = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
-            corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc32 = item.crc32, dbName = item.db_name,
-            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, released = metaReleased, players = metaPlayers,
+            name = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
+            corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
+            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, releaseyear = rdbYear, releasemonth = (rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 0), users = metaPlayers,
+            serial = (rdbMeta?.get("serial") as? String) ?: "",
+            md5 = (rdbMeta?.get("md5") as? String) ?: "",
+            sha1 = (rdbMeta?.get("sha1") as? String) ?: "",
+            franchise = (rdbMeta?.get("franchise") as? String) ?: "",
+            origin = (rdbMeta?.get("origin") as? String) ?: "",
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
             arcadeButtons = 0, orientation = "", resolution = "",
             preferredOverlay = existingPreferredOverlay ?: "",
-            systemCategory = "CONSOLE"
+            systemCategory = "CONSOLE",
+            scanStatus = if (rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED else com.retroplayarch.browser.retroplay.scan.ScanStatus.DISCOVERED,
+            enrichedAt = if (rdbMeta != null || vgdbMeta != null) System.currentTimeMillis() else 0
         )
         return resolveMediaPaths(game, thumbnailsDir)
     }
@@ -1204,22 +1297,27 @@ object GameDataManager {
     }
 
     fun mapItemToEntity(i: GameItem) = GameEntity(
-        path = i.path, title = i.title, label = i.label, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc32 = i.crc32, dbName = i.dbName,
-        developer = i.developer, publisher = i.publisher, genre = i.genre, released = i.released, players = i.players, description = i.description,
+        path = i.path, name = i.name, label = i.label, system = i.system, playlistName = i.playlistName, corePath = i.corePath, coreName = i.coreName, crc = i.crc, dbName = i.dbName,
+        developer = i.developer, publisher = i.publisher, genre = i.genre, releaseyear = i.releaseyear, releasemonth = i.releasemonth, users = i.users, description = i.description,
         playCount = i.playCount, runtimeTotalSeconds = i.runtimeTotalSeconds, lastPlayed = i.lastPlayed,
+        serial = i.serial, md5 = i.md5, sha1 = i.sha1, franchise = i.franchise, origin = i.origin,
         arcadeButtons = i.arcadeButtons, orientation = i.orientation, resolution = i.resolution, preferredOverlay = i.preferredOverlay,
-        isUserModified = i.isUserModified, systemCategory = i.systemCategory
+        isUserModified = i.isUserModified, systemCategory = i.systemCategory,
+        scanStatus = i.scanStatus.name, discoveredAt = i.discoveredAt, enrichedAt = i.enrichedAt
     )
 
     fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
         val thumbnailsDir = getThumbnailsDirectory(context)
         val item = GameItem(
-            title = e.title, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc32 = e.crc32, dbName = e.dbName,
+            name = e.name, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc = e.crc, dbName = e.dbName,
             playlistName = e.playlistName, 
-            developer = e.developer, publisher = e.publisher, genre = e.genre, released = e.released, players = e.players,
+            developer = e.developer, publisher = e.publisher, genre = e.genre, releaseyear = e.releaseyear, releasemonth = e.releasemonth, users = e.users,
+            serial = e.serial, md5 = e.md5, sha1 = e.sha1, franchise = e.franchise, origin = e.origin,
             playCount = e.playCount, runtimeTotalSeconds = e.runtimeTotalSeconds, lastPlayed = e.lastPlayed,
             arcadeButtons = e.arcadeButtons, orientation = e.orientation, resolution = e.resolution, preferredOverlay = e.preferredOverlay,
-            isUserModified = e.isUserModified, systemCategory = e.systemCategory
+            isUserModified = e.isUserModified, systemCategory = e.systemCategory,
+            scanStatus = try { com.retroplayarch.browser.retroplay.scan.ScanStatus.valueOf(e.scanStatus) } catch(e: Exception) { com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED },
+            discoveredAt = e.discoveredAt, enrichedAt = e.enrichedAt
         )
         return resolveMediaPaths(item, thumbnailsDir)
     }
