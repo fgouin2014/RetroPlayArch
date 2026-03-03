@@ -1,0 +1,307 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/astdelux.zip",
+      "label": "astdelux",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/asteroid.zip",
+      "label": "asteroid",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/atetris.zip",
+      "label": "atetris",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/badlands.zip",
+      "label": "badlands",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/batman.zip",
+      "label": "batman",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/blstroid.zip",
+      "label": "blstroid",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/bwidow.zip",
+      "label": "bwidow",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/bzone.zip",
+      "label": "bzone",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/canyon.zip",
+      "label": "canyon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/ccastles.zip",
+      "label": "ccastles",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/centiped.zip",
+      "label": "centiped",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/cloak.zip",
+      "label": "cloak",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/eprom.zip",
+      "label": "eprom",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/foodf.zip",
+      "label": "foodf",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/gaunt2.zip",
+      "label": "gaunt2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/gauntlet.zip",
+      "label": "gauntlet",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/gravitar.zip",
+      "label": "gravitar",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/hydra.zip",
+      "label": "hydra",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/jedi.zip",
+      "label": "jedi",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/kbash.zip",
+      "label": "kbash",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/klax.zip",
+      "label": "klax",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/llander.zip",
+      "label": "llander",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/mhavoc.zip",
+      "label": "mhavoc",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/milliped.zip",
+      "label": "milliped",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/missile.zip",
+      "label": "missile",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/pitfight.zip",
+      "label": "pitfight",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/quantum.zip",
+      "label": "quantum",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/redbaron.zip",
+      "label": "redbaron",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/relief.zip",
+      "label": "relief",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/shuuz.zip",
+      "label": "shuuz",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/skullxbo.zip",
+      "label": "skullxbo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/starwars.zip",
+      "label": "starwars",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/tempest.zip",
+      "label": "tempest",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/thunderj.zip",
+      "label": "thunderj",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/toobin.zip",
+      "label": "toobin",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/vindctr2.zip",
+      "label": "vindctr2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Atari/xybots.zip",
+      "label": "xybots",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari.rdb"
+    }
+  ]
+}

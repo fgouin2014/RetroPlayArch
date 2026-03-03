@@ -1,0 +1,27 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/neogeo.zip",
+      "label": "neogeo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "FBNeo - Arcade Games.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/skns.zip",
+      "label": "skns",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "FBNeo - Arcade Games.rdb"
+    }
+  ]
+}

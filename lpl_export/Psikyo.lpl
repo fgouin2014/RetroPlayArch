@@ -1,0 +1,107 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/btlkroad.zip",
+      "label": "btlkroad",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/daraku.zip",
+      "label": "daraku",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/dragnblz.zip",
+      "label": "dragnblz",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/gnbarich.zip",
+      "label": "gnbarich",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/gunbird.zip",
+      "label": "gunbird",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/gunbird2.zip",
+      "label": "gunbird2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/loderndf.zip",
+      "label": "loderndf",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/s1945.zip",
+      "label": "s1945",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/s1945ii.zip",
+      "label": "s1945ii",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/s1945iii.zip",
+      "label": "s1945iii",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/soldivid.zip",
+      "label": "soldivid",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Psikyo/tengai.zip",
+      "label": "tengai",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Psikyo.rdb"
+    }
+  ]
+}

@@ -1,0 +1,1275 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/acedrvrw.zip",
+      "label": "acedrvrw",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/airbustr.zip",
+      "label": "airbustr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/airco22b.zip",
+      "label": "airco22b",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/aliensec.zip",
+      "label": "aliensec",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/alpinerd.zip",
+      "label": "alpinerd",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/alpinesa.zip",
+      "label": "alpinesa",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/alpinr2b.zip",
+      "label": "alpinr2b",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/assault.zip",
+      "label": "assault",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/bakutotu.zip",
+      "label": "bakutotu",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/berabohm.zip",
+      "label": "berabohm",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/bkrtmaq.zip",
+      "label": "bkrtmaq",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/blastoff.zip",
+      "label": "blastoff",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/blazer.zip",
+      "label": "blazer",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/bombbee.zip",
+      "label": "bombbee",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/boxyboy.zip",
+      "label": "boxyboy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/bubbletr.zip",
+      "label": "bubbletr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/burnforc.zip",
+      "label": "burnforc",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/cgangpzl.zip",
+      "label": "cgangpzl",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/cosmogng.zip",
+      "label": "cosmogng",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/cutieq.zip",
+      "label": "cutieq",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/cybrcomm.zip",
+      "label": "cybrcomm",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/cybsled.zip",
+      "label": "cybsled",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/danceyes.zip",
+      "label": "danceyes",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/dangseed.zip",
+      "label": "dangseed",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/digdug.zip",
+      "label": "digdug",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/digdug2.zip",
+      "label": "digdug2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/dirtfoxj.zip",
+      "label": "dirtfoxj",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/drgnbstr.zip",
+      "label": "drgnbstr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/driveyes.zip",
+      "label": "driveyes",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/dsaber.zip",
+      "label": "dsaber",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/dspirit.zip",
+      "label": "dspirit",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/dunkmnia.zip",
+      "label": "dunkmnia",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ehrgeiz.zip",
+      "label": "ehrgeiz",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/emeralda.zip",
+      "label": "emeralda",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/exvania.zip",
+      "label": "exvania",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/faceoff.zip",
+      "label": "faceoff",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/fghtatck.zip",
+      "label": "fghtatck",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/fgtlayer.zip",
+      "label": "fgtlayer",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finalap2.zip",
+      "label": "finalap2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finalap3.zip",
+      "label": "finalap3",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finalapr.zip",
+      "label": "finalapr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finallap.zip",
+      "label": "finallap",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finehour.zip",
+      "label": "finehour",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/finfurl2.zip",
+      "label": "finfurl2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/fourtrax.zip",
+      "label": "fourtrax",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/g13knd.zip",
+      "label": "g13knd",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/galaga.zip",
+      "label": "galaga",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/galaga88.zip",
+      "label": "galaga88",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/galaxian.zip",
+      "label": "galaxian",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/gaplus.zip",
+      "label": "gaplus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/geebee.zip",
+      "label": "geebee",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/genpeitd.zip",
+      "label": "genpeitd",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/gjspace.zip",
+      "label": "gjspace",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/golgo13.zip",
+      "label": "golgo13",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/gollygho.zip",
+      "label": "gollygho",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/grobda.zip",
+      "label": "grobda",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/gslgr94u.zip",
+      "label": "gslgr94u",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/gslugrsj.zip",
+      "label": "gslugrsj",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/hopmappy.zip",
+      "label": "hopmappy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/kingball.zip",
+      "label": "kingball",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/knckhead.zip",
+      "label": "knckhead",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/knpuzzle.zip",
+      "label": "knpuzzle",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/lbgrande.zip",
+      "label": "lbgrande",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/liblrabl.zip",
+      "label": "liblrabl",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/luckywld.zip",
+      "label": "luckywld",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/machbrkr.zip",
+      "label": "machbrkr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mappy.zip",
+      "label": "mappy",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/marvland.zip",
+      "label": "marvland",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mdhorse.zip",
+      "label": "mdhorse",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/metlhawk.zip",
+      "label": "metlhawk",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/metrocrs.zip",
+      "label": "metrocrs",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mirninja.zip",
+      "label": "mirninja",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mmaze.zip",
+      "label": "mmaze",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/motos.zip",
+      "label": "motos",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mrdrillr.zip",
+      "label": "mrdrillr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mrdrilr2.zip",
+      "label": "mrdrilr2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/mrdrilrg.zip",
+      "label": "mrdrilrg",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/myangel.zip",
+      "label": "myangel",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/myangel2.zip",
+      "label": "myangel2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/myangel3.zip",
+      "label": "myangel3",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/navarone.zip",
+      "label": "navarone",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ncv1.zip",
+      "label": "ncv1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ncv2.zip",
+      "label": "ncv2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/nebulray.zip",
+      "label": "nebulray",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/nrallyx.zip",
+      "label": "nrallyx",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/numanath.zip",
+      "label": "numanath",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ordyne.zip",
+      "label": "ordyne",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/outfxies.zip",
+      "label": "outfxies",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacapp.zip",
+      "label": "pacapp",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacapp2.zip",
+      "label": "pacapp2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacappsp.zip",
+      "label": "pacappsp",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacland.zip",
+      "label": "pacland",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacmania.zip",
+      "label": "pacmania",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacnpal.zip",
+      "label": "pacnpal",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pacplus.zip",
+      "label": "pacplus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/phelios.zip",
+      "label": "phelios",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/phozon.zip",
+      "label": "phozon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/pistoldm.zip",
+      "label": "pistoldm",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/primglex.zip",
+      "label": "primglex",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/propcycl.zip",
+      "label": "propcycl",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ptblank2.zip",
+      "label": "ptblank2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/quester.zip",
+      "label": "quester",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/rallyx.zip",
+      "label": "rallyx",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/raveracw.zip",
+      "label": "raveracw",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/rbibb.zip",
+      "label": "rbibb",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ridgera2.zip",
+      "label": "ridgera2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/roishtar.zip",
+      "label": "roishtar",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/rompers.zip",
+      "label": "rompers",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/rthun2.zip",
+      "label": "rthun2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/rthunder.zip",
+      "label": "rthunder",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sgunner.zip",
+      "label": "sgunner",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sgunner2.zip",
+      "label": "sgunner2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/shadowld.zip",
+      "label": "shadowld",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/skykid.zip",
+      "label": "skykid",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/skykiddx.zip",
+      "label": "skykiddx",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/solvalou.zip",
+      "label": "solvalou",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sos.zip",
+      "label": "sos",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/soulclbr.zip",
+      "label": "soulclbr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/souledge.zip",
+      "label": "souledge",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/speedrcr.zip",
+      "label": "speedrcr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/splatter.zip",
+      "label": "splatter",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/starswep.zip",
+      "label": "starswep",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/startrgn.zip",
+      "label": "startrgn",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/superpac.zip",
+      "label": "superpac",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/supxevs.zip",
+      "label": "supxevs",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/suzuk8h2.zip",
+      "label": "suzuk8h2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/swcourt.zip",
+      "label": "swcourt",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws.zip",
+      "label": "sws",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws92.zip",
+      "label": "sws92",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws93.zip",
+      "label": "sws93",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws95.zip",
+      "label": "sws95",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws96.zip",
+      "label": "sws96",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws97.zip",
+      "label": "sws97",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/sws99.zip",
+      "label": "sws99",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tankfrce.zip",
+      "label": "tankfrce",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tceptor.zip",
+      "label": "tceptor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tekken.zip",
+      "label": "tekken",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tekken2.zip",
+      "label": "tekken2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tekken3.zip",
+      "label": "tekken3",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tenkomor.zip",
+      "label": "tenkomor",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/timecris.zip",
+      "label": "timecris",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/timecrs2.zip",
+      "label": "timecrs2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tinklpit.zip",
+      "label": "tinklpit",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tkoboxng.zip",
+      "label": "tkoboxng",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/todruaga.zip",
+      "label": "todruaga",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/toypop.zip",
+      "label": "toypop",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/tx1.zip",
+      "label": "tx1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/valkyrie.zip",
+      "label": "valkyrie",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/victlapw.zip",
+      "label": "victlapw",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/warpwarp.zip",
+      "label": "warpwarp",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/winrun.zip",
+      "label": "winrun",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/winrun91.zip",
+      "label": "winrun91",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/wldcourt.zip",
+      "label": "wldcourt",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/wndrmomo.zip",
+      "label": "wndrmomo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/ws.zip",
+      "label": "ws",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/xday2.zip",
+      "label": "xday2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/xevi3dg.zip",
+      "label": "xevi3dg",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Namco/xevious.zip",
+      "label": "xevious",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Namco.rdb"
+    }
+  ]
+}

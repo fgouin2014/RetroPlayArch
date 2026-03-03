@@ -61,7 +61,7 @@ fun GameCard(
     var dynamicColor by remember { mutableStateOf(initialColor) }
     LaunchedEffect(model) {
         if (model != null) {
-            val scheme = com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(model)
+            val scheme = com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(model.toString())
             if (scheme != null) {
                 dynamicColor = Color(scheme.primary)
             }

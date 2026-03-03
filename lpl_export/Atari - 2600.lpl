@@ -1,0 +1,3691 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/3-D Tic-Tac-Toe (USA).zip",
+      "label": "3-D Tic-Tac-Toe (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Acid Drop (USA).zip",
+      "label": "Acid Drop (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Action Force (USA).zip",
+      "label": "Action Force (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Activision Decathlon, The (USA).zip",
+      "label": "Activision Decathlon, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Adventure (USA).zip",
+      "label": "Adventure (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Adventures of TRON (USA).zip",
+      "label": "Adventures of TRON (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Air Raid (USA).zip",
+      "label": "Air Raid (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Air Raiders (USA).zip",
+      "label": "Air Raiders (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Air-Sea Battle ~ Target Fun (USA).zip",
+      "label": "Air-Sea Battle ~ Target Fun (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Airlock (USA).zip",
+      "label": "Airlock (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Alien (USA).zip",
+      "label": "Alien (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Alpha Beam with Ernie (USA).zip",
+      "label": "Alpha Beam with Ernie (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Amidar (USA).zip",
+      "label": "Amidar (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Apples And Dolls (USA).zip",
+      "label": "Apples And Dolls (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Armor Ambush (USA).zip",
+      "label": "Armor Ambush (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Artillery Duel (USA).zip",
+      "label": "Artillery Duel (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Assault (USA).zip",
+      "label": "Assault (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Asteroids (USA).zip",
+      "label": "Asteroids (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Astroblast (USA).zip",
+      "label": "Astroblast (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Astrowar (USA).zip",
+      "label": "Astrowar (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Atari Video Cube (USA).zip",
+      "label": "Atari Video Cube (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Atlantis (USA).zip",
+      "label": "Atlantis (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Atlantis II (USA).zip",
+      "label": "Atlantis II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/BASIC Programming (USA).zip",
+      "label": "BASIC Programming (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/BMX Air Master (USA).zip",
+      "label": "BMX Air Master (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bachelor Party ~ Gigolo (USA).zip",
+      "label": "Bachelor Party ~ Gigolo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bachelorette Party ~ Burning Desire (USA).zip",
+      "label": "Bachelorette Party ~ Burning Desire (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Backgammon (USA).zip",
+      "label": "Backgammon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bank Heist (USA).zip",
+      "label": "Bank Heist (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Barnstorming (USA).zip",
+      "label": "Barnstorming (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Base Attack (USA).zip",
+      "label": "Base Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Basic Math ~ Math (USA).zip",
+      "label": "Basic Math ~ Math (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Basketball (USA).zip",
+      "label": "Basketball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Battlezone (USA).zip",
+      "label": "Battlezone (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Beamrider (USA).zip",
+      "label": "Beamrider (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Beany Bopper (USA).zip",
+      "label": "Beany Bopper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Beat 'Em & Eat 'Em (USA).zip",
+      "label": "Beat 'Em & Eat 'Em (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Berenstain Bears (USA).zip",
+      "label": "Berenstain Bears (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bermuda Triangle (USA).zip",
+      "label": "Bermuda Triangle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Berzerk (USA).zip",
+      "label": "Berzerk (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Big Bird's Egg Catch (USA).zip",
+      "label": "Big Bird's Egg Catch (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Blackjack (USA).zip",
+      "label": "Blackjack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Blueprint (USA).zip",
+      "label": "Blueprint (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bobby is Going Home (USA).zip",
+      "label": "Bobby is Going Home (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Boing! (USA).zip",
+      "label": "Boing! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bowling (USA).zip",
+      "label": "Bowling (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Boxing (USA).zip",
+      "label": "Boxing (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Brain Games (USA).zip",
+      "label": "Brain Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Breakout ~ Breakaway IV (USA).zip",
+      "label": "Breakout ~ Breakaway IV (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bridge (USA).zip",
+      "label": "Bridge (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Buck Rogers - Planet of Zoom (USA).zip",
+      "label": "Buck Rogers - Planet of Zoom (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bugs (USA).zip",
+      "label": "Bugs (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bump 'n' Jump (USA).zip",
+      "label": "Bump 'n' Jump (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Bumper Bash (USA).zip",
+      "label": "Bumper Bash (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/BurgerTime (USA).zip",
+      "label": "BurgerTime (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cakewalk (USA).zip",
+      "label": "Cakewalk (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/California Games (USA).zip",
+      "label": "California Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Canyon Bomber (USA).zip",
+      "label": "Canyon Bomber (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Carnival (USA).zip",
+      "label": "Carnival (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Casino ~ Poker Plus (USA).zip",
+      "label": "Casino ~ Poker Plus (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cat Trax (USA).zip",
+      "label": "Cat Trax (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cathouse Blues (USA).zip",
+      "label": "Cathouse Blues (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Centipede (USA).zip",
+      "label": "Centipede (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Challenge (USA).zip",
+      "label": "Challenge (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Challenge of.... Nexar, The (USA).zip",
+      "label": "Challenge of.... Nexar, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Championship Soccer ~ Soccer (USA).zip",
+      "label": "Championship Soccer ~ Soccer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Chase the Chuckwagon (USA).zip",
+      "label": "Chase the Chuckwagon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Checkers (USA).zip",
+      "label": "Checkers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/China Syndrome (USA).zip",
+      "label": "China Syndrome (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Chopper Command (USA).zip",
+      "label": "Chopper Command (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Chuck Norris Superkicks (USA).zip",
+      "label": "Chuck Norris Superkicks (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Circus Atari (USA).zip",
+      "label": "Circus Atari (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Coco Nuts (USA).zip",
+      "label": "Coco Nuts (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Codebreaker (USA).zip",
+      "label": "Codebreaker (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Combat ~ Tank-Plus (USA).zip",
+      "label": "Combat ~ Tank-Plus (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Commando (USA).zip",
+      "label": "Commando (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Commando Raid (USA).zip",
+      "label": "Commando Raid (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Communist Mutants from Space (USA).zip",
+      "label": "Communist Mutants from Space (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Condor Attack (USA).zip",
+      "label": "Condor Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Congo Bongo (USA).zip",
+      "label": "Congo Bongo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cookie Monster Munch (USA).zip",
+      "label": "Cookie Monster Munch (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cosmic Ark (USA).zip",
+      "label": "Cosmic Ark (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cosmic Commuter (USA).zip",
+      "label": "Cosmic Commuter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cosmic Creeps (USA).zip",
+      "label": "Cosmic Creeps (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cosmic Swarm (USA).zip",
+      "label": "Cosmic Swarm (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crackpots (USA).zip",
+      "label": "Crackpots (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crash Dive (USA).zip",
+      "label": "Crash Dive (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crazy Climber (USA).zip",
+      "label": "Crazy Climber (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Cross Force (USA).zip",
+      "label": "Cross Force (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crossbow (USA).zip",
+      "label": "Crossbow (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crypts of Chaos (USA).zip",
+      "label": "Crypts of Chaos (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Crystal Castles (USA).zip",
+      "label": "Crystal Castles (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Custer's Revenge (USA).zip",
+      "label": "Custer's Revenge (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dancing Plate (USA).zip",
+      "label": "Dancing Plate (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dark Cavern (USA).zip",
+      "label": "Dark Cavern (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dark Chambers (USA).zip",
+      "label": "Dark Chambers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Deadly Duck (USA).zip",
+      "label": "Deadly Duck (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Death Trap (USA).zip",
+      "label": "Death Trap (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Defender (USA).zip",
+      "label": "Defender (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Demolition Herby (USA).zip",
+      "label": "Demolition Herby (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Demon Attack (USA) (Rev 1).zip",
+      "label": "Demon Attack (USA) (Rev 1)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Demons to Diamonds (USA).zip",
+      "label": "Demons to Diamonds (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Desert Falcon (USA).zip",
+      "label": "Desert Falcon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dice Puzzle (USA).zip",
+      "label": "Dice Puzzle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dig Dug (USA).zip",
+      "label": "Dig Dug (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dishaster (USA).zip",
+      "label": "Dishaster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dodge 'Em ~ Dodger Cars (USA).zip",
+      "label": "Dodge 'Em ~ Dodger Cars (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dolphin (USA).zip",
+      "label": "Dolphin (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Donkey Kong (USA).zip",
+      "label": "Donkey Kong (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Donkey Kong Junior (USA).zip",
+      "label": "Donkey Kong Junior (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Double Dragon (USA).zip",
+      "label": "Double Dragon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Double Dunk (USA).zip",
+      "label": "Double Dunk (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dragonfire (USA).zip",
+      "label": "Dragonfire (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dragonstomper (USA).zip",
+      "label": "Dragonstomper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dragster (USA).zip",
+      "label": "Dragster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Dukes of Hazzard (USA).zip",
+      "label": "Dukes of Hazzard (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/E.T. - The Extra-Terrestrial (USA).zip",
+      "label": "E.T. - The Extra-Terrestrial (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Earth Dies Screaming, The (USA).zip",
+      "label": "Earth Dies Screaming, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Eggomania (USA).zip",
+      "label": "Eggomania (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Eli's Ladder (USA).zip",
+      "label": "Eli's Ladder (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Encounter at L-5 (USA).zip",
+      "label": "Encounter at L-5 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Enduro (USA).zip",
+      "label": "Enduro (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Entombed (USA).zip",
+      "label": "Entombed (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Escape from the Mindmaster (USA).zip",
+      "label": "Escape from the Mindmaster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Espial (USA).zip",
+      "label": "Espial (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Extra Terrestrials (USA).zip",
+      "label": "Extra Terrestrials (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fantastic Voyage (USA).zip",
+      "label": "Fantastic Voyage (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Farmyard Fun (USA).zip",
+      "label": "Farmyard Fun (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fast Eddie (USA).zip",
+      "label": "Fast Eddie (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fast Food (USA).zip",
+      "label": "Fast Food (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fatal Run (USA).zip",
+      "label": "Fatal Run (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fathom (USA).zip",
+      "label": "Fathom (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Final Approach (USA).zip",
+      "label": "Final Approach (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fire Fighter (USA).zip",
+      "label": "Fire Fighter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fire Fly (USA).zip",
+      "label": "Fire Fly (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fire Spinner (USA).zip",
+      "label": "Fire Spinner (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fireball (USA).zip",
+      "label": "Fireball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Fishing Derby (USA).zip",
+      "label": "Fishing Derby (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Flag Capture ~ Capture (USA).zip",
+      "label": "Flag Capture ~ Capture (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Flash Gordon (USA).zip",
+      "label": "Flash Gordon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Football (USA).zip",
+      "label": "Football (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frankenstein's Monster (USA).zip",
+      "label": "Frankenstein's Monster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Freeway (USA).zip",
+      "label": "Freeway (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frisco (USA).zip",
+      "label": "Frisco (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frogger (USA).zip",
+      "label": "Frogger (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frogger II - Threeedeep! (USA).zip",
+      "label": "Frogger II - Threeedeep! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frogs and Flies (USA).zip",
+      "label": "Frogs and Flies (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Front Line (USA).zip",
+      "label": "Front Line (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Frostbite (USA).zip",
+      "label": "Frostbite (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/G.I. Joe - Cobra Strike (USA).zip",
+      "label": "G.I. Joe - Cobra Strike (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Galaxian (USA).zip",
+      "label": "Galaxian (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gamma-Attack (USA).zip",
+      "label": "Gamma-Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gangster Alley (USA).zip",
+      "label": "Gangster Alley (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gas Hog (USA).zip",
+      "label": "Gas Hog (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gauntlet (USA).zip",
+      "label": "Gauntlet (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ghost Manor (USA).zip",
+      "label": "Ghost Manor (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ghostbusters (USA).zip",
+      "label": "Ghostbusters (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Glacier Patrol (USA).zip",
+      "label": "Glacier Patrol (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Glib - Video Word Game (USA).zip",
+      "label": "Glib - Video Word Game (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Go Go Home Monster (USA).zip",
+      "label": "Go Go Home Monster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Golf (USA).zip",
+      "label": "Golf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gopher (USA).zip",
+      "label": "Gopher (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gorf (USA).zip",
+      "label": "Gorf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Grand Prix (USA).zip",
+      "label": "Grand Prix (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gravitar (USA).zip",
+      "label": "Gravitar (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Great Escape (USA).zip",
+      "label": "Great Escape (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gremlins (USA).zip",
+      "label": "Gremlins (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Guardian (USA).zip",
+      "label": "Guardian (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Gyruss (USA).zip",
+      "label": "Gyruss (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/H.E.R.O. (USA).zip",
+      "label": "H.E.R.O. (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Halloween (USA).zip",
+      "label": "Halloween (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Hangman - Spelling (USA).zip",
+      "label": "Hangman - Spelling (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Haunted House (USA).zip",
+      "label": "Haunted House (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Hole Hunter (USA).zip",
+      "label": "Hole Hunter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Home Run - Baseball (USA).zip",
+      "label": "Home Run - Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Human Cannonball - Cannon Man (USA).zip",
+      "label": "Human Cannonball - Cannon Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Hunt & Score - Memory Match (USA).zip",
+      "label": "Hunt & Score - Memory Match (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/I Want My Mommy (USA).zip",
+      "label": "I Want My Mommy (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/I.Q. 180 (USA).zip",
+      "label": "I.Q. 180 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/IQ 180 (USA).zip",
+      "label": "IQ 180 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ice Hockey (USA).zip",
+      "label": "Ice Hockey (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ikari Warriors (USA).zip",
+      "label": "Ikari Warriors (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Indy 500 - Race (USA).zip",
+      "label": "Indy 500 - Race (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Infiltrate (USA).zip",
+      "label": "Infiltrate (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/International Soccer (USA).zip",
+      "label": "International Soccer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/James Bond 007 (USA).zip",
+      "label": "James Bond 007 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Jawbreaker (USA).zip",
+      "label": "Jawbreaker (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Journey Escape (USA).zip",
+      "label": "Journey Escape (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Joust (USA).zip",
+      "label": "Joust (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Jr. Pac-Man (USA).zip",
+      "label": "Jr. Pac-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Jungle Fever ~ Knight on the Town (USA).zip",
+      "label": "Jungle Fever ~ Knight on the Town (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Jungle Hunt (USA).zip",
+      "label": "Jungle Hunt (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Kaboom! (USA).zip",
+      "label": "Kaboom! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Kangaroo (USA).zip",
+      "label": "Kangaroo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Karate (USA).zip",
+      "label": "Karate (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Keystone Kapers (USA).zip",
+      "label": "Keystone Kapers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Killer Satellites (USA).zip",
+      "label": "Killer Satellites (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/King Kong (USA).zip",
+      "label": "King Kong (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Klax (USA).zip",
+      "label": "Klax (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Kool-Aid Man (USA).zip",
+      "label": "Kool-Aid Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Krull (USA).zip",
+      "label": "Krull (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Kung-Fu Master (USA).zip",
+      "label": "Kung-Fu Master (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Lady In Wading (USA).zip",
+      "label": "Lady In Wading (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Laser Blast (USA).zip",
+      "label": "Laser Blast (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Laser Gates (USA).zip",
+      "label": "Laser Gates (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Lilly Adventure (USA).zip",
+      "label": "Lilly Adventure (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Lochjaw (USA).zip",
+      "label": "Lochjaw (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Lock 'n' Chase (USA).zip",
+      "label": "Lock 'n' Chase (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/London Blitz (USA).zip",
+      "label": "London Blitz (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Lost Luggage (USA).zip",
+      "label": "Lost Luggage (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/M.A.D. (USA).zip",
+      "label": "M.A.D. (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/M.A.S.H (USA).zip",
+      "label": "M.A.S.H (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Malagai (USA).zip",
+      "label": "Malagai (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mangia' (USA).zip",
+      "label": "Mangia' (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Marauder (USA).zip",
+      "label": "Marauder (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Marine Wars (USA).zip",
+      "label": "Marine Wars (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mario Bros. (USA).zip",
+      "label": "Mario Bros. (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Master Builder (USA).zip",
+      "label": "Master Builder (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Masters of the Universe - The Power of He-Man (USA).zip",
+      "label": "Masters of the Universe - The Power of He-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Math Gran Prix (USA).zip",
+      "label": "Math Gran Prix (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Maze Craze - A Game of Cops 'n Robbers - Maze Mania - A Game of Cops 'n Robbers (USA).zip",
+      "label": "Maze Craze - A Game of Cops 'n Robbers - Maze Mania - A Game of Cops 'n Robbers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mega Force (USA).zip",
+      "label": "Mega Force (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/MegaBoy (USA).zip",
+      "label": "MegaBoy (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/MegaMania - A Space Nightmare (USA).zip",
+      "label": "MegaMania - A Space Nightmare (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Midnight Magic (USA).zip",
+      "label": "Midnight Magic (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Millipede (USA).zip",
+      "label": "Millipede (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mind Maze (USA).zip",
+      "label": "Mind Maze (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Miner 2049er - Starring Bounty Bob (USA).zip",
+      "label": "Miner 2049er - Starring Bounty Bob (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Miner 2049er Volume II (USA).zip",
+      "label": "Miner 2049er Volume II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mines of Minos (USA).zip",
+      "label": "Mines of Minos (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Miniature Golf - Arcade Golf (USA).zip",
+      "label": "Miniature Golf - Arcade Golf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Missile Command (USA).zip",
+      "label": "Missile Command (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mission 3,000 A.D. (USA).zip",
+      "label": "Mission 3,000 A.D. (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mogul Maniac (USA).zip",
+      "label": "Mogul Maniac (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Montezuma's Revenge - Featuring Panama Joe (USA).zip",
+      "label": "Montezuma's Revenge - Featuring Panama Joe (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Moon Patrol (USA).zip",
+      "label": "Moon Patrol (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Moonsweeper (USA).zip",
+      "label": "Moonsweeper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/MotoRodeo (USA).zip",
+      "label": "MotoRodeo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Motocross (USA).zip",
+      "label": "Motocross (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Motocross Racer (USA).zip",
+      "label": "Motocross Racer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mountain King (USA).zip",
+      "label": "Mountain King (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mouse Trap (USA).zip",
+      "label": "Mouse Trap (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mr. Do! (USA).zip",
+      "label": "Mr. Do! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mr. Do!'s Castle (USA).zip",
+      "label": "Mr. Do!'s Castle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Mr. Postman (USA).zip",
+      "label": "Mr. Postman (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ms. Pac-Man (USA).zip",
+      "label": "Ms. Pac-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Music Machine, The (USA).zip",
+      "label": "Music Machine, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Name This Game (USA).zip",
+      "label": "Name This Game (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Night Driver (USA).zip",
+      "label": "Night Driver (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/No Escape! (USA).zip",
+      "label": "No Escape! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Nuts (USA).zip",
+      "label": "Nuts (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Obelix (USA).zip",
+      "label": "Obelix (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Off the Wall (USA).zip",
+      "label": "Off the Wall (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Official Frogger, The (USA).zip",
+      "label": "Official Frogger, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Oink! (USA).zip",
+      "label": "Oink! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Omega Race (USA).zip",
+      "label": "Omega Race (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Oscar's Trash Race (USA).zip",
+      "label": "Oscar's Trash Race (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Othello (USA).zip",
+      "label": "Othello (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Out of Control (USA).zip",
+      "label": "Out of Control (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Outlaw - Gunslinger (USA).zip",
+      "label": "Outlaw - Gunslinger (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pac-Man (USA).zip",
+      "label": "Pac-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Party Mix - Bop a Buggy, Tug of War, Wizard's Keep, Down on the Line, Handcar (USA).zip",
+      "label": "Party Mix - Bop a Buggy, Tug of War, Wizard's Keep, Down on the Line, Handcar (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pengo (USA).zip",
+      "label": "Pengo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pete Rose Baseball (USA).zip",
+      "label": "Pete Rose Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Phantom UFO (USA).zip",
+      "label": "Phantom UFO (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pharaoh's Curse (USA).zip",
+      "label": "Pharaoh's Curse (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Phaser Patrol (USA).zip",
+      "label": "Phaser Patrol (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Phoenix (USA).zip",
+      "label": "Phoenix (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Picnic (USA).zip",
+      "label": "Picnic (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Piece o' Cake (USA).zip",
+      "label": "Piece o' Cake (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pigs in Space - Starring Miss Piggy (USA).zip",
+      "label": "Pigs in Space - Starring Miss Piggy (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pitfall II - Lost Caverns (USA).zip",
+      "label": "Pitfall II - Lost Caverns (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pitfall! - Pitfall Harry's Jungle Adventure (USA).zip",
+      "label": "Pitfall! - Pitfall Harry's Jungle Adventure (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Planet Patrol (USA).zip",
+      "label": "Planet Patrol (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Plaque Attack (USA).zip",
+      "label": "Plaque Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Polaris (USA).zip",
+      "label": "Polaris (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pole Position (USA).zip",
+      "label": "Pole Position (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pooyan (USA).zip",
+      "label": "Pooyan (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Popeye (USA).zip",
+      "label": "Popeye (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Porky's (USA).zip",
+      "label": "Porky's (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Pressure Cooker (USA).zip",
+      "label": "Pressure Cooker (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Private Eye (USA).zip",
+      "label": "Private Eye (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Q-bert (USA).zip",
+      "label": "Q-bert (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Q-bert's Qubes (USA).zip",
+      "label": "Q-bert's Qubes (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Quadrun (USA).zip",
+      "label": "Quadrun (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Quest for Quintana Roo (USA).zip",
+      "label": "Quest for Quintana Roo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Quick Step! (USA).zip",
+      "label": "Quick Step! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Rabbit Transit (USA).zip",
+      "label": "Rabbit Transit (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Racing Car (USA).zip",
+      "label": "Racing Car (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Racquetball (USA).zip",
+      "label": "Racquetball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Radar (USA).zip",
+      "label": "Radar (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Radar Lock (USA).zip",
+      "label": "Radar Lock (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Raft Rider (USA).zip",
+      "label": "Raft Rider (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Raiders of the Lost Ark (USA).zip",
+      "label": "Raiders of the Lost Ark (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ram It (USA).zip",
+      "label": "Ram It (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Rampage! (USA).zip",
+      "label": "Rampage! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Raumpatrouille (USA).zip",
+      "label": "Raumpatrouille (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Reactor (USA).zip",
+      "label": "Reactor (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Baseball (USA).zip",
+      "label": "RealSports Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Boxing (USA).zip",
+      "label": "RealSports Boxing (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Football (USA).zip",
+      "label": "RealSports Football (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Soccer (USA).zip",
+      "label": "RealSports Soccer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Tennis (USA).zip",
+      "label": "RealSports Tennis (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/RealSports Volleyball (USA).zip",
+      "label": "RealSports Volleyball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Red Sea Crossing (USA).zip",
+      "label": "Red Sea Crossing (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Rescue Terra I (USA).zip",
+      "label": "Rescue Terra I (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Revenge of the Beefsteak Tomatoes (USA).zip",
+      "label": "Revenge of the Beefsteak Tomatoes (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Riddle of the Sphinx (USA).zip",
+      "label": "Riddle of the Sphinx (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/River Patrol (USA).zip",
+      "label": "River Patrol (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/River Raid (USA).zip",
+      "label": "River Raid (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/River Raid II (USA).zip",
+      "label": "River Raid II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Road Runner (USA).zip",
+      "label": "Road Runner (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Robin Hood (USA).zip",
+      "label": "Robin Hood (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Robot Tank (USA).zip",
+      "label": "Robot Tank (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Roc 'n Rope (USA).zip",
+      "label": "Roc 'n Rope (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Room of Doom (USA).zip",
+      "label": "Room of Doom (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Save our Ship (USA).zip",
+      "label": "Save our Ship (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sea Battle (USA).zip",
+      "label": "Sea Battle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sea Hawk (USA).zip",
+      "label": "Sea Hawk (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sea Hunt ~ Scuba Diver (USA).zip",
+      "label": "Sea Hunt ~ Scuba Diver (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sea Monster (USA).zip",
+      "label": "Sea Monster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Seaquest (USA).zip",
+      "label": "Seaquest (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Secret Quest (USA).zip",
+      "label": "Secret Quest (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sentinel (USA).zip",
+      "label": "Sentinel (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Shootin' Gallery (USA).zip",
+      "label": "Shootin' Gallery (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Shuttle Orbiter (USA).zip",
+      "label": "Shuttle Orbiter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sir Lancelot (USA).zip",
+      "label": "Sir Lancelot (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Skate Boardin' (USA).zip",
+      "label": "Skate Boardin' (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Skeet Shoot (USA).zip",
+      "label": "Skeet Shoot (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Ski Run (USA).zip",
+      "label": "Ski Run (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Skiing (USA).zip",
+      "label": "Skiing (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sky Diver - Dare Diver (USA).zip",
+      "label": "Sky Diver - Dare Diver (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sky Jinks (USA).zip",
+      "label": "Sky Jinks (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sky Skipper (USA).zip",
+      "label": "Sky Skipper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Slot Machine - Slots (USA).zip",
+      "label": "Slot Machine - Slots (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Slot Racers - Maze (USA).zip",
+      "label": "Slot Racers - Maze (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Smurf - Rescue in Gargamel's Castle (USA).zip",
+      "label": "Smurf - Rescue in Gargamel's Castle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Smurfs Save the Day (USA).zip",
+      "label": "Smurfs Save the Day (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sneak 'n Peek (USA).zip",
+      "label": "Sneak 'n Peek (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Snoopy and the Red Baron (USA).zip",
+      "label": "Snoopy and the Red Baron (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Solar Fox (USA).zip",
+      "label": "Solar Fox (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Solar Storm (USA).zip",
+      "label": "Solar Storm (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Solaris (USA).zip",
+      "label": "Solaris (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sorcerer (USA).zip",
+      "label": "Sorcerer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sorcerer's Apprentice (USA).zip",
+      "label": "Sorcerer's Apprentice (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Attack (USA).zip",
+      "label": "Space Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Cavern (USA).zip",
+      "label": "Space Cavern (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Invaders (USA).zip",
+      "label": "Space Invaders (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Jockey (USA).zip",
+      "label": "Space Jockey (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Shuttle - A Journey into Space (USA).zip",
+      "label": "Space Shuttle - A Journey into Space (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space Tunnel (USA).zip",
+      "label": "Space Tunnel (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Space War - Space Combat (USA).zip",
+      "label": "Space War - Space Combat (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/SpaceMaster X-7 (USA).zip",
+      "label": "SpaceMaster X-7 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spacechase (USA).zip",
+      "label": "Spacechase (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spider Fighter (USA).zip",
+      "label": "Spider Fighter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spider Maze (USA).zip",
+      "label": "Spider Maze (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spider-Man (USA).zip",
+      "label": "Spider-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spike's Peak (USA).zip",
+      "label": "Spike's Peak (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spitfire Attack (USA).zip",
+      "label": "Spitfire Attack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Springer (USA).zip",
+      "label": "Springer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sprint Master (USA).zip",
+      "label": "Sprint Master (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Spy Hunter (USA).zip",
+      "label": "Spy Hunter (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Squeeze Box (USA).zip",
+      "label": "Squeeze Box (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Squirrel ~ O Esquilo (USA).zip",
+      "label": "Squirrel ~ O Esquilo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sssnake (USA).zip",
+      "label": "Sssnake (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stampede (USA).zip",
+      "label": "Stampede (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Fox (USA).zip",
+      "label": "Star Fox (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Raiders (USA).zip",
+      "label": "Star Raiders (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Ship - Outer Space (USA).zip",
+      "label": "Star Ship - Outer Space (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Strike (USA).zip",
+      "label": "Star Strike (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Trek - Strategic Operations Simulator (USA).zip",
+      "label": "Star Trek - Strategic Operations Simulator (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Voyager (USA).zip",
+      "label": "Star Voyager (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Wars - Jedi Arena (USA).zip",
+      "label": "Star Wars - Jedi Arena (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Wars - Return of the Jedi - Death Star Battle (USA).zip",
+      "label": "Star Wars - Return of the Jedi - Death Star Battle (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Wars - The Arcade Game (USA).zip",
+      "label": "Star Wars - The Arcade Game (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Star Wars - The Empire Strikes Back (USA).zip",
+      "label": "Star Wars - The Empire Strikes Back (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/StarMaster (USA).zip",
+      "label": "StarMaster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stargate (USA).zip",
+      "label": "Stargate (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stargunner (USA).zip",
+      "label": "Stargunner (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Steeplechase (USA).zip",
+      "label": "Steeplechase (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stellar Track (USA).zip",
+      "label": "Stellar Track (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stone Age (USA).zip",
+      "label": "Stone Age (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Strategy X (USA).zip",
+      "label": "Strategy X (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Strawberry Shortcake - Musical Match-Ups (USA).zip",
+      "label": "Strawberry Shortcake - Musical Match-Ups (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Street Racer - Speedway II (USA).zip",
+      "label": "Street Racer - Speedway II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stronghold (USA).zip",
+      "label": "Stronghold (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Stunt Man (USA).zip",
+      "label": "Stunt Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sub-Scan (USA).zip",
+      "label": "Sub-Scan (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Submarine Commander (USA).zip",
+      "label": "Submarine Commander (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Subterranea (USA).zip",
+      "label": "Subterranea (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Suicide Mission (USA).zip",
+      "label": "Suicide Mission (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Summer Games (USA).zip",
+      "label": "Summer Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Baseball (USA).zip",
+      "label": "Super Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Breakout (USA).zip",
+      "label": "Super Breakout (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Challenge Baseball (USA).zip",
+      "label": "Super Challenge Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Challenge Football (USA).zip",
+      "label": "Super Challenge Football (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Cobra (USA).zip",
+      "label": "Super Cobra (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Super Football (USA).zip",
+      "label": "Super Football (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Superman (USA).zip",
+      "label": "Superman (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Surround - Chase (USA).zip",
+      "label": "Surround - Chase (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Survival Island (USA).zip",
+      "label": "Survival Island (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Survival Run (USA).zip",
+      "label": "Survival Run (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sweat! The Decathalon Game (USA).zip",
+      "label": "Sweat! The Decathalon Game (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Sword of Saros (USA).zip",
+      "label": "Sword of Saros (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/SwordQuest - EarthWorld (USA).zip",
+      "label": "SwordQuest - EarthWorld (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/SwordQuest - FireWorld (USA).zip",
+      "label": "SwordQuest - FireWorld (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/SwordQuest - WaterWorld (USA).zip",
+      "label": "SwordQuest - WaterWorld (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Swordfight (USA).zip",
+      "label": "Swordfight (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/TRON - Deadly Discs (USA).zip",
+      "label": "TRON - Deadly Discs (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tac-Scan (USA).zip",
+      "label": "Tac-Scan (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tanks But no Tanks (USA).zip",
+      "label": "Tanks But no Tanks (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tapeworm (USA).zip",
+      "label": "Tapeworm (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tapper (USA).zip",
+      "label": "Tapper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tax Avoiders (USA).zip",
+      "label": "Tax Avoiders (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Taz (USA).zip",
+      "label": "Taz (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tennis (USA).zip",
+      "label": "Tennis (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Threshold (USA).zip",
+      "label": "Threshold (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Thunderground (USA).zip",
+      "label": "Thunderground (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Time Pilot (USA).zip",
+      "label": "Time Pilot (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Time Warp (USA).zip",
+      "label": "Time Warp (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Title Match Pro Wrestling (USA).zip",
+      "label": "Title Match Pro Wrestling (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tomarc the Barbarian (USA).zip",
+      "label": "Tomarc the Barbarian (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tomcat - The F-14 Fighter Simulator (USA).zip",
+      "label": "Tomcat - The F-14 Fighter Simulator (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tooth Protectors (USA).zip",
+      "label": "Tooth Protectors (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Towering Inferno (USA).zip",
+      "label": "Towering Inferno (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Track and Field (USA).zip",
+      "label": "Track and Field (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Trick Shot (USA).zip",
+      "label": "Trick Shot (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tunnel Runner (USA).zip",
+      "label": "Tunnel Runner (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Turmoil (USA).zip",
+      "label": "Turmoil (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Tutankham (USA).zip",
+      "label": "Tutankham (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Universal Chaos (USA).zip",
+      "label": "Universal Chaos (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Unknown Datatech Game (USA).zip",
+      "label": "Unknown Datatech Game (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Up 'n Down (USA).zip",
+      "label": "Up 'n Down (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Vanguard (USA).zip",
+      "label": "Vanguard (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Venetian Blinds Demo (USA).zip",
+      "label": "Venetian Blinds Demo (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Venture (USA).zip",
+      "label": "Venture (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Checkers - Checkers (USA).zip",
+      "label": "Video Checkers - Checkers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Chess (USA).zip",
+      "label": "Video Chess (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Jogger (USA).zip",
+      "label": "Video Jogger (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Life (USA).zip",
+      "label": "Video Life (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Olympics - Pong Sports (USA).zip",
+      "label": "Video Olympics - Pong Sports (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Pinball - Arcade Pinball (USA).zip",
+      "label": "Video Pinball - Arcade Pinball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Video Reflex (USA).zip",
+      "label": "Video Reflex (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Wabbit (USA).zip",
+      "label": "Wabbit (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Wall Ball (USA).zip",
+      "label": "Wall Ball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Wall-Defender (USA).zip",
+      "label": "Wall-Defender (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Warlords (USA).zip",
+      "label": "Warlords (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Warplock (USA).zip",
+      "label": "Warplock (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Winter Games (USA).zip",
+      "label": "Winter Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Wizard of Wor (USA).zip",
+      "label": "Wizard of Wor (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Word Zapper (USA).zip",
+      "label": "Word Zapper (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/World End (USA).zip",
+      "label": "World End (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Worm War I (USA).zip",
+      "label": "Worm War I (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/X-Man (USA).zip",
+      "label": "X-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Xenophobe (USA).zip",
+      "label": "Xenophobe (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Yars' Revenge (USA).zip",
+      "label": "Yars' Revenge (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Z-Tack (USA).zip",
+      "label": "Z-Tack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Zaxxon (USA).zip",
+      "label": "Zaxxon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/Zoo Fun (USA).zip",
+      "label": "Zoo Fun (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 2600/gamelist.bak",
+      "label": "gamelist",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 2600.rdb"
+    }
+  ]
+}

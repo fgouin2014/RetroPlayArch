@@ -15,13 +15,50 @@ object RDBManager {
     private data class SystemIndex(
         val byName: Map<String, List<Map<String, Any>>>,
         val byCrc: Map<String, Map<String, Any>>,
-        val byCleanName: Map<String, List<Map<String, Any>>>
+        val byCleanName: Map<String, List<Map<String, Any>>>,
+        val bySuperCleanName: Map<String, List<Map<String, Any>>>, // PHOENIX: Deep symbol alignment
+        val byRomName: Map<String, Map<String, Any>> // PHOENIX: Added for filename matching
     )
 
     private val systemCache = ConcurrentHashMap<String, SystemIndex>()
     // loadingSystems can be just a private set now, guarding with mutex is enough for the check-then-act
     private val loadingSystems = ConcurrentHashMap.newKeySet<String>() 
     private val mutex = Mutex()
+
+    /**
+     * Resolves a shorthand or custom name to a canonical Libretro RDB name.
+     */
+    fun resolveLibretroName(input: String): String {
+        // Strip suffixes first to avoid double extensions and cache misses
+        val clean = input.removeSuffix(".rdb").removeSuffix(".lpl").trim()
+        val lower = clean.lowercase()
+        
+        // 1. Nintendo
+        if (lower == "nes" || lower == "famicom" || lower == "nintendo" || (lower.contains("nintendo") && lower.contains("nes"))) {
+            return "Nintendo - Nintendo Entertainment System"
+        }
+        if (lower == "snes" || lower == "super famicom" || lower == "super nintendo" || (lower.contains("nintendo") && lower.contains("snes"))) {
+            return "Nintendo - Super Nintendo Entertainment System"
+        }
+        if (lower == "gb" || lower == "gameboy") return "Nintendo - Game Boy"
+        if (lower == "gbc" || lower == "gameboy color") return "Nintendo - Game Boy Color"
+        if (lower == "gba" || lower == "gameboy advance") return "Nintendo - Game Boy Advance"
+        if (lower == "n64" || lower == "nintendo 64") return "Nintendo - Nintendo 64"
+        
+        // 2. Sega
+        if (lower == "genesis" || lower == "megadrive" || lower == "mega drive" || lower == "sega") {
+            // "sega" is generic but usually maps to Mega Drive in many playlists
+            return "Sega - Mega Drive - Genesis"
+        }
+        if (lower == "mastersystem" || lower == "master system") return "Sega - Master System - Mark III"
+        
+        // 3. Sony
+        if (lower == "psx" || lower == "ps1" || lower == "playstation" || lower == "sony") {
+             return "Sony - PlayStation"
+        }
+        
+        return clean
+    }
 
     fun isSystemLoaded(systemName: String): Boolean {
         return systemCache.containsKey(systemName)
@@ -37,29 +74,58 @@ object RDBManager {
         android.util.Log.i("RDBManager", "Cleared all RDB cache")
     }
 
-    fun getMetadata(systemName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
+    fun getMetadata(sysName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
+        val systemName = resolveLibretroName(sysName)
+        if (systemName != sysName) android.util.Log.d("RDBManager", "Resolved system name: $sysName -> $systemName")
         val index = systemCache[systemName] ?: return null
         
         // Priority 1: CRC Match (Exact & Fastest)
         if (!crc.isNullOrEmpty() && crc != "DETECT" && crc != "00000000") {
              val cleanCrc = crc.trim().uppercase()
              val entry = index.byCrc[cleanCrc]
-             if (entry != null) return entry
+             if (entry != null) {
+                 android.util.Log.d("RDBManager", "Match SUCCESS by CRC: $cleanCrc")
+                 return entry
+             }
         }
         
-        // Priority 2: Exact Name Match (with Region Disambiguation)
-        val exactCandidates = index.byName[gameLabel]
+        // Priority 2: RomName Match (Matches filename)
+        if (!hintPath.isNullOrEmpty()) {
+            val fileName = File(hintPath).name
+            val nameWithoutExt = File(hintPath).nameWithoutExtension
+            
+            val entry = index.byRomName[fileName] ?: index.byRomName[nameWithoutExt]
+            if (entry != null) {
+                android.util.Log.d("RDBManager", "Match SUCCESS by RomName: $fileName")
+                return entry
+            }
+        }
+        
+        // Priority 3: Exact Name Match
+        val exactCandidates = index.byName[gameLabel.trim()]
         if (!exactCandidates.isNullOrEmpty()) {
+            android.util.Log.d("RDBManager", "Exact name matches found: ${exactCandidates.size} for $gameLabel")
             return findBestMatch(exactCandidates, gameLabel, hintPath)
         }
         
-        // Priority 3: Fuzzy / Clean Name Match
+        // Priority 4: Fuzzy / Clean Name Match
         val cleanLabel = sanitizeName(gameLabel)
         val cleanCandidates = index.byCleanName[cleanLabel]
         if (!cleanCandidates.isNullOrEmpty()) {
+            android.util.Log.d("RDBManager", "Clean name matches found: ${cleanCandidates.size} for $cleanLabel")
             return findBestMatch(cleanCandidates, gameLabel, hintPath)
         }
         
+        // Priority 5: PHOENIX Super-Clean Match (Deep symbol alignment for 709 retail set)
+        // Bridges gaps like "Battletoads & Double Dragon" vs "Battletoads-Double Dragon"
+        val superCleanLabel = superSanitizeName(gameLabel)
+        val superCandidates = index.bySuperCleanName[superCleanLabel]
+        if (!superCandidates.isNullOrEmpty()) {
+            android.util.Log.d("RDBManager", "Super-Clean match SUCCESS: $superCleanLabel")
+            return findBestMatch(superCandidates, gameLabel, hintPath)
+        }
+        
+        android.util.Log.w("RDBManager", "No RDB match found for: $gameLabel (CRC: $crc)")
         return null
     }
 
@@ -67,7 +133,8 @@ object RDBManager {
      * Searches for games matching the query string (fuzzy/partial match).
      * Returns a list of candidates sorted by relevance.
      */
-    fun findCandidates(systemName: String, query: String): List<Map<String, Any>> {
+    fun findCandidates(sysName: String, query: String): List<Map<String, Any>> {
+        val systemName = resolveLibretroName(sysName)
         val index = systemCache[systemName]
         if (index == null) {
             android.util.Log.e("RDBManager", "System not loaded: $systemName")
@@ -120,23 +187,43 @@ object RDBManager {
         if (candidates.size == 1) return candidates[0]
         
         // Score based on region found in label or path
-        return candidates.maxByOrNull { entry ->
+        val best = candidates.maxByOrNull { entry ->
             val entryName = entry["name"] as? String ?: ""
-            calculateScore(entryName, originalLabel, hintPath)
+            calculateScore(entry, entryName, originalLabel, hintPath)
         } ?: candidates[0]
+        
+        val bestName = best["name"] as? String
+        android.util.Log.d("RDBManager", "findBestMatch selected: $bestName")
+        return best
     }
 
-    private fun calculateScore(dbName: String, originalLabel: String, hintPath: String?): Int {
+    private fun calculateScore(entry: Map<String, Any>, dbName: String, originalLabel: String, hintPath: String?): Int {
         var score = 0
         val dbRegion = detectRegion(dbName)
         val romRegion = detectRegion(originalLabel) ?: (hintPath?.let { detectRegion(it) })
+        val dbRomName = entry["rom_name"] as? String
         
-        // 1. Matching Region (+50)
+        // 1. Exact RomName (Filename) Match (+100) - HIGHEST PRIORITY
+        if (!hintPath.isNullOrEmpty()) {
+            val file = File(hintPath)
+            val fileName = file.name
+            val baseName = file.nameWithoutExtension
+            
+            if (dbRomName != null) {
+                if (dbRomName.equals(fileName, ignoreCase = true) || 
+                    dbRomName.equals(baseName, ignoreCase = true) ||
+                    dbRomName.substringBeforeLast('.').equals(baseName, ignoreCase = true)) {
+                    score += 100
+                }
+            }
+        }
+
+        // 2. Matching Region (+50)
         if (romRegion != null && dbRegion == romRegion) {
             score += 50
         }
         
-        // 2. Default Priority if ROM region is unknown
+        // 3. Default Priority if ROM region is unknown
         if (romRegion == null) {
             score += when (dbRegion) {
                 "USA" -> 30
@@ -146,8 +233,15 @@ object RDBManager {
             }
         }
         
-        // 3. Exact String match in RDB name (+10)
+        // 4. Exact String match in RDB name (+10)
         if (dbName.contains(originalLabel, ignoreCase = true)) score += 10
+        
+        // 5. PHOENIX: Metadata Richness (+5 each for critical fields)
+        // Helps distinguish between minimalist and rich duplicate entries in RDB
+        if (entry.containsKey("genre")) score += 5
+        if (entry.containsKey("releaseyear")) score += 5
+        if (entry.containsKey("developer")) score += 5
+        if (entry.containsKey("description") && (entry["description"] as? String)?.length ?: 0 > dbName.length) score += 5
         
         return score
     }
@@ -166,7 +260,9 @@ object RDBManager {
         }
     }
 
-    suspend fun loadSystem(context: Context, systemName: String, forceReload: Boolean = false) {
+    suspend fun loadSystem(context: Context, sysName: String, forceReload: Boolean = false) {
+        val systemName = resolveLibretroName(sysName)
+        
         // Double-check optimization (fast path without lock)
         if (!forceReload && systemCache.containsKey(systemName)) return
 
@@ -190,15 +286,35 @@ object RDBManager {
                         }
                     }
                     
+                    var rdbMsgPack: RMsgPack? = null
+                    
                     if (rdbFile.exists()) {
-                        android.util.Log.i("RDBManager", "Loading RDB for $systemName from ${rdbFile.name}")
-                        val entries = RMsgPack(rdbFile).readAllEntries()
-                        
+                        android.util.Log.i("RDBManager", "Loading RDB for $systemName from ${rdbFile.absolutePath}")
+                        rdbMsgPack = RMsgPack(rdbFile)
+                    } else {
+                        // FALLBACK: Load from assets/rdb/ (Bundled with APK)
+                        try {
+                            val assetPath = "rdb/$systemName.rdb"
+                            val assetStream = context.assets.open(assetPath)
+                            android.util.Log.i("RDBManager", "Loading RDB for $systemName from APK Assets: $assetPath")
+                            rdbMsgPack = RMsgPack(assetStream)
+                        } catch (e: Exception) {
+                            android.util.Log.w("RDBManager", "RDB not found in assets: $systemName.rdb")
+                        }
+                    }
+                    
+                    if (rdbMsgPack != null) {
                         val mapName = HashMap<String, MutableList<Map<String, Any>>>()
                         val mapCrc = HashMap<String, Map<String, Any>>()
                         val mapClean = HashMap<String, MutableList<Map<String, Any>>>()
+                        val mapSuperClean = HashMap<String, MutableList<Map<String, Any>>>() // PHOENIX
+                        val mapRomName = HashMap<String, Map<String, Any>>() // PHOENIX: Added
                         
-                        entries.forEach { entry ->
+                        var entryCount = 0
+                        val allowedKeys = setOf("name", "crc", "serial", "rom_name", "genre", "releaseyear", "developer", "description", "publisher")
+                        
+                        rdbMsgPack.processEntries(keyFilter = { it in allowedKeys }) { entry ->
+                            entryCount++
                             // Index by Name
                             val name = entry["name"] as? String
                             if (name != null) {
@@ -209,17 +325,30 @@ object RDBManager {
                                 if (clean.isNotEmpty()) {
                                     mapClean.getOrPut(clean) { mutableListOf() }.add(entry)
                                 }
+                                
+                                // Index by Super-Clean Name (Deep symbol alignment)
+                                val superClean = superSanitizeName(name)
+                                if (superClean.isNotEmpty()) {
+                                    mapSuperClean.getOrPut(superClean) { mutableListOf() }.add(entry)
+                                }
                             }
                             
                             // Index by CRC
                             val crc = entry["crc"] as? ByteArray
                             if (crc != null) {
-                                 val crcString = crc.joinToString("") { "%02X".format(it) }
+                                 val crcString = crc.joinToString("") { "%02X".format(it.toInt() and 0xFF) }
                                  mapCrc[crcString] = entry
                             } else {
-                                 val crcStr = entry["crc"] as? String
-                                 if (crcStr != null) {
-                                     mapCrc[crcStr.uppercase()] = entry
+                                 // Handle integer CRCs (common in MessagePack) or String
+                                 val numericCrc = entry["crc"] as? Number
+                                 if (numericCrc != null) {
+                                     val crcString = "%08X".format(numericCrc.toLong() and 0xFFFFFFFFL)
+                                     mapCrc[crcString] = entry
+                                 } else {
+                                     val crcStr = entry["crc"] as? String
+                                     if (crcStr != null) {
+                                         mapCrc[crcStr.uppercase()] = entry
+                                     }
                                  }
                             }
                             
@@ -228,35 +357,78 @@ object RDBManager {
                             if (serial != null) {
                                  mapCrc[serial.trim().uppercase()] = entry
                             }
+
+                            // Index by RomName (Filename)
+                            val romName = entry["rom_name"] as? String
+                            if (romName != null) {
+                                mapRomName[romName] = entry
+                                
+                                val baseName = romName.substringBeforeLast('.', romName)
+                                if (baseName != romName) {
+                                    mapRomName[baseName] = entry
+                                }
+                            }
                         }
                         
-                        systemCache[systemName] = SystemIndex(mapName, mapCrc, mapClean)
-                        android.util.Log.i("RDBManager", "Loaded ${entries.size} entries for $systemName")
-                    } else {
-                        android.util.Log.w("RDBManager", "RDB file not found for system: $systemName (Checked: $rdbFile)")
+                        systemCache[systemName] = SystemIndex(mapName, mapCrc, mapClean, mapSuperClean, mapRomName)
+                        android.util.Log.i("RDBManager", "Loaded $entryCount entries for $systemName")
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                android.util.Log.e("RDBManager", "Failed to load system: $systemName", e)
             } finally {
                 loadingSystems.remove(systemName)
             }
         }
     }
     
-    private fun sanitizeName(name: String): String {
-        // Remove content in parenthesis () and brackets []
-        // Regex: \s*[\(\[].*?[\)\]] matches " (USA)" or " [!]"
-        // But we want to handle nested or multiple? usually they are sequential.
-        // "Game (USA) (Rev 1)" -> "Game"
+    
+    /**
+     * PHOENIX: Ultra-robust sanitization that aligns with Libretro Scrapping Nomenclature.
+     * Replaces symbols (& -> and), ignores non-alphanumeric, and normalizes spacing.
+     * This fixes matching for the 709 retail ROM set where filenames vary slightly from RDB.
+     */
+    private fun superSanitizeName(name: String): String {
+        // 1. Initial cleanup (Remove tags)
+        var s = name.substringBefore("(").substringBefore("[").trim().lowercase()
         
-        // Simple approach: Take part before first ( or [
+        // 2. Libretro Article Inversion (Done first to avoid splitting "The" from name)
+        val articles = listOf("the", "a", "an")
+        articles.forEach { art ->
+            if (s.endsWith(", $art")) s = s.removeSuffix(", $art").trim()
+            if (s.startsWith("$art ")) s = s.removePrefix("$art ").trim()
+        }
+        
+        // 3. Symbol Normalization (Align with Libretro Scrapping guidelines)
+        s = s.replace("&", "and")
+        
+        // 4. Strip ALL non-alphanumeric characters (Extreme fuzziness)
+        // This makes "Battletoads & Double Dragon" (-> battletoads and double dragon)
+        // match "Battletoads-Double Dragon" (-> battletoads double dragon)
+        // if we also strip spaces or collapse them.
+        s = s.replace(Regex("[^a-z0-9\\s]"), " ")
+        
+        // 5. Collapse spaces and trim
+        return s.replace(Regex("\\s+"), " ").trim()
+    }
+
+    private fun sanitizeName(name: String): String {
+        // 1. Remove brackets and parentheses
         var clean = name.substringBefore("(").substringBefore("[").trim()
         
-        // Also remove "The " prefix? strict vs loose?
-        // RetroArch usually sorts ignores "The", but display name includes it.
-        // Let's stick to Region removal for now.
+        // 2. Handle NES-specific article inversions (e.g. "Nightmare, A")
+        val articles = listOf("The", "A", "An")
+        articles.forEach { art ->
+            val suffix = ", $art"
+            if (clean.endsWith(suffix, ignoreCase = true)) {
+                clean = clean.removeSuffix(suffix).trim()
+            }
+            if (clean.startsWith("$art ", ignoreCase = true)) {
+                clean = clean.removePrefix("$art ").trim()
+            }
+        }
         
-        return clean
+        // 3. Cleanup trailing commas and extra spaces
+        return clean.removeSuffix(",").trim().lowercase()
     }
 }

@@ -26,22 +26,6 @@ class ScanEnrichmentViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(ScanEnrichmentUiState())
     val uiState: StateFlow<ScanEnrichmentUiState> = _uiState.asStateFlow()
 
-    // Prettify map
-    private val friendlyNames = mapOf(
-        "Nintendo - Nintendo Entertainment System" to "NES",
-        "Nintendo - Super Nintendo Entertainment System" to "SNES",
-        "Nintendo - Game Boy" to "Game Boy",
-        "Nintendo - Game Boy Color" to "Game Boy Color",
-        "Nintendo - Game Boy Advance" to "Game Boy Advance",
-        "Nintendo - Nintendo 64" to "Nintendo 64",
-        "Sega - Mega Drive - Genesis" to "Genesis/Mega Drive",
-        "Sega - Master System - Mark III" to "Master System",
-        "Sony - PlayStation" to "PlayStation",
-        "Arcade" to "Arcade",
-        "FBNeo - Arcade Games" to "Arcade (FBNeo)",
-        "MAME" to "Arcade (MAME)"
-    )
-
     fun setInitialSystem(system: String?) {
         _uiState.update { it.copy(result = null) } // Clear previous results if any
         // Note: The actual selection logic in UI will use the system ID
@@ -53,7 +37,7 @@ class ScanEnrichmentViewModel : ViewModel() {
             val distinctSystems = gameDao.getDistinctSystems()
             
             val mappedSystems = distinctSystems.map { sys ->
-                sys to (friendlyNames[sys] ?: sys)
+                sys to sys
             }.sortedBy { it.second.lowercase() }
             
             val allSystems = listOf(null to "Tout (All Systems)") + mappedSystems

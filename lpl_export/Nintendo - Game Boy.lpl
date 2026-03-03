@@ -1,0 +1,75 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Castlevania - The Adventure (USA).zip",
+      "label": "Castlevania - The Adventure (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Castlevania II - Belmont's Revenge (USA, Europe).zip",
+      "label": "Castlevania II - Belmont's Revenge (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Castlevania Legends (USA, Europe) (SGB Enhanced).zip",
+      "label": "Castlevania Legends (USA, Europe) (SGB Enhanced)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Final Fantasy Adventure (USA).zip",
+      "label": "Final Fantasy Adventure (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Final Fantasy Legend II (USA).zip",
+      "label": "Final Fantasy Legend II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Final Fantasy Legend III (USA).zip",
+      "label": "Final Fantasy Legend III (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Final Fantasy Legend, The (USA).zip",
+      "label": "Final Fantasy Legend, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy/Metroid II - Return of Samus (World).zip",
+      "label": "Metroid II - Return of Samus (World)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy.rdb"
+    }
+  ]
+}

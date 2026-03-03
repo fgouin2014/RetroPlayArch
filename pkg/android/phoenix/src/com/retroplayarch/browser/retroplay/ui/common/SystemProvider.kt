@@ -13,12 +13,16 @@ object SystemProvider {
         
         // 1. Get all unique system names from DB with their categories
         val allGames = gameDao.getAllGamesList() 
+        android.util.Log.d("SystemProvider", "TOTAL GAMES IN DB: ${allGames.size}")
+
         val coreGames = allGames.filter { 
             !it.playlistName.startsWith("content_") && 
             it.playlistName != "Favorites" && 
             it.playlistName != "History" 
         }
         val systemGroups = coreGames.groupBy { it.system }
+        
+        android.util.Log.d("SystemProvider", "getSystems: all=${allGames.size}, core=${coreGames.size}")
         
         // 2. Get Custom Configs
         val configs = gameDao.getAllSystemConfigs().associateBy { it.systemName }

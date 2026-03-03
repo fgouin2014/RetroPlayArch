@@ -120,7 +120,9 @@ public final class UserPreferences {
 		// --- INTERNAL PATHS (Private but faster/safer for system assets) ---
 		// Branding / Critical Paths for RetroPlayArch to function separate from
 		// RetroArch
-		updates.put("libretro_info_path", dataDir + "/info");
+		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+
+		updates.put("libretro_info_path", storagePath + "/retroplayarch/info");
 		updates.put("content_database_path", dataDir + "/database/rdb");
 		updates.put("cheat_database_path", dataDir + "/cheats");
 		updates.put("assets_directory", dataDir + "/assets");
@@ -131,20 +133,15 @@ public final class UserPreferences {
 		updates.put("joypad_autoconfig_dir", dataDir + "/autoconfig");
 
 		// --- SHARED PATHS (Configured by user or defaults to RetroArch standard) ---
-		// PHOENIX: Removed forced overrides for shared directories.
-		// These should be managed via Phoenix Settings or RetroArch's own config.
-		/*
-		 * String storagePath =
-		 * android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
-		 * updates.put("thumbnails_directory", storagePath +
-		 * "/retroplayarch/thumbnails");
-		 * updates.put("savestate_directory", storagePath + "/retroplayarch/states");
-		 * updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
-		 * updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
-		 * updates.put("screenshot_directory", storagePath +
-		 * "/retroplayarch/screenshots");
-		 * updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
-		 */
+		// PHOENIX: Restoring forced overrides to ensure RetroArch UI operates
+		// seamlessly on Phoenix directories and paths
+		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
+		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
+		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
+		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
+		updates.put("screenshot_directory", storagePath + "/retroplayarch/screenshots");
+		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
+		updates.put("system_directory", storagePath + "/retroplayarch/system"); // Bios folder
 
 		// --- BUILDBOT CONNECTIVITY ---
 		String arch = "arm64-v8a";
@@ -161,8 +158,8 @@ public final class UserPreferences {
 		}
 
 		updates.put("core_updater_buildbot_cores_url",
-				"http://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
-		updates.put("core_updater_buildbot_assets_url", "http://buildbot.libretro.com/assets/");
+				"https://buildbot.libretro.com/nightly/android/latest/" + arch + "/");
+		updates.put("core_updater_buildbot_assets_url", "https://buildbot.libretro.com/assets/");
 		updates.put("core_updater_show_experimental_cores", "false");
 
 		// CLEANUP: Removed forced overrides for Audio, Input, Cheats, and Save Sorting.

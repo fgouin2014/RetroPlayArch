@@ -67,3 +67,16 @@ data class PlaylistEntity(
     val name: String,
     val lastSyncTimestamp: Long
 )
+
+@Entity(tableName = "rom_metadata")
+data class RomMetadataEntity(
+    @PrimaryKey val md5: String, // Identifiant unique du fichier
+    val titre: String? = null,
+    val developpeur: String? = null,
+    val editeur: String? = null,
+    val dateSortie: String? = null,
+    val genre: String? = null,
+    val synopsis: String? = null,
+    val systemeId: Int = 0,
+    val lastUpdated: Long = System.currentTimeMillis()
+)

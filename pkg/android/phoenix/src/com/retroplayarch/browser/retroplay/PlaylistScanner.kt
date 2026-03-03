@@ -178,7 +178,7 @@ object PlaylistScanner {
                             core_path = "DETECT",
                             core_name = "DETECT",
                             crc = crc32,
-                            db_name = "$systemName.lpl"
+                            db_name = "$systemName.rdb"
                         )
     
                         if (!playlistsMap.containsKey(systemName)) {
@@ -295,15 +295,12 @@ object PlaylistScanner {
         // 2. PRIMARY STRATEGY: Folder Nomenclature (Nomenclature is Law)
         val systemInfo = PlaylistManager.identifySystemFromPath(file.absolutePath)
         if (systemInfo != null) {
-            // Log.d(TAG, "Checking folder match for ${file.name}: Info=${systemInfo.name}, Ext=$ext")
-            // Verify extension is valid for this system
+            // PHOENIX: ULTRA-ROBUST TRUST
+            // If the folder matched a system, we TRUST it for any valid rom extension or compressed file.
             val allowedExts = SYSTEM_EXTENSIONS[systemInfo.name]
-            if (allowedExts != null && allowedExts.contains(ext)) {
-                return Pair(systemInfo.name, null)
-            }
             
-            // Arcade exception: If it's a known arcade folder, trust it for ZIP/7Z even if not in explicit list
-            if (systemInfo.isArcade && (ext == ".zip" || ext == ".7z")) {
+            // If it's a known extension for this system, or a ZIP/7Z, or it's a known Arcade folder
+            if ((allowedExts != null && allowedExts.contains(ext)) || (ext == ".zip" || ext == ".7z")) {
                 return Pair(systemInfo.name, null)
             }
         }

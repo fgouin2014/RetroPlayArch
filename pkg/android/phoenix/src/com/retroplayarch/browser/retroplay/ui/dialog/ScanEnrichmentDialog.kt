@@ -82,32 +82,65 @@ fun ScanEnrichmentDialog(
                             expanded = expanded,
                             onDismissRequest = { expanded = false }
                         ) {
-                            // Separator logic: detect transition between Consoles and Arcades
-                            var hasArcadeHeader = false
-                            
-                            uiState.systems.forEach { (systemId, displayName) ->
-                                val isArcade = displayName.contains("Arcade", ignoreCase = true) || 
-                                              displayName.contains("MAME", ignoreCase = true) || 
-                                              displayName.contains("FBNeo", ignoreCase = true)
-                                              
-                                if (isArcade && !hasArcadeHeader && systemId != null) {
-                                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                                    hasArcadeHeader = true
+                            val allSystems = uiState.systems
+                            val consoles = allSystems.filter { (id, _) -> 
+                                if (id == null) return@filter false
+                                val info = com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(id)
+                                info?.isArcade == false || (id == "Nintendo - Nintendo Entertainment System") // Force NES out of arcade
+                            }
+                            val arcades = allSystems.filter { (id, _) ->
+                                if (id == null) return@filter false
+                                val info = com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(id)
+                                info?.isArcade == true
+                            }
+
+                            // 1. All Systems Option
+                            DropdownMenuItem(
+                                text = { Text("Tout (All Systems)") },
+                                onClick = {
+                                    selectedSystem = null
+                                    expanded = false
                                 }
-                                
-                                DropdownMenuItem(
-                                    text = { 
-                                        Text(
-                                            text = displayName,
-                                            fontWeight = if (systemId == selectedSystem) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (systemId == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                        ) 
-                                    },
-                                    onClick = {
-                                        selectedSystem = systemId
-                                        expanded = false
-                                    }
+                            )
+
+                            // 2. Consoles Section
+                            if (consoles.isNotEmpty()) {
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                Text(
+                                    "CONSOLES", 
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    color = MaterialTheme.colorScheme.primary
                                 )
+                                consoles.forEach { (id, name) ->
+                                    DropdownMenuItem(
+                                        text = { Text(name, fontWeight = if (id == selectedSystem) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = {
+                                            selectedSystem = id
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                            }
+
+                            // 3. Arcade Section
+                            if (arcades.isNotEmpty()) {
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                                Text(
+                                    "ARCADE", 
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                arcades.forEach { (id, name) ->
+                                    DropdownMenuItem(
+                                        text = { Text(name, fontWeight = if (id == selectedSystem) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = {
+                                            selectedSystem = id
+                                            expanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }

@@ -1,0 +1,75 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Cool Spot (USA).zip",
+      "label": "Cool Spot (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Desert Strike - Return to the Gulf (USA).gg",
+      "label": "Desert Strike - Return to the Gulf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Desert Strike - Return to the Gulf (USA).zip",
+      "label": "Desert Strike - Return to the Gulf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Double Dragon (USA, Europe).zip",
+      "label": "Double Dragon (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Itchy & Scratchy Game, The (USA, Europe).zip",
+      "label": "Itchy & Scratchy Game, The (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Jungle Strike (USA).gg",
+      "label": "Jungle Strike (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Jungle Strike (USA).zip",
+      "label": "Jungle Strike (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Game Gear/Urban Strike (USA, Europe).zip",
+      "label": "Urban Strike (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Game Gear.rdb"
+    }
+  ]
+}

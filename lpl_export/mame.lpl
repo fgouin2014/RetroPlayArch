@@ -1,0 +1,51 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/mame/1942.zip",
+      "label": "1942",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "mame.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/mame/alien3.zip",
+      "label": "alien3",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "mame.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/mame/dkong.zip",
+      "label": "dkong",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "mame.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/mame/galaga.zip",
+      "label": "galaga",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "mame.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/mame/mspacman.zip",
+      "label": "mspacman",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "mame.rdb"
+    }
+  ]
+}

@@ -50,6 +50,7 @@ fun DashboardScreen(
     onGenreClick: (String) -> Unit = {},
     onOrphanGamesClick: () -> Unit = {},
     onInstallCoreClick: (String) -> Unit = {},
+    onManualSync: () -> Unit = {},
     onEdit: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {}
 ) {
     val uiState by dashboardViewModel.uiState.collectAsState()
@@ -182,7 +183,7 @@ fun DashboardScreen(
                             onGlobalSearch = onGlobalSearch,
                             onGenreClick = onGenreClick,
                             onOrphanGamesClick = onOrphanGamesClick,
-                            onManualSync = { dashboardViewModel.manualSync() },
+                            onManualSync = onManualSync,
                             onToggleFavorite = { dashboardViewModel.toggleFavorite(context, it) },
                             onEdit = onEdit, // Pass the DashboardScreen's onEdit parameter
                             onAssignCore = { onAssignCoreClick(it) },
@@ -399,7 +400,20 @@ fun DashboardHeroPage(
         // 1. Hero Banner
         item {
             val hero = uiState.heroGame
-            if (hero != null) {
+            if (uiState.isLoading) {
+                androidx.compose.material3.Card(
+                    modifier = Modifier.fillMaxWidth().height(280.dp),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = androidx.compose.ui.Alignment.Center
+                    ) {
+                        androidx.compose.material3.CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            } else if (hero != null) {
                 com.retroplayarch.browser.retroplay.ui.components.HeroGameBanner(
                     game = hero,
                     isRefreshing = uiState.isRefreshing,

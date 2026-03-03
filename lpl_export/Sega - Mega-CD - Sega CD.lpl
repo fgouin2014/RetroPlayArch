@@ -1,0 +1,67 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Jurassic Park (USA).chd",
+      "label": "Jurassic Park (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Lawnmower Man, The (USA).chd",
+      "label": "Lawnmower Man, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Lethal Enforcers (USA).chd",
+      "label": "Lethal Enforcers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Lethal Enforcers II - Gun Fighters (USA).chd",
+      "label": "Lethal Enforcers II - Gun Fighters (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Mad Dog McCree (USA).chd",
+      "label": "Mad Dog McCree (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Mad Dog McCree II - The Lost Gold (USA).chd",
+      "label": "Mad Dog McCree II - The Lost Gold (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Mega-CD - Sega CD/Terminator, The (USA).chd",
+      "label": "Terminator, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Mega-CD - Sega CD.rdb"
+    }
+  ]
+}

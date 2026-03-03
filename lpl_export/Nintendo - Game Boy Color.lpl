@@ -1,0 +1,35 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Color/007 - The World is Not Enough.zip",
+      "label": "007 - The World is Not Enough",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Color.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Color/Game & Watch Gallery II.zip",
+      "label": "Game & Watch Gallery II",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Color.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Color/Game & Watch Gallery III.zip",
+      "label": "Game & Watch Gallery III",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Color.rdb"
+    }
+  ]
+}

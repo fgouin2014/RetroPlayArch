@@ -1,0 +1,83 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/Cosmic Smash (Japan).chd",
+      "label": "Cosmic Smash (Japan)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/Dux.cdi",
+      "label": "Dux",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/dc_boot.bin",
+      "label": "dc_boot",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/dc_flash.bin",
+      "label": "dc_flash",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/dc_nvmem.bin",
+      "label": "dc_nvmem",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/vmu_save_A1.bin",
+      "label": "vmu_save_A1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/vmu_save_B1.bin",
+      "label": "vmu_save_B1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/vmu_save_C1.bin",
+      "label": "vmu_save_C1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sega - Dreamcast/vmu_save_D1.bin",
+      "label": "vmu_save_D1",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sega - Dreamcast.rdb"
+    }
+  ]
+}

@@ -60,13 +60,22 @@ import com.retroplayarch.browser.filemanager.FileManagerViewModel
 class MainActivity : ComponentActivity() {
 
     private val viewModel: DashboardViewModel by viewModels()
+    private var isPermissionRequestUserInitiated: Boolean = false
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val allGranted = permissions.all { it.value }
-        android.util.Log.d("PhoenixUI", "Permissions result: allGranted=$allGranted")
-        if (allGranted) {
+        
+        // Android 11+ Safety: If MANAGE_EXTERNAL_STORAGE is granted, we have full access
+        // regardless of what the runtime permission result says.
+        val hasManagerAccess = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else false
+
+        android.util.Log.d("PhoenixUI", "Permissions result: allGranted=$allGranted, hasManagerAccess=$hasManagerAccess")
+        
+        if (allGranted || hasManagerAccess) {
             viewModel.refresh()
         } else {
             // Check if at least some were granted (e.g. Media but not Notifications)
@@ -79,7 +88,8 @@ class MainActivity : ComponentActivity() {
             
             if (storageGranted) {
                 viewModel.refresh()
-            } else {
+            } else if (isPermissionRequestUserInitiated) {
+                // Only show Toast if the user explicitly clicked the button
                 Toast.makeText(this, "Permissions required to load games and thumbnails", Toast.LENGTH_LONG).show()
             }
         }
@@ -135,6 +145,11 @@ class MainActivity : ComponentActivity() {
                             dashboardViewModel = viewModel,
                             onSettingsClick = {
                                 navController.navigate("settings")
+                            },
+                            onManualSync = {
+                                // PHOENIX: Trigger permission check with UI if needed
+                                checkAndRequestPermissions(userInitiated = true)
+                                viewModel.manualSync()
                             },
                             onSystemClick = { systemItem ->
                                 if (systemItem.parentSystem != null) {
@@ -452,11 +467,17 @@ class MainActivity : ComponentActivity() {
         android.util.Log.d("PhoenixUI", "MainActivity onRestart")
     }
 
-    private fun checkAndRequestPermissions(silent: Boolean = false) {
+    private fun checkAndRequestPermissions(silent: Boolean = false, userInitiated: Boolean = false) {
+        this.isPermissionRequestUserInitiated = userInitiated
+        
         // Special check for Android 11+ (API 30+) - Complete Storage Access
+        val hasAllFiles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else false
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            if (!Environment.isExternalStorageManager()) {
-                if (silent) return // Don't annoy in onResume if already denied
+            if (!hasAllFiles) {
+                if (silent && !userInitiated) return // Don't annoy in onResume if already denied
 
                 android.util.Log.d("PhoenixUI", "Requesting MANAGE_EXTERNAL_STORAGE")
                 try {
@@ -474,31 +495,45 @@ class MainActivity : ComponentActivity() {
 
         val permissions = mutableListOf<String>()
         
+        if (!hasAllFiles) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+                    permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
+                }
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
+                    permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
+                }
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
+                }
+            } else {
+                // Only add these if we don't have MANAGE_EXTERNAL_STORAGE or if on older Android
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+                }
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                    permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            }
+        }
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
-            }
             // Optional: POST_NOTIFICATIONS for background enrichment updates
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 permissions.add(Manifest.permission.POST_NOTIFICATIONS)
             }
-        } else {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-            }
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            }
         }
 
         if (permissions.isNotEmpty()) {
-            if (silent) return
+            val onlyOptionalMissing = permissions.all { it == Manifest.permission.POST_NOTIFICATIONS }
+            
+            if (silent && !userInitiated) {
+                if (onlyOptionalMissing || hasAllFiles) {
+                    android.util.Log.d("PhoenixUI", "Core permissions granted. Refreshing UI silently.")
+                    viewModel.refresh()
+                }
+                return
+            }
             android.util.Log.d("PhoenixUI", "Requesting permissions: $permissions")
             requestPermissionLauncher.launch(permissions.toTypedArray())
         } else {
