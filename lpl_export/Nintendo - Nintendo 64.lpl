@@ -1,0 +1,155 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Bomberman 64 (U).zip",
+      "label": "Bomberman 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Castlevania (U).zip",
+      "label": "Castlevania (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Castlevania (U) [!].zip",
+      "label": "Castlevania (U) [!]",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Castlevania - Legacy of Darkness (U) [!].zip",
+      "label": "Castlevania - Legacy of Darkness (U) [!]",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Conker's Bad Fur Day (U).zip",
+      "label": "Conker's Bad Fur Day (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Conker's Bad Fur Day (USA).n64",
+      "label": "Conker's Bad Fur Day (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Destruction Derby 64 (U).zip",
+      "label": "Destruction Derby 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Die Hard 64 (Proto).zip",
+      "label": "Die Hard 64 (Proto)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Donkey Kong 64 (U).zip",
+      "label": "Donkey Kong 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Dr. Mario 64 (U).zip",
+      "label": "Dr. Mario 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Excitebike 64 (U).zip",
+      "label": "Excitebike 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Mario Kart 64 (E).z64",
+      "label": "Mario Kart 64 (E)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Mario Kart 64 (U).zip",
+      "label": "Mario Kart 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Namco Museum 64 (U).zip",
+      "label": "Namco Museum 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Nuclear Strike 64 (U).zip",
+      "label": "Nuclear Strike 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Resident Evil 2 (U).zip",
+      "label": "Resident Evil 2 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Resident Evil 2 (USA).z64",
+      "label": "Resident Evil 2 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Nintendo 64/Super Mario 64 (U).zip",
+      "label": "Super Mario 64 (U)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Nintendo 64.rdb"
+    }
+  ]
+}

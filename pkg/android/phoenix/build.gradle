@@ -86,7 +86,8 @@ android {
     playStoreNormal {
       minSdkVersion 21
       targetSdkVersion 35
-      versionCode getPlayStoreVersionCode()
+      // PHOENIX: Use timestamp for debug to avoid version downgrade errors vs 'normal' flavor
+      versionCode project.hasProperty('release') ? getPlayStoreVersionCode() : System.currentTimeSeconds().toInteger()
       versionName getPlayStoreVersionName()
 
       resValue "string", "app_name", "RetroArch"
@@ -100,7 +101,8 @@ android {
     playStorePlus {
       minSdkVersion 26
       targetSdkVersion 35
-      versionCode getPlayStoreVersionCode()
+      // PHOENIX: Use timestamp for debug
+      versionCode project.hasProperty('release') ? getPlayStoreVersionCode() : System.currentTimeSeconds().toInteger()
       versionName getPlayStoreVersionName()
 
       applicationIdSuffix '.aarch64'

@@ -31,7 +31,6 @@ import android.os.Vibrator;
 import android.os.VibrationEffect;
 import android.util.Log;
 
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,8 +41,7 @@ import java.util.Locale;
 /**
  * Class which provides common methods for RetroActivity related classes.
  */
-public class RetroActivityCommon extends NativeActivity
-{
+public class RetroActivityCommon extends NativeActivity {
   static {
     System.loadLibrary("retroarch-activity");
   }
@@ -79,22 +77,20 @@ public class RetroActivityCommon extends NativeActivity
   }
 
   @Override
-  public void onActivityResult(int requestCode, int resultCode, Intent intent)
-  {
+  public void onActivityResult(int requestCode, int resultCode, Intent intent) {
     if (intent == null)
       return;
 
-    switch (requestCode)
-    {
-      case REQUEST_CODE_OPEN_DOCUMENT_TREE:
-        {
-          Uri uri = intent.getData();
-          if (uri == null)
-            break;
-          if (Build.VERSION.SDK_INT >= 19)
-            getContentResolver().takePersistableUriPermission(uri, intent.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
-          safTreeAdded(uri.toString());
-        }
+    switch (requestCode) {
+      case REQUEST_CODE_OPEN_DOCUMENT_TREE: {
+        Uri uri = intent.getData();
+        if (uri == null)
+          break;
+        if (Build.VERSION.SDK_INT >= 19)
+          getContentResolver().takePersistableUriPermission(uri,
+              intent.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+        safTreeAdded(uri.toString());
+      }
         break;
 
       default:
@@ -102,23 +98,20 @@ public class RetroActivityCommon extends NativeActivity
     }
   }
 
-  public void requestOpenDocumentTree()
-  {
+  public void requestOpenDocumentTree() {
     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_CODE_OPEN_DOCUMENT_TREE);
   }
 
-  public void doVibrate(int id, int effect, int strength, int oneShot)
-  {
+  public void doVibrate(int id, int effect, int strength, int oneShot) {
     Vibrator vibrator = null;
     int repeat = 0;
-    long[] pattern = {0, 16};
-    int[] strengths = {0, strength};
+    long[] pattern = { 0, 16 };
+    int[] strengths = { 0, strength };
 
     if (Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN) {
       if (id == -1)
-        vibrator = (Vibrator)getSystemService(Context.VIBRATOR_SERVICE);
-      else
-      {
+        vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+      else {
         InputDevice dev = InputDevice.getDevice(id);
 
         if (dev != null)
@@ -143,33 +136,33 @@ public class RetroActivityCommon extends NativeActivity
       if (id >= 0)
         Log.i("RetroActivity", "Vibrate id " + id + ": strength " + strength);
 
-      vibrator.vibrate(VibrationEffect.createWaveform(pattern, strengths, repeat), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-    }else{
+      vibrator.vibrate(VibrationEffect.createWaveform(pattern, strengths, repeat), new AudioAttributes.Builder()
+          .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+    } else {
       vibrator.vibrate(pattern, repeat);
     }
   }
 
-  public void doHapticFeedback(int effect)
-  {
+  public void doHapticFeedback(int effect) {
     getWindow().getDecorView().performHapticFeedback(effect,
         HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING | HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
     Log.i("RetroActivity", "Haptic Feedback effect " + effect);
   }
 
   // Exiting cleanly from NDK seems to be nearly impossible.
-  // Have to use exit(0) to avoid weird things happening, even with runOnUiThread() approaches.
+  // Have to use exit(0) to avoid weird things happening, even with
+  // runOnUiThread() approaches.
   // Use a separate JNI function to explicitly trigger the readback.
-  public void onRetroArchExit()
-  {
-      finish();
+  public void onRetroArchExit() {
+    finish();
   }
 
-  public int getVolumeCount()
-  {
+  public int getVolumeCount() {
     int ret = 0;
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      StorageManager storageManager = (StorageManager) getApplicationContext().getSystemService(Context.STORAGE_SERVICE);
+      StorageManager storageManager = (StorageManager) getApplicationContext()
+          .getSystemService(Context.STORAGE_SERVICE);
       List<StorageVolume> storageVolumeList = storageManager.getStorageVolumes();
 
       for (int i = 0; i < storageVolumeList.size(); i++) {
@@ -178,18 +171,18 @@ public class RetroActivityCommon extends NativeActivity
       Log.i("RetroActivity", "volume count: " + ret);
     }
 
-    return (int)ret;
+    return (int) ret;
   }
 
-  public String getVolumePath(String input)
-  {
+  public String getVolumePath(String input) {
     String ret = "";
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
       int index = Integer.valueOf(input);
       int j = 0;
 
-      StorageManager storageManager = (StorageManager) getApplicationContext().getSystemService(Context.STORAGE_SERVICE);
+      StorageManager storageManager = (StorageManager) getApplicationContext()
+          .getSystemService(Context.STORAGE_SERVICE);
       List<StorageVolume> storageVolumeList = storageManager.getStorageVolumes();
 
       for (int i = 0; i < storageVolumeList.size(); i++) {
@@ -203,70 +196,62 @@ public class RetroActivityCommon extends NativeActivity
     return ret;
   }
 
-  public String[] getPersistedSafTrees()
-  {
-    if (Build.VERSION.SDK_INT >= 19)
-    {
+  public String[] getPersistedSafTrees() {
+    if (Build.VERSION.SDK_INT >= 19) {
       List<android.content.UriPermission> uriPermissions = getContentResolver().getPersistedUriPermissions();
       List<String> trees = new ArrayList<>();
-      for (android.content.UriPermission uriPermission : uriPermissions)
-      {
+      for (android.content.UriPermission uriPermission : uriPermissions) {
         Uri uri = uriPermission.getUri();
         if (uri != null)
           trees.add(uri.toString());
       }
       return trees.toArray(new String[0]);
-    }
-    else
+    } else
       return new String[0];
   }
 
-// https://stackoverflow.com/questions/4553650/how-to-check-device-natural-default-orientation-on-android-i-e-get-landscape/4555528#4555528
+  // https://stackoverflow.com/questions/4553650/how-to-check-device-natural-default-orientation-on-android-i-e-get-landscape/4555528#4555528
   public int getDeviceDefaultOrientation() {
-    WindowManager windowManager = (WindowManager)getSystemService(Context.WINDOW_SERVICE);
+    WindowManager windowManager = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
     Configuration config = getResources().getConfiguration();
     int rotation = windowManager.getDefaultDisplay().getRotation();
 
     if (((rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_180) &&
         config.orientation == Configuration.ORIENTATION_LANDSCAPE)
         || ((rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270) &&
-        config.orientation == Configuration.ORIENTATION_PORTRAIT))
-    {
+            config.orientation == Configuration.ORIENTATION_PORTRAIT)) {
       return Configuration.ORIENTATION_LANDSCAPE;
-    }else{
+    } else {
       return Configuration.ORIENTATION_PORTRAIT;
     }
   }
 
-  public void setScreenOrientation(int orientation)
-  {
+  public void setScreenOrientation(int orientation) {
     int naturalOrientation = getDeviceDefaultOrientation();
     int newOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
 
     // We assume no device has a natural orientation that is reversed
     switch (naturalOrientation) {
-      case Configuration.ORIENTATION_PORTRAIT:
-      {
+      case Configuration.ORIENTATION_PORTRAIT: {
         if (orientation == FRONTEND_ORIENTATION_0) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-        }else if (orientation == FRONTEND_ORIENTATION_90) {
+        } else if (orientation == FRONTEND_ORIENTATION_90) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
-        }else if (orientation == FRONTEND_ORIENTATION_180) {
+        } else if (orientation == FRONTEND_ORIENTATION_180) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
-        }else if (orientation == FRONTEND_ORIENTATION_270) {
+        } else if (orientation == FRONTEND_ORIENTATION_270) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
         }
         break;
       }
-      case Configuration.ORIENTATION_LANDSCAPE:
-      {
+      case Configuration.ORIENTATION_LANDSCAPE: {
         if (orientation == FRONTEND_ORIENTATION_0) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
-        }else if (orientation == FRONTEND_ORIENTATION_90) {
+        } else if (orientation == FRONTEND_ORIENTATION_90) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
-        }else if (orientation == FRONTEND_ORIENTATION_180) {
+        } else if (orientation == FRONTEND_ORIENTATION_180) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
-        }else if (orientation == FRONTEND_ORIENTATION_270) {
+        } else if (orientation == FRONTEND_ORIENTATION_270) {
           newOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
         }
         break;
@@ -285,8 +270,7 @@ public class RetroActivityCommon extends NativeActivity
     });
   }
 
-  public String getUserLanguageString()
-  {
+  public String getUserLanguageString() {
     String lang = Locale.getDefault().getLanguage();
     String country = Locale.getDefault().getCountry();
 
@@ -300,8 +284,7 @@ public class RetroActivityCommon extends NativeActivity
   }
 
   @TargetApi(24)
-  public void setSustainedPerformanceMode(boolean on)
-  {
+  public void setSustainedPerformanceMode(boolean on) {
     sustainedPerformanceMode = on;
 
     if (Build.VERSION.SDK_INT >= 24) {
@@ -321,7 +304,7 @@ public class RetroActivityCommon extends NativeActivity
 
         try {
           latch.await();
-        }catch(InterruptedException e) {
+        } catch (InterruptedException e) {
           e.printStackTrace();
         }
       }
@@ -329,13 +312,11 @@ public class RetroActivityCommon extends NativeActivity
   }
 
   @TargetApi(24)
-  public boolean isSustainedPerformanceModeSupported()
-  {
+  public boolean isSustainedPerformanceModeSupported() {
     boolean supported = false;
 
-    if (Build.VERSION.SDK_INT >= 24)
-    {
-      PowerManager powerManager = (PowerManager)getSystemService(Context.POWER_SERVICE);
+    if (Build.VERSION.SDK_INT >= 24) {
+      PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
 
       if (powerManager.isSustainedPerformanceModeSupported())
         supported = true;
@@ -346,25 +327,25 @@ public class RetroActivityCommon extends NativeActivity
     return supported;
   }
 
-  public int getBatteryLevel()
-  {
+  public int getBatteryLevel() {
     IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-    // This doesn't actually register anything (or need to) because we know this particular intent is sticky and we do not specify a BroadcastReceiver anyway
+    // This doesn't actually register anything (or need to) because we know this
+    // particular intent is sticky and we do not specify a BroadcastReceiver anyway
     Intent batteryStatus = registerReceiver(null, ifilter);
     int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
     int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
 
-    float percent = ((float)level / (float)scale) * 100.0f;
+    float percent = ((float) level / (float) scale) * 100.0f;
 
     Log.i("RetroActivity", "battery: level = " + level + ", scale = " + scale + ", percent = " + percent);
 
-    return (int)percent;
+    return (int) percent;
   }
 
-  public int getPowerstate()
-  {
+  public int getPowerstate() {
     IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-    // This doesn't actually register anything (or need to) because we know this particular intent is sticky and we do not specify a BroadcastReceiver anyway
+    // This doesn't actually register anything (or need to) because we know this
+    // particular intent is sticky and we do not specify a BroadcastReceiver anyway
     Intent batteryStatus = registerReceiver(null, ifilter);
     int status = batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
     boolean hasBattery = batteryStatus.getBooleanExtra(BatteryManager.EXTRA_PRESENT, false);
@@ -386,18 +367,14 @@ public class RetroActivityCommon extends NativeActivity
     return powerstate;
   }
 
-  public boolean isAndroidTV()
-  {
+  public boolean isAndroidTV() {
     Configuration config = getResources().getConfiguration();
-    UiModeManager uiModeManager = (UiModeManager)getSystemService(UI_MODE_SERVICE);
+    UiModeManager uiModeManager = (UiModeManager) getSystemService(UI_MODE_SERVICE);
 
-    if (uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
-    {
+    if (uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
       Log.i("RetroActivity", "isAndroidTV == true");
       return true;
-    }
-    else
-    {
+    } else {
       Log.i("RetroActivity", "isAndroidTV == false");
       return false;
     }
@@ -423,7 +400,8 @@ public class RetroActivityCommon extends NativeActivity
     edit.putInt("ORIENTATION", newConfig.orientation);
     edit.apply();
 
-    Log.i("RetroActivity", "hasOldOrientation? " + hasOldOrientation + " newOrientation: " + newConfig.orientation + " oldOrientation: " + oldOrientation);
+    Log.i("RetroActivity", "hasOldOrientation? " + hasOldOrientation + " newOrientation: " + newConfig.orientation
+        + " oldOrientation: " + oldOrientation);
   }
 
   /**
@@ -438,12 +416,18 @@ public class RetroActivityCommon extends NativeActivity
   }
 
   /**
-   * Gets the list of available cores that can be downloaded as Dynamic Feature Modules.
+   * Gets the list of available cores that can be downloaded as Dynamic Feature
+   * Modules.
    *
    * @return the list of available cores
    */
   public String[] getAvailableCores() {
     int id = getResources().getIdentifier("module_names_" + Build.CPU_ABI.replace('-', '_'), "array", getPackageName());
+
+    if (id == 0) {
+      Log.w("RetroActivity", "getAvailableCores: resource not found for ABI " + Build.CPU_ABI);
+      return new String[0];
+    }
 
     String[] returnVal = getResources().getStringArray(id);
     Log.i("RetroActivity", "getAvailableCores: " + Arrays.toString(returnVal));
@@ -451,7 +435,8 @@ public class RetroActivityCommon extends NativeActivity
   }
 
   /**
-   * Gets the list of cores that are currently installed as Dynamic Feature Modules.
+   * Gets the list of cores that are currently installed as Dynamic Feature
+   * Modules.
    *
    * @return the list of installed cores
    */
@@ -462,10 +447,10 @@ public class RetroActivityCommon extends NativeActivity
 
     SharedPreferences prefs = UserPreferences.getPreferences(this);
 
-    for(int i = 0; i < modules.length; i++) {
+    for (int i = 0; i < modules.length; i++) {
       String coreName = unsanitizeCoreName(modules[i]);
-      if(!prefs.getBoolean("core_deleted_" + coreName, false)
-              && availableCores.contains(coreName)) {
+      if (!prefs.getBoolean("core_deleted_" + coreName, false)
+          && availableCores.contains(coreName)) {
         cores.add(coreName);
       }
     }
@@ -492,8 +477,10 @@ public class RetroActivityCommon extends NativeActivity
   /**
    * Asks the system to delete a core.
    *
-   * Note that the actual module deletion will not happen immediately (the OS will delete
-   * it whenever it feels like it), but the symlink will still be immediately removed.
+   * Note that the actual module deletion will not happen immediately (the OS will
+   * delete
+   * it whenever it feels like it), but the symlink will still be immediately
+   * removed.
    *
    * @param coreName Name of the core to delete
    */
@@ -509,16 +496,12 @@ public class RetroActivityCommon extends NativeActivity
     PlayCoreManager.getInstance().deleteCore(coreName);
   }
 
-
-
   /////////////// JNI methods ///////////////
-
-
 
   /**
    * Called when a core install is initiated.
    *
-   * @param coreName Name of the core that the install is initiated for.
+   * @param coreName   Name of the core that the install is initiated for.
    * @param successful true if success, false if failure
    */
   public native void coreInstallInitiated(String coreName, boolean successful);
@@ -526,24 +509,24 @@ public class RetroActivityCommon extends NativeActivity
   /**
    * Called when the status of a core install has changed.
    *
-   * @param coreNames Names of all cores that are currently being downloaded.
-   * @param status One of INSTALL_STATUS_DOWNLOADING, INSTALL_STATUS_INSTALLING,
-   *               INSTALL_STATUS_INSTALLED, or INSTALL_STATUS_FAILED
-   * @param bytesDownloaded Number of bytes downloaded.
+   * @param coreNames            Names of all cores that are currently being
+   *                             downloaded.
+   * @param status               One of INSTALL_STATUS_DOWNLOADING,
+   *                             INSTALL_STATUS_INSTALLING,
+   *                             INSTALL_STATUS_INSTALLED, or
+   *                             INSTALL_STATUS_FAILED
+   * @param bytesDownloaded      Number of bytes downloaded.
    * @param totalBytesToDownload Total number of bytes to download.
    */
-  public native void coreInstallStatusChanged(String[] coreNames, int status, long bytesDownloaded, long totalBytesToDownload);
+  public native void coreInstallStatusChanged(String[] coreNames, int status, long bytesDownloaded,
+      long totalBytesToDownload);
 
   /**
    * Called when the user grants access to a Storage Access Framework tree.
    */
   public native void safTreeAdded(String tree);
 
-
-
   /////////////// Private methods ///////////////
-
-
 
   /**
    * Sanitizes a core name so that it can be used when dealing with
@@ -564,7 +547,7 @@ public class RetroActivityCommon extends NativeActivity
    * @return The unsanitized core name.
    */
   public String unsanitizeCoreName(String coreName) {
-    if(coreName.equals("core_mesen_s")) {
+    if (coreName.equals("core_mesen_s")) {
       return "mesen-s";
     }
 
@@ -587,10 +570,11 @@ public class RetroActivityCommon extends NativeActivity
    * Cleans up existing symlinks before new ones are created.
    */
   private void cleanupSymlinks() {
-    if(Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
+      return;
 
     File[] files = new File(getCorePath()).listFiles();
-    for(int i = 0; i < files.length; i++) {
+    for (int i = 0; i < files.length; i++) {
       try {
         Os.readlink(files[i].getAbsolutePath());
         files[i].delete();
@@ -605,7 +589,8 @@ public class RetroActivityCommon extends NativeActivity
    * are installed to.
    */
   public void updateSymlinks() {
-    if(!isPlayStoreBuild()) return;
+    if (!isPlayStoreBuild())
+      return;
 
     traverseFilesystem(getFilesDir());
     traverseFilesystem(new File(getApplicationInfo().nativeLibraryDir));
@@ -622,31 +607,33 @@ public class RetroActivityCommon extends NativeActivity
    *
    * This could probably be done in native code instead, if that's preferred.
    *
-   * @param file The parent directory of the tree to traverse.
-   * @param cores List of cores to update.
+   * @param file      The parent directory of the tree to traverse.
+   * @param cores     List of cores to update.
    * @param filenames List of filenames to update.
    */
   private void traverseFilesystem(File file) {
-    if(Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
+      return;
 
     File[] list = file.listFiles();
-    if(list == null) return;
+    if (list == null)
+      return;
 
     List<String> availableCores = Arrays.asList(getAvailableCores());
 
     // Check each file in a directory to see if it's a native library.
-    for(int i = 0; i < list.length; i++) {
+    for (int i = 0; i < list.length; i++) {
       File child = list[i];
       String name = child.getName();
 
-      if(name.startsWith("lib") && name.endsWith(".so") && !name.contains("retroarch-activity")) {
+      if (name.startsWith("lib") && name.endsWith(".so") && !name.contains("retroarch-activity")) {
         // Found a native library!
         String core = name.subSequence(3, name.length() - 3).toString();
         String filename = child.getAbsolutePath();
 
         SharedPreferences prefs = UserPreferences.getPreferences(this);
-        if(!prefs.getBoolean("core_deleted_" + core, false)
-                && availableCores.contains(core)) {
+        if (!prefs.getBoolean("core_deleted_" + core, false)
+            && availableCores.contains(core)) {
           // Generate the destination filename and delete any existing symlinks / cores
           String newFilename = getCorePath() + core + "_libretro_android.so";
           new File(newFilename).delete();
@@ -657,7 +644,7 @@ public class RetroActivityCommon extends NativeActivity
             // Symlink failed to be created. Should never happen.
           }
         }
-      } else if(file.isDirectory()) {
+      } else if (file.isDirectory()) {
         // Found another directory, so traverse it
         traverseFilesystem(child);
       }

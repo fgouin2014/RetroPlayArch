@@ -1,0 +1,355 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/64street.zip",
+      "label": "64street",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/argus.zip",
+      "label": "argus",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/astyanax.zip",
+      "label": "astyanax",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/avspirit.zip",
+      "label": "avspirit",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/bbbxing.zip",
+      "label": "bbbxing",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/bigrun.zip",
+      "label": "bigrun",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/bigstrik.zip",
+      "label": "bigstrik",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/butasan.zip",
+      "label": "butasan",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/chameleo.zip",
+      "label": "chameleo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/cischeat.zip",
+      "label": "cischeat",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/citycon.zip",
+      "label": "citycon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/cybattlr.zip",
+      "label": "cybattlr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/desertwr.zip",
+      "label": "desertwr",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/dingo.zip",
+      "label": "dingo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/edf.zip",
+      "label": "edf",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/exerion.zip",
+      "label": "exerion",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/f1gpstar.zip",
+      "label": "f1gpstar",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/f1gpstr2.zip",
+      "label": "f1gpstr2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/formatz.zip",
+      "label": "formatz",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/gametngk.zip",
+      "label": "gametngk",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/ginganin.zip",
+      "label": "ginganin",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/gratia.zip",
+      "label": "gratia",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/hachoo.zip",
+      "label": "hachoo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/jitsupro.zip",
+      "label": "jitsupro",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/kazan.zip",
+      "label": "kazan",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/kickoff.zip",
+      "label": "kickoff",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/lomakai.zip",
+      "label": "lomakai",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/momoko.zip",
+      "label": "momoko",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/naughtyb.zip",
+      "label": "naughtyb",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/p47.zip",
+      "label": "p47",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/p47aces.zip",
+      "label": "p47aces",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/pinbo.zip",
+      "label": "pinbo",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/plusalph.zip",
+      "label": "plusalph",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/popflame.zip",
+      "label": "popflame",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/psychic5.zip",
+      "label": "psychic5",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/rodland.zip",
+      "label": "rodland",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/skyfox.zip",
+      "label": "skyfox",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/stdragon.zip",
+      "label": "stdragon",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/tetrisp.zip",
+      "label": "tetrisp",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/tetrisp2.zip",
+      "label": "tetrisp2",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/uopoko.zip",
+      "label": "uopoko",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/valtric.zip",
+      "label": "valtric",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/FBNeo - Arcade Games/Jaleco/wwjgtin.zip",
+      "label": "wwjgtin",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Jaleco.rdb"
+    }
+  ]
+}

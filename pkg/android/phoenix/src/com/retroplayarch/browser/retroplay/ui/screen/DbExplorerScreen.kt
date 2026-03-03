@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -337,7 +339,14 @@ fun GamesTable(
 
             columns.forEach { col ->
                 if (uiState.visibleColumns.contains(col)) {
-                    TableCell(text = col, width = widths[col] ?: 100.dp, isHeader = true)
+                    TableCell(
+                        text = col, 
+                        width = widths[col] ?: 100.dp, 
+                        isHeader = true,
+                        onClick = { vm.setSortOption(col) },
+                        isSorted = uiState.sortOption == col,
+                        isAscending = uiState.sortAscending
+                    )
                 }
             }
         }
@@ -731,20 +740,36 @@ fun DetailItem(label: String, value: String) {
 fun TableCell(
     text: String,
     width: androidx.compose.ui.unit.Dp,
-    isHeader: Boolean = false
+    isHeader: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    isSorted: Boolean = false,
+    isAscending: Boolean = true
 ) {
-    // Increase maxLines to 2 for better visibility of long names/paths
-    Text(
-        text = text,
+    Row(
         modifier = Modifier
             .width(width)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(8.dp),
-        style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
-        fontWeight = if (isHeader) FontWeight.Black else FontWeight.Normal,
-        color = if (isHeader) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        maxLines = if (isHeader) 1 else 2,
-        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-    )
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall,
+            fontWeight = if (isHeader) FontWeight.Black else FontWeight.Normal,
+            color = if (isHeader) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            maxLines = if (isHeader) 1 else 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+        if (isHeader && isSorted) {
+            Icon(
+                imageVector = if (isAscending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp).padding(start = 4.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
 }
 
 @Composable

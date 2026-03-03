@@ -126,28 +126,6 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                 it.name.contains(query, ignoreCase = true) ||
                 it.label.contains(query, ignoreCase = true) ||
                 it.path.contains(query, ignoreCase = true)
-            }.sortedBy { game ->
-                val sortKey = when (state.sortOption) {
-                    "Title" -> game.name
-                    "System" -> game.system
-                    "Playlist" -> game.playlistName
-                    "Core" -> game.coreName
-                    "CRC32" -> game.crc
-                    "Path" -> game.path
-                    "Played" -> game.playCount.toString()
-                    "Runtime" -> game.runtimeTotalSeconds.toString()
-                    "Last Played" -> game.lastPlayed
-                    "Genre" -> game.genre
-                    "Players" -> game.users
-                    "Dev" -> game.developer
-                    "Pub" -> game.publisher
-                    "Released" -> game.releaseyear.toString()
-                    "Status" -> game.scanStatus
-                    else -> game.name // Default sort
-                }
-                sortKey.lowercase()
-            }.let { sortedList ->
-                if (state.sortAscending) sortedList else sortedList.reversed()
             }
         }
 
@@ -175,6 +153,31 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                     fieldVal.contains(filterText, ignoreCase = true)
                 }
             }
+        }
+
+        // 4. Always apply sorting
+        result = result.sortedBy { game ->
+            val sortKey = when (state.sortOption) {
+                "Title" -> game.name
+                "System" -> game.system
+                "Playlist" -> game.playlistName
+                "Core" -> game.coreName
+                "CRC32" -> game.crc
+                "Path" -> game.path
+                "Played" -> game.playCount.toString()
+                "Runtime" -> game.runtimeTotalSeconds.toString()
+                "Last Played" -> game.lastPlayed
+                "Genre" -> game.genre
+                "Players" -> game.users
+                "Dev" -> game.developer
+                "Pub" -> game.publisher
+                "Released" -> game.releaseyear.toString()
+                "Status" -> game.scanStatus
+                else -> game.name // Default sort
+            }
+            sortKey.lowercase()
+        }.let { sortedList ->
+            if (state.sortAscending) sortedList else sortedList.reversed()
         }
 
         return result

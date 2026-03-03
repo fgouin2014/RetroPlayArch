@@ -1,0 +1,59 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Nocturnal (Europe).cso",
+      "label": "Nocturnal (Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Pac-Man Championship Edition (USA).cso",
+      "label": "Pac-Man Championship Edition (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Silent Hill Origins (USA) (En,Fr,De,Es,It).cso",
+      "label": "Silent Hill Origins (USA) (En,Fr,De,Es,It)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Silent Hill Origins (USA) (En,Fr,De,Es,It).iso",
+      "label": "Silent Hill Origins (USA) (En,Fr,De,Es,It)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Terminator, The (USA).PBP",
+      "label": "Terminator, The (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation Portable/Tetris (USA).cso",
+      "label": "Tetris (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation Portable.rdb"
+    }
+  ]
+}

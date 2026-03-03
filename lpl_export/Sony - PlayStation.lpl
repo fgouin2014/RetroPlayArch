@@ -1,0 +1,123 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Ace Combat 2 (USA).PBP",
+      "label": "Ace Combat 2 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Alien Resurrection (USA).PBP",
+      "label": "Alien Resurrection (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Alien Trilogy (USA).PBP",
+      "label": "Alien Trilogy (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Ape Escape (USA).PBP",
+      "label": "Ape Escape (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Colin McRae Rally 2 (USA).PBP",
+      "label": "Colin McRae Rally 2 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Die Hard Trilogy (USA).PBP",
+      "label": "Die Hard Trilogy (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Driver - You Are the Wheelman (USA).PBP",
+      "label": "Driver - You Are the Wheelman (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Final Fantasy Origins (USA).PBP",
+      "label": "Final Fantasy Origins (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Grand Theft Auto 2 (USA).PBP",
+      "label": "Grand Theft Auto 2 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Jackie Chan Stuntmaster (USA).PBP",
+      "label": "Jackie Chan Stuntmaster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Lethal Enforcers I & II (USA).PBP",
+      "label": "Lethal Enforcers I & II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Resident Evil - Survivor (USA).PBP",
+      "label": "Resident Evil - Survivor (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Resident Evil 1.5.PBP",
+      "label": "Resident Evil 1.5",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Sony - PlayStation/Time Crisis (USA).PBP",
+      "label": "Time Crisis (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Sony - PlayStation.rdb"
+    }
+  ]
+}

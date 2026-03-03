@@ -1,8 +1,12 @@
 package com.retroplayarch.browser.retroplay.scan
 
 import android.content.Context
-import com.retroplayarch.browser.retroplay.GameDataManager
+import android.util.Log
+import java.io.File
+import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
 import com.retroplayarch.browser.retroplay.db.RDBManager
+import com.retroplayarch.browser.retroplay.db.OpenVGDBManager
+import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -84,81 +88,92 @@ object ConsoleMetadataScraper {
             }
 
             try {
-                // 4. Ensure RDB is loaded (O(1) after first load per system)
-                val systemName = game.dbName.removeSuffix(".rdb")
-                if (!loadedSystems.contains(systemName)) {
-                    // forceReload=false ensures O(1) if already in RDBManager cache
-                    RDBManager.loadSystem(context, systemName, forceReload = false) 
-                    loadedSystems.add(systemName)
+                var metadataToUse: Map<String, *>? = null
+                var source = ""
+
+                // --- PHASE 118: PERSEVERANCE FLOW ---
+                
+                // 1. Ensure MD5 exists (Legacy entries might need recalculation)
+                var currentMd5 = game.md5
+                if (currentMd5.isEmpty()) {
+                    progressCallback(currentIndex, totalGames, game.label, "[--] Hachage MD5: ${game.label}")
+                    currentMd5 = RomDiscoveryScanner.calculateMd5(File(game.path))
+                    if (currentMd5.isNotEmpty()) {
+                        gameDao.updateGame(game.copy(md5 = currentMd5))
+                    }
+                }
+
+                // 2. Local Perseverance Cache Check
+                if (currentMd5.isNotEmpty()) {
+                    val cached = gameDao.getRomByHash(currentMd5)
+                    if (cached != null) {
+                        metadataToUse = mapOf(
+                            "name" to cached.titre,
+                            "developer" to cached.developpeur,
+                            "publisher" to cached.editeur,
+                            "releaseDate" to cached.dateSortie,
+                            "genre" to cached.genre,
+                            "description" to cached.synopsis
+                        )
+                        source = "[OK/CACHE]"
+                    }
+                }
+
+                // 3. ScreenScraper MD5 Lookup (if no cache)
+                if (metadataToUse == null && currentMd5.isNotEmpty()) {
+                    progressCallback(currentIndex, totalGames, game.label, "[--] Essai ScreenScraper (MD5): ${game.label}")
+                    val ssMetadata = ScreenScraperManager.getMetadata(
+                        context, game.path, game.label, game.crc, currentMd5, game.system
+                    )
+                    if (ssMetadata != null) {
+                        metadataToUse = ssMetadata
+                        source = "[OK/ScreenScraper]"
+                        
+                        // Save to Perseverance Cache
+                        gameDao.insertRomMetadata(RomMetadataEntity(
+                            md5 = currentMd5,
+                            titre = ssMetadata["name"],
+                            developpeur = ssMetadata["developer"],
+                            editeur = ssMetadata["publisher"],
+                            dateSortie = ssMetadata["releaseDate"],
+                            genre = ssMetadata["genre"],
+                            synopsis = ssMetadata["description"],
+                            systemeId = 0 // Optional
+                        ))
+                    }
+                }
+
+                // 4. Legacy Fallbacks (RDB / Gamelist / VGDB)
+                if (metadataToUse == null) {
+                    val systemName = game.dbName.removeSuffix(".rdb")
+                    if (!loadedSystems.contains(systemName)) {
+                        RDBManager.loadSystem(context, systemName, forceReload = false) 
+                        loadedSystems.add(systemName)
+                    }
+                    
+                    val rdbMetadata = RDBManager.getMetadata(systemName, game.label, game.crc, hintPath = game.path)
+                    if (rdbMetadata != null) {
+                        metadataToUse = rdbMetadata
+                        source = "[OK/RDB]"
+                    }
+                }
+
+                if (metadataToUse == null) {
+                    OpenVGDBManager.ensureLoaded(context)
+                    metadataToUse = OpenVGDBManager.getMetadataByCrc(game.crc)
+                        ?: OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+                    source = "[OK/VGDB]"
                 }
                 
-                // 5. Lookup RDB with Path Hint for Region Scoring
-                val rdbMetadata = RDBManager.getMetadata(
-                    systemName,
-                    game.label,
-                    game.crc,
-                    hintPath = game.path
-                )
-                
-                if (rdbMetadata == null) {
+                val finalMetadata = metadataToUse
+                if (finalMetadata != null) {
+                    enrichFromMetadata(gameDao, game, finalMetadata)
+                    progressCallback(currentIndex, totalGames, game.label, "$source Matched: ${game.label}")
+                    enriched++
+                } else {
                     progressCallback(currentIndex, totalGames, game.label, "[--] Non trouvé: ${game.label}")
                     failed++
-                    continue
                 }
-                
-                // If we reach here, we have a match
-                progressCallback(currentIndex, totalGames, game.label, "[OK] Matched: ${game.label}")
-                
-                // 6. Update entity with enriched metadata (Robust Mapping)
-                fun getRdbValue(vararg keys: String): String {
-                    for (key in keys) {
-                        val value = rdbMetadata[key]
-                        if (value != null) return value.toString().trim()
-                    }
-                    return ""
-                }
-
-                val playersCount = getRdbValue("Users", "users", "players", "Players")
-                val released = getRdbValue("Release", "release", "Year", "releaseyear")
-                val developer = getRdbValue("Developer", "developer")
-                val publisher = getRdbValue("Publisher", "publisher")
-                val genre = getRdbValue("Genre", "genre")
-                val description = getRdbValue("Description", "description")
-
-                val newLabel = rdbMetadata["name"]?.toString() ?: game.label
-                
-                // Audit Log: If fields are still empty, show what was available
-                if (genre.isEmpty() || developer.isEmpty() || released.isEmpty()) {
-                    val availableKeys = rdbMetadata.keys.joinToString(", ")
-                    progressCallback(currentIndex, totalGames, newLabel, "[DEBUG] RDB Keys: $availableKeys")
-                }
-                
-                val logMsg = if (newLabel != game.label) {
-                    "Matched: $newLabel"
-                } else if (genre.isNotEmpty() && game.genre.isEmpty()) {
-                    "Enriched details for $newLabel"
-                } else {
-                    null
-                }
-                
-                if (logMsg != null) {
-                    progressCallback(currentIndex, totalGames, newLabel, logMsg)
-                }
-
-                val enrichedGame = game.copy(
-                    label = newLabel,
-                    genre = genre,
-                    users = playersCount,
-                    releaseyear = released.toIntOrNull() ?: 0,
-                    developer = developer,
-                    publisher = publisher,
-                    description = description,
-                    scanStatus = ScanStatus.ENRICHED.name,
-                    enrichedAt = System.currentTimeMillis()
-                )
-                
-                gameDao.updateGame(enrichedGame)
-                enriched++
                 
             } catch (e: Exception) {
                 val errorMsg = "Error: ${e.message}"
@@ -179,6 +194,62 @@ object ConsoleMetadataScraper {
             errors = errors,
             duration = System.currentTimeMillis() - startTime
         )
+    }
+
+    private fun extractTagsFromName(name: String): String? {
+        val n = name.uppercase()
+        return when {
+            n.contains("(UNL)") || n.contains("UNLICENSED") -> "Unlicensed"
+            n.contains("(HACK)") || n.contains("[HACK]") || n.contains("(PD)") -> "Hack"
+            n.contains("(DEMO)") || n.contains("(BETA)") || n.contains("(SAMPLE)") -> "Demo/Beta"
+            n.contains("(PROTO)") || n.contains("PROTOTYPE") -> "Prototype"
+            n.contains("(HOMEBREW)") || n.contains("[HOMEBREW]") -> "Homebrew"
+            n.contains("(TRANSLATED)") || n.contains("[T-") -> "Translation"
+            else -> null
+        }
+    }
+
+    private suspend fun enrichFromMetadata(
+        gameDao: com.retroplayarch.browser.retroplay.db.GameDao,
+        game: com.retroplayarch.browser.retroplay.db.GameEntity,
+        metadata: Map<String, *>
+    ) {
+        fun getValue(vararg keys: String): String {
+            for (key in keys) {
+                val value = metadata[key]
+                if (value != null) return value.toString().trim()
+            }
+            return ""
+        }
+
+        val playersCount = getValue("Users", "users", "players", "Players")
+        var releasedStr = getValue("Release", "release", "Year", "releaseyear", "releaseDate")
+        // Handle VGDB date (YYYY-MM-DD or YYYY)
+        if (releasedStr.length > 4) releasedStr = releasedStr.substring(0, 4)
+        
+        val developer = getValue("Developer", "developer")
+        val publisher = getValue("Publisher", "publisher")
+        var genre = getValue("Genre", "genre")
+        val description = getValue("Description", "description")
+
+        // PHOENIX: Tag Extraction Fallback
+        if (genre.isEmpty()) {
+            genre = extractTagsFromName(game.label) ?: extractTagsFromName(game.path) ?: ""
+        }
+
+        val enrichedGame = game.copy(
+            // We NO LONGER overwrite the label with metadata["name"] to preserve Libretro Thumbnail matching!
+            genre = genre.ifEmpty { game.genre },
+            users = playersCount.ifEmpty { game.users },
+            releaseyear = releasedStr.toIntOrNull() ?: game.releaseyear,
+            developer = developer.ifEmpty { game.developer },
+            publisher = publisher.ifEmpty { game.publisher },
+            description = description.ifEmpty { game.description },
+            scanStatus = ScanStatus.ENRICHED.name,
+            enrichedAt = System.currentTimeMillis()
+        )
+        
+        gameDao.updateGame(enrichedGame)
     }
     
     /**

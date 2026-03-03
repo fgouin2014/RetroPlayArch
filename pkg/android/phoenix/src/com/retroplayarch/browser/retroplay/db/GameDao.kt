@@ -100,6 +100,16 @@ interface GameDao {
 
     @Query("DELETE FROM playlists WHERE name = :name")
     suspend fun deletePlaylistByName(name: String)
+
+    // Perseverance Cache (Phase 118)
+    @Query("SELECT * FROM rom_metadata WHERE md5 = :fileHash")
+    suspend fun getRomByHash(fileHash: String): RomMetadataEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRomMetadata(rom: RomMetadataEntity)
+
+    @Query("DELETE FROM rom_metadata")
+    suspend fun clearMetadataCache()
 }
 
 data class ManufacturerCount(

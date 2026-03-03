@@ -1,914 +1,772 @@
---- RetroPlay Scan Log (2026-02-02 12:46:07) ---
+--- RetroPlay Discovery Log (2026-02-25 12:40:10) ---
 
 Summary:
-- Games Found: 3841
-- Playlists Updated: 15
+- Duration: 12s
+- Total Files Processed: 760
+- Total Games Discovered: 760
 - Errors: 0
-- Skipped Files: 904
+- Skipped Files: 0
 
-History / Skipped / Ambiguous:
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? Castlevania - Spectral Interlude (IT).tap: Unknown extension (.tap)
-? Castlevania - Spectral Interlude.tap: Unknown extension (.tap)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? Castlevania (USA).D64: Unknown extension (.d64)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? alien3.zip.bak: Unknown extension (.bak)
-? astorm.fs: Unknown extension (.fs)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.bak: Unknown extension (.bak)
-? gamelist.json: Unknown extension (.json)
-? term2.zip.cfg: Unknown extension (.cfg)
-? sfz2al.nv: Unknown extension (.nv)
-? hiscore.dat: Unknown extension (.dat)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.bak: Unknown extension (.bak)
-? New WinRAR archive.rar: Unknown extension (.rar)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? 4dwarrio.zip: Ambiguous extension (.zip) outside known folder
-? abcop.zip: Ambiguous extension (.zip) outside known folder
-? aburner2.zip: Ambiguous extension (.zip) outside known folder
-? afighter.zip: Ambiguous extension (.zip) outside known folder
-? alexkidd.zip: Ambiguous extension (.zip) outside known folder
-? aliensyn.zip: Ambiguous extension (.zip) outside known folder
-? aurail.zip: Ambiguous extension (.zip) outside known folder
-? bankp.zip: Ambiguous extension (.zip) outside known folder
-? bayroute.zip: Ambiguous extension (.zip) outside known folder
-? blockgal.zip: Ambiguous extension (.zip) outside known folder
-? bodyslam.zip: Ambiguous extension (.zip) outside known folder
-? brain.zip: Ambiguous extension (.zip) outside known folder
-? bullfgt.zip: Ambiguous extension (.zip) outside known folder
-? cltchitr.zip: Ambiguous extension (.zip) outside known folder
-? combh.zip: Ambiguous extension (.zip) outside known folder
-? cotton.zip: Ambiguous extension (.zip) outside known folder
-? ddux.zip: Ambiguous extension (.zip) outside known folder
-? desertbr.zip: Ambiguous extension (.zip) outside known folder
-? dunkshot.zip: Ambiguous extension (.zip) outside known folder
-? eswat.zip: Ambiguous extension (.zip) outside known folder
-? fantzn2x.zip: Ambiguous extension (.zip) outside known folder
-? fantzone.zip: Ambiguous extension (.zip) outside known folder
-? flicky.zip: Ambiguous extension (.zip) outside known folder
-? fpoint.zip: Ambiguous extension (.zip) outside known folder
-? gardia.zip: Ambiguous extension (.zip) outside known folder
-? goldnaxe.zip: Ambiguous extension (.zip) outside known folder
-? hangon.zip: Ambiguous extension (.zip) outside known folder
-? imsorry.zip: Ambiguous extension (.zip) outside known folder
-? mrviking.zip: Ambiguous extension (.zip) outside known folder
-? mvp.zip: Ambiguous extension (.zip) outside known folder
-? myhero.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? outrun.zip: Ambiguous extension (.zip) outside known folder
-? passsht.zip: Ambiguous extension (.zip) outside known folder
-? pitfall2.zip: Ambiguous extension (.zip) outside known folder
-? raflesia.zip: Ambiguous extension (.zip) outside known folder
-? regulus.zip: Ambiguous extension (.zip) outside known folder
-? riotcity.zip: Ambiguous extension (.zip) outside known folder
-? seganinj.zip: Ambiguous extension (.zip) outside known folder
-? shangon.zip: Ambiguous extension (.zip) outside known folder
-? shdancer.zip: Ambiguous extension (.zip) outside known folder
-? shinobi.zip: Ambiguous extension (.zip) outside known folder
-? snapper.zip: Ambiguous extension (.zip) outside known folder
-? sonicbom.zip: Ambiguous extension (.zip) outside known folder
-? spatter.zip: Ambiguous extension (.zip) outside known folder
-? spcpostn.zip: Ambiguous extension (.zip) outside known folder
-? starjack.zip: Ambiguous extension (.zip) outside known folder
-? swat.zip: Ambiguous extension (.zip) outside known folder
-? upndown.zip: Ambiguous extension (.zip) outside known folder
-? wb3.zip: Ambiguous extension (.zip) outside known folder
-? wboy.zip: Ambiguous extension (.zip) outside known folder
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? pgm.zip: Ambiguous extension (.zip) outside known folder
-? skns.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? arkanoid.zip: Ambiguous extension (.zip) outside known folder
-? arkatour.zip: Ambiguous extension (.zip) outside known folder
-? arknoid2.zip: Ambiguous extension (.zip) outside known folder
-? ashura.zip: Ambiguous extension (.zip) outside known folder
-? asuka.zip: Ambiguous extension (.zip) outside known folder
-? ballbros.zip: Ambiguous extension (.zip) outside known folder
-? bonzeadv.zip: Ambiguous extension (.zip) outside known folder
-? bshark.zip: Ambiguous extension (.zip) outside known folder
-? bublbobl.zip: Ambiguous extension (.zip) outside known folder
-? bygone.zip: Ambiguous extension (.zip) outside known folder
-? cadash.zip: Ambiguous extension (.zip) outside known folder
-? cameltry.zip: Ambiguous extension (.zip) outside known folder
-? chaknpop.zip: Ambiguous extension (.zip) outside known folder
-? chasehq.zip: Ambiguous extension (.zip) outside known folder
-? chukatai.zip: Ambiguous extension (.zip) outside known folder
-? contcirc.zip: Ambiguous extension (.zip) outside known folder
-? crimec.zip: Ambiguous extension (.zip) outside known folder
-? darius.zip: Ambiguous extension (.zip) outside known folder
-? dinorex.zip: Ambiguous extension (.zip) outside known folder
-? dondokod.zip: Ambiguous extension (.zip) outside known folder
-? driftout.zip: Ambiguous extension (.zip) outside known folder
-? drtoppel.zip: Ambiguous extension (.zip) outside known folder
-? earthjkr.zip: Ambiguous extension (.zip) outside known folder
-? enforce.zip: Ambiguous extension (.zip) outside known folder
-? eto.zip: Ambiguous extension (.zip) outside known folder
-? extrmatn.zip: Ambiguous extension (.zip) outside known folder
-? finalb.zip: Ambiguous extension (.zip) outside known folder
-? galmedes.zip: Ambiguous extension (.zip) outside known folder
-? gigandes.zip: Ambiguous extension (.zip) outside known folder
-? growl.zip: Ambiguous extension (.zip) outside known folder
-? gunfront.zip: Ambiguous extension (.zip) outside known folder
-? hexa.zip: Ambiguous extension (.zip) outside known folder
-? insectx.zip: Ambiguous extension (.zip) outside known folder
-? jpopnics.zip: Ambiguous extension (.zip) outside known folder
-? kageki.zip: Ambiguous extension (.zip) outside known folder
-? kyustrkr.zip: Ambiguous extension (.zip) outside known folder
-? liquidk.zip: Ambiguous extension (.zip) outside known folder
-? lkage.zip: Ambiguous extension (.zip) outside known folder
-? megablst.zip: Ambiguous extension (.zip) outside known folder
-? nastar.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? nightstr.zip: Ambiguous extension (.zip) outside known folder
-? ninjak.zip: Ambiguous extension (.zip) outside known folder
-? pbobble.zip: Ambiguous extension (.zip) outside known folder
-? plumppop.zip: Ambiguous extension (.zip) outside known folder
-? pulirula.zip: Ambiguous extension (.zip) outside known folder
-? rastan.zip: Ambiguous extension (.zip) outside known folder
-? rbisland.zip: Ambiguous extension (.zip) outside known folder
-? retofinv.zip: Ambiguous extension (.zip) outside known folder
-? ryujin.zip: Ambiguous extension (.zip) outside known folder
-? scessjoe.zip: Ambiguous extension (.zip) outside known folder
-? selfeena.zip: Ambiguous extension (.zip) outside known folder
-? silentd.zip: Ambiguous extension (.zip) outside known folder
-? solfigtr.zip: Ambiguous extension (.zip) outside known folder
-? spacedx.zip: Ambiguous extension (.zip) outside known folder
-? ssi.zip: Ambiguous extension (.zip) outside known folder
-? superman.zip: Ambiguous extension (.zip) outside known folder
-? thundfox.zip: Ambiguous extension (.zip) outside known folder
-? tnzs.zip: Ambiguous extension (.zip) outside known folder
-? twinhawk.zip: Ambiguous extension (.zip) outside known folder
-? viofight.zip: Ambiguous extension (.zip) outside known folder
-? volfied.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? pgm.zip: Ambiguous extension (.zip) outside known folder
-? skns.zip: Ambiguous extension (.zip) outside known folder
-? chelnov.zip: Ambiguous extension (.zip) outside known folder
-? robocop.hi: Unknown extension (.hi)
-? ghostb.zip: Ambiguous extension (.zip) outside known folder
-? hbarrel.zip: Ambiguous extension (.zip) outside known folder
-? robocop.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? 1944.zip: Ambiguous extension (.zip) outside known folder
-? 19xx.zip: Ambiguous extension (.zip) outside known folder
-? armwar.zip: Ambiguous extension (.zip) outside known folder
-? avsp.zip: Ambiguous extension (.zip) outside known folder
-? batcir.zip: Ambiguous extension (.zip) outside known folder
-? csclub.zip: Ambiguous extension (.zip) outside known folder
-? cybots.zip: Ambiguous extension (.zip) outside known folder
-? ddsom.zip: Ambiguous extension (.zip) outside known folder
-? ddtod.zip: Ambiguous extension (.zip) outside known folder
-? dimahoo.zip: Ambiguous extension (.zip) outside known folder
-? dstlk.zip: Ambiguous extension (.zip) outside known folder
-? ecofghtr.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.bak: Unknown extension (.bak)
-? gamelist.xml: Unknown extension (.xml)
-? gigawing.zip: Ambiguous extension (.zip) outside known folder
-? hsf2.zip: Ambiguous extension (.zip) outside known folder
-? 1944-video.mp4: Unknown extension (.mp4)
-? 19xx-video.mp4: Unknown extension (.mp4)
-? armwar-video.mp4: Unknown extension (.mp4)
-? avsp-video.mp4: Unknown extension (.mp4)
-? batcir-video.mp4: Unknown extension (.mp4)
-? csclub-video.mp4: Unknown extension (.mp4)
-? cybots-video.mp4: Unknown extension (.mp4)
-? ddsom-video.mp4: Unknown extension (.mp4)
-? ddtod-video.mp4: Unknown extension (.mp4)
-? dimahoo-video.mp4: Unknown extension (.mp4)
-? dstlk-video.mp4: Unknown extension (.mp4)
-? ecofghtr-video.mp4: Unknown extension (.mp4)
-? gigawing-video.mp4: Unknown extension (.mp4)
-? hsf2-video.mp4: Unknown extension (.mp4)
-? megaman2-video.mp4: Unknown extension (.mp4)
-? mmatrix-video.mp4: Unknown extension (.mp4)
-? mpang-video.mp4: Unknown extension (.mp4)
-? msh-video.mp4: Unknown extension (.mp4)
-? mshvsf-video.mp4: Unknown extension (.mp4)
-? mvsc-video.mp4: Unknown extension (.mp4)
-? nwarr-video.mp4: Unknown extension (.mp4)
-? progear-video.mp4: Unknown extension (.mp4)
-? pzloop2-video.mp4: Unknown extension (.mp4)
-? ringdest-video.mp4: Unknown extension (.mp4)
-? sfa-video.mp4: Unknown extension (.mp4)
-? sfa2-video.mp4: Unknown extension (.mp4)
-? sfa3-video.mp4: Unknown extension (.mp4)
-? sgemf-video.mp4: Unknown extension (.mp4)
-? spf2t-video.mp4: Unknown extension (.mp4)
-? ssf2-video.mp4: Unknown extension (.mp4)
-? ssf2t-video.mp4: Unknown extension (.mp4)
-? vsav-video.mp4: Unknown extension (.mp4)
-? vsav2-video.mp4: Unknown extension (.mp4)
-? xmcota-video.mp4: Unknown extension (.mp4)
-? xmvsf-video.mp4: Unknown extension (.mp4)
-? megaman2.zip: Ambiguous extension (.zip) outside known folder
-? mmatrix.zip: Ambiguous extension (.zip) outside known folder
-? mpang.zip: Ambiguous extension (.zip) outside known folder
-? msh.zip: Ambiguous extension (.zip) outside known folder
-? mshvsf.zip: Ambiguous extension (.zip) outside known folder
-? mvsc.zip: Ambiguous extension (.zip) outside known folder
-? nwarr.zip: Ambiguous extension (.zip) outside known folder
-? progear.zip: Ambiguous extension (.zip) outside known folder
-? pzloop2.zip: Ambiguous extension (.zip) outside known folder
-? ringdest.zip: Ambiguous extension (.zip) outside known folder
-? sfa.zip: Ambiguous extension (.zip) outside known folder
-? sfa2.zip: Ambiguous extension (.zip) outside known folder
-? sfa3.zip: Ambiguous extension (.zip) outside known folder
-? sgemf.zip: Ambiguous extension (.zip) outside known folder
-? spf2t.zip: Ambiguous extension (.zip) outside known folder
-? ssf2.zip: Ambiguous extension (.zip) outside known folder
-? ssf2t.zip: Ambiguous extension (.zip) outside known folder
-? 1944-video.mp4: Unknown extension (.mp4)
-? 19xx-video.mp4: Unknown extension (.mp4)
-? armwar-video.mp4: Unknown extension (.mp4)
-? avsp-video.mp4: Unknown extension (.mp4)
-? batcir-video.mp4: Unknown extension (.mp4)
-? csclub-video.mp4: Unknown extension (.mp4)
-? cybots-video.mp4: Unknown extension (.mp4)
-? ddsom-video.mp4: Unknown extension (.mp4)
-? ddtod-video.mp4: Unknown extension (.mp4)
-? dimahoo-video.mp4: Unknown extension (.mp4)
-? dstlk-video.mp4: Unknown extension (.mp4)
-? ecofghtr-video.mp4: Unknown extension (.mp4)
-? gigawing-video.mp4: Unknown extension (.mp4)
-? hsf2-video.mp4: Unknown extension (.mp4)
-? megaman2-video.mp4: Unknown extension (.mp4)
-? mmatrix-video.mp4: Unknown extension (.mp4)
-? mpang-video.mp4: Unknown extension (.mp4)
-? msh-video.mp4: Unknown extension (.mp4)
-? mshvsf-video.mp4: Unknown extension (.mp4)
-? mvsc-video.mp4: Unknown extension (.mp4)
-? nwarr-video.mp4: Unknown extension (.mp4)
-? progear-video.mp4: Unknown extension (.mp4)
-? pzloop2-video.mp4: Unknown extension (.mp4)
-? ringdest-video.mp4: Unknown extension (.mp4)
-? sfa-video.mp4: Unknown extension (.mp4)
-? sfa2-video.mp4: Unknown extension (.mp4)
-? sfa3-video.mp4: Unknown extension (.mp4)
-? sgemf-video.mp4: Unknown extension (.mp4)
-? spf2t-video.mp4: Unknown extension (.mp4)
-? ssf2-video.mp4: Unknown extension (.mp4)
-? ssf2t-video.mp4: Unknown extension (.mp4)
-? vsav-video.mp4: Unknown extension (.mp4)
-? vsav2-video.mp4: Unknown extension (.mp4)
-? xmcota-video.mp4: Unknown extension (.mp4)
-? xmvsf-video.mp4: Unknown extension (.mp4)
-? vsav.zip: Ambiguous extension (.zip) outside known folder
-? vsav2.zip: Ambiguous extension (.zip) outside known folder
-? xmcota.zip: Ambiguous extension (.zip) outside known folder
-? xmvsf.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? jojo.zip: Ambiguous extension (.zip) outside known folder
-? jojoba.zip: Ambiguous extension (.zip) outside known folder
-? jojo-video.mp4: Unknown extension (.mp4)
-? jojoba-video.mp4: Unknown extension (.mp4)
-? sfiii-video.mp4: Unknown extension (.mp4)
-? sfiii2-video.mp4: Unknown extension (.mp4)
-? sfiii3-video.mp4: Unknown extension (.mp4)
-? sfiii.zip: Ambiguous extension (.zip) outside known folder
-? sfiii2.zip: Ambiguous extension (.zip) outside known folder
-? sfiii3.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? 1941.zip: Ambiguous extension (.zip) outside known folder
-? 1944.zip: Ambiguous extension (.zip) outside known folder
-? 19xx.zip: Ambiguous extension (.zip) outside known folder
-? 3wonders.zip: Ambiguous extension (.zip) outside known folder
-? armwar.zip: Ambiguous extension (.zip) outside known folder
-? avsp.zip: Ambiguous extension (.zip) outside known folder
-? batcir.zip: Ambiguous extension (.zip) outside known folder
-? captcomm.zip: Ambiguous extension (.zip) outside known folder
-? cawing.zip: Ambiguous extension (.zip) outside known folder
-? csclub.zip: Ambiguous extension (.zip) outside known folder
-? cybots.zip: Ambiguous extension (.zip) outside known folder
-? ddsom.zip: Ambiguous extension (.zip) outside known folder
-? ddtod.zip: Ambiguous extension (.zip) outside known folder
-? dimahoo.zip: Ambiguous extension (.zip) outside known folder
-? dino.zip: Ambiguous extension (.zip) outside known folder
-? dstlk.zip: Ambiguous extension (.zip) outside known folder
-? dynwar.zip: Ambiguous extension (.zip) outside known folder
-? ecofghtr.zip: Ambiguous extension (.zip) outside known folder
-? 19xx.nv: Unknown extension (.nv)
-? avsp.nv: Unknown extension (.nv)
-? batcir.nv: Unknown extension (.nv)
-? csclub.nv: Unknown extension (.nv)
-? dimahoo.nv: Unknown extension (.nv)
-? dino.nv: Unknown extension (.nv)
-? jojo.fs: Unknown extension (.fs)
-? msh.nv: Unknown extension (.nv)
-? mshvsfj.nv: Unknown extension (.nv)
-? punisher.nv: Unknown extension (.nv)
-? sfa2.nv: Unknown extension (.nv)
-? sfiii3.fs: Unknown extension (.fs)
-? sfiii3.hi: Unknown extension (.hi)
-? sfz2al.nv: Unknown extension (.nv)
-? vhunt2.nv: Unknown extension (.nv)
-? vsav2.nv: Unknown extension (.nv)
-? wof.nv: Unknown extension (.nv)
-? avsp.hi: Unknown extension (.hi)
-? avsp.nv: Unknown extension (.nv)
-? ffight.zip: Ambiguous extension (.zip) outside known folder
-? forgottn.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.xml: Unknown extension (.xml)
-? ghouls.zip: Ambiguous extension (.zip) outside known folder
-? gigawing.zip: Ambiguous extension (.zip) outside known folder
-? hsf2.zip: Ambiguous extension (.zip) outside known folder
-? jojo.zip: Ambiguous extension (.zip) outside known folder
-? jojoba.zip: Ambiguous extension (.zip) outside known folder
-? knights.zip: Ambiguous extension (.zip) outside known folder
-? kod.zip: Ambiguous extension (.zip) outside known folder
-? mbombrd.zip: Ambiguous extension (.zip) outside known folder
-? megaman.zip: Ambiguous extension (.zip) outside known folder
-? megaman2.zip: Ambiguous extension (.zip) outside known folder
-? mercs.zip: Ambiguous extension (.zip) outside known folder
-? mmatrix.zip: Ambiguous extension (.zip) outside known folder
-? mpang.zip: Ambiguous extension (.zip) outside known folder
-? msh.zip: Ambiguous extension (.zip) outside known folder
-? mshvsf.zip: Ambiguous extension (.zip) outside known folder
-? mshvsfj.zip: Ambiguous extension (.zip) outside known folder
-? msword.zip: Ambiguous extension (.zip) outside known folder
-? mtwins.zip: Ambiguous extension (.zip) outside known folder
-? mvsc.zip: Ambiguous extension (.zip) outside known folder
-? nemo.zip: Ambiguous extension (.zip) outside known folder
-? nwarr.zip: Ambiguous extension (.zip) outside known folder
-? pang3.zip: Ambiguous extension (.zip) outside known folder
-? pnickj.zip: Ambiguous extension (.zip) outside known folder
-? progear.zip: Ambiguous extension (.zip) outside known folder
-? punisher.zip: Ambiguous extension (.zip) outside known folder
-? pzloop2.zip: Ambiguous extension (.zip) outside known folder
-? qad.zip: Ambiguous extension (.zip) outside known folder
-? redearth.zip: Ambiguous extension (.zip) outside known folder
-? ringdest.zip: Ambiguous extension (.zip) outside known folder
-? sf2.zip: Ambiguous extension (.zip) outside known folder
-? sf2ce.zip: Ambiguous extension (.zip) outside known folder
-? sf2ceub.zip: Ambiguous extension (.zip) outside known folder
-? sf2hf.zip: Ambiguous extension (.zip) outside known folder
-? sf2koryu.zip: Ambiguous extension (.zip) outside known folder
-? sf2m7.zip: Ambiguous extension (.zip) outside known folder
-? sfa.zip: Ambiguous extension (.zip) outside known folder
-? sfa2.zip: Ambiguous extension (.zip) outside known folder
-? sfa3.zip: Ambiguous extension (.zip) outside known folder
-? sfiii.zip: Ambiguous extension (.zip) outside known folder
-? sfiii2.zip: Ambiguous extension (.zip) outside known folder
-? sfiii3.zip: Ambiguous extension (.zip) outside known folder
-? sfz2al.zip: Ambiguous extension (.zip) outside known folder
-? sfzch.zip: Ambiguous extension (.zip) outside known folder
-? sgemf.zip: Ambiguous extension (.zip) outside known folder
-? slammast.zip: Ambiguous extension (.zip) outside known folder
-? spf2t.zip: Ambiguous extension (.zip) outside known folder
-? ssf2.zip: Ambiguous extension (.zip) outside known folder
-? ssf2t.zip: Ambiguous extension (.zip) outside known folder
-? ssf2xj.zip: Ambiguous extension (.zip) outside known folder
-? strider.zip: Ambiguous extension (.zip) outside known folder
-? unsquad.zip: Ambiguous extension (.zip) outside known folder
-? varth.zip: Ambiguous extension (.zip) outside known folder
-? vhunt2.zip: Ambiguous extension (.zip) outside known folder
-? vsav.zip: Ambiguous extension (.zip) outside known folder
-? vsav2.zip: Ambiguous extension (.zip) outside known folder
-? willow.zip: Ambiguous extension (.zip) outside known folder
-? wof.zip: Ambiguous extension (.zip) outside known folder
-? xmcota.zip: Ambiguous extension (.zip) outside known folder
-? xmvsf.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? CastleVania_v1.1.lha: Unknown extension (.lha)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? console - Copy.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? Castlevania Moonlit Nocturne.PAK: Unknown extension (.pak)
-? gamelist.xml: Unknown extension (.xml)
-? gamelist.json: Unknown extension (.json)
-? hotd2.zip: Ambiguous extension (.zip) outside known folder
-? hod2bios.zip: Ambiguous extension (.zip) outside known folder
-? gunsur2.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? naomi.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.json: Unknown extension (.json)
-? console.json: Unknown extension (.json)
-? dc_boot.bin: Ambiguous extension (.bin) outside known folder
-? dc_flash.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_A1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_B1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_C1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_D1.bin: Ambiguous extension (.bin) outside known folder
-? dc_nvmem.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_A1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_B1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_C1.bin: Ambiguous extension (.bin) outside known folder
-? vmu_save_D1.bin: Ambiguous extension (.bin) outside known folder
-? console.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? games.json: Unknown extension (.json)
-? gamelist.json: Unknown extension (.json)
-? Thumbs.db: Unknown extension (.db)
-? console.json: Unknown extension (.json)
-? gamelist.xml: Unknown extension (.xml)
-? 1944.zip: Ambiguous extension (.zip) outside known folder
-? 19xx.zip: Ambiguous extension (.zip) outside known folder
-? armwar.zip: Ambiguous extension (.zip) outside known folder
-? avsp.zip: Ambiguous extension (.zip) outside known folder
-? batcir.zip: Ambiguous extension (.zip) outside known folder
-? csclub.zip: Ambiguous extension (.zip) outside known folder
-? cybots.zip: Ambiguous extension (.zip) outside known folder
-? ddsom.zip: Ambiguous extension (.zip) outside known folder
-? ddtod.zip: Ambiguous extension (.zip) outside known folder
-? dimahoo.zip: Ambiguous extension (.zip) outside known folder
-? dstlk.zip: Ambiguous extension (.zip) outside known folder
-? ecofghtr.zip: Ambiguous extension (.zip) outside known folder
-? mvsc.hi: Unknown extension (.hi)
-? mvsc.nv: Unknown extension (.nv)
-? sfa2.hi: Unknown extension (.hi)
-? sfa2.nv: Unknown extension (.nv)
-? gigawing.zip: Ambiguous extension (.zip) outside known folder
-? hsf2.zip: Ambiguous extension (.zip) outside known folder
-? megaman2.zip: Ambiguous extension (.zip) outside known folder
-? mmatrix.zip: Ambiguous extension (.zip) outside known folder
-? mpang.zip: Ambiguous extension (.zip) outside known folder
-? msh.zip: Ambiguous extension (.zip) outside known folder
-? mshvsf.zip: Ambiguous extension (.zip) outside known folder
-? mvsc.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? nwarr.zip: Ambiguous extension (.zip) outside known folder
-? progear.zip: Ambiguous extension (.zip) outside known folder
-? pzloop2.zip: Ambiguous extension (.zip) outside known folder
-? ringdest.zip: Ambiguous extension (.zip) outside known folder
-? sfa.zip: Ambiguous extension (.zip) outside known folder
-? sfa2.zip: Ambiguous extension (.zip) outside known folder
-? sfa3.zip: Ambiguous extension (.zip) outside known folder
-? sgemf.zip: Ambiguous extension (.zip) outside known folder
-? spf2t.zip: Ambiguous extension (.zip) outside known folder
-? ssf2.zip: Ambiguous extension (.zip) outside known folder
-? ssf2t.zip: Ambiguous extension (.zip) outside known folder
-? vsav.zip: Ambiguous extension (.zip) outside known folder
-? vsav2.zip: Ambiguous extension (.zip) outside known folder
-? xmcota.zip: Ambiguous extension (.zip) outside known folder
-? xmvsf.zip: Ambiguous extension (.zip) outside known folder
-? jojo.zip: Ambiguous extension (.zip) outside known folder
-? jojoba.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? sfiii.zip: Ambiguous extension (.zip) outside known folder
-? sfiii2.zip: Ambiguous extension (.zip) outside known folder
-? sfiii3.zip: Ambiguous extension (.zip) outside known folder
-? actfancr.zip: Ambiguous extension (.zip) outside known folder
-? baddudes.zip: Ambiguous extension (.zip) outside known folder
-? bouldash.zip: Ambiguous extension (.zip) outside known folder
-? cbuster.zip: Ambiguous extension (.zip) outside known folder
-? chainrec.zip: Ambiguous extension (.zip) outside known folder
-? charlien.zip: Ambiguous extension (.zip) outside known folder
-? chelnov.zip: Ambiguous extension (.zip) outside known folder
-? cninja.zip: Ambiguous extension (.zip) outside known folder
-? cobracom.zip: Ambiguous extension (.zip) outside known folder
-? darkseal.zip: Ambiguous extension (.zip) outside known folder
-? dietgo.zip: Ambiguous extension (.zip) outside known folder
-? edrandy.zip: Ambiguous extension (.zip) outside known folder
-? robocop.hi: Unknown extension (.hi)
-? funkyjet.zip: Ambiguous extension (.zip) outside known folder
-? garyoret.zip: Ambiguous extension (.zip) outside known folder
-? ghostb.zip: Ambiguous extension (.zip) outside known folder
-? hbarrel.zip: Ambiguous extension (.zip) outside known folder
-? hippodrm.zip: Ambiguous extension (.zip) outside known folder
-? karnov.zip: Ambiguous extension (.zip) outside known folder
-? lastmisn.zip: Ambiguous extension (.zip) outside known folder
-? lemmings.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? oscar.zip: Ambiguous extension (.zip) outside known folder
-? osman.zip: Ambiguous extension (.zip) outside known folder
-? pktgaldx.zip: Ambiguous extension (.zip) outside known folder
-? robocop.zip: Ambiguous extension (.zip) outside known folder
-? shackled.zip: Ambiguous extension (.zip) outside known folder
-? sidepckt.zip: Ambiguous extension (.zip) outside known folder
-? srdarwin.zip: Ambiguous extension (.zip) outside known folder
-? supbtime.zip: Ambiguous extension (.zip) outside known folder
-? triothep.zip: Ambiguous extension (.zip) outside known folder
-? tumblep.zip: Ambiguous extension (.zip) outside known folder
-? wndrplnt.zip: Ambiguous extension (.zip) outside known folder
-? airduel.zip: Ambiguous extension (.zip) outside known folder
-? battroad.zip: Ambiguous extension (.zip) outside known folder
-? bbmanw.zip: Ambiguous extension (.zip) outside known folder
-? bchopper.zip: Ambiguous extension (.zip) outside known folder
-? bmaster.zip: Ambiguous extension (.zip) outside known folder
-? cosmccop.zip: Ambiguous extension (.zip) outside known folder
-? dbreed.zip: Ambiguous extension (.zip) outside known folder
-? dynablst.zip: Ambiguous extension (.zip) outside known folder
-? fghtbskt.zip: Ambiguous extension (.zip) outside known folder
-? gunforc2.zip: Ambiguous extension (.zip) outside known folder
-? hharry.zip: Ambiguous extension (.zip) outside known folder
-? horizon.zip: Ambiguous extension (.zip) outside known folder
-? kidniki.zip: Ambiguous extension (.zip) outside known folder
-? kungfum.zip: Ambiguous extension (.zip) outside known folder
-? ldrun.zip: Ambiguous extension (.zip) outside known folder
-? ldrun2.zip: Ambiguous extension (.zip) outside known folder
-? ldrun3.zip: Ambiguous extension (.zip) outside known folder
-? ldrun4.zip: Ambiguous extension (.zip) outside known folder
-? loht.zip: Ambiguous extension (.zip) outside known folder
-? lotlot.zip: Ambiguous extension (.zip) outside known folder
-? majtitl2.zip: Ambiguous extension (.zip) outside known folder
-? majtitle.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? nspirit.zip: Ambiguous extension (.zip) outside known folder
-? riskchal.zip: Ambiguous extension (.zip) outside known folder
-? rtype.zip: Ambiguous extension (.zip) outside known folder
-? rtype2.zip: Ambiguous extension (.zip) outside known folder
-? spelunk2.zip: Ambiguous extension (.zip) outside known folder
-? spelunkr.zip: Ambiguous extension (.zip) outside known folder
-? vigilant.zip: Ambiguous extension (.zip) outside known folder
-? wilytowr.zip: Ambiguous extension (.zip) outside known folder
-? xmultipl.zip: Ambiguous extension (.zip) outside known folder
-? youjyudn.zip: Ambiguous extension (.zip) outside known folder
-? 88games.zip: Ambiguous extension (.zip) outside known folder
-? ajax.zip: Ambiguous extension (.zip) outside known folder
-? aliens.zip: Ambiguous extension (.zip) outside known folder
-? blockhl.zip: Ambiguous extension (.zip) outside known folder
-? blswhstl.zip: Ambiguous extension (.zip) outside known folder
-? bottom9.zip: Ambiguous extension (.zip) outside known folder
-? contra.zip: Ambiguous extension (.zip) outside known folder
-? crimfght.zip: Ambiguous extension (.zip) outside known folder
-? cuebrick.zip: Ambiguous extension (.zip) outside known folder
-? devilw.zip: Ambiguous extension (.zip) outside known folder
-? devstors.zip: Ambiguous extension (.zip) outside known folder
-? esckids.zip: Ambiguous extension (.zip) outside known folder
-? contra.hi: Unknown extension (.hi)
-? fround.zip: Ambiguous extension (.zip) outside known folder
-? gberet.zip: Ambiguous extension (.zip) outside known folder
-? gbusters.zip: Ambiguous extension (.zip) outside known folder
-? gradius3.zip: Ambiguous extension (.zip) outside known folder
-? gyruss.zip: Ambiguous extension (.zip) outside known folder
-? hcastle.zip: Ambiguous extension (.zip) outside known folder
-? hexion.zip: Ambiguous extension (.zip) outside known folder
-? lgtnfght.zip: Ambiguous extension (.zip) outside known folder
-? mia.zip: Ambiguous extension (.zip) outside known folder
-? mrgoemon.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? parodius.zip: Ambiguous extension (.zip) outside known folder
-? pingpong.zip: Ambiguous extension (.zip) outside known folder
-? pooyan.zip: Ambiguous extension (.zip) outside known folder
-? punkshot.zip: Ambiguous extension (.zip) outside known folder
-? rollerg.zip: Ambiguous extension (.zip) outside known folder
-? scontra.zip: Ambiguous extension (.zip) outside known folder
-? scotrsht.zip: Ambiguous extension (.zip) outside known folder
-? simpsons.zip: Ambiguous extension (.zip) outside known folder
-? spy.zip: Ambiguous extension (.zip) outside known folder
-? ssriders.zip: Ambiguous extension (.zip) outside known folder
-? suratk.zip: Ambiguous extension (.zip) outside known folder
-? thndrx2.zip: Ambiguous extension (.zip) outside known folder
-? thunderx.zip: Ambiguous extension (.zip) outside known folder
-? tmnt.zip: Ambiguous extension (.zip) outside known folder
-? tmnt2.zip: Ambiguous extension (.zip) outside known folder
-? ultraman.zip: Ambiguous extension (.zip) outside known folder
-? vendetta.zip: Ambiguous extension (.zip) outside known folder
-? xmen.zip: Ambiguous extension (.zip) outside known folder
-? ddp2.zip: Ambiguous extension (.zip) outside known folder
-? ddpdoj.zip: Ambiguous extension (.zip) outside known folder
-? dmnfrnt.zip: Ambiguous extension (.zip) outside known folder
-? espgal.zip: Ambiguous extension (.zip) outside known folder
-? ket.zip: Ambiguous extension (.zip) outside known folder
-? killbld.zip: Ambiguous extension (.zip) outside known folder
-? kov.zip: Ambiguous extension (.zip) outside known folder
-? kov2.zip: Ambiguous extension (.zip) outside known folder
-? kovsh.zip: Ambiguous extension (.zip) outside known folder
-? martmast.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? olds.zip: Ambiguous extension (.zip) outside known folder
-? oldsplus.zip: Ambiguous extension (.zip) outside known folder
-? orlegend.zip: Ambiguous extension (.zip) outside known folder
-? pgm.zip: Ambiguous extension (.zip) outside known folder
-? photoy2k.zip: Ambiguous extension (.zip) outside known folder
-? puzzli2.zip: Ambiguous extension (.zip) outside known folder
-? btlkroad.zip: Ambiguous extension (.zip) outside known folder
-? daraku.zip: Ambiguous extension (.zip) outside known folder
-? dragnblz.zip: Ambiguous extension (.zip) outside known folder
-? gnbarich.zip: Ambiguous extension (.zip) outside known folder
-? gunbird.zip: Ambiguous extension (.zip) outside known folder
-? gunbird2.zip: Ambiguous extension (.zip) outside known folder
-? loderndf.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? s1945.zip: Ambiguous extension (.zip) outside known folder
-? s1945ii.zip: Ambiguous extension (.zip) outside known folder
-? s1945iii.zip: Ambiguous extension (.zip) outside known folder
-? samuraia.zip: Ambiguous extension (.zip) outside known folder
-? sbomber.zip: Ambiguous extension (.zip) outside known folder
-? soldivid.zip: Ambiguous extension (.zip) outside known folder
-? tengai.zip: Ambiguous extension (.zip) outside known folder
-? tgm2.zip: Ambiguous extension (.zip) outside known folder
-? 4dwarrio.zip: Ambiguous extension (.zip) outside known folder
-? abcop.zip: Ambiguous extension (.zip) outside known folder
-? aburner2.zip: Ambiguous extension (.zip) outside known folder
-? afighter.zip: Ambiguous extension (.zip) outside known folder
-? alexkidd.zip: Ambiguous extension (.zip) outside known folder
-? aliensyn.zip: Ambiguous extension (.zip) outside known folder
-? aurail.zip: Ambiguous extension (.zip) outside known folder
-? bankp.zip: Ambiguous extension (.zip) outside known folder
-? bayroute.zip: Ambiguous extension (.zip) outside known folder
-? blockgal.zip: Ambiguous extension (.zip) outside known folder
-? bodyslam.zip: Ambiguous extension (.zip) outside known folder
-? brain.zip: Ambiguous extension (.zip) outside known folder
-? bullfgt.zip: Ambiguous extension (.zip) outside known folder
-? cltchitr.zip: Ambiguous extension (.zip) outside known folder
-? combh.zip: Ambiguous extension (.zip) outside known folder
-? cotton.zip: Ambiguous extension (.zip) outside known folder
-? ddux.zip: Ambiguous extension (.zip) outside known folder
-? desertbr.zip: Ambiguous extension (.zip) outside known folder
-? dunkshot.zip: Ambiguous extension (.zip) outside known folder
-? eswat.zip: Ambiguous extension (.zip) outside known folder
-? fantzn2x.zip: Ambiguous extension (.zip) outside known folder
-? fantzone.zip: Ambiguous extension (.zip) outside known folder
-? flicky.zip: Ambiguous extension (.zip) outside known folder
-? fpoint.zip: Ambiguous extension (.zip) outside known folder
-? gardia.zip: Ambiguous extension (.zip) outside known folder
-? goldnaxe.zip: Ambiguous extension (.zip) outside known folder
-? hangon.zip: Ambiguous extension (.zip) outside known folder
-? imsorry.zip: Ambiguous extension (.zip) outside known folder
-? mrviking.zip: Ambiguous extension (.zip) outside known folder
-? mvp.zip: Ambiguous extension (.zip) outside known folder
-? myhero.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? outrun.zip: Ambiguous extension (.zip) outside known folder
-? passsht.zip: Ambiguous extension (.zip) outside known folder
-? pitfall2.zip: Ambiguous extension (.zip) outside known folder
-? raflesia.zip: Ambiguous extension (.zip) outside known folder
-? regulus.zip: Ambiguous extension (.zip) outside known folder
-? riotcity.zip: Ambiguous extension (.zip) outside known folder
-? seganinj.zip: Ambiguous extension (.zip) outside known folder
-? shangon.zip: Ambiguous extension (.zip) outside known folder
-? shdancer.zip: Ambiguous extension (.zip) outside known folder
-? shinobi.zip: Ambiguous extension (.zip) outside known folder
-? snapper.zip: Ambiguous extension (.zip) outside known folder
-? sonicbom.zip: Ambiguous extension (.zip) outside known folder
-? spatter.zip: Ambiguous extension (.zip) outside known folder
-? spcpostn.zip: Ambiguous extension (.zip) outside known folder
-? starjack.zip: Ambiguous extension (.zip) outside known folder
-? swat.zip: Ambiguous extension (.zip) outside known folder
-? upndown.zip: Ambiguous extension (.zip) outside known folder
-? wb3.zip: Ambiguous extension (.zip) outside known folder
-? wboy.zip: Ambiguous extension (.zip) outside known folder
-? arkanoid.zip: Ambiguous extension (.zip) outside known folder
-? arkatour.zip: Ambiguous extension (.zip) outside known folder
-? arknoid2.zip: Ambiguous extension (.zip) outside known folder
-? ashura.zip: Ambiguous extension (.zip) outside known folder
-? asuka.zip: Ambiguous extension (.zip) outside known folder
-? ballbros.zip: Ambiguous extension (.zip) outside known folder
-? bonzeadv.zip: Ambiguous extension (.zip) outside known folder
-? bshark.zip: Ambiguous extension (.zip) outside known folder
-? bublbobl.zip: Ambiguous extension (.zip) outside known folder
-? bygone.zip: Ambiguous extension (.zip) outside known folder
-? cadash.zip: Ambiguous extension (.zip) outside known folder
-? cameltry.zip: Ambiguous extension (.zip) outside known folder
-? chaknpop.zip: Ambiguous extension (.zip) outside known folder
-? chasehq.zip: Ambiguous extension (.zip) outside known folder
-? chukatai.zip: Ambiguous extension (.zip) outside known folder
-? contcirc.zip: Ambiguous extension (.zip) outside known folder
-? crimec.zip: Ambiguous extension (.zip) outside known folder
-? darius.zip: Ambiguous extension (.zip) outside known folder
-? dinorex.zip: Ambiguous extension (.zip) outside known folder
-? dondokod.zip: Ambiguous extension (.zip) outside known folder
-? driftout.zip: Ambiguous extension (.zip) outside known folder
-? drtoppel.zip: Ambiguous extension (.zip) outside known folder
-? earthjkr.zip: Ambiguous extension (.zip) outside known folder
-? enforce.zip: Ambiguous extension (.zip) outside known folder
-? eto.zip: Ambiguous extension (.zip) outside known folder
-? extrmatn.zip: Ambiguous extension (.zip) outside known folder
-? finalb.zip: Ambiguous extension (.zip) outside known folder
-? galmedes.zip: Ambiguous extension (.zip) outside known folder
-? gigandes.zip: Ambiguous extension (.zip) outside known folder
-? growl.zip: Ambiguous extension (.zip) outside known folder
-? gunfront.zip: Ambiguous extension (.zip) outside known folder
-? hexa.zip: Ambiguous extension (.zip) outside known folder
-? insectx.zip: Ambiguous extension (.zip) outside known folder
-? jpopnics.zip: Ambiguous extension (.zip) outside known folder
-? kageki.zip: Ambiguous extension (.zip) outside known folder
-? kyustrkr.zip: Ambiguous extension (.zip) outside known folder
-? liquidk.zip: Ambiguous extension (.zip) outside known folder
-? lkage.zip: Ambiguous extension (.zip) outside known folder
-? megablst.zip: Ambiguous extension (.zip) outside known folder
-? nastar.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? nightstr.zip: Ambiguous extension (.zip) outside known folder
-? ninjak.zip: Ambiguous extension (.zip) outside known folder
-? pbobble.zip: Ambiguous extension (.zip) outside known folder
-? plumppop.zip: Ambiguous extension (.zip) outside known folder
-? pulirula.zip: Ambiguous extension (.zip) outside known folder
-? rastan.zip: Ambiguous extension (.zip) outside known folder
-? rbisland.zip: Ambiguous extension (.zip) outside known folder
-? retofinv.zip: Ambiguous extension (.zip) outside known folder
-? ryujin.zip: Ambiguous extension (.zip) outside known folder
-? scessjoe.zip: Ambiguous extension (.zip) outside known folder
-? selfeena.zip: Ambiguous extension (.zip) outside known folder
-? silentd.zip: Ambiguous extension (.zip) outside known folder
-? solfigtr.zip: Ambiguous extension (.zip) outside known folder
-? spacedx.zip: Ambiguous extension (.zip) outside known folder
-? ssi.zip: Ambiguous extension (.zip) outside known folder
-? superman.zip: Ambiguous extension (.zip) outside known folder
-? thundfox.zip: Ambiguous extension (.zip) outside known folder
-? tnzs.zip: Ambiguous extension (.zip) outside known folder
-? twinhawk.zip: Ambiguous extension (.zip) outside known folder
-? viofight.zip: Ambiguous extension (.zip) outside known folder
-? volfied.zip: Ambiguous extension (.zip) outside known folder
-? agress.zip: Ambiguous extension (.zip) outside known folder
-? blockout.zip: Ambiguous extension (.zip) outside known folder
-? ctribe.zip: Ambiguous extension (.zip) outside known folder
-? darktowr.zip: Ambiguous extension (.zip) outside known folder
-? ddragon.zip: Ambiguous extension (.zip) outside known folder
-? ddragon2.zip: Ambiguous extension (.zip) outside known folder
-? ddragon3.zip: Ambiguous extension (.zip) outside known folder
-? dommy.zip: Ambiguous extension (.zip) outside known folder
-? mystston.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? renegade.zip: Ambiguous extension (.zip) outside known folder
-? rockduck.zip: Ambiguous extension (.zip) outside known folder
-? scregg.zip: Ambiguous extension (.zip) outside known folder
-? shadfrce.zip: Ambiguous extension (.zip) outside known folder
-? wwfsstar.zip: Ambiguous extension (.zip) outside known folder
-? wwfwfest.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.xml: Unknown extension (.xml)
-? 1942.zip: Ambiguous extension (.zip) outside known folder
-? 1943.zip: Ambiguous extension (.zip) outside known folder
-? avengers.zip: Ambiguous extension (.zip) outside known folder
-? bionicc.zip: Ambiguous extension (.zip) outside known folder
-? blktiger.zip: Ambiguous extension (.zip) outside known folder
-? commando.zip: Ambiguous extension (.zip) outside known folder
-? diamond.zip: Ambiguous extension (.zip) outside known folder
-? exedexes.zip: Ambiguous extension (.zip) outside known folder
-? f1dream.zip: Ambiguous extension (.zip) outside known folder
-? bionicc.hi: Unknown extension (.hi)
-? gng.zip: Ambiguous extension (.zip) outside known folder
-? gunsmoke.zip: Ambiguous extension (.zip) outside known folder
-? higemaru.zip: Ambiguous extension (.zip) outside known folder
-? lastduel.zip: Ambiguous extension (.zip) outside known folder
-? lwings.zip: Ambiguous extension (.zip) outside known folder
-? madgear.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? sectionz.zip: Ambiguous extension (.zip) outside known folder
-? sf.zip: Ambiguous extension (.zip) outside known folder
-? sonson.zip: Ambiguous extension (.zip) outside known folder
-? srumbler.zip: Ambiguous extension (.zip) outside known folder
-? tigeroad.zip: Ambiguous extension (.zip) outside known folder
-? trojan.zip: Ambiguous extension (.zip) outside known folder
-? vulgus.zip: Ambiguous extension (.zip) outside known folder
-? agallet.zip: Ambiguous extension (.zip) outside known folder
-? crusherm.zip: Ambiguous extension (.zip) outside known folder
-? ddonpach.zip: Ambiguous extension (.zip) outside known folder
-? donpachi.zip: Ambiguous extension (.zip) outside known folder
-? esprade.zip: Ambiguous extension (.zip) outside known folder
-? feversos.zip: Ambiguous extension (.zip) outside known folder
-? gaia.zip: Ambiguous extension (.zip) outside known folder
-? guwange.zip: Ambiguous extension (.zip) outside known folder
-? hotdogst.zip: Ambiguous extension (.zip) outside known folder
-? korokoro.zip: Ambiguous extension (.zip) outside known folder
-? mazinger.zip: Ambiguous extension (.zip) outside known folder
-? metmqstr.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? plegends.zip: Ambiguous extension (.zip) outside known folder
-? sailormn.zip: Ambiguous extension (.zip) outside known folder
-? theroes.zip: Ambiguous extension (.zip) outside known folder
-? uopoko.zip: Ambiguous extension (.zip) outside known folder
-? 1941.zip: Ambiguous extension (.zip) outside known folder
-? 3wonders.zip: Ambiguous extension (.zip) outside known folder
-? captcomm.zip: Ambiguous extension (.zip) outside known folder
-? cawing.zip: Ambiguous extension (.zip) outside known folder
-? dino.zip: Ambiguous extension (.zip) outside known folder
-? dynwar.zip: Ambiguous extension (.zip) outside known folder
-? ffight.zip: Ambiguous extension (.zip) outside known folder
-? forgottn.zip: Ambiguous extension (.zip) outside known folder
-? ghouls.zip: Ambiguous extension (.zip) outside known folder
-? knights.zip: Ambiguous extension (.zip) outside known folder
-? kod.zip: Ambiguous extension (.zip) outside known folder
-? mbombrd.zip: Ambiguous extension (.zip) outside known folder
-? megaman.zip: Ambiguous extension (.zip) outside known folder
-? mercs.zip: Ambiguous extension (.zip) outside known folder
-? msword.zip: Ambiguous extension (.zip) outside known folder
-? mtwins.zip: Ambiguous extension (.zip) outside known folder
-? nemo.zip: Ambiguous extension (.zip) outside known folder
-? neogeo.zip: Ambiguous extension (.zip) outside known folder
-? pang3.zip: Ambiguous extension (.zip) outside known folder
-? pnickj.zip: Ambiguous extension (.zip) outside known folder
-? punisher.zip: Ambiguous extension (.zip) outside known folder
-? sf2.zip: Ambiguous extension (.zip) outside known folder
-? sf2ce.zip: Ambiguous extension (.zip) outside known folder
-? sf2hf.zip: Ambiguous extension (.zip) outside known folder
-? sfzch.zip: Ambiguous extension (.zip) outside known folder
-? slammast.zip: Ambiguous extension (.zip) outside known folder
-? strider.zip: Ambiguous extension (.zip) outside known folder
-? unsquad.zip: Ambiguous extension (.zip) outside known folder
-? varth.zip: Ambiguous extension (.zip) outside known folder
-? willow.zip: Ambiguous extension (.zip) outside known folder
-? wof.zip: Ambiguous extension (.zip) outside known folder
-? gamelist.bak: Unknown extension (.bak)
-? gamelist.xml: Unknown extension (.xml)
-? altbeast.cfg: Unknown extension (.cfg)
-? default.cfg: Unknown extension (.cfg)
-? aburner2.cfg: Unknown extension (.cfg)
-? alien3.cfg: Unknown extension (.cfg)
-? aliensyn.cfg: Unknown extension (.cfg)
-? altbeast.cfg: Unknown extension (.cfg)
-? arabfgt.cfg: Unknown extension (.cfg)
-? buckrog.cfg: Unknown extension (.cfg)
-? congo.cfg: Unknown extension (.cfg)
-? dduxbl.cfg: Unknown extension (.cfg)
-? default.cfg: Unknown extension (.cfg)
-? endurobl.cfg: Unknown extension (.cfg)
-? f1en.cfg: Unknown extension (.cfg)
-? ga2.cfg: Unknown extension (.cfg)
-? outrun.cfg: Unknown extension (.cfg)
-? passsht.cfg: Unknown extension (.cfg)
-? aburner2.hi: Unknown extension (.hi)
-? alien3.hi: Unknown extension (.hi)
-? aliensyn.hi: Unknown extension (.hi)
-? altbeast.hi: Unknown extension (.hi)
-? arabfgt.hi: Unknown extension (.hi)
-? buckrog.hi: Unknown extension (.hi)
-? congo.hi: Unknown extension (.hi)
-? dduxbl.hi: Unknown extension (.hi)
-? endurobl.hi: Unknown extension (.hi)
-? f1en.hi: Unknown extension (.hi)
-? outrun.hi: Unknown extension (.hi)
-? hiscore.dat: Unknown extension (.dat)
-? alien3.nv: Unknown extension (.nv)
-? arabfgt.nv: Unknown extension (.nv)
-? f1en.nv: Unknown extension (.nv)
-? ga2.nv: Unknown extension (.nv)
-? aburner2.cfg: Unknown extension (.cfg)
-? default.cfg: Unknown extension (.cfg)
-? eswat.cfg: Unknown extension (.cfg)
-? hangon.cfg: Unknown extension (.cfg)
-? pdrift.cfg: Unknown extension (.cfg)
-? shangon.cfg: Unknown extension (.cfg)
-? aburner2.hi: Unknown extension (.hi)
-? eswat.hi: Unknown extension (.hi)
-? hangon.hi: Unknown extension (.hi)
-? pdrift.hi: Unknown extension (.hi)
-? mame.ini: Unknown extension (.ini)
-? aburner2.nv: Unknown extension (.nv)
-? eswat.nv: Unknown extension (.nv)
-? pdrift.nv: Unknown extension (.nv)
-? shangon.nv: Unknown extension (.nv)
-? default.cfg: Unknown extension (.cfg)
-? pdrift.cfg: Unknown extension (.cfg)
-? backupram: Unknown extension (.)
-
+Detailed Discovery Output:
+--- Discovery Scan Started: 2026-02-25 12:39:57 ---
+Loaded 146 available RDB systems for matching.
+[OK] 3 Ninjas Kick Back (USA).zip -> Sega - Mega Drive - Genesis
+[OK] 688 Attack Sub (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] AAAHH!!! Real Monsters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Addams Family Values (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Addams Family, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Adventures of Batman & Robin, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Adventures of Mighty Max, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Adventures of Rocky and Bullwinkle and Friends, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aero the Acro-Bat (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aero the Acro-Bat 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aerobiz (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aerobiz Supersonic (USA).zip -> Sega - Mega Drive - Genesis
+[OK] After Burner II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Air Buster (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Air Diver (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aladdin (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Alex Kidd in the Enchanted Castle (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Alien 3 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Alien Soldier (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Alien Storm (World).zip -> Sega - Mega Drive - Genesis
+[OK] Alisia Dragoon (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Altered Beast (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] American Gladiators (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Andre Agassi Tennis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Animaniacs (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Aquatic Games Starring James Pond and the Aquabats, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Arcade Classics (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Arch Rivals - The Arcade Game (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Arcus Odyssey (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ariel the Little Mermaid (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Arnold Palmer Tournament Golf (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Arrow Flash (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Art Alive (World).zip -> Sega - Mega Drive - Genesis
+[OK] Art of Fighting (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Asterix and the Great Rescue (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Asterix and the Power of the Gods (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Atomic Robo-Kid (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Atomic Runner (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ATP Tour Championship Tennis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Australian Rugby League (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Awesome Possum Kicks Dr Machino's Butt! (USA).zip -> Sega - Mega Drive - Genesis
+[OK] AWS Pro Moves Soccer (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Batman (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ayrton Senna's Super Monaco GP II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] B.O.B. (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Back to the Future Part III (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ball Jacks (Japan, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ballz 3D - Fighting at Its Ballziest (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Barbie Super Model (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Barkley Shut Up and Jam! (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Barkley Shut Up and Jam! 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Barney's Hide & Seek Game (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bass Masters Classic (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bass Masters Classic - Pro Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Batman - Revenge of the Joker (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Batman Forever (World).zip -> Sega - Mega Drive - Genesis
+[OK] Batman Returns (World).zip -> Sega - Mega Drive - Genesis
+[OK] Battle Squadron (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Battlemaster (USA).zip -> Sega - Mega Drive - Genesis
+[OK] BattleTech - A Game of Armored Combat (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Battletoads & Double Dragon (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Battletoads (World).zip -> Sega - Mega Drive - Genesis
+[OK] Beast Wrestler (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Beauty and the Beast - Belle's Quest (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Beauty and the Beast - Roar of the Beast (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Beavis and Butt-Head (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Berenstain Bears' Camping Adventure, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Best of the Best - Championship Karate (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Beyond Oasis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bill Walsh College Football (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Bill Walsh College Football 95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bimini Run (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bio Hazard Battle (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Blades of Vengeance (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Blaster Master 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Blockbuster World Video Game Championship II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Blockout (World).zip -> Sega - Mega Drive - Genesis
+[OK] Bloodshot (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Body Count (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Bonanza Brothers (USA, Korea).zip -> Sega - Mega Drive - Genesis
+[OK] Bonkers (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Boogerman - A Pick and Flick Adventure (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Boxing Legends of the Ring (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bram Stoker's Dracula (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Brett Hull Hockey '95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Brutal - Paws of Fury (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bubba'n'Stix - A Strategy Adventure (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bubble and Squeak (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bubsy in Claws Encounters of the Furred Kind (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Buck Rogers - Countdown to Doomsday (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Bugs Bunny in Double Trouble (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Bulls versus Blazers and the NBA Playoffs (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Bulls Vs Lakers and the NBA Playoffs (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] California Games (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Captain America and the Avengers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Captain Planet and the Planeteers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Castlevania - Bloodlines (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Champions World Class Soccer (World).zip -> Sega - Mega Drive - Genesis
+[OK] Championship Pool (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chase H.Q. II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chavez II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cheese Cat-Astrophe Starring Speedy Gonzales (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Chester Cheetah - Wild Wild Quest (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chuck Rock (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chuck Rock II - Son of Chuck (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Clay Fighter (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cliffhanger (USA).zip -> Sega - Mega Drive - Genesis
+[OK] College Football USA 96 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] College Football USA 97 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Contra - Hard Corps (USA, Korea).zip -> Sega - Mega Drive - Genesis
+[OK] Cool Spot (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Crystal's Pony Tale (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cyber-Cop (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cyborg Justice (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dark Castle (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Death and Return of Superman, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Death Duel (USA).zip -> Sega - Mega Drive - Genesis
+[OK] DecapAttack (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Demolition Man (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dick Tracy (World).zip -> Sega - Mega Drive - Genesis
+[OK] Dick Vitale's 'Awesome, Baby!' College Hoops (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dino Land (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dinosaur's Tale, A (USA).zip -> Sega - Mega Drive - Genesis
+[OK] DJ Boy (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Donald in Maui Mallard (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Double Clutch (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Double Dragon (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Double Dragon 3 - The Arcade Game (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Double Dragon V - The Shadow Falls (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dragon's Revenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dungeons & Dragons - Warriors of the Eternal Sun (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Earthworm Jim (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Earthworm Jim 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ecco - The Tides of Time (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ESPN Speed World (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ESWAT - City Under Siege (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Evander Holyfield's 'Real Deal' Boxing (World).zip -> Sega - Mega Drive - Genesis
+[OK] Ex-Mutants (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Exo Squad (USA).zip -> Sega - Mega Drive - Genesis
+[OK] F-15 Strike Eagle II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] F-22 Interceptor (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Faery Tale Adventure, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Family Feud (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Fantasia (World).zip -> Sega - Mega Drive - Genesis
+[OK] Fantastic Dizzy (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Fatal Fury 2 (USA, Korea).zip -> Sega - Mega Drive - Genesis
+[OK] Fatal Rewind (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] FIFA International Soccer (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] FIFA Soccer 95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] FIFA Soccer 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] FIFA Soccer 97 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Fighting Masters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Final Zone (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Foreman for Real (World).zip -> Sega - Mega Drive - Genesis
+[OK] G-LOC Air Battle (World).zip -> Sega - Mega Drive - Genesis
+[OK] Gargoyles (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Gauntlet IV (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Gemfire (USA).zip -> Sega - Mega Drive - Genesis
+[OK] General Chaos (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Generations Lost (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Genghis Khan II - Clan of the Gray Wolf (USA).zip -> Sega - Mega Drive - Genesis
+[OK] George Foreman's KO Boxing (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ghostbusters (World).zip -> Sega - Mega Drive - Genesis
+[OK] Ghouls 'n Ghosts (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Golden Axe (World).zip -> Sega - Mega Drive - Genesis
+[OK] Golden Axe III (Japan).zip -> Sega - Mega Drive - Genesis
+[OK] Granada (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Brian Lara Cricket (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Brian Lara Cricket 96 (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Bubsy II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Budokan - The Martial Spirit (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Burning Force (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cadash (USA, Asia).zip -> Sega - Mega Drive - Genesis
+[OK] Caesars Palace (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cal Ripken Jr. Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Caliber.50 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cannon Fodder (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Castle of Illusion Starring Mickey Mouse (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Centurion - Defender of Rome (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Chakan (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Championship Bowling (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Championship Pro-Am (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chi Chi's Pro Challenge Golf (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Chiki Chiki Boys (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Clue (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Coach K College Basketball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] College Football's National Championship (USA).zip -> Sega - Mega Drive - Genesis
+[OK] College Football's National Championship II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] College Slam (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Columns (World).zip -> Sega - Mega Drive - Genesis
+[OK] Columns III - Revenge of Columns (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Combat Cars (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Comix Zone (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cosmic Spacehead (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Crack Down (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Cross Fire (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Crue Ball - Heavy Metal Pinball (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Crusader of Centy (USA).zip -> Sega - Mega Drive - Genesis
+[OK] CutThroat Island (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] CyberBall (World).zip -> Sega - Mega Drive - Genesis
+[OK] Daffy Duck in Hollywood (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dashin' Desperadoes (USA).zip -> Sega - Mega Drive - Genesis
+[OK] David Crane's Amazing Tennis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] David Robinson's Supreme Court (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Davis Cup Tennis (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Deadly Moves (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Desert Demolition Starring Road Runner and Wile E. Coyote (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Devilish - The Next Possession (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Desert Strike - Return To The Gulf (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dino Dini's Soccer (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dinosaurs for Hire (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Disney Collection, The (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Doom Troopers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Double Dribble - The Playoff Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dr. Robotnik's Mean Bean Machine (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dragon - The Bruce Lee Story (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dragon's Fury (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Dune - The Battle for Arrakis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Dynamite Duke (World).zip -> Sega - Mega Drive - Genesis
+[OK] Dynamite Headdy (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Earnest Evans (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ecco Jr. (USA, Australia).zip -> Sega - Mega Drive - Genesis
+[OK] Ecco the Dolphin (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] El. Viento (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Elemental Master (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ESPN Baseball Tonight (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ESPN National Hockey Night (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ESPN Sunday Night NFL (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Eternal Champions (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Exile (USA).zip -> Sega - Mega Drive - Genesis
+[OK] F-117 Night Storm (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] F1 - World Championship Edition (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Fatal Fury (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Fatal Labyrinth (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ferrari Grand Prix Challenge (USA).zip -> Sega - Mega Drive - Genesis
+[OK] FIFA 98 - Road to World Cup (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Fire Shark (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Flashback - The Quest for Identity (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Flicky (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Flink (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Flintstones, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Forgotten Worlds (World).zip -> Sega - Mega Drive - Genesis
+[OK] Formula One (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Frank Thomas Big Hurt Baseball (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Frogger (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Fun 'N' Games (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Gadget Twins (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Gaiares (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Gain Ground (World).zip -> Sega - Mega Drive - Genesis
+[OK] Galaxy Force II (World).zip -> Sega - Mega Drive - Genesis
+[OK] Garfield - Caught in the Act (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Gods (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Golden Axe II (World).zip -> Sega - Mega Drive - Genesis
+[OK] Growl (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Goofy's Hysterical History Tour (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Greatest Heavyweights (USA).zip -> Sega - Mega Drive - Genesis
+[OK] HardBall '94 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] High Seas Havoc (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Home Alone 2 - Lost in New York (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Humans, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Hurricanes (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Izzy's Quest for the Olympic Rings (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] James Pond 3 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jeopardy! - Deluxe Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] John Madden Football '93 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jordan Vs Bird (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jungle Book, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Klax (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lemmings 2 - The Tribes (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Lion King, The (World).zip -> Sega - Mega Drive - Genesis
+[OK] Lotus II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lotus Turbo Challenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] M-1 Abrams Battle Tank (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Madden NFL '94 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Madden NFL 98 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Marble Madness (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mario Lemieux Hockey (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Marvel Land (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Master of Monsters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Math Blaster - Episode 1 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] McDonald's Treasure Land Adventure (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mickey Mania - The Timeless Adventures of Mickey Mouse (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mig-29 Fighter Pilot (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Might and Magic - Gates to Another World (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mighty Morphin Power Rangers - The Movie (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mutant League Football (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mutant League Hockey (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Action '95 Starring David Robinson (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Jam (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NFL Football '94 Starring Joe Montana (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NFL Sports Talk Football '93 Starring Joe Montana (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NHL '94 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Onslaught (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Out of This World (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Puggsy (USA).zip -> Sega - Mega Drive - Genesis
+[OK] OutRunners (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pagemaster, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pat Riley Basketball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Phantom 2040 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pink Goes to Hollywood (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Power Drive (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] R.B.I. Baseball 4 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Radical Rex (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Raiden Trad (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rise of the Robots (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Risk (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Risky Woods (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ristar (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Road Rash II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Rocket Knight Adventures (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rolling Thunder 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rolling Thunder 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rolo to the Rescue (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Romance of the Three Kingdoms III - Dragon of Destiny (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rugby World Cup 95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sensible Soccer (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sesame Street Counting Cafe (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shining Force (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Side Pocket (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Skitchin' (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic & Knuckles + Sonic the Hedgehog 2 (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic the Hedgehog (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic the Hedgehog 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Spider-Man (World) (Sega).zip -> Sega - Mega Drive - Genesis
+[OK] Spirou (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Splatterhouse 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Spot Goes to Hollywood (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Street Racer (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Streets of Rage 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Streets of Rage 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sub-Terrania (USA).ZIP -> Sega - Mega Drive - Genesis
+[OK] Super Battleship (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Hang-On (World).zip -> Sega - Mega Drive - Genesis
+[OK] Super Kick Off (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Off Road (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Thunder Blade (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sword of Sodan (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] T2 - The Arcade Game (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] TaleSpin (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Target Earth (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Taz in Escape from Mars (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Team USA Basketball (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Great Circus Mystery Starring Mickey & Minnie, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Grind Stormer (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Hook (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Incredible Crash Dummies, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Insector X (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ishido - The Way of Stones (USA).zip -> Sega - Mega Drive - Genesis
+[OK] James Pond II - Codename Robocod (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jennifer Capriati Tennis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jeopardy! (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jewel Master (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] John Madden Football (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Junction (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jurassic Park (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Justice League Task Force (World).zip -> Sega - Mega Drive - Genesis
+[OK] Kid Chameleon (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Last Battle (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lawnmower Man, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lethal Enforcers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] LHX Attack Chopper (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Light Crusader (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Lightening Force - Quest for the Darkstar (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Marko (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Marsupilami (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mary Shelley's Frankenstein (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mega Bomberman (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mega SWIV (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Micro Machines (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Midnight Resistance (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mighty Morphin Power Rangers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mike Ditka Power Football (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Minnesota Fats - Pool Legend (USA).zip -> Sega - Mega Drive - Genesis
+[OK] MLBPA Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mortal Kombat II (World).zip -> Sega - Mega Drive - Genesis
+[OK] Mr. Nutz (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ms. Pac-Man (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] MUSHA - Metallic Uniframe Super Hybrid Armor (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Live 97 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NCAA Final Four Basketball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] New Horizons (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Newman Haas Indy Car Featuring Nigel Mansell (World).zip -> Sega - Mega Drive - Genesis
+[OK] NFL '95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NFL Quarterback Club 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NHL 95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NHL Hockey (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NHLPA Hockey 93 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Old-Towers.bin -> Sega - Mega Drive - Genesis
+[OK] Olympic Summer Games (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Outlander (USA).zip -> Sega - Mega Drive - Genesis
+[OK] OutRun (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] P.T.O - Pacific Theater of Operations (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pac-Attack (USA).zip -> Sega - Mega Drive - Genesis
+[OK] PGA Tour Golf II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pinocchio (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pirates of Dark Water, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pirates! Gold (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pocahontas (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Populous (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Power Monger (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Powerball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Predator 2 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Premier Manager (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pro Quarterback (USA).zip -> Sega - Mega Drive - Genesis
+[OK] QuackShot Starring Donald Duck (World).zip -> Sega - Mega Drive - Genesis
+[OK] Rambo III (World).zip -> Sega - Mega Drive - Genesis
+[OK] Rastan Saga II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Revenge of Shinobi, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Revolution X (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Road Rash (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Road Rash 3 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] RoboCop versus The Terminator (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rock n' Roll Racing (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sagaia (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Saint Sword (USA).zip -> Sega - Mega Drive - Genesis
+[OK] SeaQuest DSV (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shadow Blasters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shadow of the Beast (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Shadow of the Beast II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Shadowrun (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shaq-Fu (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Shining Force II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shove It! ...The Warehouse Game (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Smurfs Travel the World, The (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Smurfs, The (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic 3D Blast (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic the Hedgehog 2 (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic The Hedgehog Spinball.zip -> Sega - Mega Drive - Genesis
+[OK] Speedball 2 - Brutal Deluxe (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Splatterhouse 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Star Trek - The Next Generation - Echoes from the Past (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Starflight (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] HardBall III (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Haunting Starring Polterguy (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Head-On Soccer (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Heavy Nova (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Hellfire (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Herzog Zwei (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Immortal, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Incredible Hulk, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jack Nicklaus' Power Challenge Golf (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] James 'Buster' Douglas Knockout Boxing (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jeopardy! - Sports Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Joe & Mac (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Joe Montana II Sports Talk Football (World).zip -> Sega - Mega Drive - Genesis
+[OK] Judge Dredd (World).zip -> Sega - Mega Drive - Genesis
+[OK] Jurassic Park - Rampage Edition (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Kawasaki Superbike Challenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Kick Off 3 - European Challenge (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] King of the Monsters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] King Salmon - The Big Catch (USA).zip -> Sega - Mega Drive - Genesis
+[OK] La Russa Baseball 95 (USA, Australia).zip -> Sega - Mega Drive - Genesis
+[OK] Last Action Hero (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Legend of Galahad, The (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lemmings (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Liberty or Death (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Madden NFL 95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Madden NFL 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Magic School Bus, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Man Overboard! (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mario Andretti Racing (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mazin Saga - Mutant Fighter (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mega Turrican (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mick & Mack as the Global Gladiators (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Micro Machines 2 - Turbo Tournament (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Micro Machines Military (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Micro Machines Turbo Tournament 96 (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Monopoly (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mystical Fighter (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Action '94 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Jam Tournament Edition (World).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Live 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NFL 98 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NHL 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Socket (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NHL All-Star Hockey '95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] No Escape (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Nobunaga's Ambition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Normy's Beach Babe-O-Rama (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ooze, The (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Operation Europe - Path to Victory 1939-45 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pac-Man 2 - The New Adventures (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pac-Mania (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Paperboy (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Paperboy 2 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pebble Beach Golf Links (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pele II - World Tournament Soccer (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pele! (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Pete Sampras Tennis (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] PGA European Tour (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] PGA Tour Golf (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] PGA Tour Golf III (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Phantasy Star III - Generations of Doom (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Phantasy Star IV (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Pit-Fighter (World).zip -> Sega - Mega Drive - Genesis
+[OK] Pitfall - The Mayan Adventure (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Premier Manager 97 (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Primal Rage (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Prime Time NFL Starring Deion Sanders (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Prince of Persia (USA).zip -> Sega - Mega Drive - Genesis
+[OK] R.B.I. Baseball '93 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] R.B.I. Baseball '94 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] R.B.I. Baseball 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rampart (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Red Zone (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Romance of the Three Kingdoms II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sampras Tennis 96 (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Saturday Night Slammasters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Second Samurai (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Shining in the Darkness (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Skeleton Krew (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Slaughter Sport (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Soldiers of Fortune (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic & Knuckles (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic & Knuckles + Sonic the Hedgehog 3 (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic Spinball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Space Invaders '91 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sparkster (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Great Waldo Search, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Greendog - The Beached Surfer Dude! (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Gunship (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Gunstar Heroes (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Hard Drivin' (World).zip -> Sega - Mega Drive - Genesis
+[OK] HardBall '95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] HardBall! (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Hit the Ice (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Home Alone (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] IMG International Tour Tennis (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Indiana Jones and the Last Crusade (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Instruments of Chaos Starring Young Indiana Jones (USA).zip -> Sega - Mega Drive - Genesis
+[OK] International Rugby (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] International Superstar Soccer Deluxe (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] James Bond 007 - The Duel (USA).zip -> Sega - Mega Drive - Genesis
+[OK] James Pond - Underwater Agent (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Jammit (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jerry Glanville's Pigskin Footbrawl (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jimmy White's Whirlwind Snooker (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Joe Montana Football (World).zip -> Sega - Mega Drive - Genesis
+[OK] John Madden Football '92 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] John Madden Football - Championship Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Jungle Strike (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Ka-Ge-Ki - Fists of Steel (USA).zip -> Sega - Mega Drive - Genesis
+[OK] King of the Monsters 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] King's Bounty - The Conqueror's Quest (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Krusty's Super Fun House (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Lakers versus Celtics and the NBA Playoffs (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Landstalker (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Lethal Enforcers II - Gun Fighters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Lost Vikings, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Lost World, The - Jurassic Park (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Madden NFL 97 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mega Man - The Wily Wars (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Menacer 6-Game Cartridge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Mercs (World).zip -> Sega - Mega Drive - Genesis
+[OK] Michael Jackson's Moonwalker (World).zip -> Sega - Mega Drive - Genesis
+[OK] Mickey's Ultimate Challenge (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mortal Kombat (World).zip -> Sega - Mega Drive - Genesis
+[OK] NHL 98 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mortal Kombat 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Muhammad Ali Heavyweight Boxing (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Mystic Defender (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NBA All-Star Challenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Hang Time (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Live 95 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Live 98 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NBA Showdown '94 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] NCAA Football (USA).zip -> Sega - Mega Drive - Genesis
+[OK] NFL Quarterback Club (World).zip -> Sega - Mega Drive - Genesis
+[OK] NHL 97 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Nigel Mansell's World Championship Racing (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Olympic Gold (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ottifants, The (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] OutRun 2019 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] PGA Tour 96 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Phantasy Star II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Phelios (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Psycho Pinball (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Punisher, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Quad Challenge (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Race Drivin' (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ranger X (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ren & Stimpy Show Presents Stimpy's Invention, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Richard Scarry's BusyTown (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Rings of Power (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] RoadBlasters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] RoboCop 3 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Roger Clemens' MVP Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Samurai Shodown (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Scooby-Doo Mystery (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shadow Dancer - The Secret of Shinobi (World).zip -> Sega - Mega Drive - Genesis
+[OK] Shanghai II - Dragon's Eye (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Shinobi III - Return of the Ninja Master (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Simpsons, The - Bart Vs. The Space Mutants (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Simpsons, The - Bart's Nightmare (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Snake Rattle n Roll (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sol-Deace (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sonic & Knuckles + Sonic the Hedgehog (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sorcerer's Kingdom (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Space Harrier II (World).zip -> Sega - Mega Drive - Genesis
+[OK] Spider-Man (USA, Europe) (Acclaim).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super NBA Basketball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Test Drive II - The Duel (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Theme Park (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Traysia (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Turbo OutRun (Japan, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Two Crude Dudes (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Valis III (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Viewpoint (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Virtual Bart (World).zip -> Sega - Mega Drive - Genesis
+[OK] Where in the World Is Carmen Sandiego (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Where in Time Is Carmen Sandiego (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Wings of Wor (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Winter Challenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Winter Olympic Games (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Worms (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] WWF Super WrestleMania (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Xenon 2 - Megablast (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Yogi Bear - Cartoon Capers (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Zero the Kamikaze Squirrel (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Zoom! (World).zip -> Sega - Mega Drive - Genesis
+[OK] Streets of Rage (World).zip -> Sega - Mega Drive - Genesis
+[OK] Strider Returns - Journey from Darkness (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Monaco GP (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sword of Vermilion (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Sylvester and Tweety in Cagey Capers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tony La Russa Baseball (USA, Australia).zip -> Sega - Mega Drive - Genesis
+[OK] Toy Story (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Triple Play 96 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Twin Hawk (Japan, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Uncharted Waters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Urban Strike (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] VR Troopers (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Wacky Worlds Creativity Studio (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Warlock (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Warpspeed (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Weaponlord (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wolfchild (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World of Illusion Starring Mickey Mouse and Donald Duck (USA, Korea).zip -> Sega - Mega Drive - Genesis
+[OK] World Series Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Series Baseball 98 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Trophy Soccer (USA).zip -> Sega - Mega Drive - Genesis
+[OK] WWF Royal Rumble (World).zip -> Sega - Mega Drive - Genesis
+[OK] Zero Wing (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Spider-Man and X-Men - Arcade's Revenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Stargate (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Steel Talons (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Street Fighter II' - Special Champion Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Sunset Riders (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Hydlide (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Volley Ball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Syd of Valis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] T2 - Terminator 2 - Judgment Day (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Task Force Harrier EX (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super Bowl (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Teenage Mutant Ninja Turtles - The Hyperstone Heist (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tick, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tom and Jerry - Frantic Antics (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tommy Lasorda Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Trampoline Terror! (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Troy Aikman NFL Football (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Two Tribes - Populous II (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Vapor Trail (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Virtua Racing (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Virtual Pinball (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Wayne's World (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Williams Arcade's Greatest Hits (USA).zip -> Sega - Mega Drive - Genesis
+[OK] WWF Raw (World).zip -> Sega - Mega Drive - Genesis
+[OK] WWF WrestleMania - The Arcade Game (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Zany Golf (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Spider-Man and Venom - Maximum Carnage (World).zip -> Sega - Mega Drive - Genesis
+[OK] Sports Talk Baseball (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Star Trek - Deep Space Nine - Crossroads of Time (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Steel Empire (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Street Smart (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Skidmarks (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Syndicate (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super Bowl III - Final Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Thomas the Tank Engine & Friends (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Thunder Force III (Japan, USA).zip -> Sega - Mega Drive - Genesis
+[OK] TinHead (USA).zip -> Sega - Mega Drive - Genesis
+[OK] True Lies (World).zip -> Sega - Mega Drive - Genesis
+[OK] Truxton (World).zip -> Sega - Mega Drive - Genesis
+[OK] Wheel of Fortune (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wonder Boy III - Monster Lair (Japan, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Wonder Boy in Monster World (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] X-Men (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Zero Tolerance (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Zool - Ninja of the 'Nth' Dimension (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo World Cup (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Teenage Mutant Ninja Turtles - Tournament Fighters (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Toughman Contest (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Turrican (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Unnecessary Roughness '95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Virtua Fighter 2 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Wimbledon Championship Tennis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wiz'n'Liz (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Championship Soccer II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Series Baseball '95 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wrestle War (Japan, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] X-Men 2 - Clone Wars (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] X-Perts (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Summer Challenge (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Fantasy Zone (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super High Impact (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Superman (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Taz-Mania (World).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super Bowl II - Special Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tecmo Super Hockey (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Terminator, The (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Thunder Fox (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tintin au Tibet (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Tiny Toon Adventures - Buster's Hidden Treasure (USA).zip -> Sega - Mega Drive - Genesis
+[OK] ToeJam & Earl (World).zip -> Sega - Mega Drive - Genesis
+[OK] ToeJam & Earl in Panic on Funkotron (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Toki - Going Ape Spit (World).zip -> Sega - Mega Drive - Genesis
+[OK] Top Gear 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Total Football (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Tyrants - Fight through Time (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ultimate Mortal Kombat 3 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Universal Soldier (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Vectorman (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Vectorman 2 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Warsong (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wolverine - Adamantium Rage (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] World Class Leaderboard Golf (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Series Baseball '96 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ys III (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Zoop (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Spider-Man and Venom - Separation Anxiety (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Strider (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Baseball 2020 (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] TNN Outdoors Bass Tournament '96 (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Toxic Crusaders (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Triple Play - Gold Edition (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Trouble Shooter (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ultimate Qix (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wardner (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Zombies Ate My Neighbors (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Star Control (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Stormlord (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Striker (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Battletank - War in the Gulf (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Super Smash T.V. (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Super Street Fighter II - The New Challengers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Techno Clash (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Technocop (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Thunder Force II (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Time Killers (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Tiny Toon Adventures - Acme All-Stars (USA, Korea).zip -> Sega - Mega Drive - Genesis
+[OK] Todd's Adventures in Slime World (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Toys (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Twin Cobra - Desert Attack Helicopter (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Ultimate Soccer (Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Valis (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Warrior of Rome (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Warrior of Rome II (USA).zip -> Sega - Mega Drive - Genesis
+[OK] Wayne Gretzky and the NHLPA All-Stars (USA, Europe).zip -> Sega - Mega Drive - Genesis
+[OK] Whip Rush (USA).zip -> Sega - Mega Drive - Genesis
+[OK] World Heroes (USA).zip -> Sega - Mega Drive - Genesis

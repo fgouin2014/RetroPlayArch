@@ -1,0 +1,139 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Castlevania - Aria of Sorrow (USA).zip",
+      "label": "Castlevania - Aria of Sorrow (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Castlevania - Circle of the Moon (USA).zip",
+      "label": "Castlevania - Circle of the Moon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Castlevania - Harmony of Dissonance (USA).zip",
+      "label": "Castlevania - Harmony of Dissonance (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Castlevania Double Pack (USA).zip",
+      "label": "Castlevania Double Pack (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Classic NES Series - Castlevania (USA, Europe).zip",
+      "label": "Classic NES Series - Castlevania (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Classic NES Series - Metroid (USA, Europe).zip",
+      "label": "Classic NES Series - Metroid (USA, Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Desert Strike Advance (USA).zip",
+      "label": "Desert Strike Advance (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Final Fantasy I & II - Dawn of Souls (USA, Australia).zip",
+      "label": "Final Fantasy I & II - Dawn of Souls (USA, Australia)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Final Fantasy IV Advance (USA, Australia).zip",
+      "label": "Final Fantasy IV Advance (USA, Australia)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Final Fantasy Tactics Advance (USA, Australia).zip",
+      "label": "Final Fantasy Tactics Advance (USA, Australia)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Final Fantasy V Advance (USA).zip",
+      "label": "Final Fantasy V Advance (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Final Fantasy VI Advance (USA).zip",
+      "label": "Final Fantasy VI Advance (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Game & Watch Gallery 4 (USA).zip",
+      "label": "Game & Watch Gallery 4 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Metroid - Zero Mission (USA).zip",
+      "label": "Metroid - Zero Mission (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Metroid Fusion (USA, Australia).zip",
+      "label": "Metroid Fusion (USA, Australia)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Nintendo - Game Boy Advance/Phalanx (USA).zip",
+      "label": "Phalanx (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Nintendo - Game Boy Advance.rdb"
+    }
+  ]
+}

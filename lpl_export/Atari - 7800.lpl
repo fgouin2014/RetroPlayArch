@@ -1,0 +1,475 @@
+{
+  "version": "1.5",
+  "default_core_path": "",
+  "default_core_name": "",
+  "label_display_mode": 0,
+  "right_thumbnail_mode": 0,
+  "left_thumbnail_mode": 0,
+  "sort_mode": 0,
+  "items": [
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Ace of Aces (USA).7z",
+      "label": "Ace of Aces (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Alien Brigade (USA).7z",
+      "label": "Alien Brigade (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Asteroids (USA).7z",
+      "label": "Asteroids (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Ballblazer (USA).7z",
+      "label": "Ballblazer (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Barnyard Blaster (USA).7z",
+      "label": "Barnyard Blaster (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Basketbrawl (USA).7z",
+      "label": "Basketbrawl (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Centipede (USA).7z",
+      "label": "Centipede (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Choplifter! (USA).7z",
+      "label": "Choplifter! (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Commando (USA).7z",
+      "label": "Commando (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Crack'ed (USA).7z",
+      "label": "Crack'ed (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Crossbow (USA).7z",
+      "label": "Crossbow (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Dark Chambers (USA).7z",
+      "label": "Dark Chambers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Desert Falcon (USA).7z",
+      "label": "Desert Falcon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Dig Dug (USA).7z",
+      "label": "Dig Dug (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Donkey Kong (USA).7z",
+      "label": "Donkey Kong (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Donkey Kong Junior (USA).7z",
+      "label": "Donkey Kong Junior (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Double Dragon (USA).7z",
+      "label": "Double Dragon (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/F-18 Hornet (USA).7z",
+      "label": "F-18 Hornet (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Fatal Run (USA).7z",
+      "label": "Fatal Run (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Fight Night (USA).7z",
+      "label": "Fight Night (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Food Fight (USA).7z",
+      "label": "Food Fight (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Galaga (USA).7z",
+      "label": "Galaga (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Hat Trick (USA).7z",
+      "label": "Hat Trick (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Ikari Warriors (USA).7z",
+      "label": "Ikari Warriors (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Impossible Mission (USA).7z",
+      "label": "Impossible Mission (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Jinks (USA).7z",
+      "label": "Jinks (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Joust (USA).7z",
+      "label": "Joust (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Karateka (USA).7z",
+      "label": "Karateka (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Kung-Fu Master (USA).7z",
+      "label": "Kung-Fu Master (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Mario Bros. (USA).7z",
+      "label": "Mario Bros. (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Mat Mania Challenge (USA).7z",
+      "label": "Mat Mania Challenge (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Mean 18 Ultimate Golf (USA).7z",
+      "label": "Mean 18 Ultimate Golf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Meltdown (USA).7z",
+      "label": "Meltdown (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Midnight Mutants (USA).7z",
+      "label": "Midnight Mutants (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Motor Psycho (USA).7z",
+      "label": "Motor Psycho (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Ms. Pac-Man (USA).7z",
+      "label": "Ms. Pac-Man (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Ninja Golf (USA).7z",
+      "label": "Ninja Golf (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/One-on-One Basketball (USA).7z",
+      "label": "One-on-One Basketball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Pete Rose Baseball (USA).7z",
+      "label": "Pete Rose Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Planet Smashers (USA).7z",
+      "label": "Planet Smashers (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Pole Position II (USA).7z",
+      "label": "Pole Position II (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Rampage (USA).7z",
+      "label": "Rampage (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/RealSports Baseball (USA).7z",
+      "label": "RealSports Baseball (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Robotron - 2084 (USA).7z",
+      "label": "Robotron - 2084 (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Scrapyard Dog (USA).7z",
+      "label": "Scrapyard Dog (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Sentinel (Europe).7z",
+      "label": "Sentinel (Europe)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Summer Games (USA).7z",
+      "label": "Summer Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Super Huey UH-1X (USA).7z",
+      "label": "Super Huey UH-1X (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Super Skateboardin' (USA).7z",
+      "label": "Super Skateboardin' (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Tank Command (USA).7z",
+      "label": "Tank Command (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Title Match Pro Wrestling (USA).7z",
+      "label": "Title Match Pro Wrestling (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Tomcat - The F-14 Fighter Simulator (USA).7z",
+      "label": "Tomcat - The F-14 Fighter Simulator (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Touchdown Football (USA).7z",
+      "label": "Touchdown Football (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Tower Toppler (USA).7z",
+      "label": "Tower Toppler (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Water Ski (USA).7z",
+      "label": "Water Ski (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Winter Games (USA).7z",
+      "label": "Winter Games (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Xenophobe (USA).7z",
+      "label": "Xenophobe (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    },
+    {
+      "path": "/storage/emulated/0/retroplayarch/roms/Atari - 7800/Xevious (USA).7z",
+      "label": "Xevious (USA)",
+      "core_path": "DETECT",
+      "core_name": "DETECT",
+      "crc32": "00000000",
+      "db_name": "Atari - 7800.rdb"
+    }
+  ]
+}

@@ -103,8 +103,11 @@ object GamelistParser {
         // ES Date Format: YYYYMMDDT000000 or YYYYMMDD
         // We want YYYY or YYYY-MM
         try {
-            if (dateStr.length >= 4) {
+            if (dateStr.length >= 8 && dateStr.contains("T")) {
                 return dateStr.substring(0, 4) // Return Year
+            }
+            if (dateStr.length >= 4) {
+                 return dateStr.substring(0, 4)
             }
         } catch (e: Exception) {}
         return dateStr

@@ -119,6 +119,17 @@ class DashboardViewModel(
                 loadDashboardDataInternal()
             }
         }
+        
+        // 2. Auto-sync playlists on startup (picks up new or modified LPL files)
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    GameDataManager.syncDatabase(getApplication(), forceRefresh = false)
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("DashboardVM", "Auto-sync Failed", e)
+            }
+        }
     }
 
     fun manualSync() {
@@ -183,7 +194,7 @@ class DashboardViewModel(
                 val history = historyDeferred.await()
 
                 // Extract Dynamic Theme from Absolute Last Game
-                val latestGame = history.absoluteLast
+                val latestGame = history.absoluteLast ?: _uiState.value.heroGame ?: cachedAllGames.takeIf { it.isNotEmpty() }?.random()
                 val themeResult = if (latestGame != null) {
                     val path = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
                     if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null

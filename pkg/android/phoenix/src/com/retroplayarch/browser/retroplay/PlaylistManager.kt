@@ -41,6 +41,7 @@ object PlaylistManager {
         SystemInfo("Sega - Saturn"),
         SystemInfo("Sega - Dreamcast"),
         SystemInfo("Sega - CD"),
+        SystemInfo("Sega - Mega-CD - Sega CD"),
         SystemInfo("Sega - 32X"),
         SystemInfo("Sony - PlayStation"),
         SystemInfo("Sony - PlayStation 2"),
@@ -83,9 +84,42 @@ object PlaylistManager {
         SystemInfo("Capcom - CP System II", isArcade = true),
         SystemInfo("Capcom - CP System III", isArcade = true),
         SystemInfo("SNK - Neo Geo", isArcade = true),
-        SystemInfo("PolyGame Master", isArcade = true),
-        SystemInfo("Sega - Mega-CD - Sega CD"),
-        SystemInfo("Sega - 32X")
+        SystemInfo("PolyGame Master", isArcade = true)
+    )
+
+    private val SYSTEM_SHORTHANDS = mapOf(
+        "NES" to "Nintendo - Nintendo Entertainment System",
+        "Nintendo" to "Nintendo - Nintendo Entertainment System",
+        "Famicom" to "Nintendo - Nintendo Entertainment System",
+        "SNES" to "Nintendo - Super Nintendo Entertainment System",
+        "Super Nintendo" to "Nintendo - Super Nintendo Entertainment System",
+        "SFC" to "Nintendo - Super Nintendo Entertainment System",
+        "N64" to "Nintendo - Nintendo 64",
+        "GameBoy" to "Nintendo - Game Boy",
+        "GB" to "Nintendo - Game Boy",
+        "GBC" to "Nintendo - Game Boy Color",
+        "GBA" to "Nintendo - Game Boy Advance",
+        "NDS" to "Nintendo - Nintendo DS",
+        "DS" to "Nintendo - Nintendo DS",
+        "Genesis" to "Sega - Mega Drive - Genesis",
+        "Mega Drive" to "Sega - Mega Drive - Genesis",
+        "Megadrive" to "Sega - Mega Drive - Genesis",
+        "MD" to "Sega - Mega Drive - Genesis",
+        "Master System" to "Sega - Master System - Mark III",
+        "SMS" to "Sega - Master System - Mark III",
+        "GameGear" to "Sega - Game Gear",
+        "GG" to "Sega - Game Gear",
+        "PSX" to "Sony - PlayStation",
+        "PS1" to "Sony - PlayStation",
+        "PlayStation" to "Sony - PlayStation",
+        "PSP" to "Sony - PlayStation Portable",
+        "PC Engine" to "NEC - PC Engine - TurboGrafx 16",
+        "PCE" to "NEC - PC Engine - TurboGrafx 16",
+        "TurboGrafx" to "NEC - PC Engine - TurboGrafx 16",
+        "NeoGeo" to "SNK - Neo Geo",
+        "Neo Geo" to "SNK - Neo Geo",
+        "NGP" to "SNK - Neo Geo Pocket",
+        "NGPC" to "SNK - Neo Geo Pocket Color"
     )
 
     fun identifySystemFromPath(path: String): SystemInfo? {
@@ -97,24 +131,43 @@ object PlaylistManager {
             val trimmed = segment.trim()
             if (trimmed.isEmpty()) continue
             
-            // Priority 1: Exact Match with Libretro System Name (Absolute Truth)
+            // PRIORITY 1: Exact Match (Case Insensitive)
             val exact = LIBRETRO_SYSTEMS.find { it.name.equals(trimmed, ignoreCase = true) }
             if (exact != null) return exact
             
-            // Priority 2: Standard Shorthand Fallbacks (Only for MAME/FBNeo/Arcade)
+            // PRIORITY 2: Shorthand Match (NES, SNK, PSX, etc.)
+            val shorthandTarget = SYSTEM_SHORTHANDS[trimmed] ?: SYSTEM_SHORTHANDS.entries.find { 
+                it.key.equals(trimmed, ignoreCase = true) 
+            }?.value
+            
+            if (shorthandTarget != null) {
+                val match = LIBRETRO_SYSTEMS.find { it.name == shorthandTarget }
+                if (match != null) {
+                    Log.d("PlaylistManager", "System identified via shorthand '$trimmed' -> ${match.name}")
+                    return match
+                }
+            }
+            
+            // PRIORITY 3: Arcade shorthands
             val lower = trimmed.lowercase()
             if (lower == "mame") return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
             if (lower == "fbneo" || lower == "arcade") return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
 
-            // Priority 3: Fuzzy segment check (Ensure it doesn't cross-match)
-            // e.g. "Game Boy Color" segment should match "Game Boy Color" info, not "Game Boy"
-            val fuzzy = LIBRETRO_SYSTEMS
-                .filter { trimmed.contains(it.name, ignoreCase = true) }
-                .maxByOrNull { it.name.length } // Longest match wins
+            // PRIORITY 4: Fuzzy Segment Match (Segment contains or is contained by Libretro name)
+            val match = LIBRETRO_SYSTEMS.find { 
+                trimmed.contains(it.name, ignoreCase = true) || 
+                it.name.contains(trimmed, ignoreCase = true) 
+            }
             
-            if (fuzzy != null) {
-                Log.d("PlaylistManager", "Matched fuzzy segment '$segment' -> ${fuzzy.name}")
-                return fuzzy
+            if (match != null) {
+                val bestMatch = LIBRETRO_SYSTEMS
+                    .filter { it.name.contains(trimmed, ignoreCase = true) || trimmed.contains(it.name, ignoreCase = true) }
+                    .maxByOrNull { it.name.length }
+                
+                if (bestMatch != null) {
+                    Log.d("PlaylistManager", "System identified from fuzzy segment '$segment' -> ${bestMatch.name}")
+                    return bestMatch
+                }
             }
         }
         

@@ -17,6 +17,10 @@ import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.db.GameEntity
 import com.retroplayarch.browser.retroplay.db.PlaylistEntity
 import com.retroplayarch.browser.retroplay.db.GameDatabase
+import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
+import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
+import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
+import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -84,22 +88,8 @@ object GameDataManager {
         return normName
     }
 
-    private fun calculateFileHash(file: File): String {
-        if (!file.exists()) return ""
-        return try {
-            val md = java.security.MessageDigest.getInstance("MD5")
-            val buffer = ByteArray(8192)
-            file.inputStream().use { input ->
-                var bytesRead: Int
-                while (input.read(buffer).also { bytesRead = it } != -1) {
-                    md.update(buffer, 0, bytesRead)
-                }
-            }
-            val hash = md.digest()
-            hash.joinToString("") { "%02x".format(it) }
-        } catch (e: Exception) {
-            ""
-        }
+    private suspend fun calculateFileHash(file: File): String {
+        return RomDiscoveryScanner.calculateMd5(file)
     }
 
     private val syncMutex = Mutex()
@@ -171,19 +161,20 @@ object GameDataManager {
                 discovered.forEach { entity ->
                     if (!isActive) return@forEach
                     
-                    val item = mapEntityToItem(context, entity)
+                    val lookupPath = entity.path.replace("\\", "/")
                     val lplItem = PlaylistManager.LplItem(
-                        item.path, item.label, item.corePath, item.coreName, item.crc, item.dbName,
-                        item.lastPlayed, item.playCount, 
-                        (item.runtimeTotalSeconds / 3600).toInt(),
-                        ((item.runtimeTotalSeconds % 3600) / 60).toInt(),
-                        (item.runtimeTotalSeconds % 60).toInt()
+                        lookupPath, entity.label, entity.corePath, entity.coreName, entity.crc, entity.dbName,
+                        entity.lastPlayed, entity.playCount, 
+                        (entity.runtimeTotalSeconds / 3600).toInt(),
+                        ((entity.runtimeTotalSeconds % 3600) / 60).toInt(),
+                        (entity.runtimeTotalSeconds % 60).toInt()
                     )
                     
-                    val enriched = createGameItem(context, lplItem, item.system, thumbnailsDir, item.corePath, item.coreName, item.preferredOverlay)
+                    val enriched = createGameItem(context, lplItem, entity.system, thumbnailsDir, entity.corePath, entity.coreName, entity.preferredOverlay, allowNetworkScraping = true)
                     if (enriched.scanStatus == com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED) {
-                        // DB is updated inside createGameItem
-                        android.util.Log.d("Enrichment", "Enriched: ${enriched.name}")
+                        // PERSISTENCE: Save result to Room
+                        dao.updateGame(mapItemToEntity(enriched))
+                        android.util.Log.d("Enrichment", "Enriched and SAVED to DB: ${enriched.name}")
                     }
                     delay(100) // Be gentle
                 }
@@ -416,13 +407,16 @@ object GameDataManager {
                             async(Dispatchers.Default) {
                                 concurrencySemaphore.acquire()
                                 try {
-                                    val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
+                                    val cleanPath = (if (item.path?.contains("#") == true) item.path.substringBefore("#") else item.path ?: "").trim().replace("\r", "").replace("\n", "")
                                     val existing = existingGames[cleanPath]
                                     if (existing != null && existing.isUserModified) {
                                         mapEntityToItem(context, existing)
                                     } else {
-                                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
+                                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path ?: "", playlist.default_core_name ?: "", existing?.preferredOverlay)
                                     }
+                                } catch (e: Exception) {
+                                    android.util.Log.e("GameDataManager", "CRITICAL SYNC ERROR on item: $item", e)
+                                    throw e
                                 } finally {
                                     concurrencySemaphore.release()
                                 }
@@ -433,10 +427,12 @@ object GameDataManager {
                     val newPaths = games.map { it.path }.toSet()
                     val pathsToDelete = existingGames.keys - newPaths
                     if (pathsToDelete.isNotEmpty()) {
+                        android.util.Log.d("GameDataManager", "Sync [${playlist.name}]: Deleting ${pathsToDelete.size} orphaned games")
                         dao.deleteGamesByPaths(pathsToDelete.toList())
                     }
 
                     val entities = games.map { mapItemToEntity(it) }
+                    android.util.Log.d("GameDataManager", "Sync [${playlist.name}]: Inserting ${entities.size} games")
                     dao.insertGames(entities)
                     dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
                     // Update Sync Info
@@ -585,10 +581,11 @@ object GameDataManager {
         // SMART SYNC: If DB has games AND hash matches, return immediately
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
             val items = dbGames.map { mapEntityToItem(context, it) }
-            // No need to enrich if they are all ENRICHED. 
-            // Most games should be ENRICHED already. 
-            // We only trigger background enrichment for DISCOVERED ones.
             val finalItems = enrichGames(context, items)
+            
+            // PHOENIX: If any game was upgraded to ENRICHED status during this on-the-fly load,
+            // we should ideally persist it. (Background task will handle it eventually, but this is faster)
+            
             playlistCache[playlistName] = finalItems
             return@withContext finalItems
         }
@@ -600,9 +597,23 @@ object GameDataManager {
         // 3. Optimization: Determine which games really need RDB enrichment
         val lplItems = playlist.items
         
-        // Check which items are NOT ENRICHED in the DB
-        val enrichedPaths = dbGames.filter { it.scanStatus == "ENRICHED" }.map { it.path }.toSet()
-        val itemsNeedingRdb = lplItems.filter { !enrichedPaths.contains(it.path) }
+        // Check which items are NOT ENRICHED or LACK METADATA in the DB
+        val itemsNeedingRdb = lplItems.filter { item ->
+            val cached = dbGames.find { it.path == item.path }
+            if (cached == null) return@filter true
+            if (cached.scanStatus != "ENRICHED") return@filter true
+            if (cached.isUserModified) return@filter false
+            
+            // PHOENIX: Re-enrich if ANY critical metadata is missing
+            val missingMetadata = cached.releaseyear <= 0 || 
+                                 cached.genre.isEmpty() || 
+                                 cached.developer.isEmpty() || 
+                                 cached.description.isEmpty()
+            
+            val labelIsCorrupted = cached.label != item.label
+            
+            missingMetadata || labelIsCorrupted
+        }
         
         if (itemsNeedingRdb.isNotEmpty()) {
             val distinctDbs = itemsNeedingRdb
@@ -1027,32 +1038,50 @@ object GameDataManager {
         thumbnailsDir: String, 
         defaultCorePath: String, 
         defaultCoreName: String,
-        existingPreferredOverlay: String? = null
+        existingPreferredOverlay: String? = null,
+        allowNetworkScraping: Boolean = false
     ): GameItem = withContext(Dispatchers.Default) {
         val safePlaylist = StringCache.get(playlistName)
         val cleanPath = item.path.trim().replace("\r", "").replace("\n", "").replace("\\", "/")
+        
+        // PHOENIX: Normalize path for DB cache lookup (fixes Windows separator mismatch)
+        val lookupPath = cleanPath.replace("\\", "/")
         
         // OPTIMIZATION: DB-FIRST
         // Before parsing RDBs or mapping hardware, check if we already have this game ENRICHED in Room
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
-        val cached = dao.getGameByPath(cleanPath)
+        val cached = dao.getGameByPath(lookupPath)
         
         if (cached != null && cached.scanStatus == "ENRICHED" && !cached.isUserModified) {
-            // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
-            val itemFromDb = mapEntityToItem(context, cached)
-            return@withContext itemFromDb.copy(
-                lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
-                playCount = item.play_count ?: itemFromDb.playCount,
-                runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
-            )
+            // PHOENIX: Re-enrich if ANY critical metadata is missing (likely from a previous failed match)
+            val isComplete = cached.releaseyear > 0 && 
+                            cached.genre.isNotEmpty() && 
+                            cached.developer.isNotEmpty() && 
+                            cached.description.isNotEmpty() &&
+                            cached.md5.isNotEmpty()
+            
+            // Auto-Heal: ScreenScraper bug corrupted the label in the DB matching.
+            // If the cached label diverges from the true LPL label, re-enrich it!
+            val labelIsCorrupted = cached.label != item.label
+            
+            if (isComplete && !labelIsCorrupted) {
+                // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
+                val itemFromDb = mapEntityToItem(context, cached)
+                return@withContext itemFromDb.copy(
+                    lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
+                    playCount = item.play_count ?: itemFromDb.playCount,
+                    runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
+                )
+            }
         }
 
         // Smart Categorization: Use folder path to correct generic playlist names (like "Nintendo")
         val pathSystemInfo = PlaylistManager.identifySystemFromPath(cleanPath)
         val lplSystem = if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
         
-        val resolvedSystem = if (lplSystem == "Nintendo" || lplSystem == "Consoles" || lplSystem == "Playlists") {
+        val resolvedSystem = if (lplSystem == "Nintendo" || lplSystem == "Consoles" || lplSystem == "Playlists" || 
+                                 lplSystem == "Favorites" || lplSystem == "History" || lplSystem == "content_history") {
             pathSystemInfo?.name ?: lplSystem
         } else {
             lplSystem
@@ -1082,7 +1111,7 @@ object GameDataManager {
         if (isArcade) {
             resolveArcadeGame(context, item, cleanPath, romBaseName, resolvedSystem, safePlaylist, thumbnailsDir, defaultCorePath, defaultCoreName, existingPreferredOverlay)
         } else {
-            resolveConsoleGame(context, item, cleanPath, resolvedSystem, safePlaylist, thumbnailsDir, defaultCorePath, defaultCoreName, existingPreferredOverlay)
+            resolveConsoleGame(context, item, cleanPath, resolvedSystem, safePlaylist, thumbnailsDir, defaultCorePath, defaultCoreName, existingPreferredOverlay, allowNetworkScraping)
         }
     }
 
@@ -1109,20 +1138,46 @@ object GameDataManager {
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
 
+        // 3.5 GAMELIST.XML SUPPLEMENTATION (Phase 116)
+        val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, File(cleanPath), system)
+        
         // 4. MAPPING
-        val metaDeveloper = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("developer") ?: rdbMeta?.get("developer") as? String ?: "")
-        val metaPublisher = StringCache.get(arcadeMeta?.manufacturer ?: vgdbMeta?.get("publisher") ?: rdbMeta?.get("publisher") as? String ?: "")
-        val metaGenre = StringCache.get(vgdbMeta?.get("genre") ?: rdbMeta?.get("genre") as? String ?: "")
-        val metaReleased = arcadeMeta?.year.takeIf { !it.isNullOrEmpty() } ?: vgdbMeta?.get("releaseDate") ?: ""
-        val metaPlayers = arcadeMeta?.players?.toString()?.takeIf { it != "0" } ?: rdbMeta?.get("users")?.toString() ?: ""
+        val metaDeveloper = glMeta?.developer?.takeIf { it.isNotEmpty() } 
+            ?: arcadeMeta?.manufacturer 
+            ?: vgdbMeta?.get("developer") 
+            ?: rdbMeta?.get("developer") as? String ?: ""
+            
+        val metaPublisher = glMeta?.publisher?.takeIf { it.isNotEmpty() }
+            ?: arcadeMeta?.manufacturer 
+            ?: vgdbMeta?.get("publisher") 
+            ?: rdbMeta?.get("publisher") as? String ?: ""
+            
+        val metaGenre = glMeta?.genre?.takeIf { it.isNotEmpty() }
+            ?: vgdbMeta?.get("genre") 
+            ?: rdbMeta?.get("genre") as? String ?: ""
+            
+        val metaReleased = glMeta?.releaseDate?.takeIf { it.isNotEmpty() }
+            ?: arcadeMeta?.year.takeIf { !it.isNullOrEmpty() } 
+            ?: vgdbMeta?.get("releaseDate") ?: ""
+            
+        val metaPlayers = glMeta?.players?.takeIf { it.isNotEmpty() }
+            ?: arcadeMeta?.players?.toString()?.takeIf { it != "0" } 
+            ?: rdbMeta?.get("users")?.toString() ?: ""
         
-        // Description from OpenVGDB is valuable
-        val rawDescription = vgdbMeta?.get("description") ?: (rdbMeta?.get("description") as? String) ?: ""
-        val metaDescription = StringCache.get(if (rawDescription.length > 300) rawDescription.take(300) + "..." else rawDescription)
+        // Description priority
+        val metaDescription = glMeta?.description?.takeIf { it.isNotEmpty() }
+            ?: vgdbMeta?.get("description") ?: (rdbMeta?.get("description") as? String) ?: ""
         
-        // Title Priority: ArcadeMapping > OpenVGDB > RDB > Label
-        val rawTitle = arcadeMeta?.name ?: vgdbMeta?.get("name") ?: rdbMeta?.get("name")?.toString() ?: item.label
-        val finalTitle = StringCache.get(PlaylistScanner.cleanFilename(rawTitle))
+        // Title Priority: Gamelist > ArcadeMapping > OpenVGDB > RDB > Label
+        val hasDbTitle = glMeta != null || arcadeMeta != null || vgdbMeta != null || rdbMeta != null
+        val rawTitle = glMeta?.name?.takeIf { it.isNotEmpty() }
+            ?: arcadeMeta?.name 
+            ?: vgdbMeta?.get("name") 
+            ?: rdbMeta?.get("name")?.toString() 
+            ?: item.label
+        
+        // PHOENIX: Do NOT clean filenames if they come from a known database (Standard Libretro Nomenclature)
+        val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else PlaylistScanner.cleanFilename(rawTitle))
 
         // 5. UNKNOWN LOGIC (Strict Arcade)
         // If ArcadeMapping is missing, it IS missing. We don't care if OpenVGDB found it (likely a bad match if not in Mapping)
@@ -1149,9 +1204,9 @@ object GameDataManager {
         }
 
         val game = GameItem(
-            name = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
+            name = finalTitle, label = StringCache.get(item.label), description = StringCache.get(metaDescription), path = cleanPath, system = system, playlistName = playlistName,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
-            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, releaseyear = metaReleased.filter { it.isDigit() }.take(4).toIntOrNull() ?: 0, releasemonth = 0, users = metaPlayers,
+            developer = StringCache.get(metaDeveloper), publisher = StringCache.get(metaPublisher), genre = StringCache.get(metaGenre), releaseyear = metaReleased.filter { it.isDigit() }.take(4).toIntOrNull() ?: 0, releasemonth = 0, users = metaPlayers,
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
             arcadeButtons = arcadeMeta?.effectiveCount ?: 0, orientation = arcadeMeta?.orientation ?: "", resolution = arcadeMeta?.resolution ?: "",
@@ -1180,77 +1235,109 @@ object GameDataManager {
     private suspend fun resolveConsoleGame(
         context: Context, item: PlaylistManager.LplItem, cleanPath: String, 
         system: String, playlistName: String, thumbnailsDir: String, 
-        defaultCorePath: String, defaultCoreName: String, existingPreferredOverlay: String?
+        defaultCorePath: String, defaultCoreName: String, existingPreferredOverlay: String?,
+        allowNetworkScraping: Boolean = false
     ): GameItem {
-        // 1. CONSOLE PIPELINE: Source of Truth is OpenVGDB (DISABLED BY REQUEST)
-        // Disabling OpenVGDB to rely strictly on RDB (which now has CRCs from Scanner)
-        val vgdbMeta: Map<String, String>? = null 
-        /* 
-        val vgdbMeta = if (item.crc.isNotEmpty() && item.crc != "00000000" && item.crc != "DETECT") {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc)
-        } else if (item.label.isNotEmpty() && item.label.length >= 3) {
-            val cleanTitle = item.label.substringBefore("(").substringBefore("[").trim()
-            if (cleanTitle.length >= 3) {
-                // HYBRID STRATEGY: Try Strict first (Fast), then Fuzzy (Slow but accurate)
-                var meta = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle, cleanPath, strict = true)
-                if (meta == null) {
-                    meta = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(cleanTitle, cleanPath, strict = false)
-                }
-                meta
-            } else null
-        } else null
-        */
+        // --- PHASE 118: PERSEVERANCE FLOW (Console) ---
         
-        val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-        val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
+        // 1. MD5 Calculation (Source of Truth)
+        val md5 = RomDiscoveryScanner.calculateMd5(File(cleanPath))
         
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
-        
-        val rdbDev = rdbMeta?.get("developer") as? String
-        val metaDeveloper = StringCache.get(if (!rdbDev.isNullOrEmpty()) rdbDev else vgdbMeta?.get("developer") ?: "")
-        
-        val rdbPub = rdbMeta?.get("publisher") as? String
-        val metaPublisher = StringCache.get(if (!rdbPub.isNullOrEmpty()) rdbPub else vgdbMeta?.get("publisher") ?: "")
-        
-        val rdbGenre = rdbMeta?.get("genre") as? String
-        val metaGenre = StringCache.get(if (!rdbGenre.isNullOrEmpty()) rdbGenre else vgdbMeta?.get("genre") ?: "")
-        
-        // RDB Dates are usually split: Year (2020) / Month (1-12)
-        val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
-        val metaReleased = if (rdbYear > 0) {
-            val rdbMonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 1
-            "$rdbYear-${rdbMonth.toString().padStart(2, '0')}"
-        } else {
-             vgdbMeta?.get("releaseDate") ?: ""
+        // 2. Cache Lookup
+        var metadataToUse: Map<String, *>? = null
+        if (md5.isNotEmpty()) {
+            val cachedMetadata = GameDatabase.getDatabase(context).gameDao().getRomByHash(md5)
+            if (cachedMetadata != null) {
+                metadataToUse = mapOf(
+                    "name" to cachedMetadata.titre,
+                    "developer" to cachedMetadata.developpeur,
+                    "publisher" to cachedMetadata.editeur,
+                    "releaseDate" to cachedMetadata.dateSortie,
+                    "genre" to cachedMetadata.genre,
+                    "description" to cachedMetadata.synopsis
+                )
+            }
         }
 
-        // RDB Players is "users" (e.g. "1-2"), OpenVGDB is "players"
-        val rdbUsers = rdbMeta?.get("users")?.toString()
-        val metaPlayers = if (!rdbUsers.isNullOrEmpty()) rdbUsers else vgdbMeta?.get("players")?.toString() ?: ""
+        // 3. ScreenScraper MD5 Lookup (if no cache AND network scraping is allowed)
+        if (metadataToUse == null && md5.isNotEmpty() && allowNetworkScraping) {
+            val ssMetadata = ScreenScraperManager.getMetadata(
+                context, cleanPath, item.label, item.crc, md5, system
+            )
+            if (ssMetadata != null) {
+                metadataToUse = ssMetadata
+                
+                // Save to Cache for Perseverance
+                GameDatabase.getDatabase(context).gameDao().insertRomMetadata(RomMetadataEntity(
+                    md5 = md5,
+                    titre = ssMetadata["name"] as? String,
+                    developpeur = ssMetadata["developer"] as? String,
+                    editeur = ssMetadata["publisher"] as? String,
+                    dateSortie = ssMetadata["releaseDate"] as? String,
+                    genre = ssMetadata["genre"] as? String,
+                    synopsis = ssMetadata["description"] as? String,
+                    systemeId = 0 // This will be updated by ScreenScraperManager if needed
+                ))
+            }
+        }
+
+        // 4. Legacy Fallbacks if ScreenScraper/Cache fails
+        val rdbMeta = if (metadataToUse == null) {
+            val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+            val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
+            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
+        } else null
+
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        val vgdbMeta = if (metadataToUse == null) {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(item.crc)
+                ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(item.label, cleanPath, strict = false)
+        } else null
+
+        val glMeta = if (metadataToUse == null) {
+            com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, File(cleanPath), system)
+        } else null
+
+        // 5. Synthesis
+        fun getValue(key: String, vararg fallbacks: String?): String {
+            metadataToUse?.get(key)?.toString()?.takeIf { it.isNotEmpty() }?.let { return it }
+            fallbacks.forEach { it?.takeIf { it.isNotEmpty() }?.let { return it } }
+            return ""
+        }
+
+        val metaDeveloper = getValue("developer", glMeta?.developer, rdbMeta?.get("developer")?.toString(), vgdbMeta?.get("developer"))
+        val metaPublisher = getValue("publisher", glMeta?.publisher, rdbMeta?.get("publisher")?.toString(), vgdbMeta?.get("publisher"))
+        val metaGenre = getValue("genre", glMeta?.genre, rdbMeta?.get("genre")?.toString(), vgdbMeta?.get("genre"))
         
-        // Description: OpenVGDB Priority (RDB descriptions are often empty or poor)
-        // We use RDB description ONLY if OpenVGDB is missing AND RDB has a description
-        val vgdbDesc = vgdbMeta?.get("description")
-        val rawDescription = if (!vgdbDesc.isNullOrEmpty()) vgdbDesc else (rdbMeta?.get("description") as? String) ?: ""
-        val metaDescription = StringCache.get(if (rawDescription.length > 300) rawDescription.take(300) + "..." else rawDescription)
+        val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
+        val vgdbYear = vgdbMeta?.get("releaseDate")?.take(4)?.toIntOrNull() ?: 0
+        val glYear = glMeta?.releaseDate?.take(4)?.toIntOrNull() ?: 0
+        val ssYear = metadataToUse?.get("releaseDate")?.toString()?.take(4)?.toIntOrNull() ?: 0
+        val finalYear = if (ssYear > 0) ssYear else if (glYear > 0) glYear else if (rdbYear > 0) rdbYear else vgdbYear
         
-        // Priority: RDB > OpenVGDB > Label
-        val rdbName = rdbMeta?.get("name")?.toString()
-        val rawTitle = if (!rdbName.isNullOrEmpty()) rdbName else (vgdbMeta?.get("name") ?: item.label)
-        val finalTitle = StringCache.get(PlaylistScanner.cleanFilename(rawTitle))
+        val metaPlayers = getValue("players", glMeta?.players, rdbMeta?.get("users")?.toString(), vgdbMeta?.get("players"))
+        val metaDescription = getValue("description", glMeta?.description, vgdbMeta?.get("description"), rdbMeta?.get("description")?.toString())
         
-        // 2. UNKNOWN LOGIC (Console)
-        if (vgdbMeta == null && rdbMeta == null) {
+        // PHOENIX: Do not use ScreenScraper/VGDB name to replace the primary GameItem name.
+        // Doing so breaks Libretro thumbnail matching which depends on the exact RDB name or generic LPL name.
+        val rawTitle = glMeta?.name?.takeIf { it.isNotEmpty() }
+            ?: rdbMeta?.get("name")?.toString()
+            ?: item.label
+        
+        val finalTitle = StringCache.get(if (glMeta != null || rdbMeta != null) rawTitle else PlaylistScanner.cleanFilename(rawTitle))
+        
+        if (metadataToUse == null && glMeta == null && vgdbMeta == null && rdbMeta == null) {
             val filename = cleanPath.substringAfterLast("/").substringAfterLast("\\")
-            missingGamesQueue.add(MissingGame(cleanPath, filename, system, "No OpenVGDB/RDB match"))
+            missingGamesQueue.add(MissingGame(cleanPath, filename, system, "Perseverance fail (No MD5/API match)"))
         }
 
         val game = GameItem(
-            name = finalTitle, label = item.label, description = metaDescription, path = cleanPath, system = system, playlistName = playlistName,
+            name = finalTitle, label = StringCache.get(item.label), description = StringCache.get(metaDescription), path = cleanPath, system = system, playlistName = playlistName,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
-            developer = metaDeveloper, publisher = metaPublisher, genre = metaGenre, releaseyear = rdbYear, releasemonth = (rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 0), users = metaPlayers,
+            developer = StringCache.get(metaDeveloper), publisher = StringCache.get(metaPublisher), genre = StringCache.get(metaGenre), releaseyear = finalYear, releasemonth = rdbMeta?.get("releasemonth")?.toString()?.toIntOrNull() ?: 0, users = metaPlayers,
             serial = (rdbMeta?.get("serial") as? String) ?: "",
-            md5 = (rdbMeta?.get("md5") as? String) ?: "",
+            md5 = md5,
             sha1 = (rdbMeta?.get("sha1") as? String) ?: "",
             franchise = (rdbMeta?.get("franchise") as? String) ?: "",
             origin = (rdbMeta?.get("origin") as? String) ?: "",
@@ -1259,8 +1346,8 @@ object GameDataManager {
             arcadeButtons = 0, orientation = "", resolution = "",
             preferredOverlay = existingPreferredOverlay ?: "",
             systemCategory = "CONSOLE",
-            scanStatus = if (rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED else com.retroplayarch.browser.retroplay.scan.ScanStatus.DISCOVERED,
-            enrichedAt = if (rdbMeta != null || vgdbMeta != null) System.currentTimeMillis() else 0
+            scanStatus = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.ScanStatus.ENRICHED else com.retroplayarch.browser.retroplay.scan.ScanStatus.DISCOVERED,
+            enrichedAt = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) System.currentTimeMillis() else 0
         )
         return resolveMediaPaths(game, thumbnailsDir)
     }

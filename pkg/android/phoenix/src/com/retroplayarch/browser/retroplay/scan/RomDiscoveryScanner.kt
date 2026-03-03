@@ -7,10 +7,13 @@ import com.retroplayarch.browser.retroplay.db.GameEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.zip.CRC32
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 
 /**
@@ -101,35 +104,39 @@ object RomDiscoveryScanner {
                     return@forEachIndexed
                 }
                 
-                // 3. Calculate CRC32
+                // 3. Calculate Hashes (Phase 118)
                 val crc32 = calculateCrc32(file)
+                val md5 = calculateMd5(file)
                 
-                // 4. Resolve Metadata (Specialized for Arcade)
+                // 4. Resolve Metadata (Specialized for Arcade + Gamelist)
                 val isArcade = isArcadeSystem(system)
-                var resolvedTitle = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension)
-                var scanStatus = ScanStatus.DISCOVERED.name
+                val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, file, system)
                 
-                var manufacturer = ""
-                var year = ""
+                var resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } 
+                    ?: com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension)
+                var scanStatus = if (glMeta != null) "ENRICHED" else ScanStatus.DISCOVERED.name
+                
+                var manufacturer = glMeta?.developer ?: ""
+                var year = glMeta?.releaseDate ?: ""
                 var orientation = ""
                 var buttons = 0
                 
                 if (isArcade) {
                     val arcadeEntry = ArcadeMappingManager.getEntry(file.name)
                     if (arcadeEntry != null) {
-                        resolvedTitle = arcadeEntry.name ?: resolvedTitle
+                        resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } ?: arcadeEntry.name ?: resolvedTitle
                         scanStatus = "ENRICHED"
-                        manufacturer = arcadeEntry.manufacturer ?: ""
-                        year = arcadeEntry.year ?: ""
+                        manufacturer = glMeta?.developer?.takeIf { it.isNotEmpty() } ?: arcadeEntry.manufacturer ?: ""
+                        year = glMeta?.releaseDate?.takeIf { it.isNotEmpty() } ?: arcadeEntry.year ?: ""
                         orientation = arcadeEntry.orientation ?: ""
                         buttons = arcadeEntry.effectiveCount
-                        android.util.Log.d(TAG, "Arcade Mapping found: ${file.name} -> $resolvedTitle ($manufacturer)")
+                        android.util.Log.d(TAG, "Arcade Mapping/Gamelist found: ${file.name} -> $resolvedTitle ($manufacturer)")
                     }
                 }
                 
                 // 5. Insert into DB
                 val entity = GameEntity(
-                    path = file.absolutePath,
+                    path = file.absolutePath.replace("\\", "/"),
                     name = resolvedTitle,
                     label = resolvedTitle, 
                     system = system,
@@ -137,6 +144,7 @@ object RomDiscoveryScanner {
                     corePath = "",
                     coreName = "",
                     crc = crc32,
+                    md5 = md5,
                     dbName = mapSystemToDbName(system),
                     scanStatus = scanStatus,
                     developer = manufacturer,
@@ -163,7 +171,8 @@ object RomDiscoveryScanner {
                         )
                     } else it
                 }
-                
+
+                android.util.Log.d(TAG, "Inserting: ${entity.name} to playlist=${entity.playlistName} category=${entity.systemCategory}")
                 gameDao.insertOrReplace(entity)
                 val status = if (scanStatus == "ENRICHED") "[OK/ARCADE] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
                 android.util.Log.d(TAG, status)
@@ -311,157 +320,54 @@ object RomDiscoveryScanner {
     
     /**
      * Identify system from file path and name
-     * 
-     * Priority:
-     * 1. Nomenclature in filename (e.g., "(NES)", "[SNES]")
-     * 2. Parent directory name
-     * 3. File extension
+     * Delegated to PlaylistManager for unified logic (Phase 115)
      */
     private fun identifySystem(file: File): String? {
-        val name = file.nameWithoutExtension.lowercase()
-        val ext = file.extension.lowercase()
-        val parentDir = file.parentFile?.name?.lowercase() ?: ""
+        val ext = ".${file.extension.lowercase()}"
         
-        // Priority 1: Nomenclature in filename
-        when {
-            name.contains("(nes)") || name.contains("[nes]") -> return "Nintendo - Nintendo Entertainment System"
-            name.contains("(snes)") || name.contains("[snes]") -> return "Nintendo - Super Nintendo Entertainment System"
-            name.contains("(n64)") || name.contains("[n64]") -> return "Nintendo - Nintendo 64"
-            name.contains("(gb)") || name.contains("[gb]") -> return "Nintendo - Game Boy"
-            name.contains("(gbc)") || name.contains("[gbc]") -> return "Nintendo - Game Boy Color"
-            name.contains("(gba)") || name.contains("[gba]") -> return "Nintendo - Game Boy Advance"
-            name.contains("(nds)") || name.contains("[nds]") -> return "Nintendo - Nintendo DS"
-            name.contains("(genesis)") || name.contains("[genesis]") || name.contains("(md)") || name.contains("[md]") -> 
-                return "Sega - Mega Drive - Genesis"
-            name.contains("(sms)") || name.contains("[sms]") -> return "Sega - Master System - Mark III"
-            name.contains("(psx)") || name.contains("[psx]") -> return "Sony - PlayStation"
-            name.contains("(mame)") || name.contains("[mame]") -> return "MAME"
-            name.contains("(fbneo)") || name.contains("[fbneo]") -> return "FBNeo - Arcade Games"
-        }
-        
-        // Priority 2: RDB-based Match against Parent Folder Name
-        if (parentDir.isNotEmpty()) {
-            val normalizedDir = normalizeForMatch(parentDir)
-            
-            // Try normalized match against available RDBs
-            val match = availableRdbs.find { normalizeForMatch(it) == normalizedDir }
-            if (match != null) return match
-
-            // Try fuzzy match: list RDBs that contain the normalized folder name
-            val fuzzyMatch = availableRdbs.find { normalizeForMatch(it).contains(normalizedDir) }
-            if (fuzzyMatch != null) return fuzzyMatch
-            
-            // Special shorthand mappings for folders
-            when (parentDir) {
-                "sms" -> return "Sega - Master System - Mark III"
-                "megadrive", "genesis", "md" -> return "Sega - Mega Drive - Genesis"
-                "pce", "tg16" -> return "NEC - PC Engine - TurboGrafx 16"
-                "sfc", "superfamicom" -> return "Nintendo - Super Nintendo Entertainment System"
-                "nes", "famicom" -> return "Nintendo - Nintendo Entertainment System"
-                "c64" -> return "Commodore - 64"
-                "a2600" -> return "Atari - 2600"
-                "a5200" -> return "Atari - 5200"
-                "a7800" -> return "Atari - 7800"
-                "segacd", "scd" -> return "Sega - Mega-CD - Sega CD"
-                "arcade", "arcades", "mameroms", "fbneo-roms", "roms", "mame", "fbneo" -> return "ARCADE_GENERIC"
-            }
-
-            // --- Recursive Parent Check (Up to 3 levels) ---
-            var currentParent = file.parentFile
-            var depth = 0
-            while (currentParent != null && depth < 3) {
-                val pName = currentParent.name.lowercase()
-                val pMatched = availableRdbs.find { normalizeForMatch(it) == normalizeForMatch(pName) }
-                if (pMatched != null) return pMatched
-                
-                // Fuzzy parent match
-                val pFuzzy = availableRdbs.find { normalizeForMatch(it).contains(normalizeForMatch(pName)) }
-                if (pFuzzy != null) return pFuzzy
-
-                // Shorthand parent match
-                when (pName) {
-                    "mame", "fbneo", "arcade", "arcades" -> return "ARCADE_GENERIC"
-                    "sms" -> return "Sega - Master System - Mark III"
-                    "genesis", "megadrive" -> return "Sega - Mega Drive - Genesis"
-                    "snes", "sfc" -> return "Nintendo - Super Nintendo Entertainment System"
-                    "nes", "famicom" -> return "Nintendo - Nintendo Entertainment System"
-                }
-                
-                currentParent = currentParent.parentFile
-                depth++
+        // 1. PRIMARY STRATEGY: Unified Folder/Path Identification
+        val systemInfo = com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(file.absolutePath)
+        if (systemInfo != null) {
+            // PHOENIX: ULTRA-ROBUST TRUST (Same as PlaylistScanner)
+            // If the folder matched a system, we TRUST it for any compressed file or valid extension.
+            if (ext == ".zip" || ext == ".7z" || ext == ".nes" || ext == ".sfc" || ext == ".gb" || ext == ".gba") {
+                return systemInfo.name
             }
         }
         
-        // Priority 3: Extension Matching
-        when (ext) {
-            "nes", "fds", "unf", "unif" -> return "Nintendo - Nintendo Entertainment System"
-            "smc", "sfc", "swc", "fig" -> return "Nintendo - Super Nintendo Entertainment System"
-            "gb" -> return "Nintendo - Game Boy"
-            "gbc" -> return "Nintendo - Game Boy Color"
-            "gba" -> return "Nintendo - Game Boy Advance"
-            "n64", "z64", "v64" -> return "Nintendo - Nintendo 64"
-            "nds" -> return "Nintendo - Nintendo DS"
-            "md", "gen", "smd" -> return "Sega - Mega Drive - Genesis"
-            "sms" -> return "Sega - Master System - Mark III"
-            "gg" -> return "Sega - Game Gear"
-            "32x" -> return "Sega - 32X"
-            "pce", "sgx" -> return "NEC - PC Engine - TurboGrafx 16"
-            "ngp", "ngc" -> return "SNK - Neo Geo Pocket Color"
-            "a26" -> return "Atari - 2600"
-            "a52" -> return "Atari - 5200"
-            "a78" -> return "Atari - 7800"
-            "lnx" -> return "Atari - Lynx"
-            "jag", "j64" -> return "Atari - Jaguar"
-            "st", "msa" -> return "Atari - ST"
-            "d64", "t64", "prg", "crt" -> return "Commodore - 64"
-            "adf", "uae" -> return "Commodore - Amiga"
-            "ws", "wsc" -> return "Bandai - WonderSwan Color"
-            "vb" -> return "Nintendo - Virtual Boy"
+        // 2. SECONDARY STRATEGY: Extension Catch-all (for files in generic folders)
+        return when (ext.removePrefix(".")) {
+            "nes", "fds" -> "Nintendo - Nintendo Entertainment System"
+            "sfc", "smc" -> "Nintendo - Super Nintendo Entertainment System"
+            "gb" -> "Nintendo - Game Boy"
+            "gbc" -> "Nintendo - Game Boy Color"
+            "gba" -> "Nintendo - Game Boy Advance"
+            "n64", "z64", "v64" -> "Nintendo - Nintendo 64"
+            "nds" -> "Nintendo - Nintendo Entertainment System" 
+            "md", "gen", "smd" -> "Sega - Mega Drive - Genesis"
+            "sms" -> "Sega - Master System - Mark III"
+            "gg" -> "Sega - Game Gear"
+            "pce", "sgx" -> "NEC - PC Engine - TurboGrafx 16"
             "zip", "7z" -> {
-                // Smart Arcade Identification Fallback
-                if (ArcadeMappingManager.getEntry(file.name) != null) {
-                    return "FBNeo - Arcade Games" // Default to FBNeo for most
-                }
-                return null
+                // If folder didn't match, check Arcade Mapping
+                val arcadeEntry = ArcadeMappingManager.getEntry(file.name)
+                if (arcadeEntry != null) return "FBNeo - Arcade Games"
+                null
             }
-            "cue", "chd", "iso", "pbp" -> {
-                val dir = parentDir.lowercase()
-                return when {
-                    dir.contains("psx") || dir.contains("playstation") -> "Sony - PlayStation"
-                    dir.contains("segacd") || dir.contains("mega-cd") || dir.contains("megacd") -> "Sega - Mega-CD - Sega CD"
-                    dir.contains("saturn") -> "Sega - Saturn"
-                    dir.contains("dreamcast") -> "Sega - Dreamcast"
-                    dir.contains("pcecd") || dir.contains("turbografx-cd") -> "NEC - PC Engine CD"
-                    dir.contains("3do") -> "The 3DO Company - 3DO"
-                    dir.contains("psp") -> "Sony - PlayStation Portable"
-                    else -> null
-                }
-            }
+            else -> null
         }
-        
-        return null
     }
-
-    private fun normalizeForMatch(input: String): String {
-        return input.lowercase()
-            .replace(" ", "")
-            .replace("-", "")
-            .replace("_", "")
-    }
-    
     /**
      * Calculate CRC32 for ROM file (with ZIP support)
      */
-    private suspend fun calculateCrc32(file: File): String {
+    suspend fun calculateCrc32(file: File): String {
         return when (file.extension.lowercase()) {
             "zip" -> calculateZipCrc32(file)
             else -> calculateFileCrc32(file)
         }
     }
-    
-    /**
-     * Calculate CRC32 for ZIP archive (first ROM file inside)
-     */
+
+
     private suspend fun calculateZipCrc32(zipFile: File): String = withContext(Dispatchers.IO) {
         try {
             ZipFile(zipFile).use { zip ->
@@ -471,6 +377,19 @@ object RomDiscoveryScanner {
                 
                 zip.getInputStream(firstEntry).use { input ->
                     val crc = CRC32()
+                    
+                    // PHOENIX: Skip iNES header (16 bytes) if present even in ZIPs
+                    if (firstEntry.name.endsWith(".nes", ignoreCase = true)) {
+                        val header = ByteArray(16)
+                        val read = input.read(header)
+                        if (read == 16 && header[0] == 'N'.toByte() && header[1] == 'E'.toByte() && 
+                            header[2] == 'S'.toByte() && header[3] == 0x1A.toByte()) {
+                            // Valid iNES header found, skip it (already read 16 bytes)
+                        } else if (read > 0) {
+                            crc.update(header, 0, read)
+                        }
+                    }
+
                     val buffer = ByteArray(8192)
                     var read: Int
                     while (input.read(buffer).also { read = it } != -1) {
@@ -491,6 +410,23 @@ object RomDiscoveryScanner {
         try {
             file.inputStream().use { input ->
                 val crc = CRC32()
+                
+                // PHOENIX: Skip iNES header (16 bytes) if present for higher RDB match rate
+                if (file.extension.lowercase() == "nes") {
+                    val header = ByteArray(16)
+                    val read = input.read(header)
+                    if (read == 16 && header[0] == 'N'.toByte() && header[1] == 'E'.toByte() && 
+                        header[2] == 'S'.toByte() && header[3] == 0x1A.toByte()) {
+                        // It's an iNES header, CRC the rest
+                    } else {
+                        // Not an iNES header (or short file), reset or start from beginning
+                        // Since we can't 'reset' a raw inputStream easily without mark/reset,
+                        // if we already read bytes, we should probably update CRC with them
+                        // or better: just handle it gracefully.
+                        if (read > 0) crc.update(header, 0, read)
+                    }
+                }
+
                 val buffer = ByteArray(8192)
                 var read: Int
                 while (input.read(buffer).also { read = it } != -1) {
@@ -500,6 +436,55 @@ object RomDiscoveryScanner {
             }
         } catch (e: Exception) {
             "DETECT"
+        }
+    }
+
+    /**
+     * Calculate MD5 for ROM file (with ZIP support) - Phase 118
+     */
+    suspend fun calculateMd5(file: File): String {
+        return when (file.extension.lowercase()) {
+            "zip" -> calculateZipMd5(file)
+            else -> calculateFileMd5(file)
+        }
+    }
+
+    private suspend fun calculateZipMd5(zipFile: File): String = withContext(Dispatchers.IO) {
+        try {
+            ZipInputStream(zipFile.inputStream()).use { zis ->
+                var entry = zis.nextEntry
+                while (entry != null) {
+                    if (!entry.isDirectory) {
+                        val digest = MessageDigest.getInstance("MD5")
+                        val buffer = ByteArray(8192)
+                        var read: Int
+                        while (zis.read(buffer).also { read = it } != -1) {
+                            digest.update(buffer, 0, read)
+                        }
+                        return@withContext digest.digest().joinToString("") { "%02x".format(it) }
+                    }
+                    entry = zis.nextEntry
+                }
+            }
+            ""
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private suspend fun calculateFileMd5(file: File): String = withContext(Dispatchers.IO) {
+        try {
+            val digest = MessageDigest.getInstance("MD5")
+            val buffer = ByteArray(8192)
+            file.inputStream().use { input ->
+                var read: Int
+                while (input.read(buffer).also { read = it } != -1) {
+                    digest.update(buffer, 0, read)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) {
+            ""
         }
     }
     

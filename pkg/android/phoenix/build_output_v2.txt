@@ -1,27 +1,27 @@
 > Task :checkKotlinGradlePluginConfigurationErrors
+> Task :copyCustomRdbs UP-TO-DATE
 > Task :preBuild UP-TO-DATE
-> Task :preNormalDebugBuild UP-TO-DATE
-> Task :dataBindingMergeDependencyArtifactsNormalDebug UP-TO-DATE
-> Task :generateNormalDebugResValues UP-TO-DATE
-> Task :generateNormalDebugResources UP-TO-DATE
-> Task :mergeNormalDebugResources UP-TO-DATE
-> Task :packageNormalDebugResources UP-TO-DATE
-> Task :parseNormalDebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesNormalDebug UP-TO-DATE
-> Task :generateNormalDebugBuildConfig
-> Task :checkNormalDebugAarMetadata UP-TO-DATE
-> Task :mapNormalDebugSourceSetPaths UP-TO-DATE
-> Task :createNormalDebugCompatibleScreenManifests
-> Task :extractDeepLinksNormalDebug UP-TO-DATE
-> Task :processNormalDebugMainManifest
-> Task :processNormalDebugManifest
-> Task :javaPreCompileNormalDebug UP-TO-DATE
-> Task :processNormalDebugManifestForPackage
-> Task :processNormalDebugResources
-> Task :kaptGenerateStubsNormalDebugKotlin
-> Task :kaptNormalDebugKotlin
+> Task :prePlayStoreNormalDebugBuild UP-TO-DATE
+> Task :dataBindingMergeDependencyArtifactsPlayStoreNormalDebug UP-TO-DATE
+> Task :generatePlayStoreNormalDebugResValues UP-TO-DATE
+> Task :generatePlayStoreNormalDebugResources UP-TO-DATE
+> Task :mergePlayStoreNormalDebugResources UP-TO-DATE
+> Task :packagePlayStoreNormalDebugResources UP-TO-DATE
+> Task :parsePlayStoreNormalDebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesPlayStoreNormalDebug UP-TO-DATE
+> Task :generatePlayStoreNormalDebugBuildConfig UP-TO-DATE
+> Task :checkPlayStoreNormalDebugAarMetadata UP-TO-DATE
+> Task :mapPlayStoreNormalDebugSourceSetPaths UP-TO-DATE
+> Task :createPlayStoreNormalDebugCompatibleScreenManifests UP-TO-DATE
+> Task :extractDeepLinksPlayStoreNormalDebug UP-TO-DATE
+> Task :processPlayStoreNormalDebugMainManifest UP-TO-DATE
+> Task :processPlayStoreNormalDebugManifest UP-TO-DATE
+> Task :processPlayStoreNormalDebugManifestForPackage UP-TO-DATE
+> Task :processPlayStoreNormalDebugResources UP-TO-DATE
+> Task :kaptGenerateStubsPlayStoreNormalDebugKotlin
+> Task :kaptPlayStoreNormalDebugKotlin
 
-> Task :compileNormalDebugKotlin
+> Task :compilePlayStoreNormalDebugKotlin
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:79:35 Parameter 'position' is never used, could be renamed to _
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:79:45 Parameter 'view' is never used, could be renamed to _
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:86:33 Parameter 'item' is never used, could be renamed to _
@@ -32,66 +32,20 @@ w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplay
       The OnBackPressedDispatcher controls how back button events are dispatched
       to one or more {@link OnBackPressedCallback} objects.
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerScreen.kt:58:97 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/AssetsDownloader.kt:151:17 Variable 'totalSize' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ConfigFileHelper.kt:141:100 Parameter 'contentDirName' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:638:17 Variable 'category' is assigned but never accessed
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:646:21 The value '"Emulator"' assigned to 'var category: String defined in com.retroplayarch.browser.retroplay.CoreDownloader.getAdvancedCores.`<anonymous>`.`<anonymous>`' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:902:25 Parameter 'context' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:4:20 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:62:23 'getSerializable(String?): Serializable?' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:188:30 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:188:30 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:190:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:191:24 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:191:41 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:191:56 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:192:24 'setter for max: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:208:36 'setter for progress: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreListFragment.kt:209:36 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreMapping.kt:225:51 'capitalize(): String' is deprecated. Use replaceFirstChar instead.
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:217:36 Parameter 'context' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/MainActivity.kt:300:29 Variable 'cheatInput' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:57:30 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:57:30 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:59:12 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:198:51 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:201:30 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:201:30 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:203:12 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:204:12 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:204:41 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:204:56 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:205:12 'setter for max: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:217:35 'setter for progress: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:218:35 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:241:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:241:42 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:243:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:292:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:292:42 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:294:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:295:24 'setProgressStyle(Int): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:295:53 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:295:68 'STYLE_HORIZONTAL: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:296:24 'setter for max: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:302:9 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:311:37 'setter for progress: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:312:37 'setter for secondaryProgress: Int' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/OnlineUpdaterActivity.kt:313:37 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixGameAdapter.kt:34:49 Elvis operator (?:) always returns the left operand of non-nullable type String
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:218:42 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:218:42 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:220:24 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:227:48 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:292:46 'constructor ProgressDialog(Context!)' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:292:46 'ProgressDialog' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:294:28 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PhoenixSettingsActivity.kt:304:56 'setMessage(CharSequence!): Unit' is deprecated. Deprecated in Java
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PlaylistScanner.kt:133:35 Unnecessary safe call on a non-null receiver of type List<PlaylistManager.LplItem>
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/PlaylistScanner.kt:133:54 Unnecessary safe call on a non-null receiver of type String
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:154:9 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:648:17 Variable 'category' is assigned but never accessed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:656:21 The value '"Emulator"' assigned to 'var category: String defined in com.retroplayarch.browser.retroplay.CoreDownloader.getAdvancedCores.`<anonymous>`.`<anonymous>`' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:905:25 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreMapping.kt:250:51 'capitalize(): String' is deprecated. Use replaceFirstChar instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:86:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:94:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:117:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1090:9 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1181:9 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1220:13 Variable 'metaReleased' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:184:9 Parameter 'thumbnailsBaseDir' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/cheat/CheatManager.kt:99:13 Variable 'baseName' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/RDBManager.kt:26:21 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/OpenVGDBManager.kt:35:17 Variable 'isNew' is assigned but never accessed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/OpenVGDBManager.kt:37:17 The value 'true' assigned to 'var isNew: Boolean defined in com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded.`<anonymous>`.`<anonymous>`' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/QuickSaveHelper.kt:92:43 Variable 'displayName' initializer is redundant
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:49:25 Parameter 'context' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:49:62 Parameter 'rootPath' is never used
@@ -104,17 +58,25 @@ w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplay
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:24:44 Parameter 'gamePath' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:24:62 Parameter 'coreName' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:28:21 Parameter 'state' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/CoreSelectorDialog.kt:42:9 Variable 'onPrimaryColor' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:57:17 Condition 'scheme != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ScanEnrichmentViewModel.kt:45:26 Parameter 'system' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/CoreSelectorDialog.kt:49:9 Variable 'onPrimaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:65:17 Condition 'scheme != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:137:17 Variable 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameContextMenu.kt:16:5 Parameter 'game' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/HeroGameBanner.kt:53:9 Variable 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/HeroGameBanner.kt:77:40 Parameter 'types' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaManagerDialog.kt:124:5 Parameter 'candidates' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaViewer.kt:93:45 'KeyboardArrowLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowLeft
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaViewer.kt:110:45 'KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowRight
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/PaginationFooter.kt:153:39 'LastPage: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LastPage
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/SystemsGrid.kt:87:9 Variable 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/SystemsGrid.kt:103:5 Parameter 'showSectionTitle' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:219:5 Parameter 'searchQuery' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:220:5 Parameter 'onSearchChanged' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:227:5 Parameter 'onAddClick' is never used
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:260:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatViewModel.kt:124:13 Variable 'survivingRef' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/ConfigEditorScreen.kt:63:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/ConfigEditorScreen.kt:129:25 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:52:60 'textFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `TextFieldDefaults.colors` with additional parameters to controlcontainer color based on state.
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:92:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:111:137 The expression is unused
@@ -122,35 +84,36 @@ w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplay
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:121:147 The expression is unused
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:124:33 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerViewModel.kt:141:71 Parameter 'progress' is never used, could be renamed to _
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:250:73 'PlaylistPlay: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.PlaylistPlay
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DbExplorerScreen.kt:83:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DbExplorerScreen.kt:325:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DbExplorerScreen.kt:359:13 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:667:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:72:13 Variable 'primaryColor' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:73:13 Variable 'onPrimaryColor' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:143:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:175:37 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:257:52 'ViewList: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ViewList
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:277:25 Name shadowed: primaryColor
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:277:25 Variable 'primaryColor' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:388:56 'outlinedTextFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `OutlinedTextFieldDefaults.colors` with additional parameters tocontrol container color based on state.
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:368:13 Variable 'availableSystems' is never used
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:48:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:69:24 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:195:33 'LinearProgressIndicator(Float, Modifier = ..., Color = ..., Color = ..., StrokeCap = ...): Unit' is deprecated. Use the overload that takes `progress` as a lambda
-w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:240:25 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:48:5 Parameter 'onShowGameDetails' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:67:9 Variable 'showSearchOverlay' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:759:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsViewModel.kt:312:21 Variable 'configPath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsViewModel.kt:315:21 Variable 'destinationDir' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:95:13 Variable 'primaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:96:13 Variable 'onPrimaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:166:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:198:37 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:280:52 'ViewList: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ViewList
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:300:25 Name shadowed: primaryColor
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:300:25 Variable 'primaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:461:56 'outlinedTextFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `OutlinedTextFieldDefaults.colors` with additional parameters tocontrol container color based on state.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:282:25 Variable 'configPath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:285:25 Variable 'destinationDir' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:573:13 Variable 'availableSystems' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:70:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:91:24 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:226:33 'LinearProgressIndicator(Float, Modifier = ..., Color = ..., Color = ..., StrokeCap = ...): Unit' is deprecated. Use the overload that takes `progress` as a lambda
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:270:25 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SaveBrowserViewModel.kt:40:33 Variable 'saveRoot' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SettingsScreen.kt:51:9 Variable 'showOrphanConfirm' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SettingsViewModel.kt:196:25 Parameter 'status' is never used, could be renamed to _
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/theme/Theme.kt:126:30 'LocalImageLoader: ImageLoaderProvidableCompositionLocal' is deprecated. LocalImageLoader was intended to provide a method to overwrite the singleton ImageLoader in local compositions. In practice, it's not clear that `LocalImageLoader.provide` **does not** set the singleton ImageLoader. This can result in accidentally creating multiple ImageLoader instances if you use a combination of `LocalImageLoader.current` and `context.imageLoader`. To maximize performance, apps should create one ImageLoader or use `ImageLoader.newBuilder` to create new ImageLoaders that share the same resources.
 
 Additionally, as a composition is at most scoped to an Activity, `LocalImageLoader.provide` encourages creating multiple ImageLoaders if the user creates multiple activities that use Compose.
 
 You should migrate to `ImageLoaderFactory` to set the singleton ImageLoader and `LocalContext.current.imageLoader` to access the singleton ImageLoader in Compose. If you need to use a locally scoped ImageLoader it's recommended to use the `AsyncImage` and `rememberAsyncImagePainter` overloads that have an ImageLoader argument and pass the local ImageLoader as input.
 w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/theme/Theme.kt:126:47 'provides(ImageLoader): ProvidedValue<ImageLoader?>' is deprecated. Implement `ImageLoaderFactory` in your `android.app.Application` class.
-
-> Task :compileNormalDebugJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/util/AssetHelper.kt:19:75 'versionCode: Int' is deprecated. Deprecated in Java
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
 
@@ -158,5 +121,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.9/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 28s
-22 actionable tasks: 11 executed, 11 up-to-date
+BUILD SUCCESSFUL in 25s
+21 actionable tasks: 4 executed, 17 up-to-date
