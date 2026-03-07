@@ -329,7 +329,9 @@ class GameDetailsViewModel : ViewModel() {
                 )
                 
                 if (result.newlyDownloaded) {
-                    loadGame(context, game)
+                    // Fetch the visually updated GameItem from cache resolving the new local files
+                    val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path) ?: game
+                    loadGame(context, updatedGame)
                  // Update trigger to refresh UI
                 _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
                 android.util.Log.d("GameDetailsVM", "Media download triggered refresh: ${_uiState.value.refreshTrigger}")

@@ -299,11 +299,12 @@ class LibraryViewModel(
                     )
                     
                     if (result.hasAnyDownload) {
+                        val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path) ?: game
                         withContext(Dispatchers.Main) {
                              android.widget.Toast.makeText(context, "Téléchargement terminé", android.widget.Toast.LENGTH_SHORT).show()
                         }
                         // Refresh metadata to show new images
-                        updateGame(context, game) 
+                        updateGame(context, updatedGame) 
                     } else {
                          withContext(Dispatchers.Main) {
                              android.widget.Toast.makeText(context, "Aucune image trouvée", android.widget.Toast.LENGTH_SHORT).show()

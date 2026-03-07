@@ -241,6 +241,9 @@ class DashboardViewModel(
                 ) { /* status hook */ }
                 
                 if (result.hasAnyDownload) {
+                    // Make sure the GameItem knows it has new media
+                    com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path)
+                    
                     // Update state to trigger UI refresh
                     _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
                     // Reload data to update local paths if needed
