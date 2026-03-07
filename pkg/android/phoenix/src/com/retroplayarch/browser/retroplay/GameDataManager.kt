@@ -97,7 +97,7 @@ object GameDataManager {
     private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
     private val pathToSystemMap = mutableMapOf<String, Pair<String, String>>() 
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
-    private val ILLEGAL_CHAR_REGEX = Regex("[&*/:\"<>?\\\\|]")
+    private val ILLEGAL_CHAR_REGEX = Regex("[&*/:\\`\"<>?\\\\|]")
     private var cachedThumbnailsDir: String? = null
 
     // Memory optimization: Local cache to avoid heavy contention on JVM String.intern() table
@@ -217,6 +217,20 @@ object GameDataManager {
         val dao = database.gameDao()
         val baseItem = dao.getGameByPath(path)?.let { mapEntityToItem(context, it) }
         baseItem?.let { enrichGames(context, listOf(it)).firstOrNull() }
+    }
+
+    suspend fun refreshGameInCache(context: Context, path: String): GameItem? = withContext(Dispatchers.IO) {
+        val freshGame = getGameItemByPath(context, path) ?: return@withContext null
+        
+        // Update the global flow so any listening UI (Library, Dashboard) sees the update
+        val currentList = _allGamesFlow.value.toMutableList()
+        val index = currentList.indexOfFirst { it.path == path }
+        if (index != -1) {
+            currentList[index] = freshGame
+            _allGamesFlow.value = currentList
+        }
+        
+        return@withContext freshGame
     }
 
     suspend fun updateGameMetadata(context: Context, game: GameItem) = withContext(Dispatchers.IO) {
@@ -983,51 +997,95 @@ object GameDataManager {
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeTitle = game.name.replace(ILLEGAL_CHAR_REGEX, "_")
         val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
-        val sysDir = "$thumbnailsDir/$resolvedSystem"
         
         // SYSTEM-AWARE PRIORITY: 
         // - Consoles: Prioritize LABEL (e.g. "Super Mario World (USA)")
         // - Arcade: Prioritize FILENAME (e.g. "sf2")
         val isArcade = game.systemCategory.startsWith("ARCADE")
         
+        val sysDirs = mutableListOf<String>()
+        if (isArcade) {
+            // Arcade systems in LibRetro are strictly flattened.
+            if (resolvedSystem == "FBNeo - Arcade Games" || resolvedSystem == "MAME") {
+                sysDirs.add("$thumbnailsDir/$resolvedSystem")
+                val alternate = if (resolvedSystem == "MAME") "FBNeo - Arcade Games" else "MAME"
+                sysDirs.add("$thumbnailsDir/$alternate")
+            } else {
+                sysDirs.add("$thumbnailsDir/FBNeo - Arcade Games")
+                sysDirs.add("$thumbnailsDir/MAME")
+            }
+        } else {
+            sysDirs.add("$thumbnailsDir/$resolvedSystem")
+        }
+
         val boxartCandidates = mutableListOf<String>()
         val snapCandidates = mutableListOf<String>()
         val titleCandidates = mutableListOf<String>()
 
-        if (isArcade) {
-            // Arcade: ROM Name First
-            boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
-            if (game.label.isNotEmpty()) boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
-            
-            snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
-            if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
-            
-            titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
-            if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
-        } else {
-            // Consoles: Label First (Standard RetroArch)
-            if (game.label.isNotEmpty()) boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
-            boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
-            
-            if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
-            snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
-            
-            if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
-            titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
+        sysDirs.forEach { sysDir ->
+            if (isArcade) {
+                // Arcade: ROM Name First
+                boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
+                if (game.label.isNotEmpty()) boxartCandidates.add("$sysDir/Named_Boxarts/$safeLabel.png")
+                
+                // Phase 119: Include official Arcade name if known
+                val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
+                if (mappingEntry != null && !mappingEntry.name.isNullOrEmpty()) {
+                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                    boxartCandidates.add("$sysDir/Named_Boxarts/$safeMappingName.png")
+                }
+                
+                snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
+                if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
+                if (mappingEntry != null && !mappingEntry.name.isNullOrEmpty()) {
+                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                    snapCandidates.add("$sysDir/Named_Snaps/$safeMappingName.png")
+                }
+                
+                titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
+                if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
+                if (mappingEntry != null && !mappingEntry.name.isNullOrEmpty()) {
+                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                    titleCandidates.add("$sysDir/Named_Titles/$safeMappingName.png")
+                }
+            } else {
+                // Consoles: Label First (Standard RetroArch)
+                if (game.label.isNotEmpty()) {
+                    val variants = ThumbnailDownloader.generateNameVariants(game.label, game.system)
+                    variants.forEach { variant ->
+                        val safeVariant = variant.replace(ILLEGAL_CHAR_REGEX, "_")
+                        boxartCandidates.add("$sysDir/Named_Boxarts/$safeVariant.png")
+                        snapCandidates.add("$sysDir/Named_Snaps/$safeVariant.png")
+                        titleCandidates.add("$sysDir/Named_Titles/$safeVariant.png")
+                    }
+                }
+                
+                boxartCandidates.add("$sysDir/Named_Boxarts/$safeRomName.png")
+                snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
+                titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
+            }
+
+            // Shared Fallback
+            boxartCandidates.add("$sysDir/Named_Boxarts/$safeTitle.png")
+            snapCandidates.add("$sysDir/Named_Snaps/$safeTitle.png")
+            titleCandidates.add("$sysDir/Named_Titles/$safeTitle.png")
         }
 
-        // Shared Fallback
-        boxartCandidates.add("$sysDir/Named_Boxarts/$safeTitle.png")
-        snapCandidates.add("$sysDir/Named_Snaps/$safeTitle.png")
-        titleCandidates.add("$sysDir/Named_Titles/$safeTitle.png")
+        val uniqueBoxarts = boxartCandidates.distinct().filter { it.isNotEmpty() }
+        val uniqueSnaps = snapCandidates.distinct().filter { it.isNotEmpty() }
+        val uniqueTitles = titleCandidates.distinct().filter { it.isNotEmpty() }
+
+        val validBoxartPath = uniqueBoxarts.find { java.io.File(it).exists() } ?: uniqueBoxarts.firstOrNull() ?: ""
+        val validSnapPath = uniqueSnaps.find { java.io.File(it).exists() } ?: uniqueSnaps.firstOrNull() ?: ""
+        val validTitlePath = uniqueTitles.find { java.io.File(it).exists() } ?: uniqueTitles.firstOrNull() ?: ""
 
         return game.copy(
-            imagePath = boxartCandidates.firstOrNull() ?: "",
-            screenshotPath = snapCandidates.firstOrNull() ?: "",
-            titleScreenPath = titleCandidates.firstOrNull() ?: "",
-            thumbnailCandidates = boxartCandidates.distinct().filter { it.isNotEmpty() },
-            screenshotCandidates = snapCandidates.distinct().filter { it.isNotEmpty() },
-            titleScreenCandidates = titleCandidates.distinct().filter { it.isNotEmpty() }
+            imagePath = validBoxartPath,
+            screenshotPath = validSnapPath,
+            titleScreenPath = validTitlePath,
+            thumbnailCandidates = uniqueBoxarts,
+            screenshotCandidates = uniqueSnaps,
+            titleScreenCandidates = uniqueTitles
         )
     }
 

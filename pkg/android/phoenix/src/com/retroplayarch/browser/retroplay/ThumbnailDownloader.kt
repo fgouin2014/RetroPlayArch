@@ -3,6 +3,7 @@ package com.retroplayarch.browser.retroplay
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -139,14 +140,14 @@ object ThumbnailDownloader {
 
         val normalized = input.lowercase()
 
-        // 2. Arcade / FBNeo specific
-        if (normalized.contains("cps") || normalized.contains("capcom")) {
-            if (normalized.contains("cps1") || normalized.contains("cps-1") || normalized.contains("cps 1"))  return "Capcom - CP System I"
-            if (normalized.contains("cps2") || normalized.contains("cps-2") || normalized.contains("cps 2"))  return "Capcom - CP System II"
-            if (normalized.contains("cps3") || normalized.contains("cps-3") || normalized.contains("cps 3"))  return "Capcom - CP System III"
-        }
-        
-        if (normalized.contains("fbneo") || normalized.contains("finalburn")) {
+        // 2. Arcade / FBNeo specific (FLAT STRUCTURE)
+        val fbneoKeywords = listOf(
+            "cps", "capcom", "konami", "cave", "irem", "data east", "technos", 
+            "toaplan", "williams", "midway", "namco", "taito", 
+            "nintendo vs", "nintendo playchoice", "pce", "pgm", "sega arcade", "sammy",
+            "snk", "fbneo", "finalburn", "arcade"
+        )
+        if (fbneoKeywords.any { normalized.contains(it) }) {
             return "FBNeo - Arcade Games"
         }
 
@@ -288,18 +289,22 @@ object ThumbnailDownloader {
             return false
         }
         
-        // Download each requested type
-        if (ThumbnailType.BOXART in types) {
-            boxartDownloaded = downloadType(ThumbnailType.BOXART, "boxart", primaryName, fallbackVariants)
-        }
+        // Download each requested type in parallel
+        val boxartJob = if (ThumbnailType.BOXART in types) {
+            async { downloadType(ThumbnailType.BOXART, "boxart", primaryName, fallbackVariants) }
+        } else null
         
-        if (ThumbnailType.SCREENSHOT in types) {
-            screenshotDownloaded = downloadType(ThumbnailType.SCREENSHOT, "screenshot", primaryName, fallbackVariants)
-        }
+        val screenshotJob = if (ThumbnailType.SCREENSHOT in types) {
+            async { downloadType(ThumbnailType.SCREENSHOT, "screenshot", primaryName, fallbackVariants) }
+        } else null
         
-        if (ThumbnailType.TITLE in types) {
-             titleDownloaded = downloadType(ThumbnailType.TITLE, "title screen", primaryName, fallbackVariants)
-        }
+        val titleJob = if (ThumbnailType.TITLE in types) {
+             async { downloadType(ThumbnailType.TITLE, "title screen", primaryName, fallbackVariants) }
+        } else null
+        
+        boxartDownloaded = boxartJob?.await() ?: false
+        screenshotDownloaded = screenshotJob?.await() ?: false
+        titleDownloaded = titleJob?.await() ?: false
         
         DownloadResult(
             boxartDownloaded = boxartDownloaded,
@@ -310,7 +315,7 @@ object ThumbnailDownloader {
         )
     }
 
-    private fun generateNameVariants(name: String, consoleName: String? = null): List<String> {
+    fun generateNameVariants(name: String, consoleName: String? = null): List<String> {
         val variants = mutableListOf<String>()
         variants.add(name) // 1. Original
         
