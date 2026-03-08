@@ -177,8 +177,9 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
             withContext(Dispatchers.IO) {
                 val thumbnailsDir = android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/thumbnails"
                 
-                // PERFORMANCE: Pre-resolve all systems from games (Phase 11.8)
-                // This covers all game types, including mixed playlists and History.
+                ArcadeMappingManager.ensureLoaded(getApplication())
+
+                // PERFORMANCE: Pre-resolve all systems from games
                 val systemsToPreload = mutableSetOf<String>()
                 allGames.forEach { triple ->
                     val playlistName = triple.first
@@ -212,7 +213,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                 allGames.forEachIndexed { index, triple ->
                     val (playlistName, romBaseName, label) = triple
                     
-                    // Throttled UI Update: Max 10 per second to keep it "rolling" (Phase 11.6)
+                    // Throttled UI Update: Max 10 per second to keep it "rolling"
                     val now = System.currentTimeMillis()
                     if (now - lastProgressUpdate > 100 || index == allGames.size - 1) {
                         updateProgress((index * 100 / allGames.size), label)
@@ -231,15 +232,24 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                          }
                     }
 
-                    // APPLY FILTERS (Phase 94)
-                    val filterManufacturer = uiState.value.selectedManufacturer
-                    if (!filterManufacturer.isNullOrEmpty() && (resolvedSystem == "MAME" || resolvedSystem == "FBNeo - Arcade Games")) {
-                        ArcadeMappingManager.ensureLoaded(getApplication())
+                    // APPLY FILTERS & RESOLVE TRUE ARCADE NAME
+                    var trueLabelToDownload = label
+                    val isArcade = resolvedSystem == "MAME" || resolvedSystem == "FBNeo - Arcade Games" || resolvedSystem.contains("Arcade", ignoreCase = true)
+                    
+                    if (isArcade) {
                         val entry = ArcadeMappingManager.getEntry(romBaseName)
-                        val manufacturer = entry?.manufacturer ?: ""
-                        if (!manufacturer.contains(filterManufacturer, ignoreCase = true)) {
-                            // Skip this game
-                            return@forEachIndexed
+                        // Use the true Name from ArcadeMapping if available (e.g. '88 Games), as Libretro uses it for thumbnails
+                        if (entry != null && !entry.name.isNullOrEmpty()) {
+                            trueLabelToDownload = entry.name ?: ""
+                        }
+                        
+                        // Manufacturer filter
+                        val filterManufacturer = uiState.value.selectedManufacturer
+                        if (!filterManufacturer.isNullOrEmpty()) {
+                            val manufacturer = entry?.manufacturer ?: ""
+                            if (!manufacturer.contains(filterManufacturer, ignoreCase = true)) {
+                                return@forEachIndexed // Skip this game
+                            }
                         }
                     }
 
@@ -251,7 +261,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                         destinationDir = gameThumbnailsDir,
                         thumbnailsBaseDir = thumbnailsDir, 
                         types = types,
-                        fallbackGameName = label,
+                        fallbackGameName = trueLabelToDownload,
                         overwrite = !uiState.value.skipExisting
                     ) { status ->
                         updateProgress((index * 100 / allGames.size), status)
@@ -287,7 +297,7 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                 // Cleanup Cache
                 ThumbnailDownloader.clearCache()
                 
-                // SAVE PERSISTENT LOG (Phase 11)
+                // SAVE PERSISTENT LOG
                 saveThumbnailSyncLog(successCount, partialCount, existingCount, failCount, errorLog, skipLog)
 
                 _uiState.update { 

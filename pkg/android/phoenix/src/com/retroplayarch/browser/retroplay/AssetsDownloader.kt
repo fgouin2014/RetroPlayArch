@@ -556,6 +556,10 @@ object AssetsDownloader {
         try {
             val overlaysDir = getOverlaysPath(context)
             val targetDir = File(overlaysDir, "gamepads/arcade-auto")
+            
+            if (targetDir.exists() && File(targetDir, "landscape-6b.cfg").exists()) {
+                return // Already extracted
+            }
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // List of files to extract
@@ -569,10 +573,13 @@ object AssetsDownloader {
                 val targetFile = File(targetDir, fileName)
                 
                 if (fileName == "arcade-auto.cfg") {
-                    // Logic: Instead of a marker, we make it an "include" or copy of landscape-6b
-                    // to ensure it WORKS if redirection fails.
-                    val dataDir = context.applicationInfo.dataDir
-                    targetFile.writeText("# PHOENIX SMART OVERLAY\n# Fallback to 6 buttons\ninput_remapping_directory = \"$dataDir/overlays/gamepads/arcade-auto/\"\ninput_overlay = \"$dataDir/overlays/gamepads/arcade-auto/landscape-6b.cfg\"\n")
+                    // Logic: Instead of a broken retroarch config overriding marker, we make it
+                    // a direct copy of landscape-6b.cfg so it functions perfectly as a default fallback
+                    context.assets.open("overlays/gamepads/arcade-auto/landscape-6b.cfg").use { input ->
+                        targetFile.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
                 } else {
                     context.assets.open("overlays/gamepads/arcade-auto/$fileName").use { input ->
                         targetFile.outputStream().use { output ->
@@ -611,6 +618,10 @@ object AssetsDownloader {
         try {
             val overlaysDir = getOverlaysPath(context)
             val targetDir = File(overlaysDir, "gamepads/arcade-cycler")
+            
+            if (targetDir.exists() && File(targetDir, "arcade-cycle.cfg").exists()) {
+                return // Already extracted
+            }
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // Main config
@@ -636,6 +647,60 @@ object AssetsDownloader {
             Log.i(TAG, "Successfully validated/extracted arcade cycler assets.")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to extract arcade cycler", e)
+    }
+
+    /**
+     * Ensures the new RetroPlay arcade overlays (retroplay-0.cfg to retroplay-6.cfg)
+     * are extracted from APK assets to the internal overlays directory.
+     */
+    fun ensureArcadeRetroPlayOverlays(context: Context) {
+        try {
+            val overlaysDir = getOverlaysPath(context)
+            val targetDir = File(overlaysDir, "gamepads/arcade-retroplay")
+            
+            // Check if directory exists and at least one representative file is there
+            if (targetDir.exists() && File(targetDir, "retroplay-6.cfg").exists()) {
+                return // Already extracted
+            }
+            if (!targetDir.exists()) targetDir.mkdirs()
+
+            // List of config files to extract (0 to 6 buttons)
+            val configs = (0..6).map { "retroplay-$it.cfg" }
+
+            configs.forEach { fileName ->
+                val targetFile = File(targetDir, fileName)
+                try {
+                    context.assets.open("overlays/gamepads/arcade-retroplay/$fileName").use { input ->
+                        targetFile.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Optional overlay asset missing: $fileName")
+                }
+            }
+            
+            // Extract the images
+            val imgDir = File(targetDir, "img")
+            if (!imgDir.exists()) imgDir.mkdirs()
+            
+            val assetImgPath = "overlays/gamepads/arcade-retroplay/img"
+            context.assets.list(assetImgPath)?.forEach { imgName ->
+                val targetImg = File(imgDir, imgName)
+                try {
+                    context.assets.open("$assetImgPath/$imgName").use { input ->
+                        targetImg.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to extract overlay image: $imgName")
+                }
+            }
+
+            Log.i(TAG, "Successfully validated/extracted arcade-retroplay assets.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to extract arcade-retroplay overlays", e)
         }
     }
 }
