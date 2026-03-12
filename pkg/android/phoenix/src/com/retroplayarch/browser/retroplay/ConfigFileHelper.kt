@@ -102,36 +102,41 @@ object ConfigFileHelper {
     fun getCoreId(context: Context?, coreName: String?): String {
         if (coreName == null || coreName.isEmpty() || coreName == "DETECT") return "Unknown"
         
+        var id: String? = null
+
         // 1. Try to get it from the .info file (Most Accurate for RetroArch)
         if (context != null) {
-            val fromInfo = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(context, coreName)
-            if (fromInfo != null) return fromInfo
+            id = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(context, coreName)
         }
 
         // 2. Try Strict Mapping (User Preference / Fallback for consistent naming)
-        // This ensures 'mame_libretro' -> 'MAME' instead of 'Mame'
-        val rawKey = coreName.removeSuffix("_android").removeSuffix("_libretro").substringAfterLast("/")
-        val strictName = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP["${rawKey}_libretro"] 
-                         ?: com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[rawKey]
-        if (strictName != null) return strictName
+        if (id == null) {
+            val rawKey = coreName.removeSuffix("_android").removeSuffix("_libretro").substringAfterLast("/")
+            id = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP["${rawKey}_libretro"] 
+                 ?: com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[rawKey]
+        }
 
         // 3. Fallback to filename-based derivation
-        var id = coreName.substringAfterLast("/")
-        id = id.substringBefore(".zip")
-        id = id.substringBefore(".so")
-        
-        if (id.endsWith("_libretro_android")) {
-            id = id.removeSuffix("_libretro_android")
-        } else if (id.endsWith("_libretro")) {
-            id = id.removeSuffix("_libretro")
+        if (id == null) {
+            var derived = coreName.substringAfterLast("/")
+            derived = derived.substringBefore(".zip")
+            derived = derived.substringBefore(".so")
+            
+            if (derived.endsWith("_libretro_android")) {
+                derived = derived.removeSuffix("_libretro_android")
+            } else if (derived.endsWith("_libretro")) {
+                derived = derived.removeSuffix("_libretro")
+            }
+            id = derived.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }
         }
-        
-        if (id.contains(" ")) {
-            id = id.substringBefore(" ")
+
+        // PHOENIX: Standardize MAME names (remove (0.XX) version suffix)
+        // This MUST be applied universally to fix directory fragmentation.
+        if (id.startsWith("MAME") && id.contains("(")) {
+            id = id.substringBefore("(").trim()
         }
-        
-        // Capitalize for standard RA folders if derived from filename
-        return id.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }
+
+        return id
     }
 
     /**
@@ -142,50 +147,37 @@ object ConfigFileHelper {
      * Surgically applies or removes Kiosk mode settings in the main retroarch.cfg.
      * This ensures the settings are respected by the RetroArch core and Java wrapper.
      */
+    /**
+     * PHOENIX: Deprecated surgical write. 
+     * We now prefer generateRuntimeConfig which uses a transient fused config.
+     */
     fun setKioskMode(context: Context, enabled: Boolean) {
         try {
             val mainConfigPath = UserPreferences.getDefaultConfigPath(context)
             val updates = mutableMapOf<String, String>()
-
+            
             if (enabled) {
-                // Read from the kiosk asset file
                 ensureKioskSource(context)
-                val kioskPath = context.getExternalFilesDir(null)?.absolutePath + "/retroarch-kiosk.cfg"
-                val kioskFile = File(kioskPath)
-                if (kioskFile.exists()) {
-                    kioskFile.readLines().forEach { line ->
-                        if (line.contains("=") && !line.startsWith("#")) {
-                            val key = line.substringBefore("=").trim()
-                            val value = line.substringAfter("=").trim()
-                            updates[key] = value
-                        }
+                val kioskSource = File(context.getExternalFilesDir(null), "retroarch-kiosk.cfg")
+                if (kioskSource.exists()) {
+                    val kioskConfig = com.retroplayarch.browser.preferences.util.ConfigFile(kioskSource.absolutePath)
+                    kioskConfig.allKeys.forEach { key ->
+                        updates[key] = kioskConfig.getString(key) ?: ""
                     }
                 }
-                android.util.Log.i("ConfigFileHelper", "Injecting Kiosk settings into $mainConfigPath")
             } else {
-                // Disable kiosk mode and restore visibility
+                updates["menu_show_advanced_settings"] = "\"true\""
                 updates["kiosk_mode_enable"] = "\"false\""
-                updates["menu_show_advanced_settings"] = "\"true\"" // Critical: Restore top-level settings
-                updates["menu_driver_navigation"] = "\"true\""      // Critical: Restore navigation
-                updates["menu_show_load_core"] = "\"true\""
-                updates["menu_show_load_content"] = "\"true\""
-                updates["menu_show_online_updater"] = "\"true\""
-                updates["menu_show_core_updater"] = "\"true\""
-                updates["menu_show_information"] = "\"true\""
-                updates["menu_show_configurations"] = "\"true\""
-                updates["menu_show_help"] = "\"true\""
-                updates["menu_show_reboot"] = "\"true\""
-                updates["menu_show_restart_retroarch"] = "\"true\""
-                
-                // Content settings
                 updates["content_show_settings"] = "\"true\""
                 updates["content_show_favorites"] = "\"true\""
+                updates["content_show_images"] = "\"true\""
+                updates["content_show_music"] = "\"true\""
+                updates["content_show_video"] = "\"true\""
+                updates["content_show_netplay"] = "\"true\""
                 updates["content_show_history"] = "\"true\""
-                updates["content_show_playlists"] = "\"true\""
-                updates["content_show_playlist_tabs"] = "\"true\""
-                updates["content_show_explore"] = "\"true\""
                 updates["content_show_add"] = "\"true\""
-                android.util.Log.i("ConfigFileHelper", "Disabling Kiosk mode in $mainConfigPath")
+                updates["content_show_playlists"] = "\"true\""
+                updates["content_show_explore"] = "\"true\""
             }
 
             if (updates.isNotEmpty()) {
@@ -200,8 +192,51 @@ object ConfigFileHelper {
      * Now returns the main configuration path.
      * Kiosk mode is now handled via setKioskMode(true) before launch.
      */
-    fun generateRuntimeConfig(context: Context): String {
-        return UserPreferences.getDefaultConfigPath(context)
+    /**
+     * PHOENIX: Generates a temporary "fused" configuration file for RetroArch.
+     * This file '#include's the main retroarch.cfg and appends Kiosk/Overlay overrides.
+     * This prevents race conditions and ensures Kiosk mode is only active for this specific launch.
+     */
+    suspend fun generateRuntimeConfig(context: Context, kioskEnabled: Boolean = true, romPath: String? = null, coreName: String? = null): String {
+        val mainConfig = UserPreferences.getDefaultConfigPath(context)
+        val fusedFile = File(context.cacheDir, "fused.cfg")
+        
+        try {
+            fusedFile.bufferedWriter().use { writer ->
+                writer.write("# Phoenix Isolated Runtime Configuration\n")
+                writer.write("# This file includes the main configuration and appends transient overrides.\n\n")
+                
+                // Use #include to pull in main configuration
+                writer.write("#include \"$mainConfig\"\n\n")
+                
+                if (kioskEnabled) {
+                    ensureKioskSource(context)
+                    val kioskSource = File(context.getExternalFilesDir(null), "retroarch-kiosk.cfg")
+                    if (kioskSource.exists()) {
+                        writer.write("# --- Kiosk Overrides ---\n")
+                        writer.write(kioskSource.readText())
+                        writer.write("\n")
+                        android.util.Log.i("ConfigFileHelper", "Attached Kiosk overrides to fused.cfg")
+                    }
+                }
+
+                // PHOENIX: Inject Overlay Override directly into Runtime Config
+                // This guarantees the overlay works on the FIRST LAUNCH without relying on directory overrides.
+                if (romPath != null) {
+                    val overlayPath = getSmartArcadeOverlay(context, romPath, coreName)
+                    if (overlayPath != null) {
+                        writer.write("# --- Runtime Overlay Injection ---\n")
+                        writer.write("input_overlay = \"$overlayPath\"\n")
+                        writer.write("input_overlay_enable = \"true\"\n")
+                        android.util.Log.i("ConfigFileHelper", "Injected Overlay to fused.cfg: $overlayPath")
+                    }
+                }
+            }
+            return fusedFile.absolutePath
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Failed to generate fused config", e)
+            return mainConfig
+        }
     }
 
     /**
@@ -226,30 +261,74 @@ object ConfigFileHelper {
     }
 
     /**
-     * Removes Kiosk restricted settings from the main retroarch.cfg (Unused/Legacy cleanup)
+     * Removes Kiosk restricted settings from the main retroarch.cfg (Unlocks the interface).
+     * This ensures that "Advanced Parameters" always provides a full experience.
      */
-    fun cleanMainConfig() {
-        // Obsolete in dynamic mode, but kept for interface compatibility
+    fun cleanMainConfig(context: Context) {
+        val mainConfig = UserPreferences.getDefaultConfigPath(context)
+        val updates = mapOf(
+            "kiosk_mode_enable" to "false",
+            "menu_show_configurations" to "true",
+            "menu_show_load_core" to "true",
+            "menu_show_load_content" to "true",
+            "menu_show_online_updater" to "true",
+            "menu_show_core_updater" to "true",
+            "menu_show_advanced_settings" to "true",
+            "content_show_settings" to "true",
+            "content_show_favorites" to "true",
+            "content_show_history" to "true",
+            "content_show_add" to "true",
+            "content_show_playlists" to "true",
+            "config_save_on_exit" to "true"
+        )
+        
+        try {
+            com.retroplayarch.browser.preferences.util.ConfigFile.writeSurgically(mainConfig, updates)
+            android.util.Log.i("ConfigFileHelper", "Main configuration unlocked (Kiosk settings purged)")
+        } catch (e: Exception) {
+            android.util.Log.e("ConfigFileHelper", "Failed to unlock main config", e)
+        }
     }
 
     /**
      * Applies Smart Arcade Redirection to a game-specific override.
      * Only applies if no manual overlay is already configured in the override.
      */
-    fun applySmartOverlayToOverride(context: Context, coreNameOrPath: String, romPath: String): Boolean {
+    suspend fun applySmartOverlayToOverride(context: Context, coreNameOrPath: String, romPath: String): Boolean {
         try {
+            // Use coreId to ensure we use the library name (e.g., MAME 2003) for the folder name
             val coreKey = getCoreId(context, coreNameOrPath)
             if (coreKey == "Unknown") return false
 
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
             val romName = getRetroArchGameName(romPath)
-            val overrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$romName.cfg")
             
-            // 1. If override exists, check if it already has an overlay
-            if (overrideFile.exists()) {
-                val content = overrideFile.readText()
-                if (content.contains("input_overlay =")) {
-                    return true // Already has a selection (manual or previously auto)
+            // PHOENIX: IMPORTANT - RetroArch on Android stores config overrides here:
+            // /storage/emulated/0/retroplayarch/config/<CoreId>/<GameName>.cfg
+            // 1. Check for User-Preferred Overlay in Database (Strongest Priority)
+            val smartOverlayPath = getSmartArcadeOverlay(context, romPath)
+            
+            if (smartOverlayPath != null) {
+                // If we found a specific overlay (either user-selected or auto-calculated),
+                // we FORCE apply it to the override file. 
+                // This ensures that even if the file exists from a previous launch,
+                // the current selection is respected on launch.
+                return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
+                    "input_overlay" to "\"$smartOverlayPath\"",
+                    "input_overlay_enable" to "\"true\""
+                ))
+            }
+
+            // 1b. Check if a System-level override exists and has an overlay (e.g., Arcade Cycle)
+            val directoryName = File(romPath).parentFile?.name ?: ""
+            if (directoryName.isNotEmpty()) {
+                val sysOverrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$directoryName.cfg")
+                if (sysOverrideFile.exists()) {
+                    val sysContent = sysOverrideFile.readText()
+                    if (sysContent.contains("input_overlay =")) {
+                        android.util.Log.i("ConfigFileHelper", "System-level overlay detected for $directoryName. Skipping Smart Overlay.")
+                        return true
+                    }
                 }
             }
 
@@ -260,11 +339,11 @@ object ConfigFileHelper {
             
             if (!isArcadeCore) return false
 
-            val smartOverlayPath = getSmartArcadeOverlay(context, romPath, isArcadeCore) ?: return false
+            val arcadeOverlayPath = getSmartArcadeOverlay(context, romPath, coreNameOrPath) ?: return false
             
             // 3. Write CLEAN game override
             return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
-                "input_overlay" to "\"$smartOverlayPath\"",
+                "input_overlay" to "\"$arcadeOverlayPath\"",
                 "input_overlay_enable" to "\"true\""
             ))
         } catch (e: Exception) {
@@ -325,21 +404,32 @@ object ConfigFileHelper {
         }
     }
 
-    /**
-     * Helper to resolve arcade-auto redirection based on game metadata.
-     */
-    fun getSmartArcadeOverlay(context: Context, romPath: String, isArcadeCore: Boolean = false): String? {
+    suspend fun getSmartArcadeOverlay(context: Context, romPath: String, coreNameOrPath: String? = null): String? {
+        val isArcadeCore = if (coreNameOrPath != null) {
+            val coreKey = getCoreId(context, coreNameOrPath)
+            coreKey.contains("MAME", ignoreCase = true) || 
+            coreKey.contains("FBNeo", ignoreCase = true) || 
+            coreKey.contains("FinalBurn", ignoreCase = true)
+        } else false
+
         try {
             val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
-            val game = kotlinx.coroutines.runBlocking { db.gameDao().getGameByPath(romPath) }
+            val game = db.gameDao().getGameByPath(romPath)
             
             val overlayBase = AssetsDownloader.getOverlaysPath(context) + "/gamepads/"
 
             if (game != null && game.preferredOverlay.isNotEmpty()) {
-                return if (game.preferredOverlay.startsWith("/")) {
+                val resolvedOverlay = if (game.preferredOverlay.startsWith("/")) {
                     game.preferredOverlay
                 } else {
                     overlayBase + game.preferredOverlay
+                }
+                
+                // Only return early if the preferred overlay is NOT the auto-marker.
+                // If the user deliberately selected "Arcade (Auto)" we should let the code fall
+                // through to the dynamic layout calculation below.
+                if (!resolvedOverlay.endsWith("arcade-auto.cfg")) {
+                    return resolvedOverlay
                 }
             }
             
@@ -347,21 +437,30 @@ object ConfigFileHelper {
             val romName = File(romPath).nameWithoutExtension
             val entry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
             if (entry != null || (game != null && !game.orientation.isNullOrEmpty())) {
-                val buttonCount = game?.arcadeButtons?.takeIf { it > 0 } ?: entry?.effectiveCount?.coerceIn(1, 6) ?: 6
+                val buttonCount = game?.arcadeButtons ?: entry?.effectiveCount ?: 0
+                val targetCount = buttonCount.coerceIn(0, 6)
+                
+                // PHOENIX: Priority path matches GameDataManager
+                val path = "${overlayBase}arcade-retroplay/retroplay-$targetCount.cfg"
+                if (File(path).exists()) return path
+                
+                // Legacy Fallback
                 val orientation = (game?.orientation ?: entry?.orientation)?.lowercase()
                 val targetOrientation = if (orientation == "vertical") "portrait" else "landscape"
-                val path = "${overlayBase}arcade-auto/$targetOrientation-${buttonCount}b.cfg"
-                if (File(path).exists()) return path
+                val fallbackPath = "${overlayBase}arcade-auto/$targetOrientation-${targetCount.coerceIn(1, 6)}b.cfg"
+                if (File(fallbackPath).exists()) return fallbackPath
             }
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Failed to resolve Smart Arcade Overlay", e)
         }
         
         // Final fallback: standard 6-button landscape (ONLY if it looks like an arcade game)
-        val isArcadePath = romPath.contains("/arcade/", ignoreCase = true) || 
-                           romPath.contains("/mame/", ignoreCase = true) || 
-                           romPath.contains("/fbneo/", ignoreCase = true) ||
-                           romPath.contains("/fba/", ignoreCase = true)
+        val isArcadePath = romPath.contains("arcade", ignoreCase = true) || 
+                           romPath.contains("mame", ignoreCase = true) || 
+                           romPath.contains("fbneo", ignoreCase = true) ||
+                           romPath.contains("fba", ignoreCase = true) ||
+                           romPath.contains("cps", ignoreCase = true) ||
+                           romPath.contains("neogeo", ignoreCase = true)
                        
         if (isArcadeCore || isArcadePath) {
             val fallback = AssetsDownloader.getOverlaysPath(context) + "/gamepads/arcade-auto/landscape-6b.cfg"

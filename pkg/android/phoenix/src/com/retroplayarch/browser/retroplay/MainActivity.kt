@@ -103,9 +103,10 @@ class MainActivity : ComponentActivity() {
         // PHOENIX: Load in background to prevent frame skipping in Dashboard
         lifecycleScope.launch(Dispatchers.IO) {
             com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
-            // Sync new console logos and kiosk config from assets to internal storage
+            // Sync new console logos, kiosk config, and arcade overlays from assets to internal storage
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
+            com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
         }
         
         // Initial check
@@ -163,7 +164,8 @@ class MainActivity : ComponentActivity() {
                             onGameClick = { game ->
                                 android.util.Log.d("PhoenixUI", "Dashboard Game clicked (Direct Launch): ${game.name}")
                                 // Direct Launch as requested (Recents/Favorites)
-                                launchGame(game, null)
+                                // PHOENIX: Pass lastStatePath if available to support Resume
+                                launchGame(game, game.lastStatePath)
                             },
                             onShowGameDetails = { game ->
                                 android.util.Log.d("PhoenixUI", "Show Details Request: ${game.name}")
@@ -393,48 +395,51 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?, forceCore: String? = null) {
-        android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
-        android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
-        
-        // RESOLVE CORE:
-        // 1. Force Core: Explicit selection from Game Details (Highest Priority)
-        // 2. System Default: User Preference for this system (Medium Priority)
-        // 3. Game Item Core: Database (Lowest Priority / Auto-Detected)
-        
-        val finalCorePath = if (forceCore != null && forceCore.isNotEmpty()) {
-            android.util.Log.i("PhoenixUI", "  Using Forced Core (User Selection): $forceCore")
-            forceCore
-        } else {
-            val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-            val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+        // PHOENIX: Launch in background to prevent UI freeze during config generation
+        lifecycleScope.launch {
+            android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
+            android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
             
-            // Should we respect isUserModified here too?
-            // Ideally yes, but GameItem passed here comes from Dashboard which might not have "isUserModified" checked recently?
-            // Actually game object is from DB.
-            val isModified = game.isUserModified
+            // RESOLVE CORE:
+            // 1. Force Core: Explicit selection from Game Details (Highest Priority)
+            // 2. System Default: User Preference for this system (Medium Priority)
+            // 3. Game Item Core: Database (Lowest Priority / Auto-Detected)
             
-            if (defaultCorePath != null && File(defaultCorePath).exists() && !isModified) {
-                android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
-                defaultCorePath
+            val finalCorePath = if (forceCore != null && forceCore.isNotEmpty()) {
+                android.util.Log.i("PhoenixUI", "  Using Forced Core (User Selection): $forceCore")
+                forceCore
             } else {
-                android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
-                game.corePath
+                val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+                val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+                
+                // Should we respect isUserModified here too?
+                val isModified = game.isUserModified
+                
+                if (defaultCorePath != null && File(defaultCorePath).exists() && !isModified) {
+                    android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
+                    defaultCorePath
+                } else {
+                    android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
+                    game.corePath
+                }
             }
-        }
-        
-        android.util.Log.d("PhoenixUI", "  State Path: $statePath")
-        
-        try {
-            com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
-                context = this,
-                romPath = game.path,
-                corePath = finalCorePath,
-                coreName = game.coreName,
-                statePath = statePath
-            )
-        } catch (e: Exception) {
-            android.util.Log.e("PhoenixUI", "Launch failed with exception", e)
-            Toast.makeText(this, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            
+            android.util.Log.d("PhoenixUI", "  State Path: $statePath")
+            
+            try {
+                com.retroplayarch.browser.retroplay.RetroArchLauncher.launch(
+                    context = this@MainActivity,
+                    romPath = game.path,
+                    corePath = finalCorePath,
+                    coreName = game.coreName,
+                    statePath = statePath
+                )
+                // PHOENIX: Add dynamic shortcut to stop emulation
+                com.retroplayarch.browser.retroplay.util.ShortcutHelper.addStopShortcut(this@MainActivity)
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Launch failed with exception", e)
+                Toast.makeText(this@MainActivity, "Launch Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -442,14 +447,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
         
-        // SAFETY: Only unlock Kiosk Mode if the game is NOT running.
-        if (com.retroplayarch.browser.retroactivity.RetroActivityFuture.isRunning) {
-            android.util.Log.i("PhoenixUI", "onResume: Game is running (or launching), keeping Kiosk Mode LOCKED.")
-            return
-        }
-        
-        // Ensure Kiosk Mode is disabled when back in the main UI
-        com.retroplayarch.browser.retroplay.ConfigFileHelper.setKioskMode(this, false)
+        // Ensure the Stop shortcut is removed when back in Main UI
+        com.retroplayarch.browser.retroplay.util.ShortcutHelper.removeStopShortcut(this)
         
         // Smart Refresh: Only trigger a full refresh if the UI is completely empty
         // or if we're coming from a state where data might have gone stale.

@@ -106,12 +106,17 @@ class DashboardViewModel(
         // 1. Observe global games flow to update stats and search cache
         viewModelScope.launch {
             GameDataManager.allGamesFlow.collectLatest { allGames ->
+                // Skip empty emissions if we already have data (prevents flashes during sync)
+                if (allGames.isEmpty() && cachedAllGames.isNotEmpty()) return@collectLatest
+                
                 cachedAllGames = allGames
                 updateDashboardStats(allGames)
                 
-                // RE-ENRICH DASHBOARD CONTENT
+                // RE-ENRICH DASHBOARD CONTENT (Run on Default to avoid UI stutter)
                 val context = getApplication<Application>().applicationContext
-                val favs = GameDataManager.enrichGames(context, _uiState.value.favoriteGames)
+                val favs = withContext(Dispatchers.Default) {
+                    GameDataManager.enrichGames(context, _uiState.value.favoriteGames)
+                }
                 
                 _uiState.update { it.copy(favoriteGames = favs) }
                 
@@ -123,18 +128,23 @@ class DashboardViewModel(
         // 2. Auto-sync playlists on startup (picks up new or modified LPL files)
         viewModelScope.launch {
             try {
+                // Initial load: don't show spinner if we already have systems/games in DB
+                loadDashboardDataInternal() 
+                
                 withContext(Dispatchers.IO) {
                     GameDataManager.syncDatabase(getApplication(), forceRefresh = false)
                 }
             } catch (e: Exception) {
                 android.util.Log.e("DashboardVM", "Auto-sync Failed", e)
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
 
     fun manualSync() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isRefreshing = true) }
+            _uiState.update { it.copy(isRefreshing = true, isLoading = _uiState.value.systems.isEmpty()) }
             try {
                 withContext(Dispatchers.IO) {
                     GameDataManager.syncDatabase(getApplication(), forceRefresh = true)
@@ -143,7 +153,7 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = "Sync Failed: ${e.message}") }
             } finally {
-                _uiState.update { it.copy(isRefreshing = false) }
+                _uiState.update { it.copy(isRefreshing = false, isLoading = false) }
             }
         }
     }
@@ -178,9 +188,6 @@ class DashboardViewModel(
 
     private suspend fun loadDashboardDataInternal() = coroutineScope {
         val context = getApplication<Application>().applicationContext
-        if (_uiState.value.systems.isEmpty() || (_uiState.value.continueConsoles.isEmpty() && _uiState.value.heroGame == null)) {
-            _uiState.update { it.copy(isLoading = true) }
-        }
         
         try {
                 // 1. Parallel Load: Systems (Fast via provider), Favorites, History
@@ -288,7 +295,7 @@ class DashboardViewModel(
                      mostPlayedSystem = mostPlayedSys,
                      availableGenres = genres,
                      topPlayedGames = allGames.filter { it.runtimeTotalSeconds > 0 }.sortedByDescending { it.runtimeTotalSeconds }.take(5),
-                     recentGames = allGames.reversed().take(10)
+                     recentGames = allGames.takeLast(10).reversed()
                  )
              }
         }
@@ -367,15 +374,7 @@ class DashboardViewModel(
 
     fun toggleFavorite(context: android.content.Context, game: GameItem) {
         viewModelScope.launch {
-             val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
-                context, 
-                game.path, 
-                game.label, 
-                game.corePath, 
-                game.coreName, 
-                game.crc, 
-                game.dbName
-            )
+             val isFav = com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
             val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
             android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
             

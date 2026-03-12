@@ -26,7 +26,7 @@ object RetroArchLauncher {
      * Launches RetroArch with specific content and an optional savestate.
      * Uses FileProvider to grant read access to the files.
      */
-    fun launch(
+    suspend fun launch(
         context: Context,
         romPath: String,
         corePath: String,
@@ -52,7 +52,17 @@ object RetroArchLauncher {
             intent.putExtra(EXTRA_ROM, romFile.absolutePath) // Legacy Path fallback
             
             // 2. Handle Core
-            intent.putExtra(EXTRA_LIBRETRO, corePath)
+            // PHOENIX: Ensure the core path is absolute. If a filename is passed, resolve it.
+            var resolvedCorePath = corePath
+            if (!File(resolvedCorePath).isAbsolute || !File(resolvedCorePath).exists()) {
+                val coreId = File(corePath).nameWithoutExtension.removeSuffix("_libretro_android").removeSuffix("_libretro")
+                val foundPath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, coreId)
+                if (foundPath != null) {
+                    resolvedCorePath = foundPath
+                    Log.i(TAG, "Resolved relative core '$corePath' to absolute: $resolvedCorePath")
+                }
+            }
+            intent.putExtra(EXTRA_LIBRETRO, resolvedCorePath)
 
             // 3. Handle SaveState
             if (statePath != null) {
@@ -70,26 +80,28 @@ object RetroArchLauncher {
             }
             
             // 4. Handle Config Overrides
-            // Ensure assets are present (Arcade Auto, Cycler & RetroPlay)
-            com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeAutoOverlays(context)
-            com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeCycler(context)
-            com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeRetroPlayOverlays(context)
 
-            if (coreName != null) {
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, coreName, romPath)
-            }
+            // PHOENIX: Smart Overlay Application
+            // Apply overlay to the specific game override file (for native RA persistence)
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, resolvedCorePath, romPath)
 
-            // PHOENIX: Inject Kiosk Mode directly into main retroarch.cfg
-            com.retroplayarch.browser.retroplay.ConfigFileHelper.setKioskMode(context, true)
-
-            // Standard RetroArch overrides (config/<Core>/<Game>.cfg) handle everything now.
+            // PHOENIX: Isolated Runtime Configuration
+            // Instead of mutating the shared main config, we generate a transient fused config.
             val finalConfig = if (configFile != null) {
                 configFile
             } else {
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(context)
+                val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+                val kioskEnabled = prefs.getBoolean("kiosk_mode_enabled", true)
+                // Pass romPath and corePath to ensure overlay is injected into the runtime config
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(
+                    context, 
+                    kioskEnabled = kioskEnabled,
+                    romPath = romPath,
+                    coreName = resolvedCorePath
+                )
             }
             intent.putExtra(EXTRA_CONFIGFILE, finalConfig)
-            Log.d(TAG, "Using Config: $finalConfig")
+            Log.d(TAG, "Using Isolated Config (Kiosk: ${!finalConfig.contains("retroarch.cfg")}): $finalConfig")
 
             // 5. Standard Environment Extras (Required for Path Detection)
             Log.d(TAG, "Environment: Process is 64-bit: ${android.os.Process.is64Bit()}")

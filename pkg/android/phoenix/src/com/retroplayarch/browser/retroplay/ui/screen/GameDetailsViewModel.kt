@@ -63,7 +63,7 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 // 1. Background Work (IO)
-                val (theme, saves, isFav, compatible) = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val (theme, saves, isFav, compInfo, autoOptions) = withContext(kotlinx.coroutines.Dispatchers.IO) {
                     // Extract Dynamic Theme
                     val themeResult = if (game.screenshotPath.isNotEmpty()) {
                         ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
@@ -128,10 +128,14 @@ class GameDetailsViewModel : ViewModel() {
 
                     val coreInfo = Pair(finalName, finalPath)
                     
-                    Quad(themeResult, savesResult, isFavResult, compatibleResult to coreInfo)
+                    val autoLoad = checkConfigValue(context, game, finalName, "savestate_auto_load")
+                    val autoSave = checkConfigValue(context, game, finalName, "savestate_auto_save")
+                    
+                    Quint(themeResult, savesResult, isFavResult, compatibleResult to coreInfo, autoLoad to autoSave)
                 }
 
-                val (compatibleResult, coreInfo) = compatible.first to compatible.second
+                val (compatibleResult, coreInfo) = compInfo
+                val (autoLoad, autoSave) = autoOptions
 
                 // 2. Main Thread update
                 _uiState.update { 
@@ -142,8 +146,8 @@ class GameDetailsViewModel : ViewModel() {
                         selectedCoreName = coreInfo.first,
                         selectedCorePath = coreInfo.second,
                         compatibleCores = compatibleResult,
-                        isAutoLoadEnabled = checkConfigValue(context, game, coreInfo.first, "savestate_auto_load"),
-                        isAutoSaveEnabled = checkConfigValue(context, game, coreInfo.first, "savestate_auto_save"),
+                        isAutoLoadEnabled = autoLoad,
+                        isAutoSaveEnabled = autoSave,
                         isLoading = false
                     )
                 }
@@ -155,7 +159,7 @@ class GameDetailsViewModel : ViewModel() {
     }
 
     // Helper for tuple-like return in initialize
-    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+    private data class Quint<A, B, C, D, E>(val first: A, val second: B, val third: C, val fourth: D, val fifth: E)
 
     fun applyCore(context: Context, corePath: String, coreName: String) {
         val game = uiState.value.game ?: return
