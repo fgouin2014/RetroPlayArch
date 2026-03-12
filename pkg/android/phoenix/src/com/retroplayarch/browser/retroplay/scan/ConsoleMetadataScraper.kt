@@ -9,6 +9,7 @@ import com.retroplayarch.browser.retroplay.db.OpenVGDBManager
 import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.PrintWriter
 
 /**
  * Console Metadata Scraper
@@ -26,6 +27,8 @@ object ConsoleMetadataScraper {
         val errors: List<String>,
         val duration: Long
     )
+    
+    private val enrichmentLog = mutableListOf<String>()
     
     /**
      * Enrich discovered ROMs with metadata
@@ -46,6 +49,12 @@ object ConsoleMetadataScraper {
         val errors = mutableListOf<String>()
         var enriched = 0
         var failed = 0
+        
+        enrichmentLog.clear()
+        enrichmentLog.add("--- Metadata Enrichment Session: ${java.util.Date()} ---")
+        enrichmentLog.add("Filter: ${systemFilter ?: "All Systems"}")
+        enrichmentLog.add("Force Refresh: $forceRefresh")
+        enrichmentLog.add("--------------------------------------------------")
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
@@ -79,6 +88,7 @@ object ConsoleMetadataScraper {
             // 3. Skip internal files (content_*.lpl)
             if (game.path.contains("content_") || game.path.endsWith(".lpl", ignoreCase = true)) {
                 progressCallback(currentIndex, totalGames, game.label, "[SKIP] Ignoré: ${game.path.substringAfterLast('/')}")
+                enrichmentLog.add("[SKIP] Internal/Playlist: ${game.label} (${game.path})")
                 gameDao.updateGame(game.copy(
                     scanStatus = ScanStatus.FAILED.name, // Mark as "failed" but essentially skipped
                     enrichedAt = System.currentTimeMillis()
@@ -94,8 +104,14 @@ object ConsoleMetadataScraper {
                 // --- PHASE 118: PERSEVERANCE FLOW ---
                 
                 // 1. Ensure MD5 exists (Legacy entries might need recalculation)
+                // PHOENIX: Skip MD5 calculation for Arcade (MAME/FBNeo) because it's slow and the filename/labels are better keys.
+                val isArcade = game.system.contains("MAME", ignoreCase = true) || 
+                               game.system.contains("FBNeo", ignoreCase = true) ||
+                               game.system.contains("FinalBurn", ignoreCase = true) ||
+                               game.system.contains("Arcade", ignoreCase = true)
+
                 var currentMd5 = game.md5
-                if (currentMd5.isEmpty()) {
+                if (!isArcade && currentMd5.isEmpty()) {
                     progressCallback(currentIndex, totalGames, game.label, "[--] Hachage MD5: ${game.label}")
                     currentMd5 = RomDiscoveryScanner.calculateMd5(File(game.path))
                     if (currentMd5.isNotEmpty()) {
@@ -169,9 +185,11 @@ object ConsoleMetadataScraper {
                 if (finalMetadata != null) {
                     enrichFromMetadata(gameDao, game, finalMetadata)
                     progressCallback(currentIndex, totalGames, game.label, "$source Matched: ${game.label}")
+                    enrichmentLog.add("$source Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}")
                     enriched++
                 } else {
                     progressCallback(currentIndex, totalGames, game.label, "[--] Non trouvé: ${game.label}")
+                    enrichmentLog.add("[FAIL] No match: ${game.label} (CRC: ${game.crc})")
                     failed++
                 }
                 
@@ -179,6 +197,7 @@ object ConsoleMetadataScraper {
                 val errorMsg = "Error: ${e.message}"
                 errors.add("${game.label}: ${e.message}")
                 progressCallback(currentIndex, totalGames, game.label, errorMsg)
+                enrichmentLog.add("[ERROR] ${game.label}: ${e.message}")
                 
                 gameDao.updateGame(game.copy(
                     scanStatus = ScanStatus.FAILED.name,
@@ -188,12 +207,44 @@ object ConsoleMetadataScraper {
             }
         }
         
-        EnrichmentResult(
+        val result = EnrichmentResult(
             enriched = enriched,
             failed = failed,
             errors = errors,
             duration = System.currentTimeMillis() - startTime
         )
+
+        enrichmentLog.add("--------------------------------------------------")
+        enrichmentLog.add("Session Summary:")
+        enrichmentLog.add("Total Processed: $totalGames")
+        enrichmentLog.add("Enriched: $enriched")
+        enrichmentLog.add("Failed/No Match: $failed")
+        enrichmentLog.add("Duration: ${result.duration / 1000}s")
+        
+        saveEnrichmentLog(result)
+        
+        result
+    }
+
+    private fun saveEnrichmentLog(result: EnrichmentResult) {
+        try {
+            val logFile = File("/sdcard/retroplayarch/logs/last_enrichment.txt")
+            logFile.parentFile?.mkdirs()
+            
+            PrintWriter(logFile.outputStream()).use { out ->
+                enrichmentLog.forEach { out.println(it) }
+                
+                // PHOENIX: Added summary to the end of the log using the 'result' parameter
+                out.println("\n--- FINAL SUMMARY ---")
+                out.println("Enriched: ${result.enriched}")
+                out.println("Failed: ${result.failed}")
+                out.println("Errors: ${result.errors.size}")
+                out.println("Duration: ${result.duration / 1000}s")
+            }
+            Log.i("MetadataScraper", "Saved enrichment log to: ${logFile.absolutePath}")
+        } catch (e: Exception) {
+            Log.e("MetadataScraper", "Failed to save enrichment log", e)
+        }
     }
 
     private fun extractTagsFromName(name: String): String? {

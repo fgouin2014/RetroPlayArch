@@ -229,6 +229,15 @@ public final class ConfigFile {
 	}
 
 	/**
+	 * Gets all keys currently set in the key-value map.
+	 * 
+	 * @return A {@link java.util.Set} of all keys.
+	 */
+	public java.util.Set<String> getAllKeys() {
+		return map.keySet();
+	}
+
+	/**
 	 * Sets a key to the given String value.
 	 * 
 	 * @param key   The key to set the String value to.

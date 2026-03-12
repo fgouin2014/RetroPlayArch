@@ -118,6 +118,7 @@ enum platform_android_flags
 };
 
 static pthread_key_t thread_key;
+static bool thread_key_initialized       = false;
 static char app_dir[DIR_MAX_LENGTH];
 unsigned storage_permissions             = 0;
 struct android_app *g_android            = NULL;
@@ -164,6 +165,9 @@ typedef struct inotify_data
 int system_property_get(const char *command,
       const char *args, char *value)
 {
+#ifdef ANDROID
+   return __system_property_get(args, value);
+#else
    FILE *pipe;
    char buffer[BUFSIZ];
    char cmd[NAME_MAX_LENGTH];
@@ -200,6 +204,7 @@ int system_property_get(const char *command,
    *pos = '\0';
    pclose(pipe);
    return __len;
+#endif
 }
 
 #ifdef ANDROID
@@ -500,8 +505,13 @@ void ANativeActivity_onCreate(ANativeActivity* activity,
    ANativeActivity_setWindowFlags(activity, AWINDOW_FLAG_KEEP_SCREEN_ON
          | AWINDOW_FLAG_FULLSCREEN, 0);
 
-   if (pthread_key_create(&thread_key, jni_thread_destruct))
-      RARCH_ERR("Error initializing pthread_key.\n");
+   if (!thread_key_initialized)
+   {
+      if (pthread_key_create(&thread_key, jni_thread_destruct))
+         RARCH_ERR("Error initializing pthread_key.\n");
+      else
+         thread_key_initialized = true;
+   }
 
    activity->instance = android_app_create(activity,
          savedState, savedStateSize);
@@ -2150,7 +2160,6 @@ static void free_saved_state(struct android_app* android_app)
 static void android_app_destroy(struct android_app *android_app)
 {
    JNIEnv *env = NULL;
-   int result  = system("sh -c \"sh /sdcard/reset\"");
 
    free_saved_state(android_app);
 
