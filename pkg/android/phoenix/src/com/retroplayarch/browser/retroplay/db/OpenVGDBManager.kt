@@ -20,6 +20,7 @@ object OpenVGDBManager {
     private val columnCache = mutableMapOf<String, Int>()
     private var cachedNameColumn: String? = null
     private val nameCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+    private val missCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     private val loadMutex = Mutex()
 
     /**
@@ -29,23 +30,20 @@ object OpenVGDBManager {
         if (database != null) return@withLock
         
         withContext(Dispatchers.IO) {
-        
-        try {
-            val dbFile = File(context.filesDir, "databases/$DB_NAME")
-            var isNew = false
-            if (!dbFile.exists()) {
-                isNew = true
-                dbFile.parentFile?.mkdirs()
-                context.assets.open("database/$DB_NAME").use { input ->
-                    FileOutputStream(dbFile).use { output ->
-                        input.copyTo(output)
+            try {
+                val dbFile = File(context.filesDir, "databases/$DB_NAME")
+                if (!dbFile.exists()) {
+                    dbFile.parentFile?.mkdirs()
+                    context.assets.open("database/$DB_NAME").use { input ->
+                        FileOutputStream(dbFile).use { output ->
+                            input.copyTo(output)
+                        }
                     }
+                    android.util.Log.i("OpenVGDB", "Database extracted from assets")
                 }
-                android.util.Log.i("OpenVGDB", "Database extracted from assets")
-            }
-            
-            // Open in READWRITE temporarily to create indexes if needed
-            val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE)
+                
+                // Open in READWRITE temporarily to create indexes if needed
+                val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE)
             
             // CRITICAL: Ensure indexes exist for speed.
             // romHashCRC is used for primary lookups. Name lookups are the second bottleneck.
@@ -94,8 +92,6 @@ object OpenVGDBManager {
         }
     }
 }
-
-    private fun Context.filesContext(): File = filesDir
 
     /**
      * Looks up metadata for a game by its CRC32.
@@ -160,6 +156,11 @@ object OpenVGDBManager {
 
         // MEMORY CACHE: Quick return if we already matched this exact string in this session
         nameCache[name]?.let { return it }
+        
+        // MISS CACHE: Quick return if we already know this name doesn't exist
+        if (missCache.containsKey(name)) {
+            return null
+        }
 
         // Detect the correct name column dynamically once to avoid crashes and redundant PRAGMA calls
         val nameColumn = cachedNameColumn ?: try {
@@ -274,12 +275,17 @@ object OpenVGDBManager {
             }
 
             val duration = System.currentTimeMillis() - startTime
-            if (duration > 50) {
+            if (duration > 50 || result != null) {
                 android.util.Log.d("OpenVGDB", "Query for Name $name: ${duration}ms ${if (result != null) "[OK]" else "[MISS]"}")
+            } else if (!missCache.containsKey(name)) {
+                // Only log [MISS] once per session to reduce noise during sync
+                android.util.Log.d("OpenVGDB", "Query for Name $name: ${duration}ms [MISS]")
             }
             
             if (result != null) {
                 nameCache[name] = result
+            } else {
+                missCache[name] = true
             }
             result
         } catch (e: Exception) {

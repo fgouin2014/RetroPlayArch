@@ -91,6 +91,37 @@ object AssetHelper {
     }
 
     /**
+     * Synchronizes all critical arcade overlays to internal storage.
+     */
+    fun syncOverlayAssets(context: Context) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val packageInfo = try {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        } catch (e: Exception) {
+            null
+        }
+        
+        val lastUpdateTime = packageInfo?.lastUpdateTime ?: 0L
+        val lastOverlaySyncTime = prefs.getLong("last_overlay_sync_time", -1L)
+
+        // Sync if the app was reinstalled/updated (time changed)
+        if (lastUpdateTime != lastOverlaySyncTime) {
+            android.util.Log.i("AssetHelper", "Refreshing arcade overlays from assets")
+            try {
+                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeAutoOverlays(context)
+                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeCycler(context)
+                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeRetroPlayOverlays(context)
+                
+                prefs.edit()
+                    .putLong("last_overlay_sync_time", lastUpdateTime)
+                    .apply()
+            } catch (e: Exception) {
+                android.util.Log.e("AssetHelper", "Failed to sync arcade overlays", e)
+            }
+        }
+    }
+
+    /**
      * Gets the absolute path to the internal logos directory.
      */
     fun getInternalLogoDir(context: Context): String {
