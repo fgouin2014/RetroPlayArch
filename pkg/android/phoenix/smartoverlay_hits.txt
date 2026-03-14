@@ -1,0 +1,4 @@
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:226:                    val overlayPath = getSmartArcadeOverlay(context, romPath, coreName)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:309:            val smartOverlayPath = getSmartArcadeOverlay(context, romPath)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:342:            val arcadeOverlayPath = getSmartArcadeOverlay(context, romPath, coreNameOrPath) ?: return false
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:410:    fun getSmartArcadeOverlay(context: Context, romPath: String, coreNameOrPath: String? = null): String? {

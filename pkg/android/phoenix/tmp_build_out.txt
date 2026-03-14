@@ -1,0 +1,222 @@
+> Task :copyCustomRdbs UP-TO-DATE
+> Task :preBuild UP-TO-DATE
+> Task :preNormalDebugBuild UP-TO-DATE
+> Task :mergeNormalDebugNativeDebugMetadata NO-SOURCE
+> Task :checkKotlinGradlePluginConfigurationErrors
+> Task :dataBindingMergeDependencyArtifactsNormalDebug UP-TO-DATE
+> Task :generateNormalDebugResValues UP-TO-DATE
+> Task :generateNormalDebugResources UP-TO-DATE
+> Task :mergeNormalDebugResources UP-TO-DATE
+> Task :packageNormalDebugResources UP-TO-DATE
+> Task :parseNormalDebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesNormalDebug UP-TO-DATE
+> Task :generateNormalDebugBuildConfig
+> Task :checkNormalDebugAarMetadata UP-TO-DATE
+> Task :mapNormalDebugSourceSetPaths UP-TO-DATE
+> Task :createNormalDebugCompatibleScreenManifests
+> Task :extractDeepLinksNormalDebug UP-TO-DATE
+> Task :processNormalDebugMainManifest
+> Task :processNormalDebugManifest
+> Task :javaPreCompileNormalDebug UP-TO-DATE
+> Task :mergeNormalDebugShaders UP-TO-DATE
+> Task :compileNormalDebugShaders NO-SOURCE
+> Task :generateNormalDebugAssets UP-TO-DATE
+> Task :mergeNormalDebugAssets UP-TO-DATE
+> Task :compressNormalDebugAssets UP-TO-DATE
+> Task :checkNormalDebugDuplicateClasses UP-TO-DATE
+> Task :desugarNormalDebugFileDependencies UP-TO-DATE
+> Task :mergeNormalDebugStartupProfile UP-TO-DATE
+> Task :mergeExtDexNormalDebug UP-TO-DATE
+> Task :mergeLibDexNormalDebug UP-TO-DATE
+> Task :configureNdkBuildDebug[arm64-v8a]
+> Task :buildNdkBuildDebug[arm64-v8a]
+> Task :configureNdkBuildDebug[armeabi-v7a]
+> Task :buildNdkBuildDebug[armeabi-v7a]
+> Task :mergeNormalDebugJniLibFolders UP-TO-DATE
+> Task :mergeNormalDebugNativeLibs UP-TO-DATE
+> Task :stripNormalDebugDebugSymbols UP-TO-DATE
+> Task :validateSigningNormalDebug UP-TO-DATE
+> Task :writeNormalDebugAppMetadata UP-TO-DATE
+> Task :writeNormalDebugSigningConfigVersions UP-TO-DATE
+> Task :prePlayStoreNormalDebugBuild UP-TO-DATE
+> Task :mergePlayStoreNormalDebugNativeDebugMetadata NO-SOURCE
+> Task :dataBindingMergeDependencyArtifactsPlayStoreNormalDebug UP-TO-DATE
+> Task :generatePlayStoreNormalDebugResValues UP-TO-DATE
+> Task :generatePlayStoreNormalDebugResources UP-TO-DATE
+> Task :mergePlayStoreNormalDebugResources UP-TO-DATE
+> Task :packagePlayStoreNormalDebugResources UP-TO-DATE
+> Task :parsePlayStoreNormalDebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesPlayStoreNormalDebug UP-TO-DATE
+> Task :generatePlayStoreNormalDebugBuildConfig
+> Task :checkPlayStoreNormalDebugAarMetadata UP-TO-DATE
+> Task :mapPlayStoreNormalDebugSourceSetPaths UP-TO-DATE
+> Task :createPlayStoreNormalDebugCompatibleScreenManifests
+> Task :extractDeepLinksPlayStoreNormalDebug UP-TO-DATE
+> Task :processPlayStoreNormalDebugMainManifest
+> Task :processPlayStoreNormalDebugManifest
+> Task :javaPreCompilePlayStoreNormalDebug UP-TO-DATE
+> Task :mergePlayStoreNormalDebugShaders UP-TO-DATE
+> Task :compilePlayStoreNormalDebugShaders NO-SOURCE
+> Task :generatePlayStoreNormalDebugAssets UP-TO-DATE
+> Task :mergePlayStoreNormalDebugAssets UP-TO-DATE
+> Task :compressPlayStoreNormalDebugAssets UP-TO-DATE
+> Task :checkPlayStoreNormalDebugDuplicateClasses UP-TO-DATE
+> Task :desugarPlayStoreNormalDebugFileDependencies UP-TO-DATE
+> Task :mergePlayStoreNormalDebugStartupProfile UP-TO-DATE
+> Task :mergeExtDexPlayStoreNormalDebug UP-TO-DATE
+> Task :mergeLibDexPlayStoreNormalDebug UP-TO-DATE
+> Task :configureNdkBuildDebug[arm64-v8a]-2
+> Task :buildNdkBuildDebug[arm64-v8a]-2
+> Task :configureNdkBuildDebug[armeabi-v7a]-2
+> Task :buildNdkBuildDebug[armeabi-v7a]-2
+> Task :configureNdkBuildDebug[x86]
+> Task :buildNdkBuildDebug[x86]
+> Task :configureNdkBuildDebug[x86_64]
+> Task :buildNdkBuildDebug[x86_64]
+> Task :mergePlayStoreNormalDebugJniLibFolders UP-TO-DATE
+> Task :mergePlayStoreNormalDebugNativeLibs UP-TO-DATE
+> Task :stripPlayStoreNormalDebugDebugSymbols UP-TO-DATE
+> Task :validateSigningPlayStoreNormalDebug UP-TO-DATE
+> Task :writePlayStoreNormalDebugAppMetadata UP-TO-DATE
+> Task :writePlayStoreNormalDebugSigningConfigVersions UP-TO-DATE
+> Task :prePlayStorePlusDebugBuild UP-TO-DATE
+> Task :mergePlayStorePlusDebugNativeDebugMetadata NO-SOURCE
+> Task :dataBindingMergeDependencyArtifactsPlayStorePlusDebug UP-TO-DATE
+> Task :generatePlayStorePlusDebugResValues UP-TO-DATE
+> Task :generatePlayStorePlusDebugResources UP-TO-DATE
+> Task :mergePlayStorePlusDebugResources UP-TO-DATE
+> Task :packagePlayStorePlusDebugResources UP-TO-DATE
+> Task :processPlayStoreNormalDebugManifestForPackage
+> Task :parsePlayStorePlusDebugLocalResources UP-TO-DATE
+> Task :dataBindingGenBaseClassesPlayStorePlusDebug UP-TO-DATE
+> Task :generatePlayStorePlusDebugBuildConfig
+> Task :checkPlayStorePlusDebugAarMetadata UP-TO-DATE
+> Task :mapPlayStorePlusDebugSourceSetPaths UP-TO-DATE
+> Task :createPlayStorePlusDebugCompatibleScreenManifests
+> Task :extractDeepLinksPlayStorePlusDebug UP-TO-DATE
+> Task :processPlayStorePlusDebugMainManifest
+> Task :processPlayStorePlusDebugManifest
+> Task :javaPreCompilePlayStorePlusDebug UP-TO-DATE
+> Task :mergePlayStorePlusDebugShaders UP-TO-DATE
+> Task :compilePlayStorePlusDebugShaders NO-SOURCE
+> Task :generatePlayStorePlusDebugAssets UP-TO-DATE
+> Task :mergePlayStorePlusDebugAssets UP-TO-DATE
+> Task :compressPlayStorePlusDebugAssets UP-TO-DATE
+> Task :checkPlayStorePlusDebugDuplicateClasses UP-TO-DATE
+> Task :desugarPlayStorePlusDebugFileDependencies UP-TO-DATE
+> Task :mergePlayStorePlusDebugStartupProfile UP-TO-DATE
+> Task :mergeExtDexPlayStorePlusDebug UP-TO-DATE
+> Task :mergeLibDexPlayStorePlusDebug UP-TO-DATE
+> Task :configureNdkBuildDebug[arm64-v8a]-3
+> Task :buildNdkBuildDebug[arm64-v8a]-3
+> Task :configureNdkBuildDebug[x86_64]-2
+> Task :buildNdkBuildDebug[x86_64]-2
+> Task :mergePlayStorePlusDebugJniLibFolders UP-TO-DATE
+> Task :mergePlayStorePlusDebugNativeLibs UP-TO-DATE
+> Task :stripPlayStorePlusDebugDebugSymbols UP-TO-DATE
+> Task :validateSigningPlayStorePlusDebug UP-TO-DATE
+> Task :writePlayStorePlusDebugAppMetadata UP-TO-DATE
+> Task :writePlayStorePlusDebugSigningConfigVersions UP-TO-DATE
+> Task :processNormalDebugManifestForPackage
+> Task :processPlayStorePlusDebugManifestForPackage
+> Task :processPlayStoreNormalDebugResources
+> Task :processPlayStorePlusDebugResources
+> Task :kaptGenerateStubsPlayStoreNormalDebugKotlin
+> Task :processNormalDebugResources
+> Task :kaptGenerateStubsPlayStorePlusDebugKotlin
+> Task :kaptGenerateStubsNormalDebugKotlin
+> Task :kaptPlayStoreNormalDebugKotlin
+> Task :kaptPlayStorePlusDebugKotlin
+> Task :kaptNormalDebugKotlin
+
+> Task :compilePlayStoreNormalDebugKotlin
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:33 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:41 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:304:39 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:305:47 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:306:37 Unresolved reference: await
+
+> Task :compilePlayStoreNormalDebugKotlin FAILED
+
+> Task :compileNormalDebugKotlin
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:33 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:41 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:304:39 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:305:47 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:306:37 Unresolved reference: await
+
+> Task :compileNormalDebugKotlin FAILED
+
+> Task :compilePlayStorePlusDebugKotlin
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:293:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:32 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:297:40 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:33 Unresolved reference: async
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:301:41 Suspension functions can be called only within coroutine body
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:304:39 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:305:47 Unresolved reference: await
+e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:306:37 Unresolved reference: await
+
+> Task :compilePlayStorePlusDebugKotlin FAILED
+
+FAILURE: Build completed with 3 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':compilePlayStoreNormalDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':compileNormalDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+3: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':compilePlayStorePlusDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.9/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 9s
+120 actionable tasks: 44 executed, 76 up-to-date
