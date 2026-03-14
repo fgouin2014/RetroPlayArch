@@ -1,0 +1,13 @@
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:109:            id = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(context, coreName)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:11:import com.retroplayarch.browser.retroplay.save.CoreInfoHelper
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:474:        val infoDir = CoreInfoHelper.getInfoFile(context, "dummy")?.parentFile
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:492:                val infoPath = CoreInfoHelper.getInfoFile(context, "dummy")?.parentFile?.absolutePath 
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:566:            val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:567:            val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:649:            val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:650:            val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:946:            // Fix: Pass the expected .so name to CoreInfoHelper
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:948:            val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\CoreDownloader.kt:949:            val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\save\CoreInfoHelper.kt:8:object CoreInfoHelper {
+c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\save\CoreInfoHelper.kt:35:        android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
