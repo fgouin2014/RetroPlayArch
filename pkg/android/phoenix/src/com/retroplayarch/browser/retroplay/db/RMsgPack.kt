@@ -124,6 +124,12 @@ class RMsgPack(private val inputStream: InputStream?) {
         return bytes
     }
 
+    private val keyCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun getCachedKey(key: String): String {
+        return keyCache.getOrPut(key) { key }
+    }
+
     private fun readMap(dis: DataInputStream, size: Int, keyFilter: (String) -> Boolean): Map<String, Any> {
         val map = mutableMapOf<String, Any>()
         for (i in 0 until size) {
@@ -132,7 +138,7 @@ class RMsgPack(private val inputStream: InputStream?) {
             
             if (key is String && value != null) {
                 if (keyFilter(key)) {
-                    map[key.intern()] = value
+                    map[getCachedKey(key)] = value
                 }
             }
         }

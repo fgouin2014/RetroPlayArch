@@ -28,14 +28,19 @@ data class DbExplorerUiState(
     
     // Phase 53: Column Management
     val visibleColumns: Set<String> = setOf(
-        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+        "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
         "Played", "Runtime", "Last Played", "Genre", "Btns", 
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-        "Overlay", "Status", "Description"
+        "Serial", "MD5", "SHA1", "Franchise", "Origin",
+        "Overlay", "LocalStat", "RemStat", "Description"
     ),
     val columnFilters: Map<String, String> = emptyMap(),
     val sortOption: String = "Title",
-    val sortAscending: Boolean = true
+    val sortAscending: Boolean = true,
+    
+    // Confirmation States
+    val showFlushConfirm1: Boolean = false,
+    val showFlushConfirm2: Boolean = false
 )
 
 enum class DbTable {
@@ -137,16 +142,24 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                         "Title" -> game.name
                         "System" -> game.system
                         "Playlist" -> game.playlistName
+                        "Type" -> game.systemCategory
                         "Core" -> game.coreName
                         "CRC32" -> game.crc
                         "Path" -> game.path
                         "Played" -> game.playCount.toString()
                         "Genre" -> game.genre
-                        "Players" -> game.users
-                        "Dev" -> game.developer
-                        "Pub" -> game.publisher
-                        "Released" -> game.releaseyear.toString()
-                        "Status" -> game.scanStatus
+                        "Serial" -> game.serial
+                        "MD5" -> game.md5
+                        "SHA1" -> game.sha1
+                        "Franchise" -> game.franchise
+                        "Origin" -> game.origin
+                        "Fav" -> if (game.isFavorite) "YES" else "no"
+                        "Modified" -> if (game.isUserModified) "DIRTY" else "clean"
+                        "DiscAt" -> game.discoveredAt.toString()
+                        "EnrAt" -> game.enrichedAt.toString()
+                        "State" -> game.lastStatePath ?: ""
+                        "LocalStat" -> game.localStatus
+                        "RemStat" -> game.remoteStatus
                         "Description" -> game.description
                         else -> ""
                     }
@@ -161,6 +174,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                 "Title" -> game.name
                 "System" -> game.system
                 "Playlist" -> game.playlistName
+                "Type" -> game.systemCategory
                 "Core" -> game.coreName
                 "CRC32" -> game.crc
                 "Path" -> game.path
@@ -172,7 +186,17 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                 "Dev" -> game.developer
                 "Pub" -> game.publisher
                 "Released" -> game.releaseyear.toString()
-                "Status" -> game.scanStatus
+                "LocalStat" -> game.localStatus
+                "RemStat" -> game.remoteStatus
+                "Fav" -> if (game.isFavorite) "1" else "0"
+                "Serial" -> game.serial
+                "MD5" -> game.md5
+                "SHA1" -> game.sha1
+                "Franchise" -> game.franchise
+                "Origin" -> game.origin
+                "Modified" -> if (game.isUserModified) "1" else "0"
+                "DiscAt" -> game.discoveredAt.toString()
+                "EnrAt" -> game.enrichedAt.toString()
                 else -> game.name // Default sort
             }
             sortKey.lowercase()
@@ -210,10 +234,11 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             state.copy(
                 columnFilters = emptyMap(),
                 visibleColumns = setOf(
-                    "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                    "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
                     "Played", "Runtime", "Last Played", "Genre", "Btns", 
                     "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-                    "Overlay", "Status", "Description"
+                    "Serial", "MD5", "SHA1", "Franchise", "Origin",
+                    "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
                 )
             )
         }
@@ -340,13 +365,27 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
     fun scrapGame(game: GameEntity) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val context = getApplication<Application>()
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
             
-            val meta = if (game.crc.isNotEmpty() && game.crc != "00000000" && game.crc != "DETECT") {
-                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc)
+            // 1. Try Live ScreenScraper (Priority)
+            val ssMetadata = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                romPath = game.path,
+                romLabel = game.name,
+                crc = game.crc,
+                md5 = game.md5,
+                systemName = game.system
+            )
+            
+            val meta = if (ssMetadata != null) {
+                ssMetadata
             } else {
-                null
-            } ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.name, game.path)
+                // 2. Fallback to Local DBs
+                com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+                if (game.crc.isNotEmpty() && game.crc != "00000000" && game.crc != "DETECT") {
+                    com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc)
+                } else {
+                    null
+                } ?: com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.name, game.path)
+            }
 
             if (meta != null) {
                  val updatedGame = game.copy(
@@ -355,7 +394,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                     publisher = meta["publisher"] ?: game.publisher,
                     genre = meta["genre"] ?: game.genre,
                     releaseyear = meta["releaseDate"]?.toIntOrNull() ?: game.releaseyear,
-                    description = meta["description"] ?: game.description, // Correctly updated
+                    description = meta["description"] ?: game.description,
                     users = meta["players"] ?: game.users,
                     isUserModified = true
                 )
@@ -378,5 +417,28 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             gameDao.deleteGamesBySystem(systemName)
             loadData()
         }
+    }
+
+    fun retryEnrichment(game: com.retroplayarch.browser.retroplay.MissingGame) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val entity = gameDao.getGameByPath(game.path) ?: return@launch
+            scrapGame(entity)
+        }
+    }
+
+    fun reclassifyAllGames() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            com.retroplayarch.browser.retroplay.GameDataManager.reclassifyGames(getApplication())
+            loadData()
+        }
+    }
+
+    fun setShowFlushConfirm1(show: Boolean) {
+        _uiState.update { it.copy(showFlushConfirm1 = show) }
+    }
+
+    fun setShowFlushConfirm2(show: Boolean) {
+        _uiState.update { it.copy(showFlushConfirm2 = show) }
     }
 }

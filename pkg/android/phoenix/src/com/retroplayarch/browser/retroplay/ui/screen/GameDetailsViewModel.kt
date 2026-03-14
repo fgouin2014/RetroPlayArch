@@ -12,6 +12,7 @@ import com.retroplayarch.browser.retroplay.save.SaveHelper
 import com.retroplayarch.browser.retroplay.util.ThemeManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
@@ -383,6 +384,13 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
+    suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        return withContext(Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+        }
+    }
+
     fun scrapeGame(context: Context, game: GameItem) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -457,5 +465,9 @@ class GameDetailsViewModel : ViewModel() {
         
         // Clear results after application
         _uiState.update { it.copy(enrichmentResults = emptyList()) }
+    }
+
+    suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
+        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
     }
 }

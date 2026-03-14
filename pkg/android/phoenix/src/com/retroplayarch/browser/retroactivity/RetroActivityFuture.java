@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.os.Message;
 import com.retroplayarch.browser.preferences.util.ConfigFile;
 import com.retroplayarch.browser.preferences.util.UserPreferences;
+import com.retroplayarch.browser.retroplay.util.ShortcutHelper;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import android.window.OnBackInvokedDispatcher;
@@ -68,6 +69,14 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // focus is lost
     quitfocus = getIntent().hasExtra("QUITFOCUS");
 
+    // PHOENIX: Handle Emergency Quit from Shortcut in onCreate
+    if (getIntent().getBooleanExtra("QUIT_EMULATION", false)) {
+        Log.i("RetroActivityFuture", "onCreate: QUIT_EMULATION requested. Terminating.");
+        finish();
+        System.exit(0);
+        return;
+    }
+
     // CRITICAL: Android 13+ (API 33) Predictive Back Gesture
     // This callback takes precedence over onBackPressed and dispatchKeyEvent in
     // some cases.
@@ -75,27 +84,95 @@ public final class RetroActivityFuture extends RetroActivityCamera {
       getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
           android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
           () -> {
-            Log.i("RetroActivityFuture", "OnBackInvokedCallback (API 33+) trapped Back Button - Preventing Exit");
-            // Do NOTHING.
+            Log.i("RetroActivityFuture", "OnBackInvokedCallback (API 33+) trapped Back Gesture");
+            handleBackGestureFailsafe();
           });
     }
   }
 
   // ... existing code ...
 
+  private long backPressedTime = 0;
+  private int backGestureCount = 0;
+  private long lastBackGestureTime = 0;
+  private boolean volUpPressed = false;
+  private boolean volDownPressed = false;
+  private long comboStartTime = 0;
+
+  private static final long EMERGENCY_EXIT_THRESHOLD = 1500; // 1.5 seconds
+  private static final long GESTURE_FAILSAFE_WINDOW = 2000; // 2 seconds
+  private static final int GESTURE_FAILSAFE_COUNT = 3;
+
   @Override
   public boolean dispatchKeyEvent(android.view.KeyEvent event) {
-    if (event.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK) {
-      Log.i("RetroActivityFuture", "Trapped Back Button (dispatchKeyEvent) - Preventing Exit/Crash");
-      return true; // Consume event completely
+    int keyCode = event.getKeyCode();
+    int action = event.getAction();
+
+    // FAILSAFE 1: Volume Up + Down Combo (1.5s)
+    if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) {
+      if (action == android.view.KeyEvent.ACTION_DOWN) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) volUpPressed = true;
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) volDownPressed = true;
+
+        if (volUpPressed && volDownPressed) {
+          if (comboStartTime == 0) comboStartTime = System.currentTimeMillis();
+          if (System.currentTimeMillis() - comboStartTime > EMERGENCY_EXIT_THRESHOLD) {
+            Log.e("RetroActivityFuture", "EMERGENCY EXIT: Volume Combo Triggered");
+            emergencyExit();
+          }
+        }
+      } else if (action == android.view.KeyEvent.ACTION_UP) {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) volUpPressed = false;
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) volDownPressed = false;
+        comboStartTime = 0;
+      }
+      // Do NOT consume volume events, let the system handle overlay
+    }
+
+    // FAILSAFE 2: Back Button / Gesture
+    if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+      if (action == android.view.KeyEvent.ACTION_DOWN) {
+        if (event.getRepeatCount() == 0) {
+          backPressedTime = System.currentTimeMillis();
+          handleBackGestureFailsafe(); // Count button presses as gestures too
+        } else {
+          if (System.currentTimeMillis() - backPressedTime > EMERGENCY_EXIT_THRESHOLD) {
+            Log.e("RetroActivityFuture", "EMERGENCY EXIT: Long Back Press");
+            emergencyExit();
+          }
+        }
+      } else if (action == android.view.KeyEvent.ACTION_UP) {
+        backPressedTime = 0;
+      }
+      return true; // Always consume Back
     }
     return super.dispatchKeyEvent(event);
   }
 
+  private void handleBackGestureFailsafe() {
+    long now = System.currentTimeMillis();
+    if (now - lastBackGestureTime > GESTURE_FAILSAFE_WINDOW) {
+      backGestureCount = 1;
+    } else {
+      backGestureCount++;
+    }
+    lastBackGestureTime = now;
+
+    if (backGestureCount >= GESTURE_FAILSAFE_COUNT) {
+      Log.e("RetroActivityFuture", "EMERGENCY EXIT: Triple Back Gesture");
+      emergencyExit();
+    }
+  }
+
+  private void emergencyExit() {
+    finish();
+    System.exit(0);
+  }
+
   @Override
   public void onBackPressed() {
-    // Legacy trap
-    Log.i("RetroActivityFuture", "onBackPressed blocked to prevent exit.");
+    Log.i("RetroActivityFuture", "onBackPressed blocked - Using failsafe timer");
+    handleBackGestureFailsafe();
   }
 
   @Override
@@ -105,23 +182,37 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // Extract game parameters from new intent
     String newRom = intent.getStringExtra("ROM");
     String newCore = intent.getStringExtra("LIBRETRO");
+    String newState = intent.getStringExtra("SAVESTATE");
     boolean forceReload = intent.getBooleanExtra("FORCE_RELOAD", false);
 
     // Get current intent parameters for comparison
     Intent currentIntent = getIntent();
     String currentRom = currentIntent != null ? currentIntent.getStringExtra("ROM") : null;
     String currentCore = currentIntent != null ? currentIntent.getStringExtra("LIBRETRO") : null;
+    String currentState = currentIntent != null ? currentIntent.getStringExtra("SAVESTATE") : null;
+    boolean quitEmulation = intent.getBooleanExtra("QUIT_EMULATION", false);
+
+    if (quitEmulation) {
+      Log.i("RetroActivityFuture", "onNewIntent: QUIT_EMULATION requested. Terminating.");
+      finish();
+      System.exit(0);
+      return;
+    }
 
     // Check if we're trying to launch different content OR if a reload is forced
-    if (forceReload || (newRom != null && !newRom.equals(currentRom)) ||
-        (newCore != null && !newCore.equals(currentCore))) {
+    // PHOENIX: If it's the SAME content and SAME state, just return to it instead of killing RA.
+    boolean contentChanged = (newRom != null && !newRom.equals(currentRom)) ||
+                             (newCore != null && !newCore.equals(currentCore)) ||
+                             (newState != null && !newState.equals(currentState));
+
+    if (forceReload || contentChanged) {
       Log.i("RetroActivityFuture", "onNewIntent: Content changed or FORCE_RELOAD requested. Restarting.");
       // Different game content or forced reload - exit cleanly and let launcher
       // restart us
       finish();
       System.exit(0);
     } else {
-      Log.i("RetroActivityFuture", "onNewIntent: Same content, updating intent only.");
+      Log.i("RetroActivityFuture", "onNewIntent: Same content and state, updating intent only.");
       // Same content, just update intent
       setIntent(intent);
     }
@@ -174,6 +265,7 @@ public final class RetroActivityFuture extends RetroActivityCamera {
   public void onDestroy() {
     super.onDestroy();
     isRunning = false;
+    ShortcutHelper.INSTANCE.removeStopShortcut(this);
   }
 
   @Override

@@ -16,9 +16,16 @@ object RDBManager {
         val byName: Map<String, List<Map<String, Any>>>,
         val byCrc: Map<String, Map<String, Any>>,
         val byCleanName: Map<String, List<Map<String, Any>>>,
-        val bySuperCleanName: Map<String, List<Map<String, Any>>>, // PHOENIX: Deep symbol alignment
-        val byRomName: Map<String, Map<String, Any>> // PHOENIX: Added for filename matching
+        val bySuperCleanName: Map<String, List<Map<String, Any>>>,
+        val byRomName: Map<String, Map<String, Any>>
     )
+
+    // PHOENIX: Pre-compiled Regex for performance
+    private val RE_TAGS = Regex("[\\(\\[].*?[\\)\\]]")
+    private val RE_NON_ALPHANUM = Regex("[^a-z0-9\\s]")
+    private val RE_SPACES = Regex("\\s+")
+    private val ARTICLES = listOf("the", "a", "an")
+    private val ALLOWED_KEYS = setOf("name", "crc", "serial", "rom_name", "genre", "releaseyear", "developer", "description", "publisher")
 
     private val systemCache = ConcurrentHashMap<String, SystemIndex>()
     // loadingSystems can be just a private set now, guarding with mutex is enough for the check-then-act
@@ -84,7 +91,7 @@ object RDBManager {
              val cleanCrc = crc.trim().uppercase()
              val entry = index.byCrc[cleanCrc]
              if (entry != null) {
-                 android.util.Log.d("RDBManager", "Match SUCCESS by CRC: $cleanCrc")
+                 android.util.Log.v("RDBManager", "Match SUCCESS by CRC: $cleanCrc")
                  return entry
              }
         }
@@ -96,7 +103,7 @@ object RDBManager {
             
             val entry = index.byRomName[fileName] ?: index.byRomName[nameWithoutExt]
             if (entry != null) {
-                android.util.Log.d("RDBManager", "Match SUCCESS by RomName: $fileName")
+                android.util.Log.v("RDBManager", "Match SUCCESS by RomName: $fileName")
                 return entry
             }
         }
@@ -121,7 +128,7 @@ object RDBManager {
         val superCleanLabel = superSanitizeName(gameLabel)
         val superCandidates = index.bySuperCleanName[superCleanLabel]
         if (!superCandidates.isNullOrEmpty()) {
-            android.util.Log.d("RDBManager", "Super-Clean match SUCCESS: $superCleanLabel")
+            android.util.Log.v("RDBManager", "Super-Clean match SUCCESS: $superCleanLabel")
             return findBestMatch(superCandidates, gameLabel, hintPath)
         }
         
@@ -159,19 +166,19 @@ object RDBManager {
         }
 
         // 2. Sort by Relevance
-        // - Starts with Query (High priority)
-        // - Exact Clean Match
-        // - Contains Query
+        val queryRomRegion = detectRegion(lowerQuery)
+        val cleanQuery = sanitizeName(query)
+        
         val finalResults = results.sortedByDescending { entry ->
             val name = (entry["name"] as? String) ?: ""
             var score = 0
             
             if (name.equals(query, ignoreCase = true)) score += 100
             else if (name.startsWith(query, ignoreCase = true)) score += 50
-            else if (sanitizeName(name).equals(sanitizeName(query), ignoreCase = true)) score += 40
+            else if (sanitizeName(name).equals(cleanQuery, ignoreCase = true)) score += 40
             
             // Region preference (Europe/World/USA)
-            val region = detectRegion(name)
+            val region = entry["_region"] as? String ?: detectRegion(name)
             if (region == "Europe") score += 5
             if (region == "World") score += 4
             if (region == "USA") score += 3
@@ -192,14 +199,14 @@ object RDBManager {
             calculateScore(entry, entryName, originalLabel, hintPath)
         } ?: candidates[0]
         
-        val bestName = best["name"] as? String
-        android.util.Log.d("RDBManager", "findBestMatch selected: $bestName")
+         val bestName = best["name"] as? String
+        android.util.Log.v("RDBManager", "findBestMatch selected: $bestName")
         return best
     }
 
     private fun calculateScore(entry: Map<String, Any>, dbName: String, originalLabel: String, hintPath: String?): Int {
         var score = 0
-        val dbRegion = detectRegion(dbName)
+        val dbRegion = entry["_region"] as? String ?: detectRegion(dbName)
         val romRegion = detectRegion(originalLabel) ?: (hintPath?.let { detectRegion(it) })
         val dbRomName = entry["rom_name"] as? String
         
@@ -311,13 +318,15 @@ object RDBManager {
                         val mapRomName = HashMap<String, Map<String, Any>>() // PHOENIX: Added
                         
                         var entryCount = 0
-                        val allowedKeys = setOf("name", "crc", "serial", "rom_name", "genre", "releaseyear", "developer", "description", "publisher")
-                        
-                        rdbMsgPack.processEntries(keyFilter = { it in allowedKeys }) { entry ->
+                        rdbMsgPack.processEntries(keyFilter = { it in ALLOWED_KEYS }) { rawEntry ->
                             entryCount++
-                            // Index by Name
+                            // PHOENIX: Convert to mutable and pre-detect region to avoid repeated costly string scans during search
+                            val entry = rawEntry.toMutableMap()
                             val name = entry["name"] as? String
                             if (name != null) {
+                                val region = detectRegion(name)
+                                if (region != null) entry["_region"] = region
+                                
                                 mapName.getOrPut(name) { mutableListOf() }.add(entry)
                                 
                                 // Index by Clean Name
@@ -392,33 +401,28 @@ object RDBManager {
         // 1. Initial cleanup (Remove tags)
         var s = name.substringBefore("(").substringBefore("[").trim().lowercase()
         
-        // 2. Libretro Article Inversion (Done first to avoid splitting "The" from name)
-        val articles = listOf("the", "a", "an")
-        articles.forEach { art ->
+        // 2. Libretro Article Inversion
+        ARTICLES.forEach { art ->
             if (s.endsWith(", $art")) s = s.removeSuffix(", $art").trim()
             if (s.startsWith("$art ")) s = s.removePrefix("$art ").trim()
         }
         
-        // 3. Symbol Normalization (Align with Libretro Scrapping guidelines)
+        // 3. Symbol Normalization
         s = s.replace("&", "and")
         
         // 4. Strip ALL non-alphanumeric characters (Extreme fuzziness)
-        // This makes "Battletoads & Double Dragon" (-> battletoads and double dragon)
-        // match "Battletoads-Double Dragon" (-> battletoads double dragon)
-        // if we also strip spaces or collapse them.
-        s = s.replace(Regex("[^a-z0-9\\s]"), " ")
+        s = s.replace(RE_NON_ALPHANUM, " ")
         
         // 5. Collapse spaces and trim
-        return s.replace(Regex("\\s+"), " ").trim()
+        return s.replace(RE_SPACES, " ").trim()
     }
 
     private fun sanitizeName(name: String): String {
         // 1. Remove brackets and parentheses
         var clean = name.substringBefore("(").substringBefore("[").trim()
         
-        // 2. Handle NES-specific article inversions (e.g. "Nightmare, A")
-        val articles = listOf("The", "A", "An")
-        articles.forEach { art ->
+        // 2. Handle NES-specific article inversions
+        ARTICLES.forEach { art ->
             val suffix = ", $art"
             if (clean.endsWith(suffix, ignoreCase = true)) {
                 clean = clean.removeSuffix(suffix).trim()

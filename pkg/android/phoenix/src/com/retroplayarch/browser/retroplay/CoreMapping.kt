@@ -47,7 +47,7 @@ object CoreMapping {
         "SNK - Neo Geo Pocket Color" to listOf("mednafen_ngp", "race"),
         
         // Arcade
-        "MAME" to listOf("mame", "mame2003_plus", "mame2010", "fbneo"),
+        "MAME" to listOf("mame", "mamearcade", "mame2003", "mame2003_plus", "mame2010", "fbneo"),
         "FBNeo - Arcade Games" to listOf("fbneo", "fbalpha2012"),
         "Capcom - CP System I" to listOf("fbalpha2012_cps1", "fbneo"),
         "Capcom - CP System II" to listOf("fbalpha2012_cps2", "fbneo"),
@@ -139,8 +139,10 @@ object CoreMapping {
         
         // Arcade
         "mame" to "MAME (Current)",
+        "mamearcade" to "MAME Arcade (Current)",
+        "mame2003" to "MAME 2003 (0.78)",
         "mame2003_plus" to "MAME 2003-Plus",
-        "mame2010" to "MAME 2010",
+        "mame2010" to "MAME 2010 (0.139)",
         "fbneo" to "FBNeo",
         "fbalpha2012" to "FB Alpha 2012",
         "fbalpha2012_cps1" to "FB Alpha 2012 CPS-1",

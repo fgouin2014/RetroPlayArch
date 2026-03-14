@@ -29,6 +29,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val PREFS_NAME = "RetroPlayPrefs"
     private val KEY_THEME = "selected_theme"
+    private val KEY_KIOSK_MODE = "kiosk_mode_enabled"
+    private val KEY_SHOW_FAILURES = "show_failed_enrichments"
     
     companion object {
         private const val TAG = "SettingsVM"
@@ -74,9 +76,28 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 currentThemeValue = theme,
                 playlistDir = playlistDir,
                 thumbnailsDir = thumbnailsDir,
-                romsDir = romsDir
+                romsDir = romsDir,
+                isKioskModeEnabled = prefs.getBoolean(KEY_KIOSK_MODE, true),
+                showFailuresEnabled = prefs.getBoolean(KEY_SHOW_FAILURES, true)
             )
         }
+    }
+
+    /**
+     * Toggles Kiosk Mode state.
+     */
+    fun setKioskMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_KIOSK_MODE, enabled).apply()
+        _uiState.update { it.copy(isKioskModeEnabled = enabled) }
+    }
+
+    /**
+     * Toggles whether games that failed enrichment should be shown.
+     */
+    fun setShowFailures(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_FAILURES, enabled).apply()
+        _uiState.update { it.copy(showFailuresEnabled = enabled) }
+        // Force refresh UI globally if possible, or ViewModels will pick it up on next load/collect
     }
 
     /**
@@ -616,8 +637,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 sb.append("--- Audit de la Base de Données ---\n")
                 sb.append("Total en base : ${allGames.size}\n\n")
                 
-                val unknownGames = allGames.filter { it.scanStatus == "DISCOVERED" }
-                val enrichedGames = allGames.filter { it.scanStatus == "ENRICHED" }
+                val unknownGames = allGames.filter { it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name }
+                val enrichedGames = allGames.filter { it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name }
                 
                 sb.append("Statistiques :\n")
                 sb.append("- Enrichis (Métadonnées OK) : ${enrichedGames.size}\n")
@@ -690,5 +711,7 @@ data class SettingsUiState(
     val repairResult: Pair<Int, Int>? = null,
     val isDumping: Boolean = false,
     val dumpMessage: String = "",
-    val needsRestart: Boolean = false
+    val needsRestart: Boolean = false,
+    val isKioskModeEnabled: Boolean = true,
+    val showFailuresEnabled: Boolean = true
 )

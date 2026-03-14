@@ -574,6 +574,9 @@ public class RetroActivityCommon extends NativeActivity {
       return;
 
     File[] files = new File(getCorePath()).listFiles();
+    if (files == null)
+      return;
+
     for (int i = 0; i < files.length; i++) {
       try {
         Os.readlink(files[i].getAbsolutePath());

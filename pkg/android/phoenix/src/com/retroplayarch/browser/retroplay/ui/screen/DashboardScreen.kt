@@ -84,7 +84,8 @@ fun DashboardScreen(
     }
 
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
-        Scaffold(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
                 var expanded by remember { mutableStateOf(false) }
@@ -198,15 +199,7 @@ fun DashboardScreen(
                                 )
                             },
                             systems = uiState.systems.filter { 
-                                val isArcade = it.name.contains("Arcade", ignoreCase = true) || 
-                                              it.name.contains("MAME", ignoreCase = true) || 
-                                              it.name.contains("FBNeo", ignoreCase = true) ||
-                                              it.name.contains("Hacks", ignoreCase = true) ||
-                                              it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("Hacks", ignoreCase = true) == true
-                                !isArcade && it.name != "Hacks & Prototypes" && it.name != "Arcade Hacks & Prototypes"
+                                !it.isArcade && it.name != "Hacks & Prototypes" && it.name != "Arcade Hacks & Prototypes"
                             },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
@@ -222,24 +215,15 @@ fun DashboardScreen(
                                     onSettingsClick = onSettingsClick
                                 )
                             },
-                            systems = uiState.systems.filter { 
-                                val isArcade = it.name.contains("Arcade", ignoreCase = true) || 
-                                              it.name.contains("MAME", ignoreCase = true) || 
-                                              it.name.contains("FBNeo", ignoreCase = true) ||
-                                              it.name.contains("Hacks", ignoreCase = true) ||
-                                              it.parentSystem?.contains("Arcade", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("MAME", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("FBNeo", ignoreCase = true) == true ||
-                                              it.parentSystem?.contains("Hacks", ignoreCase = true) == true
-                                isArcade
-                            },
+                            systems = uiState.systems.filter { it.isArcade },
                             onSystemClick = onSystemClick,
                             onSystemLongClick = { system ->
                                 selectedSystemForMenu = system
                                 showSystemMenu = true
                             },
                             showSectionTitle = true,
-                            showSectionHeaders = true
+                            showSectionHeaders = true,
+                            showExploreBadge = false // USER REQUEST: Remove "EXPLORER" badge from Arcade headers
                         )
                     }
                 }
@@ -316,8 +300,9 @@ fun DashboardScreen(
                     )
                 }
             }
-        }
+        } // End Scaffold (88)
 
+        // PHOENIX: Overlays outside Scaffold to cover Bars
         if (showLogoPicker) {
             LogoPicker(
                 onDismiss = { showLogoPicker = false },
@@ -351,14 +336,15 @@ fun DashboardScreen(
         }
 
         if (editingGame != null) {
-            com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog(
+            com.retroplayarch.browser.retroplay.ui.components.MetadataEditOverlay(
                 game = editingGame!!,
                 onDismiss = { editingGame = null },
                 onConfirm = { updated -> 
                     dashboardViewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onScrape = { dashboardViewModel.scrapeGame(context, editingGame!!) }
+                onSearch = { q, s -> dashboardViewModel.searchMetadataOnline(q, s) },
+                onAuto = { dashboardViewModel.scrapeMetadata(context, editingGame!!) }
             )
         }
 
@@ -371,8 +357,11 @@ fun DashboardScreen(
                 }
             )
         }
-    }
+    } // End root Box (87)
+} // End RetroPlayTheme (86)
 }
+
+
 @Composable
 fun DashboardHeroPage(
     uiState: DashboardUiState,
@@ -457,60 +446,12 @@ fun DashboardHeroPage(
             )
         }
 
-        // 4. Categorized Continue Rows
-        if (uiState.continueConsoles.isNotEmpty()) {
+        // 4. Unified Continue Section
+        if (uiState.continueGames.isNotEmpty()) {
             item {
                 ContinueSection(
-                    title = "🎮 Continuer les Consoles",
-                    games = uiState.continueConsoles,
-                    onGameClick = onGameClick,
-                    onToggleFavorite = onToggleFavorite,
-                    onEdit = onEdit,
-                    onAssignCore = onAssignCore,
-                    onManageMedia = onManageMedia,
-                    isFavorite = isGameFavorite,
-                    refreshTrigger = uiState.refreshTrigger
-                )
-            }
-        }
-
-        if (uiState.continueMame.isNotEmpty()) {
-            item {
-                ContinueSection(
-                    title = "🕹️ Continuer MAME Arcade",
-                    games = uiState.continueMame,
-                    onGameClick = onGameClick,
-                    onToggleFavorite = onToggleFavorite,
-                    onEdit = onEdit,
-                    onAssignCore = onAssignCore,
-                    onManageMedia = onManageMedia,
-                    isFavorite = isGameFavorite,
-                    refreshTrigger = uiState.refreshTrigger
-                )
-            }
-        }
-
-        if (uiState.continueFbNeo.isNotEmpty()) {
-            item {
-                ContinueSection(
-                    title = "🔥 Continuer FBNeo Arcade",
-                    games = uiState.continueFbNeo,
-                    onGameClick = onGameClick,
-                    onToggleFavorite = onToggleFavorite,
-                    onEdit = onEdit,
-                    onAssignCore = onAssignCore,
-                    onManageMedia = onManageMedia,
-                    isFavorite = isGameFavorite,
-                    refreshTrigger = uiState.refreshTrigger
-                )
-            }
-        }
-
-        if (uiState.continueHacks.isNotEmpty()) {
-            item {
-                ContinueSection(
-                    title = "👾 Continuer Hacks & Prototypes",
-                    games = uiState.continueHacks,
+                    title = "🕒 Continuer de jouer",
+                    games = uiState.continueGames,
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
                     onEdit = onEdit,
@@ -546,7 +487,8 @@ fun DashboardSystemsPage(
     onSystemClick: (SystemItem) -> Unit,
     onSystemLongClick: (SystemItem) -> Unit = {},
     showSectionHeaders: Boolean = true,
-    showSectionTitle: Boolean = true
+    showSectionTitle: Boolean = true,
+    showExploreBadge: Boolean = true
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -563,7 +505,8 @@ fun DashboardSystemsPage(
                 onSystemClick = onSystemClick,
                 onSystemLongClick = onSystemLongClick,
                 showSectionHeaders = showSectionHeaders,
-                showSectionTitle = showSectionTitle
+                showSectionTitle = showSectionTitle,
+                showExploreBadge = showExploreBadge
             )
         }
     }

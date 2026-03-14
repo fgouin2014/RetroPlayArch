@@ -122,12 +122,18 @@ object OpenVGDBManager {
                         }
 
                         if (index != -1) {
-                            val value = cursor.getString(index).orEmpty()
+                            var value = cursor.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
                                 else -> key
                             }
+
+                            // PHOENIX: Clean up titles from OpenVGDB (remove (USA), [!], .zip, etc)
+                            if (targetKey == "name") {
+                                value = sanitizeName(value)
+                            }
+
                             if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
                                 result[targetKey] = value
                             }
@@ -201,13 +207,19 @@ object OpenVGDBManager {
                         }
 
                         if (index != -1) {
-                            val value = cursor.getString(index).orEmpty()
+                            var value = cursor.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
                                 "romName", "releaseTitleName", "romFileName" -> "name"
                                 else -> key
                             }
+
+                            // PHOENIX: Clean up titles
+                            if (targetKey == "name") {
+                                value = sanitizeName(value)
+                            }
+
                             if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
                                 result[targetKey] = value
                             }
@@ -292,5 +304,24 @@ object OpenVGDBManager {
             android.util.Log.e("OpenVGDB", "Error querying metadata by Name: ${e.message}")
             null
         }
+    }
+
+    private fun sanitizeName(name: String): String {
+        var clean = name
+        
+        // 1. Remove file extensions (e.g. .sfc, .zip)
+        val lastDot = clean.lastIndexOf('.')
+        if (lastDot > 0 && clean.length - lastDot <= 4) {
+             clean = clean.substring(0, lastDot)
+        }
+        
+        // 2. Remove tags in parentheses (e.g. (USA), (Japan), (En,Fr,Es))
+        clean = clean.replace(Regex("\\s*\\([^)]*\\)"), "")
+        
+        // 3. Remove tags in brackets (e.g. [!], [u], [h1])
+        clean = clean.replace(Regex("\\s*\\[[^]]*\\]"), "")
+        
+        // 4. Final trim
+        return clean.trim()
     }
 }

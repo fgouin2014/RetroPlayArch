@@ -112,18 +112,18 @@ object ThemeManager {
             val lightMuted = palette.lightMutedSwatch
             
             // Build color scheme with fallbacks
-            val primaryColor = vibrant?.rgb ?: fallbackColor
+            val primaryColor = normalizeAccentColor(vibrant?.rgb ?: fallbackColor)
             
             DynamicColorScheme(
                 primary = primaryColor,
-                primaryDark = darkVibrant?.rgb ?: darken(primaryColor, 0.4f),
-                primaryLight = lightVibrant?.rgb ?: lighten(primaryColor, 1.4f),
-                secondary = muted?.rgb ?: desaturate(primaryColor, 0.6f),
-                background = darkMuted?.rgb ?: darken(primaryColor, 0.1f),
-                surface = darkMuted?.rgb ?: darken(primaryColor, 0.15f),
+                primaryDark = normalizeBackgroundColor(darkVibrant?.rgb ?: darken(primaryColor, 0.4f)),
+                primaryLight = normalizeAccentColor(lightVibrant?.rgb ?: lighten(primaryColor, 1.4f)),
+                secondary = normalizeAccentColor(muted?.rgb ?: desaturate(primaryColor, 0.6f)),
+                background = normalizeBackgroundColor(darkMuted?.rgb ?: darken(primaryColor, 0.1f)),
+                surface = normalizeBackgroundColor(darkMuted?.rgb ?: darken(primaryColor, 0.15f)),
                 onPrimary = vibrant?.bodyTextColor ?: getContrastColor(primaryColor),
-                onBackground = lightMuted?.rgb ?: Color.parseColor("#EEEEEE"),
-                accent = lightVibrant?.rgb ?: lighten(primaryColor, 1.2f)
+                onBackground = Color.parseColor("#EEEEEE"),
+                accent = normalizeAccentColor(lightVibrant?.rgb ?: lighten(primaryColor, 1.2f))
             )
         } catch (e: Exception) {
             getDefaultScheme(fallbackColor)
@@ -134,16 +134,17 @@ object ThemeManager {
      * Get default scheme based on a base color
      */
     private fun getDefaultScheme(baseColor: Int): DynamicColorScheme {
+        val normalizedBase = normalizeAccentColor(baseColor)
         return DynamicColorScheme(
-            primary = baseColor,
-            primaryDark = darken(baseColor, 0.4f),
-            primaryLight = lighten(baseColor, 1.4f),
-            secondary = desaturate(baseColor, 0.6f),
-            background = darken(baseColor, 0.1f),
-            surface = darken(baseColor, 0.15f),
-            onPrimary = getContrastColor(baseColor),
+            primary = normalizedBase,
+            primaryDark = normalizeBackgroundColor(darken(normalizedBase, 0.4f)),
+            primaryLight = normalizeAccentColor(lighten(normalizedBase, 1.4f)),
+            secondary = normalizeAccentColor(desaturate(normalizedBase, 0.6f)),
+            background = normalizeBackgroundColor(darken(normalizedBase, 0.1f)),
+            surface = normalizeBackgroundColor(darken(normalizedBase, 0.15f)),
+            onPrimary = getContrastColor(normalizedBase),
             onBackground = Color.parseColor("#EEEEEE"),
-            accent = lighten(baseColor, 1.2f)
+            accent = normalizeAccentColor(lighten(normalizedBase, 1.2f))
         )
     }
     
@@ -231,11 +232,43 @@ object ThemeManager {
     }
     
     /**
+     * Boost saturation and cap brightness for accent colors
+     */
+    private fun normalizeAccentColor(color: Int): Int {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(color, hsv)
+        
+        // Boost saturation for "washed out" colors
+        if (hsv[1] < 0.25f) hsv[1] = 0.45f
+        
+        // Cap brightness to avoid pure white (which disappears in dark theme with alpha)
+        if (hsv[2] > 0.85f) hsv[2] = 0.8f
+        
+        return android.graphics.Color.HSVToColor(hsv)
+    }
+
+    /**
+     * Ensure background/surface colors are always dark
+     */
+    private fun normalizeBackgroundColor(color: Int): Int {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(color, hsv)
+        
+        // Force darkness: value (brightness) must be low
+        if (hsv[2] > 0.12f) hsv[2] = 0.10f
+        
+        // Keep some subtle saturation for "tinting" effect
+        if (hsv[1] > 0.15f) hsv[1] = 0.12f
+        
+        return android.graphics.Color.HSVToColor(hsv)
+    }
+
+    /**
      * Get readable color name for debugging
      */
     fun getColorName(color: Int): String {
         val hsv = FloatArray(3)
-        Color.colorToHSV(color, hsv)
+        android.graphics.Color.colorToHSV(color, hsv)
         
         val hue = hsv[0]
         val saturation = hsv[1]

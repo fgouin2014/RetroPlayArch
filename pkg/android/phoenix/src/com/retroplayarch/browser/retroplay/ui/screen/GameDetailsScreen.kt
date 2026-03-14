@@ -49,7 +49,6 @@ import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog
 import com.retroplayarch.browser.retroplay.ui.components.MetadataBadge
 import com.retroplayarch.browser.retroplay.ui.components.SaveStateCard
-import com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog
 import com.retroplayarch.browser.retroplay.ui.components.EnrichmentDialog
 import com.retroplayarch.browser.retroplay.ui.components.EnrichmentSelectionDialog
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
@@ -66,12 +65,6 @@ fun GameDetailsScreen(
     onSettingsClick: () -> Unit = {},
     onConfigEditorClick: (String) -> Unit = {}
 ) {
-    // ... (existing code, ensure it matches surrounding lines if we use a larger chunk)
-    // To make this chunk safer, let's target the DropDownMenuItem part mainly, 
-    // but we need to update the signature first.
-    // I will do this in two steps if needed, but replace_file_content can handle it if I provide enough context.
-    // Actually, I'll update the signature first at the top.
-
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     var isQuickLoadExpanded by remember { mutableStateOf(false) }
@@ -81,6 +74,7 @@ fun GameDetailsScreen(
     var showEnrichmentDialog by remember { mutableStateOf(false) }
     var showEnrichmentSelectionDialog by remember { mutableStateOf(false) }
     var selectedEnrichmentCandidate by remember { mutableStateOf<Map<String, Any>?>(null) }
+    var showMediaManager by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
         viewModel.loadGame(context, game)
@@ -94,10 +88,11 @@ fun GameDetailsScreen(
     }
 
     RetroPlayTheme(dynamicColorScheme = theme) {
-        val primaryColor = MaterialTheme.colorScheme.primary
-        val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+        Box(modifier = Modifier.fillMaxSize()) {
+            val primaryColor = MaterialTheme.colorScheme.primary
+            val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
-    Scaffold(
+            Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Surface(
@@ -113,8 +108,10 @@ fun GameDetailsScreen(
                 ) {
                     Button(
                         onClick = { 
-                            val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else game.corePath
-                            onLaunchGame(game.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
+                            // PHOENIX: Use fresh metadata from state instead of stale 'game' object
+                            val currentGame = uiState.game ?: game
+                            val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else currentGame.corePath
+                            onLaunchGame(currentGame.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -145,14 +142,14 @@ fun GameDetailsScreen(
         var initialViewerIndex by remember { mutableStateOf(0) }
         
         // Build Image List for Viewer & Display
-        val viewerImages = remember(game) {
+        val viewerImages = remember(game, uiState.refreshTrigger) {
             (game.thumbnailCandidates + game.screenshotCandidates + game.titleScreenCandidates)
                 .filter { it.isNotEmpty() }
                 .distinct()
         }
 
         // Display State for Header (Screenshots)
-        var screenshotIndex by remember(game.path) { mutableIntStateOf(0) }
+        var screenshotIndex by remember(game.path, uiState.refreshTrigger) { mutableIntStateOf(0) }
         val screenshotCandidates = game.screenshotCandidates.filter { it.isNotEmpty() }.distinct()
         val currentScreenshot = if (screenshotIndex < screenshotCandidates.size) {
             screenshotCandidates[screenshotIndex]
@@ -162,7 +159,7 @@ fun GameDetailsScreen(
         }
 
         // Display State for Card (Boxart)
-        var boxartIndex by remember(game.path) { mutableIntStateOf(0) }
+        var boxartIndex by remember(game.path, uiState.refreshTrigger) { mutableIntStateOf(0) }
         val boxartCandidates = game.thumbnailCandidates.filter { it.isNotEmpty() }.distinct()
         val currentBoxart = if (boxartIndex < boxartCandidates.size) {
             boxartCandidates[boxartIndex] 
@@ -824,16 +821,30 @@ fun GameDetailsScreen(
                                     onSettingsClick()
                                 }
                             )
-                        }
                     }
                 }
             }
-        } // End Root Box
-        } // End Scaffold Content
-    // Removed extra Scaffold-end brace
-    // Removed extra brace (Theme/GameDetails remains open correctly)
+        }
+            
+                if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
+                    EnrichmentSelectionDialog(
+                        currentGame = game,
+                        candidate = selectedEnrichmentCandidate!!,
+                        onConfirm = { selectedFields ->
+                            viewModel.applyEnrichment(context, selectedEnrichmentCandidate!!, selectedFields)
+                            showEnrichmentSelectionDialog = false
+                            selectedEnrichmentCandidate = null
+                        },
+                        onDismiss = { 
+                            showEnrichmentSelectionDialog = false 
+                            selectedEnrichmentCandidate = null
+                        }
+                    )
+                }
+            } // End Box component (188)
+        } // End Scaffold (100)
 
-
+        // PHOENIX: Overlays outside Scaffold to cover Bars
         if (showCoreDialog) {
             CoreSelectorDialog(
                 compatibleCores = uiState.compatibleCores,
@@ -848,67 +859,43 @@ fun GameDetailsScreen(
                     showCoreDialog = false
                     onInstallCoreClick()
                 },
-                showApplyToPlaylist = false
             )
         }
-    }
 
-    if (showOverlayDialog) {
-        OverlaySelectorDialog(
-            onDismiss = { showOverlayDialog = false },
-            target = OverlayTarget.GAME,
-            coreName = uiState.selectedCorePath.ifEmpty { game.corePath },
-            systemName = game.system,
-            romPath = game.path
-        )
-    }
+        if (showOverlayDialog) {
+            com.retroplayarch.browser.retroplay.ui.screen.OverlaySelectorDialog(
+                onDismiss = { showOverlayDialog = false },
+                target = com.retroplayarch.browser.retroplay.ui.screen.OverlayTarget.GAME,
+                coreName = uiState.selectedCorePath.ifEmpty { game.corePath },
+                systemName = game.system,
+                romPath = game.path
+            )
+        }
 
-    if (showEditDialog) {
-        MetadataEditDialog(
-            game = game, // Game updates automatically when enrichment is applied
-            onDismiss = { showEditDialog = false },
-            onConfirm = { updatedGame ->
-                viewModel.updateMetadata(context, updatedGame)
-                showEditDialog = false
-            },
-            onScrape = { 
-                // Launch Enrichment Flow
-                viewModel.searchMetadata(context, game.name)
-                showEnrichmentDialog = true 
-            }
-        )
-    }
+        if (showEditDialog) {
+            com.retroplayarch.browser.retroplay.ui.components.MetadataEditOverlay(
+                game = game, 
+                onDismiss = { showEditDialog = false },
+                onConfirm = { updatedGame ->
+                    viewModel.updateMetadata(context, updatedGame)
+                    showEditDialog = false
+                },
+                onSearch = { q, s -> viewModel.searchMetadataOnline(q, s) },
+                onAuto = { viewModel.scrapeMetadata(context, game) }
+            )
+        }
 
-    if (showEnrichmentDialog) {
-        EnrichmentDialog(
-            initialQuery = game.name,
-            results = uiState.enrichmentResults,
-            isLoading = uiState.isLoading,
-            onSearch = { query -> viewModel.searchMetadata(context, query) },
-            onResultSelected = { metadata ->
-                selectedEnrichmentCandidate = metadata
-                showEnrichmentDialog = false
-                showEnrichmentSelectionDialog = true
-            },
-            onDismiss = { showEnrichmentDialog = false }
-        )
-    }
-
-    if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
-        EnrichmentSelectionDialog(
-            currentGame = game,
-            candidate = selectedEnrichmentCandidate!!,
-            onConfirm = { selectedFields ->
-                viewModel.applyEnrichment(context, selectedEnrichmentCandidate!!, selectedFields)
-                showEnrichmentSelectionDialog = false
-                selectedEnrichmentCandidate = null
-            },
-            onDismiss = { 
-                showEnrichmentSelectionDialog = false 
-                selectedEnrichmentCandidate = null
-            }
-        )
-    }
+        if (showMediaManager) {
+            com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
+                game = game,
+                onDismiss = { showMediaManager = false },
+                onDownloadSpecific = { types ->
+                    viewModel.downloadSpecificMedia(context, types)
+                }
+            )
+        }
+    } // End root Box (96)
+} // End RetroPlayTheme (95)
 }
 
 @Composable

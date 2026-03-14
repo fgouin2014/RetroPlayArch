@@ -450,14 +450,14 @@ class MainActivity : ComponentActivity() {
         // Ensure the Stop shortcut is removed when back in Main UI
         com.retroplayarch.browser.retroplay.util.ShortcutHelper.removeStopShortcut(this)
         
-        // Smart Refresh: Only trigger a full refresh if the UI is completely empty
-        // or if we're coming from a state where data might have gone stale.
-        // Returning from a game usually doesn't require a full sync of 5000 games.
+        // PHOENIX: Smart Refresh logic
+        // Only trigger if we literally have no systems (not even Favorites/History placeholders)
+        // or if it's the very first run. This avoids the infinite loop when History is just naturally empty.
         val state = viewModel.uiState.value
-        if (state.systems.isEmpty() || (state.continueConsoles.isEmpty() && state.heroGame == null)) {
-            android.util.Log.d("PhoenixUI", "UI empty, re-checking permissions and triggering refresh")
+        if (!state.isLoading && state.systems.isEmpty()) {
+            android.util.Log.d("PhoenixUI", "MainActivity: Systems empty, triggering initial load")
             checkAndRequestPermissions(silent = true)
-            viewModel.refresh()
+            // viewModel.refresh() is already called inside checkAndRequestPermissions if all granted
         }
     }
 

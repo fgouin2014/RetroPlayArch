@@ -31,6 +31,11 @@ object RomDiscoveryScanner {
     private val discoveryLog = mutableListOf<String>()
     private var availableRdbs = setOf<String>()
     
+    private val BIOS_NAMES = setOf(
+        "neogeo", "pgm", "skns", "awbios", "naomi", "naomigd", "cpis", "qsound", 
+        "dc_boot", "dc_flash", "hod2bios", "konami", "namco", "taitobio", "stvbios"
+    )
+    
     data class DiscoveryResult(
         val discovered: Int,
         val skipped: Int,
@@ -65,8 +70,9 @@ object RomDiscoveryScanner {
         availableRdbs = getAvailableRdbSystems(context)
         discoveryLog.add("Loaded ${availableRdbs.size} available RDB systems for matching.")
         
-        // Ensure Arcade Mapping is loaded
+        // Ensure Managers are loaded
         ArcadeMappingManager.ensureLoaded(context)
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
@@ -114,10 +120,32 @@ object RomDiscoveryScanner {
                 
                 var resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } 
                     ?: com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension)
-                var scanStatus = if (glMeta != null) "ENRICHED" else ScanStatus.DISCOVERED.name
+                var localStatus = if (glMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED
+                var remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE
+
+                // PHOENIX: BIOS & Runnable Filtering (Phase 135)
+                // Skip if filename matches known BIOS or if gamelist metadata flags it
+                val isBiosFilename = BIOS_NAMES.contains(file.nameWithoutExtension.lowercase())
+                val isBiosMeta = glMeta?.isBios == true
+                val isNotRunnable = glMeta?.isRunnable == false
+                
+                if (isBiosFilename || isBiosMeta || isNotRunnable) {
+                    val reason = when {
+                        isBiosFilename -> "Known BIOS filename"
+                        isBiosMeta -> "Flagged as BIOS in Metadata"
+                        isNotRunnable -> "Flagged as Not Runnable in Metadata"
+                        else -> "BIOS/System file"
+                    }
+                    android.util.Log.d(TAG, "Skipped ($reason): ${file.name}")
+                    discoveryLog.add("[SKIP/BIOS] ${file.name} ($reason)")
+                    skipped++
+                    return@forEachIndexed
+                }
                 
                 var manufacturer = glMeta?.developer ?: ""
+                var publisher = glMeta?.publisher ?: ""
                 var year = glMeta?.releaseDate ?: ""
+                var genre = glMeta?.genre ?: ""
                 var orientation = ""
                 var buttons = 0
                 
@@ -125,12 +153,24 @@ object RomDiscoveryScanner {
                     val arcadeEntry = ArcadeMappingManager.getEntry(file.name)
                     if (arcadeEntry != null) {
                         resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } ?: arcadeEntry.name ?: resolvedTitle
-                        scanStatus = "ENRICHED"
+                        localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED
                         manufacturer = glMeta?.developer?.takeIf { it.isNotEmpty() } ?: arcadeEntry.manufacturer ?: ""
                         year = glMeta?.releaseDate?.takeIf { it.isNotEmpty() } ?: arcadeEntry.year ?: ""
                         orientation = arcadeEntry.orientation ?: ""
                         buttons = arcadeEntry.effectiveCount
                         android.util.Log.d(TAG, "Arcade Mapping/Gamelist found: ${file.name} -> $resolvedTitle ($manufacturer)")
+                    }
+                } else if (glMeta == null) {
+                    // PHOENIX: Console Local Enrichment (OpenVGDB) during discovery
+                    val localMeta = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc32)
+                    if (localMeta != null) {
+                        resolvedTitle = localMeta["name"] ?: resolvedTitle
+                        manufacturer = localMeta["developer"] ?: localMeta["publisher"] ?: ""
+                        publisher = localMeta["publisher"] ?: manufacturer
+                        year = localMeta["releaseDate"]?.take(4) ?: ""
+                        genre = localMeta["genre"] ?: ""
+                        localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED
+                        android.util.Log.d(TAG, "OpenVGDB Enrichment for ${file.name} -> $resolvedTitle ($year)")
                     }
                 }
                 
@@ -146,14 +186,16 @@ object RomDiscoveryScanner {
                     crc = crc32,
                     md5 = md5,
                     dbName = mapSystemToDbName(system),
-                    scanStatus = scanStatus,
+                    localStatus = localStatus.name,
+                    remoteStatus = remoteStatus.name,
                     developer = manufacturer,
-                    publisher = manufacturer,
+                    publisher = publisher,
+                    genre = genre,
                     releaseyear = year.toIntOrNull() ?: 0,
                     orientation = orientation,
                     arcadeButtons = buttons,
                     discoveredAt = System.currentTimeMillis(),
-                    enrichedAt = if (scanStatus == "ENRICHED") System.currentTimeMillis() else 0,
+                    enrichedAt = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) System.currentTimeMillis() else 0,
                     lastPlayed = "",
                     playCount = 0,
                     runtimeTotalSeconds = 0,
@@ -174,7 +216,7 @@ object RomDiscoveryScanner {
 
                 android.util.Log.d(TAG, "Inserting: ${entity.name} to playlist=${entity.playlistName} category=${entity.systemCategory}")
                 gameDao.insertOrReplace(entity)
-                val status = if (scanStatus == "ENRICHED") "[OK/ARCADE] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
+                val status = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) "[OK/IDENTIFIED] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
                 android.util.Log.d(TAG, status)
                 discoveryLog.add(status)
                 discovered++
@@ -257,6 +299,7 @@ object RomDiscoveryScanner {
     }
     
     private fun isArcadeSystem(system: String): Boolean {
+        if (system.contains("OpenBOR", ignoreCase = true)) return false
         val arcadeKeywords = listOf("MAME", "FBNeo", "FB Alpha", "FBA", "Arcade", "Neo Geo", "CP System", "CPS", "PlaySystem", "Atomiswave", "Naomi", "Model 2", "Model 3")
         return arcadeKeywords.any { system.contains(it, ignoreCase = true) }
     }
@@ -299,7 +342,9 @@ object RomDiscoveryScanner {
             "ngp", "ngc",
             // Other
             "ws", "wsc",
-            "zip", "7z"
+            "zip", "7z",
+            // Engines
+            "pak"
         )
         
         return File(rootPath).walkTopDown()
@@ -343,7 +388,7 @@ object RomDiscoveryScanner {
             "gbc" -> "Nintendo - Game Boy Color"
             "gba" -> "Nintendo - Game Boy Advance"
             "n64", "z64", "v64" -> "Nintendo - Nintendo 64"
-            "nds" -> "Nintendo - Nintendo Entertainment System" 
+            "nds" -> "Nintendo - Nintendo DS" 
             "md", "gen", "smd" -> "Sega - Mega Drive - Genesis"
             "sms" -> "Sega - Master System - Mark III"
             "gg" -> "Sega - Game Gear"

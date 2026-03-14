@@ -11,7 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import java.io.File
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +42,18 @@ fun FileManagerScreen(
     
     val currentPath = if (uiState.selectedTab == 0) uiState.currentPathInternal else uiState.currentPathExternal
     val displayPath = currentPath.absolutePath.replace(viewModel.getInternalRoot().parent ?: "", "")
+    
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var newFileName by remember { mutableStateOf("") }
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    
+    // Error Handling
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show()
+            viewModel.clearError()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -60,24 +74,55 @@ fun FileManagerScreen(
                     },
                     actions = {
                         if (isSelectionMode) {
-                            IconButton(onClick = { viewModel.copySelected() }) {
-                                Icon(painter = painterResource(id = R.drawable.ic_content_copy_24), contentDescription = "Copier")
-                            }
-                            IconButton(onClick = { viewModel.cutSelected() }) {
-                                Icon(painter = painterResource(id = R.drawable.ic_content_cut_24), contentDescription = "Couper")
-                            }
-                            IconButton(onClick = { viewModel.deleteSelected() }) {
-                                Icon(painter = painterResource(id = R.drawable.ic_delete_24), contentDescription = "Supprimer", tint = Color(0xFFFF5252))
+                            Box {
+                                IconButton(onClick = { showOverflowMenu = true }) {
+                                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Plus d'actions")
+                                }
+                                DropdownMenu(
+                                    expanded = showOverflowMenu,
+                                    onDismissRequest = { showOverflowMenu = false }
+                                ) {
+                                    if (uiState.selectedFiles.size == 1) {
+                                        DropdownMenuItem(
+                                            text = { Text("Renommer") },
+                                            onClick = {
+                                                showOverflowMenu = false
+                                                newFileName = uiState.selectedFiles.first().name
+                                                showRenameDialog = true
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                                        )
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text("Copier") },
+                                        onClick = {
+                                            showOverflowMenu = false
+                                            viewModel.copySelected()
+                                        },
+                                        leadingIcon = { Icon(painterResource(R.drawable.ic_content_copy_24), contentDescription = null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Couper") },
+                                        onClick = {
+                                            showOverflowMenu = false
+                                            viewModel.cutSelected()
+                                        },
+                                        leadingIcon = { Icon(painterResource(R.drawable.ic_content_cut_24), contentDescription = null) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Supprimer") },
+                                        onClick = {
+                                            showOverflowMenu = false
+                                            viewModel.deleteSelected()
+                                        },
+                                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete_24), contentDescription = null, tint = Color(0xFFFF5252)) }
+                                    )
+                                }
                             }
                         } else {
                             if (uiState.clipboardHasContent) {
                                 IconButton(onClick = { viewModel.paste() }) {
                                     Icon(painter = painterResource(id = R.drawable.ic_content_paste_24), contentDescription = "Coller", tint = MaterialTheme.colorScheme.primary)
-                                }
-                            }
-                            if (!viewModel.isRoot()) {
-                                IconButton(onClick = { viewModel.navigateUp() }) {
-                                    Icon(painter = painterResource(id = R.drawable.ic_arrow_back_24), contentDescription = "Dossier Parent")
                                 }
                             }
                         }
@@ -102,6 +147,22 @@ fun FileManagerScreen(
                 }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    if (!viewModel.isRoot()) {
+                        item {
+                            FileItemRow(
+                                item = FileItem(
+                                    file = File(currentPath.parent ?: ""),
+                                    isDirectory = true,
+                                    name = "..",
+                                    date = 0,
+                                    size = 0
+                                ),
+                                isSelected = false,
+                                onItemClick = { viewModel.navigateUp() },
+                                onLongClick = {}
+                            )
+                        }
+                    }
                     items(uiState.files) { item ->
                         FileItemRow(
                             item = item,
@@ -125,6 +186,37 @@ fun FileManagerScreen(
                 }
             }
         }
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            title = { Text("Renommer") },
+            text = {
+                OutlinedTextField(
+                    value = newFileName,
+                    onValueChange = { newFileName = it },
+                    label = { Text("Nouveau nom") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = { 
+                    if (newFileName.isNotBlank()) {
+                        viewModel.renameSelected(newFileName)
+                        showRenameDialog = false
+                    }
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
+                    Text("Annuler")
+                }
+            }
+        )
     }
 }
 

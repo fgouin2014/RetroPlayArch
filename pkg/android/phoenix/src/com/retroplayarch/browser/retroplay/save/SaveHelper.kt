@@ -53,13 +53,6 @@ object SaveHelper {
             return emptyList()
         }
 
-        // 1. ".." (Up Directory) - REMOVED (Moved to Header UI)
-        // if (currentPath.absolutePath != rootPath.absolutePath) {
-        //      val parent = currentPath.parentFile
-        //      if (parent != null && parent.absolutePath.startsWith(rootPath.absolutePath)) {
-        //          items.add(BrowserItem(parent, true, "..", 0, ItemType.UP))
-        //      }
-        // }
 
         // 2. List Files & Dirs
         val rawList = currentPath.listFiles() ?: return items
@@ -146,8 +139,7 @@ object SaveHelper {
                 dirsToScan.add(dir)
             }
 
-            // addDirToScan(rootStateDir) // REMOVED: Do not always check root. Move to fallback.
-            
+
             // Resolve Core Subdirectory Candidates
             // -1. CORE FILES from .info (Best Match)
             // Use coreFileName to resolve coreKey
@@ -171,10 +163,7 @@ object SaveHelper {
             val cleanName = File(coreFileName).name
                 .removeSuffix(".so")
                 .replace("_android", "")
-                .replace("_libretro", "_libretro") // Ensure _libretro suffix is kept for the key if needed, or stripped?
-            // The keys in CoreMapping.kt are like "snes9x_libretro". They HAVE _libretro.
-            // But our `cleanName` logic above strips it? No wait, above logic was:
-            // .replace("_libretro", "") -> This was for OLD logic.
+                .replace("_libretro", "_libretro") 
             
             // Let's re-derive key for CoreMapping.
             // The keys in CoreMapping are exactly the base filename from .info (e.g. "snes9x_libretro")
@@ -208,7 +197,6 @@ object SaveHelper {
                 
                 if (targetDir.exists()) {
                     addDirToScan(targetDir)
-                    // return dirsToScan // REMOVED: Continue scanning to find legacy saves or other variants
                 } else {
                     // Mapped directory doesn't exist yet. 
                     // Should we trigger creation? Or just fall back?

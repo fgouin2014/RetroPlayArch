@@ -1,268 +1,454 @@
 
-> Configure project :
-WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
-[CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
-WARNING: [CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
-[CXX5202] This app only has 32-bit [armeabi-v7a,x86] native libraries. Beginning August 1, 2019 Google Play store requires that all apps that include native libraries must provide 64-bit versions. For more information, visit https://g.co/64-bit-requirement
+> Task :externalNativeBuildCleanNormalDebug
+Clean retroarch-activity-armeabi-v7a
+Clean retroarch-activity-arm64-v8a
 
-> Task :preBuild UP-TO-DATE
-> Task :preAarch64DebugBuild UP-TO-DATE
-> Task :mergeAarch64DebugNativeDebugMetadata NO-SOURCE
+> Task :externalNativeBuildCleanNormalRelease
+> Task :externalNativeBuildCleanPlayStoreNormalDebug
+> Task :externalNativeBuildCleanPlayStoreNormalRelease
+> Task :externalNativeBuildCleanPlayStorePlusDebug
+> Task :externalNativeBuildCleanPlayStorePlusRelease
+> Task :clean
 > Task :checkKotlinGradlePluginConfigurationErrors
-> Task :dataBindingMergeDependencyArtifactsAarch64Debug UP-TO-DATE
-> Task :generateAarch64DebugResValues UP-TO-DATE
-> Task :generateAarch64DebugResources UP-TO-DATE
-> Task :mergeAarch64DebugResources UP-TO-DATE
-> Task :packageAarch64DebugResources UP-TO-DATE
-> Task :parseAarch64DebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesAarch64Debug UP-TO-DATE
-> Task :generateAarch64DebugBuildConfig
-> Task :checkAarch64DebugAarMetadata UP-TO-DATE
-> Task :mapAarch64DebugSourceSetPaths UP-TO-DATE
-> Task :createAarch64DebugCompatibleScreenManifests
-> Task :extractDeepLinksAarch64Debug UP-TO-DATE
-
-> Task :processAarch64DebugMainManifest
-C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
-> Task :processAarch64DebugManifest
-> Task :javaPreCompileAarch64Debug UP-TO-DATE
-> Task :mergeAarch64DebugShaders UP-TO-DATE
-> Task :processAarch64DebugManifestForPackage
-> Task :compileAarch64DebugShaders NO-SOURCE
-> Task :generateAarch64DebugAssets UP-TO-DATE
-> Task :mergeAarch64DebugAssets UP-TO-DATE
-> Task :compressAarch64DebugAssets UP-TO-DATE
-> Task :checkAarch64DebugDuplicateClasses UP-TO-DATE
-> Task :desugarAarch64DebugFileDependencies UP-TO-DATE
-> Task :mergeAarch64DebugStartupProfile UP-TO-DATE
-> Task :mergeExtDexAarch64Debug UP-TO-DATE
-> Task :mergeLibDexAarch64Debug UP-TO-DATE
-> Task :configureNdkBuildDebug[arm64-v8a]
-> Task :buildNdkBuildDebug[arm64-v8a]
-> Task :mergeAarch64DebugJniLibFolders UP-TO-DATE
-> Task :mergeAarch64DebugNativeLibs UP-TO-DATE
-> Task :stripAarch64DebugDebugSymbols UP-TO-DATE
-> Task :validateSigningAarch64Debug UP-TO-DATE
-> Task :writeAarch64DebugAppMetadata UP-TO-DATE
-> Task :writeAarch64DebugSigningConfigVersions UP-TO-DATE
+> Task :copyCustomRdbs UP-TO-DATE
+> Task :preBuild UP-TO-DATE
 > Task :preNormalDebugBuild UP-TO-DATE
-> Task :mergeNormalDebugNativeDebugMetadata NO-SOURCE
-> Task :dataBindingMergeDependencyArtifactsNormalDebug UP-TO-DATE
-> Task :generateNormalDebugResValues UP-TO-DATE
-> Task :generateNormalDebugResources UP-TO-DATE
-> Task :mergeNormalDebugResources UP-TO-DATE
-> Task :packageNormalDebugResources UP-TO-DATE
-> Task :parseNormalDebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesNormalDebug UP-TO-DATE
+> Task :dataBindingMergeDependencyArtifactsNormalDebug
+> Task :generateNormalDebugResValues
+> Task :generateNormalDebugResources
+> Task :mergeNormalDebugResources
+> Task :packageNormalDebugResources
 > Task :generateNormalDebugBuildConfig
-> Task :checkNormalDebugAarMetadata UP-TO-DATE
-> Task :mapNormalDebugSourceSetPaths UP-TO-DATE
+> Task :mapNormalDebugSourceSetPaths
+> Task :checkNormalDebugAarMetadata
 > Task :createNormalDebugCompatibleScreenManifests
-> Task :extractDeepLinksNormalDebug UP-TO-DATE
-
+> Task :extractDeepLinksNormalDebug
+> Task :parseNormalDebugLocalResources
 > Task :processNormalDebugMainManifest
-C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-
+> Task :dataBindingGenBaseClassesNormalDebug
 > Task :processNormalDebugManifest
-> Task :javaPreCompileNormalDebug UP-TO-DATE
-> Task :mergeNormalDebugShaders UP-TO-DATE
+> Task :mergeNormalDebugShaders
 > Task :compileNormalDebugShaders NO-SOURCE
 > Task :generateNormalDebugAssets UP-TO-DATE
-> Task :mergeNormalDebugAssets UP-TO-DATE
-> Task :compressNormalDebugAssets UP-TO-DATE
-> Task :checkNormalDebugDuplicateClasses UP-TO-DATE
-> Task :desugarNormalDebugFileDependencies UP-TO-DATE
+> Task :javaPreCompileNormalDebug
+> Task :mergeNormalDebugAssets
+> Task :desugarNormalDebugFileDependencies
 > Task :mergeNormalDebugStartupProfile UP-TO-DATE
-> Task :mergeExtDexNormalDebug UP-TO-DATE
-> Task :mergeLibDexNormalDebug UP-TO-DATE
-> Task :mergeNormalDebugJniLibFolders UP-TO-DATE
-> Task :mergeNormalDebugNativeLibs UP-TO-DATE
-> Task :stripNormalDebugDebugSymbols UP-TO-DATE
-> Task :validateSigningNormalDebug UP-TO-DATE
-> Task :writeNormalDebugAppMetadata UP-TO-DATE
-> Task :writeNormalDebugSigningConfigVersions UP-TO-DATE
-> Task :prePlayStoreNormalDebugBuild UP-TO-DATE
-> Task :mergePlayStoreNormalDebugNativeDebugMetadata NO-SOURCE
-> Task :dataBindingMergeDependencyArtifactsPlayStoreNormalDebug UP-TO-DATE
-> Task :generatePlayStoreNormalDebugResValues UP-TO-DATE
-> Task :generatePlayStoreNormalDebugResources UP-TO-DATE
-> Task :mergePlayStoreNormalDebugResources UP-TO-DATE
-> Task :packagePlayStoreNormalDebugResources UP-TO-DATE
-> Task :parsePlayStoreNormalDebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesPlayStoreNormalDebug UP-TO-DATE
-> Task :generatePlayStoreNormalDebugBuildConfig UP-TO-DATE
-> Task :checkPlayStoreNormalDebugAarMetadata UP-TO-DATE
-> Task :mapPlayStoreNormalDebugSourceSetPaths UP-TO-DATE
-> Task :createPlayStoreNormalDebugCompatibleScreenManifests UP-TO-DATE
-> Task :extractDeepLinksPlayStoreNormalDebug UP-TO-DATE
-> Task :processPlayStoreNormalDebugMainManifest UP-TO-DATE
-> Task :processPlayStoreNormalDebugManifest UP-TO-DATE
-> Task :processPlayStoreNormalDebugManifestForPackage UP-TO-DATE
-> Task :processPlayStoreNormalDebugResources UP-TO-DATE
-> Task :javaPreCompilePlayStoreNormalDebug UP-TO-DATE
-> Task :mergePlayStoreNormalDebugShaders UP-TO-DATE
-> Task :compilePlayStoreNormalDebugShaders NO-SOURCE
-> Task :generatePlayStoreNormalDebugAssets UP-TO-DATE
-> Task :mergePlayStoreNormalDebugAssets UP-TO-DATE
-> Task :compressPlayStoreNormalDebugAssets UP-TO-DATE
-> Task :checkPlayStoreNormalDebugDuplicateClasses UP-TO-DATE
-> Task :desugarPlayStoreNormalDebugFileDependencies UP-TO-DATE
-> Task :mergePlayStoreNormalDebugStartupProfile UP-TO-DATE
-> Task :mergeExtDexPlayStoreNormalDebug UP-TO-DATE
-> Task :mergeLibDexPlayStoreNormalDebug UP-TO-DATE
-> Task :configureNdkBuildDebug[arm64-v8a]-2
-> Task :buildNdkBuildDebug[arm64-v8a]-2
-> Task :configureNdkBuildDebug[armeabi-v7a]-2
-> Task :processAarch64DebugResources
-> Task :buildNdkBuildDebug[armeabi-v7a]-2
-> Task :configureNdkBuildDebug[x86]-2
-> Task :buildNdkBuildDebug[x86]-2
-> Task :configureNdkBuildDebug[x86_64]
-> Task :buildNdkBuildDebug[x86_64]
-> Task :mergePlayStoreNormalDebugJniLibFolders UP-TO-DATE
-> Task :mergePlayStoreNormalDebugNativeLibs UP-TO-DATE
-> Task :stripPlayStoreNormalDebugDebugSymbols UP-TO-DATE
-> Task :validateSigningPlayStoreNormalDebug UP-TO-DATE
-> Task :writePlayStoreNormalDebugAppMetadata UP-TO-DATE
-> Task :writePlayStoreNormalDebugSigningConfigVersions UP-TO-DATE
-> Task :prePlayStorePlusDebugBuild UP-TO-DATE
-> Task :mergePlayStorePlusDebugNativeDebugMetadata NO-SOURCE
-> Task :dataBindingMergeDependencyArtifactsPlayStorePlusDebug UP-TO-DATE
-> Task :generatePlayStorePlusDebugResValues UP-TO-DATE
-> Task :generatePlayStorePlusDebugResources UP-TO-DATE
-> Task :mergePlayStorePlusDebugResources UP-TO-DATE
-> Task :packagePlayStorePlusDebugResources UP-TO-DATE
-> Task :parsePlayStorePlusDebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesPlayStorePlusDebug UP-TO-DATE
-> Task :generatePlayStorePlusDebugBuildConfig UP-TO-DATE
-> Task :checkPlayStorePlusDebugAarMetadata UP-TO-DATE
-> Task :mapPlayStorePlusDebugSourceSetPaths UP-TO-DATE
-> Task :createPlayStorePlusDebugCompatibleScreenManifests UP-TO-DATE
-> Task :extractDeepLinksPlayStorePlusDebug UP-TO-DATE
-> Task :processPlayStorePlusDebugMainManifest UP-TO-DATE
-> Task :processPlayStorePlusDebugManifest UP-TO-DATE
-> Task :processPlayStorePlusDebugManifestForPackage UP-TO-DATE
-> Task :processPlayStorePlusDebugResources UP-TO-DATE
-> Task :javaPreCompilePlayStorePlusDebug UP-TO-DATE
-> Task :mergePlayStorePlusDebugShaders UP-TO-DATE
-> Task :compilePlayStorePlusDebugShaders NO-SOURCE
-> Task :generatePlayStorePlusDebugAssets UP-TO-DATE
-> Task :mergePlayStorePlusDebugAssets UP-TO-DATE
-> Task :processNormalDebugManifestForPackage
-> Task :compressPlayStorePlusDebugAssets UP-TO-DATE
-> Task :checkPlayStorePlusDebugDuplicateClasses UP-TO-DATE
-> Task :desugarPlayStorePlusDebugFileDependencies UP-TO-DATE
-> Task :mergePlayStorePlusDebugStartupProfile UP-TO-DATE
-> Task :mergeExtDexPlayStorePlusDebug UP-TO-DATE
-> Task :mergeLibDexPlayStorePlusDebug UP-TO-DATE
-> Task :configureNdkBuildDebug[arm64-v8a]-3
-> Task :buildNdkBuildDebug[arm64-v8a]-3
-> Task :mergePlayStorePlusDebugJniLibFolders UP-TO-DATE
-> Task :mergePlayStorePlusDebugNativeLibs UP-TO-DATE
-> Task :stripPlayStorePlusDebugDebugSymbols UP-TO-DATE
-> Task :validateSigningPlayStorePlusDebug UP-TO-DATE
-> Task :writePlayStorePlusDebugAppMetadata UP-TO-DATE
-> Task :writePlayStorePlusDebugSigningConfigVersions UP-TO-DATE
-> Task :preRa32DebugBuild UP-TO-DATE
-> Task :mergeRa32DebugNativeDebugMetadata NO-SOURCE
-> Task :dataBindingMergeDependencyArtifactsRa32Debug UP-TO-DATE
-> Task :generateRa32DebugResValues UP-TO-DATE
-> Task :generateRa32DebugResources UP-TO-DATE
-> Task :mergeRa32DebugResources UP-TO-DATE
-> Task :packageRa32DebugResources UP-TO-DATE
-> Task :parseRa32DebugLocalResources UP-TO-DATE
-> Task :dataBindingGenBaseClassesRa32Debug UP-TO-DATE
-> Task :generateRa32DebugBuildConfig
-> Task :checkRa32DebugAarMetadata UP-TO-DATE
-> Task :mapRa32DebugSourceSetPaths UP-TO-DATE
-> Task :createRa32DebugCompatibleScreenManifests
-> Task :extractDeepLinksRa32Debug UP-TO-DATE
+> Task :checkNormalDebugDuplicateClasses
+> Task :configureNdkBuildDebug[arm64-v8a]
+> Task :mergeLibDexNormalDebug
+> Task :compressNormalDebugAssets
+> Task :mergeExtDexNormalDebug
 
-> Task :processRa32DebugMainManifest
-C:\androidProject\RetroPlayArch\pkg\android\phoenix\AndroidManifest.xml:26:9-42 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+> Task :buildNdkBuildDebug[arm64-v8a]
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:255:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../gfx/video_driver.c:472:49: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static video_driver_state_t video_driver_st = { 0 };
+C/C++:                                                 ^
+C/C++:                                                 {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../gfx/video_driver.c:472:49: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static video_driver_state_t video_driver_st = { 0 };
+C/C++:                                                 ^
+C/C++:                                                 {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:610:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../input/input_driver.c:407:48: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static input_driver_state_t input_driver_st = {0}; /* double alignment */
+C/C++:                                                ^
+C/C++:                                                {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../input/input_driver.c:407:48: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static input_driver_state_t input_driver_st = {0}; /* double alignment */
+C/C++:                                                ^
+C/C++:                                                {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:815:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../camera/camera_driver.c:77:54: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static camera_driver_state_t camera_driver_st     = {0};
+C/C++:                                                      ^
+C/C++:                                                      {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: control may reach end of non-void function [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:973:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1110:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../configuration.c:5707:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:                                                = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../configuration.c:5707:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:                                                = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1196:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../retroarch.c:347:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct global global_driver_st     = {0}; /* retro_time_t alignment */
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1197:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../runloop.c:321:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static runloop_state_t runloop_state      = {0};
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1263:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/natt.c:135:36: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct sockaddr_storage addr = {0};
+C/C++:                                    ^
+C/C++:                                    {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1264:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:345:45: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:       struct sockaddr_storage their_addr = {0};
+C/C++:                                             ^
+C/C++:                                             {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:530:42: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct sockaddr_storage their_addr = {0};
+C/C++:                                          ^
+C/C++:                                          {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:862:34: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct nick_buf_s nick_buf = {0};
+C/C++:                                  ^
+C/C++:                                  {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:1200:40: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct info_buf_s info_buf       = {0};
+C/C++:                                        ^
+C/C++:                                        {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1274:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../tasks/task_netplay_nat_traversal.c:167:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    static struct natt_device    device    = {0};
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:321:37: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                     (char *) &type, &type_len ) != 0 ||
+C/C++:                                     ^~~~~~~~~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/21.4.7075529/build//../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include\sys/socket.h:311:92: note: passing argument to parameter '__value_length' here
+C/C++: __socketcall int getsockopt(int __fd, int __level, int __option, void* __value, socklen_t* __value_length);
+C/C++:                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:331:80: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                                              (struct sockaddr *) &client_addr, &n );
+C/C++:                                                                                ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/21.4.7075529/build//../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include\sys/socket.h:301:71: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int accept(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                       ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:339:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                         (struct sockaddr *) &client_addr, &n );
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/21.4.7075529/build//../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include\bits/fortify/socket.h:49:124: note: passing argument to parameter 'addr_len' here
+C/C++: ssize_t recvfrom(int fd, void* const buf __pass_object_size0, size_t len, int flags, struct sockaddr* src_addr, socklen_t* addr_len)
+C/C++:                                                                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1643:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../deps/mbedtls/net_sockets.c:376:59: warning: passing 'int *' to parameter of type 'socklen_t *' (aka 'unsigned int *') converts between pointers to integer types with different sign [-Wpointer-sign]
+C/C++:                          (struct sockaddr *) &local_addr, &n ) != 0 ||
+C/C++:                                                           ^~
+C/C++: C:/Users/Quentin/AppData/Local/Android/Sdk/ndk/21.4.7075529/build//../toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include\sys/socket.h:310:76: note: passing argument to parameter '__addr_length' here
+C/C++: __socketcall int getsockname(int __fd, struct sockaddr* __addr, socklen_t* __addr_length);
+C/C++:                                                                            ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1717:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/cloud_sync/webdav.c:66:43: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static webdav_state_t webdav_driver_st = {0};
+C/C++:                                           ^
+C/C++:                                           {}
+C/C++: 27 warnings generated.
 
-> Task :processRa32DebugManifest
-> Task :javaPreCompileRa32Debug UP-TO-DATE
-> Task :mergeRa32DebugShaders UP-TO-DATE
-> Task :compileRa32DebugShaders NO-SOURCE
-> Task :generateRa32DebugAssets UP-TO-DATE
-> Task :mergeRa32DebugAssets UP-TO-DATE
-> Task :compressRa32DebugAssets UP-TO-DATE
-> Task :checkRa32DebugDuplicateClasses UP-TO-DATE
-> Task :desugarRa32DebugFileDependencies UP-TO-DATE
-> Task :mergeRa32DebugStartupProfile UP-TO-DATE
-> Task :mergeExtDexRa32Debug UP-TO-DATE
-> Task :mergeLibDexRa32Debug UP-TO-DATE
 > Task :configureNdkBuildDebug[armeabi-v7a]
-
-> Task :compilePlayStoreNormalDebugKotlin FAILED
+> Task :processNormalDebugManifestForPackage
 
 > Task :buildNdkBuildDebug[armeabi-v7a]
-> Task :processRa32DebugManifestForPackage
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:527:2 Expecting '}'
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:357:26 Unresolved reference: border
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:255:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../gfx/video_driver.c:472:49: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static video_driver_state_t video_driver_st = { 0 };
+C/C++:                                                 ^
+C/C++:                                                 {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../gfx/video_driver.c:472:49: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static video_driver_state_t video_driver_st = { 0 };
+C/C++:                                                 ^
+C/C++:                                                 {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:610:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../input/input_driver.c:407:48: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static input_driver_state_t input_driver_st = {0}; /* double alignment */
+C/C++:                                                ^
+C/C++:                                                {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../input/input_driver.c:407:48: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static input_driver_state_t input_driver_st = {0}; /* double alignment */
+C/C++:                                                ^
+C/C++:                                                {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:815:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../camera/camera_driver.c:77:54: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static camera_driver_state_t camera_driver_st     = {0};
+C/C++:                                                      ^
+C/C++:                                                      {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:864:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../audio/drivers/rsound.c:154:1: warning: control may reach end of non-void function [-Wreturn-type]
+C/C++: }
+C/C++: ^
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:973:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../libretro-common/audio/audio_mixer.c:204:69: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct audio_mixer_voice s_voices[AUDIO_MIXER_MAX_VOICES] = {0};
+C/C++:                                                                     ^
+C/C++:                                                                     {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1110:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../configuration.c:5707:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:                                                = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../configuration.c:5707:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:                                                = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1196:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../retroarch.c:347:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static struct global global_driver_st     = {0}; /* retro_time_t alignment */
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1197:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../runloop.c:321:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static runloop_state_t runloop_state      = {0};
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1263:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/natt.c:135:36: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct sockaddr_storage addr = {0};
+C/C++:                                    ^
+C/C++:                                    {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1264:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:212:51: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static net_driver_state_t networking_driver_st = {0};
+C/C++:                                                   ^
+C/C++:                                                   {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:345:45: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:       struct sockaddr_storage their_addr = {0};
+C/C++:                                             ^
+C/C++:                                             {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:530:42: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct sockaddr_storage their_addr = {0};
+C/C++:                                          ^
+C/C++:                                          {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:862:34: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct nick_buf_s nick_buf = {0};
+C/C++:                                  ^
+C/C++:                                  {}
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/netplay/netplay_frontend.c:1200:40: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    struct info_buf_s info_buf       = {0};
+C/C++:                                        ^
+C/C++:                                        {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1274:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../tasks/task_netplay_nat_traversal.c:167:46: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++:    static struct natt_device    device    = {0};
+C/C++:                                              ^
+C/C++:                                              {}
+C/C++: In file included from C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/griffin.c:1717:
+C/C++: C:/androidProject/RetroPlayArch/pkg/android/phoenix-common/jni/../../../../griffin/../network/cloud_sync/webdav.c:66:43: warning: suggest braces around initialization of subobject [-Wmissing-braces]
+C/C++: static webdav_state_t webdav_driver_st = {0};
+C/C++:                                           ^
+C/C++:                                           {}
+C/C++: 23 warnings generated.
+
+> Task :mergeNormalDebugJniLibFolders
+> Task :validateSigningNormalDebug
+> Task :writeNormalDebugAppMetadata
+> Task :writeNormalDebugSigningConfigVersions
+> Task :mergeNormalDebugNativeLibs
+> Task :stripNormalDebugDebugSymbols
 > Task :processNormalDebugResources
+> Task :kaptGenerateStubsNormalDebugKotlin
+> Task :kaptNormalDebugKotlin
 
-> Task :compileAarch64DebugKotlin
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:527:2 Expecting '}'
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:357:26 Unresolved reference: border
+> Task :compileNormalDebugKotlin
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:79:35 Parameter 'position' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:79:45 Parameter 'view' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:86:33 Parameter 'item' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:185:58 Type mismatch: inferred type is String? but String was expected
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:253:18 This declaration overrides deprecated member but not marked as deprecated itself. Please add @Deprecated annotation or suppress. See https://youtrack.jetbrains.com/issue/KT-47902 for details
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerActivity.kt:259:19 'onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/filemanager/FileManagerScreen.kt:72:97 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ConfigFileHelper.kt:304:17 Variable 'romName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:655:17 Variable 'category' is assigned but never accessed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:663:21 The value '"Emulator"' assigned to 'var category: String defined in com.retroplayarch.browser.retroplay.CoreDownloader.getAdvancedCores.`<anonymous>`.`<anonymous>`' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreDownloader.kt:904:25 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/CoreMapping.kt:252:51 'capitalize(): String' is deprecated. Use replaceFirstChar instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:86:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:94:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/DirectoryPicker.kt:117:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:418:67 Unnecessary safe call on a non-null receiver of type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:418:138 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:423:128 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:423:162 Elvis operator (?:) always returns the left operand of non-nullable type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:942:13 Condition 'thumbnailsDir != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:949:28 Condition 'resolvedSystem != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:957:24 Condition 'resolvedSystem != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:975:60 Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:982:60 Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:989:60 Unnecessary non-null assertion (!!) on a non-null receiver of type String
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1299:48 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1300:59 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1301:55 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1302:60 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/GameDataManager.kt:1303:49 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/RetroArchLauncher.kt:33:9 Parameter 'coreName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:185:9 Parameter 'thumbnailsBaseDir' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:205:32 Variable 'boxartDownloaded' initializer is redundant
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:206:36 Variable 'screenshotDownloaded' initializer is redundant
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt:207:31 Variable 'titleDownloaded' initializer is redundant
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/cheat/CheatManager.kt:99:13 Variable 'baseName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/db/RDBManager.kt:169:13 Variable 'queryRomRegion' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/QuickSaveHelper.kt:92:43 Variable 'displayName' initializer is redundant
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:49:25 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:49:62 Parameter 'rootPath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:163:17 Variable 'cleanName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveHelper.kt:271:33 The value 'true' assigned to 'var foundSubDir: Boolean defined in com.retroplayarch.browser.retroplay.save.SaveHelper.scanGameSaves.resolveScanDirs' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:18:19 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:18:37 Parameter 'gamePath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:18:55 Parameter 'coreName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:24:26 Parameter 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:24:44 Parameter 'gamePath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:24:62 Parameter 'coreName' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/save/SaveManager.kt:28:21 Parameter 'state' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:89:13 Variable 'ssConsecutiveTimeouts' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:90:13 Variable 'MAX_SS_TIMEOUTS' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:400:95 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:401:77 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:402:74 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:403:89 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:404:89 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:405:79 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:416:64 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:417:75 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:418:71 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:419:76 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:420:65 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:421:74 No cast needed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ConsoleMetadataScraper.kt:422:74 This cast can never succeed
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:430:60 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:430:89 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:431:46 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:463:56 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:463:85 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/RomDiscoveryScanner.kt:464:42 'toByte(): Byte' is deprecated. Conversion of Char to Number is deprecated. Use Char.code property instead.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/scan/ScanEnrichmentViewModel.kt:29:26 Parameter 'system' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/CoreSelectorDialog.kt:49:9 Variable 'onPrimaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:61:17 Condition 'scheme != null' is always 'true'
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameCard.kt:133:17 Variable 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/GameContextMenu.kt:16:5 Parameter 'game' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/HeroGameBanner.kt:53:9 Variable 'context' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/HeroGameBanner.kt:77:40 Parameter 'types' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaManagerDialog.kt:124:5 Parameter 'candidates' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaViewer.kt:93:45 'KeyboardArrowLeft: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowLeft
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MediaViewer.kt:110:45 'KeyboardArrowRight: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.KeyboardArrowRight
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/MetadataEditDialog.kt:70:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/PaginationFooter.kt:153:39 'LastPage: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LastPage
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/SearchMetadataDialog.kt:69:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/components/SystemsGrid.kt:99:5 Parameter 'showSectionTitle' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:219:5 Parameter 'searchQuery' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:220:5 Parameter 'onSearchChanged' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:227:5 Parameter 'onAddClick' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatManagerScreen.kt:260:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CheatViewModel.kt:124:13 Variable 'survivingRef' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/ConfigEditorScreen.kt:63:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/ConfigEditorScreen.kt:129:25 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:52:60 'textFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `TextFieldDefaults.colors` with additional parameters to controlcontainer color based on state.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:92:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:111:137 The expression is unused
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:116:143 The expression is unused
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:121:147 The expression is unused
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerScreen.kt:124:33 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/CoreManagerViewModel.kt:141:71 Parameter 'progress' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:48:5 Parameter 'onShowGameDetails' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/DashboardScreen.kt:67:9 Variable 'showSearchOverlay' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:74:9 Variable 'showEnrichmentDialog' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:141:13 Name shadowed: showMediaManager
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:756:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsViewModel.kt:317:21 Variable 'configPath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsViewModel.kt:320:21 Variable 'destinationDir' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:164:48 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:196:37 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:278:52 'ViewList: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ViewList
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:298:25 Variable 'primaryColor' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryScreen.kt:463:56 'outlinedTextFieldColors(Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., TextSelectionColors = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ..., Color = ...): TextFieldColors' is deprecated. Renamed to `OutlinedTextFieldDefaults.colors` with additional parameters tocontrol container color based on state.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:241:29 Variable 'isSpecialPlaylist' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:300:25 Variable 'configPath' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:303:25 Variable 'destinationDir' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/LibraryViewModel.kt:597:13 Variable 'availableSystems' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:70:44 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:91:24 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:226:33 'LinearProgressIndicator(Float, Modifier = ..., Color = ..., Color = ..., StrokeCap = ...): Unit' is deprecated. Use the overload that takes `progress` as a lambda
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterScreen.kt:270:25 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/OnlineUpdaterViewModel.kt:243:62 Elvis operator (?:) always returns the left operand of non-nullable type String?
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SaveBrowserViewModel.kt:40:33 Variable 'saveRoot' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SettingsScreen.kt:51:9 Variable 'showOrphanConfirm' is never used
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/SettingsViewModel.kt:217:25 Parameter 'status' is never used, could be renamed to _
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/theme/Theme.kt:126:30 'LocalImageLoader: ImageLoaderProvidableCompositionLocal' is deprecated. LocalImageLoader was intended to provide a method to overwrite the singleton ImageLoader in local compositions. In practice, it's not clear that `LocalImageLoader.provide` **does not** set the singleton ImageLoader. This can result in accidentally creating multiple ImageLoader instances if you use a combination of `LocalImageLoader.current` and `context.imageLoader`. To maximize performance, apps should create one ImageLoader or use `ImageLoader.newBuilder` to create new ImageLoaders that share the same resources.
 
-> Task :compileAarch64DebugKotlin FAILED
+Additionally, as a composition is at most scoped to an Activity, `LocalImageLoader.provide` encourages creating multiple ImageLoaders if the user creates multiple activities that use Compose.
 
-> Task :compilePlayStorePlusDebugKotlin FAILED
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:527:2 Expecting '}'
-e: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/screen/GameDetailsScreen.kt:357:26 Unresolved reference: border
+You should migrate to `ImageLoaderFactory` to set the singleton ImageLoader and `LocalContext.current.imageLoader` to access the singleton ImageLoader in Compose. If you need to use a locally scoped ImageLoader it's recommended to use the `AsyncImage` and `rememberAsyncImagePainter` overloads that have an ImageLoader argument and pass the local ImageLoader as input.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ui/theme/Theme.kt:126:47 'provides(ImageLoader): ProvidedValue<ImageLoader?>' is deprecated. Implement `ImageLoaderFactory` in your `android.app.Application` class.
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/util/AssetHelper.kt:19:75 'versionCode: Int' is deprecated. Deprecated in Java
+w: file:///C:/androidProject/RetroPlayArch/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/util/ThemeManager.kt:112:17 Variable 'lightMuted' is never used
 
-FAILURE: Build completed with 3 failures.
+> Task :compileNormalDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
-1: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':compilePlayStoreNormalDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+> Task :dexBuilderNormalDebug
+> Task :mergeNormalDebugGlobalSynthetics
+> Task :processNormalDebugJavaRes
+> Task :mergeProjectDexNormalDebug
+> Task :mergeNormalDebugJavaResource
+> Task :packageNormalDebug
+> Task :createNormalDebugApkListingFileRedirect
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
+> Task :installNormalDebug
+Installing APK 'phoenix-normal-debug.apk' on 'SM-G990W - 16' for ::normal-debug
+Installed on 1 device.
 
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':compileAarch64DebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
-3: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':compilePlayStorePlusDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
+For more on this, please refer to https://docs.gradle.org/8.9/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-==============================================================================
-
-BUILD FAILED in 4s
-166 actionable tasks: 35 executed, 131 up-to-date
+BUILD SUCCESSFUL in 1m 38s
+56 actionable tasks: 54 executed, 2 up-to-date

@@ -557,9 +557,6 @@ object AssetsDownloader {
             val overlaysDir = getOverlaysPath(context)
             val targetDir = File(overlaysDir, "gamepads/arcade-auto")
             
-            if (targetDir.exists() && File(targetDir, "landscape-6b.cfg").exists()) {
-                return // Already extracted
-            }
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // List of files to extract
@@ -619,9 +616,6 @@ object AssetsDownloader {
             val overlaysDir = getOverlaysPath(context)
             val targetDir = File(overlaysDir, "gamepads/arcade-cycler")
             
-            if (targetDir.exists() && File(targetDir, "arcade-cycle.cfg").exists()) {
-                return // Already extracted
-            }
             if (!targetDir.exists()) targetDir.mkdirs()
 
             // Main config
@@ -647,30 +641,35 @@ object AssetsDownloader {
             Log.i(TAG, "Successfully validated/extracted arcade cycler assets.")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to extract arcade cycler", e)
+        }
     }
 
     /**
-     * Ensures the new RetroPlay arcade overlays (retroplay-0.cfg to retroplay-6.cfg)
-     * are extracted from APK assets to the internal overlays directory.
+     * Ensures all RetroPlay arcade overlays (Master + retroplay-0 to 6)
+     * are extracted from APK assets to the internal overlaps directory.
      */
     fun ensureArcadeRetroPlayOverlays(context: Context) {
         try {
             val overlaysDir = getOverlaysPath(context)
             val targetDir = File(overlaysDir, "gamepads/arcade-retroplay")
             
-            // Check if directory exists and at least one representative file is there
-            if (targetDir.exists() && File(targetDir, "retroplay-6.cfg").exists()) {
-                return // Already extracted
-            }
             if (!targetDir.exists()) targetDir.mkdirs()
 
-            // List of config files to extract (0 to 6 buttons)
-            val configs = (0..6).map { "retroplay-$it.cfg" }
+            // List of config files to extract (Master + 0 to 6 buttons + Menu-only versions)
+            val configs = listOf(
+                "arcade-retroplay.cfg",
+                "retroplay-00.cfg", "retroplay-0.cfg", "retroplay-1.cfg", "retroplay-2.cfg",
+                "retroplay-3.cfg", "retroplay-4.cfg", "retroplay-5.cfg", "retroplay-6.cfg",
+                "retroplay-0-menu.cfg", "retroplay-1-menu.cfg", "retroplay-2-menu.cfg",
+                "retroplay-3-menu.cfg", "retroplay-4-menu.cfg", "retroplay-5-menu.cfg",
+                "retroplay-6-menu.cfg"
+            )
 
+            val assetPath = "overlays/gamepads/arcade-retroplay"
             configs.forEach { fileName ->
                 val targetFile = File(targetDir, fileName)
                 try {
-                    context.assets.open("overlays/gamepads/arcade-retroplay/$fileName").use { input ->
+                    context.assets.open("$assetPath/$fileName").use { input ->
                         targetFile.outputStream().use { output ->
                             input.copyTo(output)
                         }

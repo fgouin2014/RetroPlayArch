@@ -413,6 +413,9 @@ object ConfigFileHelper {
         } else false
 
         try {
+            // PHOENIX: Ensure arcade mapping is loaded before processing
+            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+
             val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
             val game = db.gameDao().getGameByPath(romPath)
             
@@ -445,13 +448,13 @@ object ConfigFileHelper {
                 if (File(path).exists()) return path
                 
                 // Legacy Fallback
-                val orientation = (game?.orientation ?: entry?.orientation)?.lowercase()
-                val targetOrientation = if (orientation == "vertical") "portrait" else "landscape"
+                val orientation = (game?.orientation ?: entry?.orientation)?.lowercase() ?: "landscape"
+                val targetOrientation = if (orientation == "vertical" || orientation == "portrait") "portrait" else "landscape"
                 val fallbackPath = "${overlayBase}arcade-auto/$targetOrientation-${targetCount.coerceIn(1, 6)}b.cfg"
                 if (File(fallbackPath).exists()) return fallbackPath
             }
         } catch (e: Exception) {
-            android.util.Log.e("ConfigFileHelper", "Failed to resolve Smart Arcade Overlay", e)
+            android.util.Log.e("ConfigFileHelper", "Failed to resolve Smart Arcade Overlay for $romPath", e)
         }
         
         // Final fallback: standard 6-button landscape (ONLY if it looks like an arcade game)

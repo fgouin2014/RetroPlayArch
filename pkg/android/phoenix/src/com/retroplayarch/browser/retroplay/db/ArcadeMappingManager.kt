@@ -86,7 +86,7 @@ object ArcadeMappingManager {
                         val candidate = map[guess]
                         if (candidate != null && !candidate.manufacturer.isNullOrEmpty()) {
                             parentEntry = candidate
-                            android.util.Log.d("ArcadeMapping", "Found parent candidate for $clean: $guess")
+                            // android.util.Log.d("ArcadeMapping", "Found parent candidate for $clean: $guess")
                             break
                         }
                     }
