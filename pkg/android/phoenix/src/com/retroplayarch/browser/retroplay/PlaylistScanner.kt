@@ -345,6 +345,25 @@ object PlaylistScanner {
         return Pair(null, null) 
     }
 
+    fun cleanForSearch(name: String): String {
+        // Aggressive stripper: Remove EVERYTHING in () or []
+        // And specific common garbage tags
+        var clean = name.replace(Regex("[\\(\\[].*?[\\)\\]]"), "")
+        
+        // Remove common extensions if present
+        val extensions = listOf(".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".nds", ".n64", ".iso", ".bin", ".cue", ".zip", ".7z", ".chd", ".pbp")
+        extensions.forEach { ext ->
+            if (clean.lowercase().endsWith(ext)) {
+                clean = clean.substring(0, clean.length - ext.length)
+            }
+        }
+
+        clean = clean.replace("_", " ")
+        clean = clean.replace("&", "and")
+        clean = clean.replace("\\s+".toRegex(), " ")
+        return clean.trim()
+    }
+
     fun cleanFilename(name: String): String {
         var clean = name
         

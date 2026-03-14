@@ -33,6 +33,7 @@ class LibraryViewModel(
     private val PAGE_SIZE = 20
     private val PREFS_NAME = "RetroPlayPrefs"
     private val PREF_ALPHABET_OPEN = "library_alphabet_open"
+    private val KEY_SHOW_FAILURES = "show_failed_enrichments"
 
     private val _uiState = MutableStateFlow<LibraryUiState>(LibraryUiState.Loading)
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
@@ -120,6 +121,12 @@ class LibraryViewModel(
                     else -> playlistName
                 }
 
+                // Identify if it's an Arcade view based on name
+                val isArcadeView = playlistName.startsWith("Arcade") ||
+                                  playlistName.contains("Arcade", ignoreCase = true) ||
+                                  playlistName.contains("MAME", ignoreCase = true) ||
+                                  playlistName.contains("FBNeo", ignoreCase = true)
+
                 // Reset filters for Global Search from Dashboard
                 if (playlistName == "Any" || searchQuery.isNotEmpty() || initialManufacturer != null) {
                     currentLetter = ""
@@ -134,7 +141,7 @@ class LibraryViewModel(
                 
                 val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
                 val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(playlistName).toSet()
-                val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", playlistName, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+                val isArcadeSystem = isArcadeView || com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", playlistName, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
 
                 val compatible = allLocalCores.filter { core ->
                     core.systems.any { it.contains(playlistName, ignoreCase = true) } ||
@@ -143,7 +150,7 @@ class LibraryViewModel(
                     (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
                 }.map { it.id }
                 
-                val logo = GameDataManager.resolveConsoleLogo(context, null, playlistName)
+                val logo = GameDataManager.resolveConsoleLogo(context, null, if (playlistName.startsWith("Arcade")) playlistName.replace("Arcade ", "") else playlistName)
                 
                 // Effective default core resolution
                 var finalDefaultPath = defaultCore?.first ?: ""
@@ -210,7 +217,8 @@ class LibraryViewModel(
                         selectedGenre = selectedGenre,
                         selectedYear = selectedYear,
                         selectedPlayerCount = selectedPlayerCount,
-                        selectedManufacturer = selectedManufacturer
+                        selectedManufacturer = selectedManufacturer,
+                        showFailuresEnabled = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
                     )
                 } else {
                     // Just update the complementary data if needed, but KEEP displayGames/allGames
@@ -233,10 +241,20 @@ class LibraryViewModel(
                         val isSpecialPlaylist = targetPlaylist == "content_favorites" || 
                                               targetPlaylist == "content_history" || 
                                               targetPlaylist == "Favorites" || 
-                                              targetPlaylist == "History"
+                                              targetPlaylist == "History" ||
+                                              targetPlaylist == "Arcade Favorites" ||
+                                              targetPlaylist == "Arcade History"
                                               
                         val rawGames = when {
-                            isSpecialPlaylist -> allPlatformGames.filter { it.playlistName == targetPlaylist }
+                            playlistName == "Favorites" -> 
+                                allPlatformGames.filter { it.isFavorite && it.systemCategory == "CONSOLE" }
+                            playlistName == "Arcade Favorites" -> 
+                                allPlatformGames.filter { it.isFavorite && it.systemCategory.startsWith("ARCADE") }
+                            playlistName == "History" -> 
+                                allPlatformGames.filter { it.lastPlayed.isNotEmpty() && it.systemCategory == "CONSOLE" }
+                            playlistName == "Arcade History" -> 
+                                allPlatformGames.filter { it.lastPlayed.isNotEmpty() && it.systemCategory.startsWith("ARCADE") }
+                                
                             targetPlaylist == "MAME Arcade" || targetPlaylist == "MAME" -> 
                                 allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
                             targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" || targetPlaylist.contains("FinalBurn", ignoreCase = true) -> 
@@ -335,15 +353,7 @@ class LibraryViewModel(
 
     fun toggleFavorite(context: Context, game: GameItem) {
         viewModelScope.launch {
-            val isFav = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
-                context, 
-                game.path, 
-                game.label, 
-                game.corePath, 
-                game.coreName, 
-                game.crc, 
-                game.dbName
-            )
+            val isFav = com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
             val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
             android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
             
@@ -371,9 +381,16 @@ class LibraryViewModel(
         }
     }
     
+    suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        return withContext(Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+        }
+    }
+
     fun scrapeGame(context: Context, game: GameItem) {
          viewModelScope.launch {
-            val scraped = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false) 
+            val scraped = scrapeMetadata(context, game)
             if (scraped != null) {
                 val updated = game.copy(
                     description = scraped["description"] ?: "",
@@ -385,11 +402,15 @@ class LibraryViewModel(
                     isUserModified = true
                 )
                 updateGame(context, updated)
-                android.widget.Toast.makeText(context, "Métadonnées récupérées !", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, "Métadonnées récupérées (OpenVGDB) !", android.widget.Toast.LENGTH_SHORT).show()
             } else {
                 android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
             }
          }
+    }
+
+    suspend fun searchMetadata(query: String, system: String): List<Map<String, String>> {
+        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, system)
     }
 
      /**
@@ -570,13 +591,20 @@ class LibraryViewModel(
         val availablePlayers = baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet()
         val availableLetters = baseList.map { getGameLetter(it) }.distinct().toSet()
 
-        android.util.Log.d("LibraryVM", "UpdateDisplay - Base: ${if(global) "Global" else "Local"}, Total: ${baseList.size}, Genres: ${availableGenres.size}, Years: ${availableYears.size}")
+        val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
+
+        android.util.Log.d("LibraryVM", "UpdateDisplay - Base: ${if(global) "Global" else "Local"}, Total: ${baseList.size}, Genres: ${availableGenres.size}, Years: ${availableYears.size}, ShowFailures: $showFailures")
         val availableSystems = if (global) {
              GameDataManager.extractSystems(getApplication(), globalGames)
         } else currentState.availableSystems
 
         var sourceList = baseList
         
+        // APPLY GLOBAL PREFERENCE FILTER
+        if (!showFailures) {
+            sourceList = sourceList.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+        }
+
         if (search.isNotEmpty()) {
             val prevSize = sourceList.size
             sourceList = sourceList.filter { it.name.contains(search, ignoreCase = true) }
@@ -657,7 +685,8 @@ class LibraryViewModel(
                     globalSearchEnabled = global,
                     gridColumns = gridColumns,
                     currentPage = safePage,
-                    totalPages = totalPages
+                    totalPages = totalPages,
+                    showFailuresEnabled = showFailures
                     // Ephemeral flags (searchOpen, showCategoryExplorer, alphabetOpen) ARE PRESERVED
                 )
             } else state
@@ -716,6 +745,7 @@ sealed class LibraryUiState {
         val showCategoryExplorer: Boolean = false,
         val globalSearchEnabled: Boolean = false,
         val gridColumns: Int = 2,
+        val showFailuresEnabled: Boolean = true,
         val availableSystems: List<SystemItem> = emptyList(),
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
     ) : LibraryUiState()

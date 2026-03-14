@@ -44,7 +44,8 @@ fun SystemsGrid(
     onSystemClick: (SystemItem) -> Unit = {},
     onSystemLongClick: (SystemItem) -> Unit = {},
     showSectionHeaders: Boolean = true,
-    showSectionTitle: Boolean = true
+    showSectionTitle: Boolean = true,
+    showExploreBadge: Boolean = true
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -52,14 +53,14 @@ fun SystemsGrid(
     ) {
         // Group systems by their occurrence after headers
         val sections = remember(systems) {
-            val result = mutableListOf<Pair<SystemItem, List<SystemItem>>>()
+            val result = mutableListOf<Pair<SystemItem?, List<SystemItem>>>()
             var currentHeader: SystemItem? = null
             var currentItems = mutableListOf<SystemItem>()
             
             systems.forEach { system ->
                 if (system.type == com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER) {
-                    if (currentHeader != null) {
-                        result.add(currentHeader!! to currentItems)
+                    if (currentHeader != null || currentItems.isNotEmpty()) {
+                        result.add(currentHeader to currentItems)
                     }
                     currentHeader = system
                     currentItems = mutableListOf()
@@ -67,14 +68,8 @@ fun SystemsGrid(
                     currentItems.add(system)
                 }
             }
-            if (currentHeader != null) {
-                result.add(currentHeader!! to currentItems)
-            }
-            // Fallback for items without a header (e.g. if list starts with items)
-            if (currentHeader == null && currentItems.isNotEmpty()) {
-                // Create a dummy header or handle gracefully? 
-                // For now, if we disable headers anyway, it doesn't matter much contextually.
-                // But the grouping logic relies on headers. 
+            if (currentHeader != null || currentItems.isNotEmpty()) {
+                result.add(currentHeader to currentItems)
             }
             result
         }
@@ -85,8 +80,9 @@ fun SystemsGrid(
                 items = items,
                 onSystemClick = onSystemClick,
                 onSystemLongClick = onSystemLongClick,
-                showSectionHeader = showSectionHeaders,
-                showSectionTitle = showSectionTitle
+                showSectionHeader = showSectionHeaders && header != null,
+                showSectionTitle = showSectionTitle,
+                showExploreBadge = showExploreBadge
             )
         }
     }
@@ -95,17 +91,17 @@ fun SystemsGrid(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SystemSection(
-    header: SystemItem,
+    header: SystemItem?,
     items: List<SystemItem>,
     onSystemClick: (SystemItem) -> Unit,
     onSystemLongClick: (SystemItem) -> Unit,
     showSectionHeader: Boolean,
-    showSectionTitle: Boolean
+    showSectionTitle: Boolean,
+    showExploreBadge: Boolean
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // HEADER HERO
-        // HEADER HERO
-        if (showSectionHeader) {
+        if (showSectionHeader && header != null) {
             val isLargeBanner = header.name == "MAME Arcade" || 
                               header.name == "FBNeo Arcade" || 
                               header.name == "Arcade Hacks & Prototypes"
@@ -123,7 +119,7 @@ fun SystemSection(
                     logo = header.logo,
                     onHeaderClick = { onSystemClick(header) },
                     onHeaderLongClick = { onSystemLongClick(header) },
-                    showExploreBadge = true,
+                    showExploreBadge = showExploreBadge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 
 object PlaylistManager {
 
@@ -75,6 +76,8 @@ object PlaylistManager {
         SystemInfo("Fairchild - Channel F"),
         SystemInfo("VTech - V.Smile"),
         SystemInfo("Tiger - Game.com"),
+        SystemInfo("OpenBOR", isArcade = false),
+        SystemInfo("ScummVM", isArcade = false),
         
         // Arcade
         SystemInfo("MAME", isArcade = true),
@@ -124,18 +127,31 @@ object PlaylistManager {
 
     fun identifySystemFromPath(path: String): SystemInfo? {
         val clean = path.replace("\\", "/")
-        val segments = clean.split("/")
+        val segments = clean.split("/").reversed().map { it.trim() }.filter { it.isNotEmpty() }
         
-        // Scan segments from right to left (deepest first)
-        for (segment in segments.reversed()) {
-            val trimmed = segment.trim()
-            if (trimmed.isEmpty()) continue
-            
-            // PRIORITY 1: Exact Match (Case Insensitive)
+        // PRIORITY 1: Exact Match (Case Insensitive) across all segments
+        for (trimmed in segments) {
             val exact = LIBRETRO_SYSTEMS.find { it.name.equals(trimmed, ignoreCase = true) }
             if (exact != null) return exact
-            
-            // PRIORITY 2: Shorthand Match (NES, SNK, PSX, etc.)
+        }
+        
+        // PRIORITY 1.5: Arcade Fallback for flat files (MAME/Generic)
+        val ext = path.substringAfterLast(".", "").lowercase()
+        if (ext == "zip" || ext == "7z") {
+            val filename = segments.firstOrNull() ?: ""
+            val arcadeEntry = ArcadeMappingManager.getEntry(filename)
+            if (arcadeEntry != null) {
+                // If it's a known arcade game, and we are in a 'mame' folder or it's generic, 
+                // prioritize MAME for flat MAME support, otherwise FBNeo.
+                if (clean.contains("/mame/", ignoreCase = true)) return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
+                // For FBNeo, we usually have subfolders, so if it's NOT in a MAME folder, 
+                // but identified as arcade, it could be FBNeo (hierarchical).
+                return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
+            }
+        }
+        
+        // PRIORITY 2: Shorthand Match (NES, SNK, PSX, etc.) across all segments
+        for (trimmed in segments) {
             val shorthandTarget = SYSTEM_SHORTHANDS[trimmed] ?: SYSTEM_SHORTHANDS.entries.find { 
                 it.key.equals(trimmed, ignoreCase = true) 
             }?.value
@@ -148,12 +164,14 @@ object PlaylistManager {
                 }
             }
             
-            // PRIORITY 3: Arcade shorthands
+            // Arcade shorthands
             val lower = trimmed.lowercase()
             if (lower == "mame") return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
             if (lower == "fbneo" || lower == "arcade") return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
+        }
 
-            // PRIORITY 4: Fuzzy Segment Match (Segment contains or is contained by Libretro name)
+        // PRIORITY 3: Fuzzy Segment Match across all segments
+        for (trimmed in segments) {
             val match = LIBRETRO_SYSTEMS.find { 
                 trimmed.contains(it.name, ignoreCase = true) || 
                 it.name.contains(trimmed, ignoreCase = true) 
@@ -165,7 +183,7 @@ object PlaylistManager {
                     .maxByOrNull { it.name.length }
                 
                 if (bestMatch != null) {
-                    Log.d("PlaylistManager", "System identified from fuzzy segment '$segment' -> ${bestMatch.name}")
+                    Log.d("PlaylistManager", "System identified from fuzzy segment '$trimmed' -> ${bestMatch.name}")
                     return bestMatch
                 }
             }
@@ -250,12 +268,15 @@ object PlaylistManager {
                 }
             }
             // Phoenix Integration: Load games from database to create "Virtual" playlists
-            // for games scanned via Direct DB method (Phase 79)
+            // for games scanned via Direct DB method
             try {
                 val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
                 val allDbGames = db.gameDao().getAllGamesList()
                 
-                val dbPlaylists = allDbGames.groupBy { it.playlistName }
+                val dbPlaylists = allDbGames
+                    .filter { it.playlistName != "content_history" && it.playlistName != "content_favorites" && it.playlistName != "History" && it.playlistName != "Favorites" }
+                    .groupBy { it.playlistName }
+                
                 dbPlaylists.forEach { (playlistName, games) ->
                     val existing = playlists.find { it.name == playlistName }
                     

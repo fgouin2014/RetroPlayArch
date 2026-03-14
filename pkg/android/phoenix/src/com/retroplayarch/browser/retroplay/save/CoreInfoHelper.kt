@@ -7,7 +7,7 @@ import com.retroplayarch.browser.preferences.util.ConfigFile
 
 object CoreInfoHelper {
     
-    private val coreNameCache = mutableMapOf<String, String>()
+    private val coreNameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
     private var cachedInfoPath: String? = null
 
     /**
@@ -23,17 +23,26 @@ object CoreInfoHelper {
         if (coreFileName.isEmpty()) return null
         
         val nameOnly = File(coreFileName).name
-        if (coreNameCache.containsKey(nameOnly)) return coreNameCache[nameOnly]
+        coreNameCache[nameOnly]?.let { return it }
 
-        val infoFile = getInfoFile(context, coreFileName) ?: return null
-        val result = parseDisplayNameFromInfoFile(infoFile)
-        
-        if (result != null) {
-            coreNameCache[nameOnly] = result
+        // PHOENIX: Diagnostic Trace
+        // If this is called too often during sync, we need to know WHY.
+        // android.util.Log.d("CoreInfoHelper", "Diagnostic Trace for $nameOnly", Throwable())
+
+        synchronized(this) {
+            // Double-check after lock
+            coreNameCache[nameOnly]?.let { return it }
+
+            val infoFile = getInfoFile(context, coreFileName) ?: return null
+            val result = parseDisplayNameFromInfoFile(infoFile)
+            
+            if (result != null) {
+                coreNameCache[nameOnly] = result
+                android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
+            }
+            
+            return result
         }
-        
-        android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
-        return result
     }
 
     fun getInfoFile(context: Context, coreFileName: String): File? {
@@ -52,13 +61,42 @@ object CoreInfoHelper {
 
         // 2. Derive Info Filename
         // e.g. "fceumm_libretro_android.so" -> "fceumm_libretro.info"
-        val baseName = nameOnly
+        var baseName = nameOnly
             .removeSuffix(".so")
             .replace("_android", "")
         
-        val infoFile = File(infoDir, "$baseName.info")
+        var infoFile = File(infoDir, "$baseName.info")
+        if (infoFile.exists()) return infoFile
 
-        return if (infoFile.exists()) infoFile else null
+        // 3. Fallback: Try removing/adding "_libretro"
+        if (baseName.endsWith("_libretro")) {
+            val stripped = baseName.removeSuffix("_libretro")
+            infoFile = File(infoDir, "$stripped.info")
+            if (infoFile.exists()) return infoFile
+        } else {
+            infoFile = File(infoDir, "${baseName}_libretro.info")
+            if (infoFile.exists()) return infoFile
+        }
+
+        // 4. Fallback: Try removing "lib" prefix
+        // e.g. "libmame2003.so" -> "mame2003.info" or "mame2003_libretro.info"
+        if (baseName.startsWith("lib")) {
+            val stripped = baseName.substring(3)
+            infoFile = File(infoDir, "$stripped.info")
+            if (infoFile.exists()) return infoFile
+            
+            // Try adding _libretro suffix if it was JUST the core name
+            infoFile = File(infoDir, "${stripped}_libretro.info")
+            if (infoFile.exists()) return infoFile
+            
+            // Try removing _libretro from the remainder if it was "libmame2003_libretro"
+            if (stripped.endsWith("_libretro")) {
+                infoFile = File(infoDir, "${stripped.removeSuffix("_libretro")}.info")
+                if (infoFile.exists()) return infoFile
+            }
+        }
+
+        return null
     }
 
     private fun getInfoDirectoryPath(context: Context): String {
@@ -72,8 +110,10 @@ object CoreInfoHelper {
             
             if (!definedPath.isNullOrEmpty() && definedPath != "default") {
                 val path = definedPath.replace("\"", "")
-                cachedInfoPath = path
-                return path
+                if (File(path).exists() && File(path).isDirectory) {
+                    cachedInfoPath = path
+                    return path
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -114,14 +154,8 @@ object CoreInfoHelper {
 
     private fun parseDisplayNameFromInfoFile(file: File): String? {
         val info = parseInfoFile(file)
-        var name = info["corename"] ?: info["display_name"]
-        
-        // Clean version tags to avoid "bsnes C++98 (VO85)" folders
-        if (name != null) {
-            // Remove content inside parenthesis e.g. (v1.2.3) or (git)
-            name = name.replace(Regex("\\s*\\([^)]*\\)"), "").trim()
-        }
-        
-        return name
+        // PHOENIX: RetroArch override folders usually match 'corename' or 'display_name'.
+        // We return the raw name to ensure directory alignment with RetroArch's internal library_name.
+        return info["corename"] ?: info["display_name"]
     }
 }

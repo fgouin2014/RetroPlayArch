@@ -1,9 +1,12 @@
 package com.retroplayarch.browser.retroplay.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,6 +52,8 @@ fun EnrichmentSelectionDialog(
         }
     }
 
+    var detailField by remember { mutableStateOf<MetadataField?>(null) }
+
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
@@ -87,7 +92,8 @@ fun EnrichmentSelectionDialog(
                             onToggle = { 
                                 if (selectedKeys.contains(field.key)) selectedKeys.remove(field.key)
                                 else selectedKeys.add(field.key)
-                            }
+                            },
+                            onClick = { detailField = field }
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     }
@@ -108,17 +114,46 @@ fun EnrichmentSelectionDialog(
             }
         }
     }
+
+    // Detail Dialog
+    if (detailField != null) {
+        AlertDialog(
+            onDismissRequest = { detailField = null },
+            title = { Text(detailField!!.label) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Column {
+                        Text("Actuel", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(detailField!!.currentValue.ifEmpty { "-" }, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                    Column {
+                        Text("Nouveau", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(detailField!!.newValue.ifEmpty { "-" }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { detailField = null }) { Text("Fermer") }
+            }
+        )
+    }
 }
 
 @Composable
 fun MetadataComparisonRow(
     field: MetadataField,
     isSelected: Boolean,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onClick() }
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

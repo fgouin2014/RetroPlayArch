@@ -1,57 +1,102 @@
 package com.retroplayarch.browser.retroplay.ui.components
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.retroplayarch.browser.retroplay.GameItem
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MetadataEditDialog(
+fun MetadataEditOverlay(
     game: GameItem,
     onDismiss: () -> Unit,
     onConfirm: (GameItem) -> Unit,
-    onScrape: () -> Unit
+    onSearch: suspend (String, String) -> List<Map<String, String>>,
+    onAuto: suspend () -> Map<String, String>?
 ) {
     var title by remember(game) { mutableStateOf(game.name) }
     var developer by remember(game) { mutableStateOf(game.developer) }
     var publisher by remember(game) { mutableStateOf(game.publisher) }
     var genre by remember(game) { mutableStateOf(game.genre) }
-    var released by remember(game) { mutableStateOf(game.releaseyear.toString()) }
+    var released by remember(game) { mutableStateOf(if (game.releaseyear > 0) game.releaseyear.toString() else "") }
     var players by remember(game) { mutableStateOf(game.users) }
     var description by remember(game) { mutableStateOf(game.description) }
-    var arcadeButtons by remember(game) { mutableStateOf(game.arcadeButtons.toString()) }
+    var arcadeButtons by remember(game) { mutableStateOf(if (game.arcadeButtons > 0) game.arcadeButtons.toString() else "") }
+    var type by remember(game) { mutableStateOf(game.systemCategory) }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
+    val scope = rememberCoroutineScope()
+    var isAutoLoading by remember { mutableStateOf(false) }
+    var showSearchDialog by remember { mutableStateOf(false) }
+
+    // Intercept back button to dismiss overlay
+    BackHandler(onBack = onDismiss)
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp)
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
+            // Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                }
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    Icons.Default.Edit, 
+                    contentDescription = null, 
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "Éditeur de Métadonnées",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                
+                if (isAutoLoading) {
+                    Spacer(Modifier.weight(1f))
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+            }
+
+            // Scrollable content
             Column(
                 modifier = Modifier
-                    .padding(24.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .weight(1f) 
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = "Éditer les Métadonnées",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                }
-
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -73,7 +118,7 @@ fun MetadataEditDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = genre,
                         onValueChange = { genre = it },
@@ -104,35 +149,72 @@ fun MetadataEditDialog(
                 )
 
                 OutlinedTextField(
+                    value = type,
+                    onValueChange = { type = it },
+                    label = { Text("Type (CONSOLE, ARCADE_MAME, ...)") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Description") },
                     modifier = Modifier.fillMaxWidth(),
-                    minLines = 3
+                    minLines = 5
                 )
+            }
 
+            // Bottom Action Bar
+            Surface(
+                tonalElevation = 8.dp,
+                shadowElevation = 8.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // ENRICH BUTTON
-                    TextButton(
-                        onClick = { 
-                            onScrape()
-                            // Do NOT dismiss, wait for enrichment result to update fields
+                    // PHOENIX: Auto-Enrich
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                isAutoLoading = true
+                                val result = onAuto()
+                                if (result != null) {
+                                    title = result["name"] ?: title
+                                    developer = result["developer"] ?: developer
+                                    publisher = result["publisher"] ?: publisher
+                                    genre = result["genre"] ?: genre
+                                    released = result["releaseDate"] ?: released
+                                    players = result["players"] ?: players
+                                    description = result["description"] ?: description
+                                }
+                                isAutoLoading = false
+                            }
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary)
+                        enabled = !isAutoLoading,
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("ENRICHIR")
+                        Icon(Icons.Default.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("AUTO")
+                    }
+
+                    // PHOENIX: Search Online
+                    FilledTonalButton(
+                        onClick = { showSearchDialog = true },
+                        enabled = !isAutoLoading,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("WEB")
                     }
                     
-                    Spacer(Modifier.weight(1f)) // Push Cancel/Save to right
+                    Spacer(Modifier.weight(1f))
                     
-                    TextButton(onClick = onDismiss) {
-                        Text("Annuler")
-                    }
-                    Spacer(Modifier.width(8.dp))
+                    // SAVE BUTTON
                     Button(
                         onClick = {
                             onConfirm(game.copy(
@@ -144,15 +226,35 @@ fun MetadataEditDialog(
                                 users = players,
                                 description = description,
                                 arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
+                                systemCategory = type,
                                 isUserModified = true
                             ))
                         },
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Enregistrer")
+                        Text("ENREGISTRER")
                     }
                 }
             }
         }
+    }
+
+    if (showSearchDialog) {
+        SearchMetadataDialog(
+            initialQuery = title,
+            systemName = game.system,
+            onSearch = onSearch,
+            onSelect = { result ->
+                title = result["name"] ?: title
+                developer = result["developer"] ?: developer
+                publisher = result["publisher"] ?: publisher
+                genre = result["genre"] ?: genre
+                released = result["releaseDate"] ?: released
+                players = result["players"] ?: players
+                description = result["description"] ?: description
+                showSearchDialog = false
+            },
+            onDismiss = { showSearchDialog = false }
+        )
     }
 }

@@ -2,7 +2,6 @@ package com.retroplayarch.browser.retroplay
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import com.retroplayarch.browser.retroplay.scan.ScanStatus
 
 @Parcelize
 data class GameItem(
@@ -41,7 +40,8 @@ data class GameItem(
     val origin: String = "",
     
     // Scan Status
-    val scanStatus: ScanStatus = ScanStatus.ENRICHED,
+    val localStatus: com.retroplayarch.browser.retroplay.scan.LocalStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED,
+    val remoteStatus: com.retroplayarch.browser.retroplay.scan.RemoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE,
     val discoveredAt: Long = 0,
     val enrichedAt: Long = 0,
     
@@ -57,5 +57,7 @@ data class GameItem(
     val preferredOverlay: String = "",
     val isUserModified: Boolean = false,
     val saveStateThumbnailPath: String? = null,
-    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
+    val lastStatePath: String? = null,
+    val systemCategory: String = "CONSOLE", // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
+    val isFavorite: Boolean = false
 ) : Parcelable

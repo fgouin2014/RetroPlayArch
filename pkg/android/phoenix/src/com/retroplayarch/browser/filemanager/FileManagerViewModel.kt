@@ -161,6 +161,33 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun getInternalRoot(): File = rootInternal
+
+    fun renameSelected(newName: String) {
+        val selected = _uiState.value.selectedFiles.firstOrNull() ?: return
+        viewModelScope.launch {
+            try {
+                val renamed = withContext(Dispatchers.IO) {
+                    val parent = selected.parentFile ?: return@withContext false
+                    val target = File(parent, newName)
+                    if (target.exists()) return@withContext false
+                    selected.renameTo(target)
+                }
+                
+                if (renamed) {
+                    exitSelection()
+                    refresh()
+                } else {
+                    _uiState.update { it.copy(errorMessage = "Impossible de renommer le fichier (le nom existe peut-être déjà).") }
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(errorMessage = "Erreur lors du renommage: ${e.message}") }
+            }
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
 }
 
 data class FileManagerUiState(
@@ -170,5 +197,6 @@ data class FileManagerUiState(
     val files: List<FileItem> = emptyList(),
     val selectedFiles: Set<File> = emptySet(),
     val isLoading: Boolean = false,
-    val clipboardHasContent: Boolean = false
+    val clipboardHasContent: Boolean = false,
+    val errorMessage: String? = null
 )

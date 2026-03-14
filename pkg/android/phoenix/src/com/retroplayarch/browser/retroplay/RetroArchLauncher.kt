@@ -83,6 +83,7 @@ object RetroArchLauncher {
 
             // PHOENIX: Smart Overlay Application
             // Apply overlay to the specific game override file (for native RA persistence)
+            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
             com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, resolvedCorePath, romPath)
 
             // PHOENIX: Isolated Runtime Configuration

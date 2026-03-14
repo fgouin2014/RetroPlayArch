@@ -81,7 +81,9 @@ object GamelistParser {
             genre = getTagValue("genre", element) ?: "",
             releaseDate = parseDate(getTagValue("releasedate", element)),
             rating = parseRating(getTagValue("rating", element)),
-            players = getTagValue("players", element) ?: ""
+            players = getTagValue("players", element) ?: "",
+            isBios = getTagValue("isbios", element)?.lowercase() == "true" || getTagValue("isbios", element) == "yes",
+            isRunnable = getTagValue("runnable", element)?.lowercase() != "false" && getTagValue("runable", element)?.lowercase() != "false"
         )
     }
 

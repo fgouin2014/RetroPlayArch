@@ -21,8 +21,10 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material3.*
@@ -55,46 +57,44 @@ fun DbExplorerScreen(
         availableCores = CoreDownloader.getInstalledCores(context)
     }
 
+    if (uiState.showFlushConfirm1) {
+        AlertDialog(
+            onDismissRequest = { vm.setShowFlushConfirm1(false) },
+            title = { Text("Purge Database") },
+            text = { Text("Voulez-vous Flusher toutes les tables ?") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    vm.setShowFlushConfirm1(false)
+                    vm.setShowFlushConfirm2(true) 
+                }) { Text("Oui") }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.setShowFlushConfirm1(false) }) { Text("Non") }
+            }
+        )
+    }
+
+    if (uiState.showFlushConfirm2) {
+        AlertDialog(
+            onDismissRequest = { vm.setShowFlushConfirm2(false) },
+            title = { Text("Confirmation Finale") },
+            text = { Text("Êtes-vous sûr ? Cette action supprimera tous les jeux et playlists de la base de données Room.") },
+            confirmButton = {
+                TextButton(onClick = { 
+                    vm.setShowFlushConfirm2(false)
+                    vm.flushDatabase()
+                }) { 
+                    Text("OUI, TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.setShowFlushConfirm2(false) }) { Text("Non") }
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
-            var showFlushConfirm1 by remember { mutableStateOf(false) }
-            var showFlushConfirm2 by remember { mutableStateOf(false) }
-
-            if (showFlushConfirm1) {
-                AlertDialog(
-                    onDismissRequest = { showFlushConfirm1 = false },
-                    title = { Text("Purge Database") },
-                    text = { Text("Voulez-vous Flusher toutes les tables ?") },
-                    confirmButton = {
-                        TextButton(onClick = { 
-                            showFlushConfirm1 = false
-                            showFlushConfirm2 = true 
-                        }) { Text("Oui") }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showFlushConfirm1 = false }) { Text("Non") }
-                    }
-                )
-            }
-
-            if (showFlushConfirm2) {
-                AlertDialog(
-                    onDismissRequest = { showFlushConfirm2 = false },
-                    title = { Text("Confirmation Finale") },
-                    text = { Text("Êtes-vous sûr ? Cette action supprimera tous les jeux et playlists de la base de données Room.") },
-                    confirmButton = {
-                        TextButton(onClick = { 
-                            showFlushConfirm2 = false
-                            vm.flushDatabase()
-                        }) { 
-                            Text("OUI, TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showFlushConfirm2 = false }) { Text("Non") }
-                    }
-                )
-            }
 
             TopAppBar(
                 title = { Text("Database Explorer", fontWeight = FontWeight.Bold) },
@@ -104,23 +104,7 @@ fun DbExplorerScreen(
                     }
                 },
                 actions = {
-                    if (uiState.selectedTable == DbTable.Games) {
-                        ColumnManagementMenu(uiState, vm)
-                    }
-                    IconButton(onClick = { vm.dumpDatabase() }) {
-                        Icon(
-                            imageVector = Icons.Default.Download,
-                            contentDescription = "Dump Database",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = { showFlushConfirm1 = true }) {
-                        Icon(
-                            imageVector = Icons.Default.DeleteSweep,
-                            contentDescription = "Flush Database",
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
+                    // Utility buttons moved to a dedicated bar below to save top bar space
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -229,7 +213,60 @@ fun DbExplorerScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 2b. Utility ToolBar (Replaces crowded TopAppBar)
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (uiState.selectedTable == DbTable.Games) {
+                        TextButton(
+                            onClick = { vm.reclassifyAllGames() },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.Build, "Fix", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(4.dp))
+                            Text("Auto-Fix", style = MaterialTheme.typography.labelSmall)
+                        }
+                        
+                        VerticalDivider(modifier = Modifier.height(24.dp), thickness = 1.dp, color = Color.Gray.copy(alpha = 0.3f))
+                        
+                        ColumnManagementMenu(uiState, vm)
+                    }
+                    
+                    TextButton(
+                        onClick = { vm.dumpDatabase() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(Icons.Default.Download, "Dump", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Dump CSV", style = MaterialTheme.typography.labelSmall)
+                    }
+                    
+                    Spacer(Modifier.weight(1f))
+                    
+                    IconButton(
+                        onClick = { vm.setShowFlushConfirm1(true) },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.DeleteSweep,
+                            contentDescription = "Flush Database",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             // 3. Data View
             if (uiState.isLoading) {
@@ -318,19 +355,22 @@ fun GamesTable(
                 .padding(vertical = 8.dp)
         ) {
             val columns = listOf(
-                "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
                 "Played", "Runtime", "Last Played", "Genre", "Btns", 
                 "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-                "Overlay", "Status", "Description"
+                "Serial", "MD5", "SHA1", "Franchise", "Origin",
+                "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
             )
             val widths = mapOf(
-                "Title" to 200.dp, "System" to 150.dp, "Playlist" to 150.dp,
-                "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
+                "Title" to 200.dp, "Fav" to 60.dp, "System" to 150.dp, "Playlist" to 150.dp,
+                "Type" to 120.dp, "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
                 "Played" to 80.dp, "Runtime" to 100.dp, "Last Played" to 150.dp,
                 "Genre" to 120.dp, "Btns" to 60.dp, "Players" to 60.dp,
                 "Orient" to 80.dp, "Res" to 100.dp, "Dev" to 120.dp,
-                "Pub" to 120.dp, "Released" to 100.dp, "Overlay" to 300.dp,
-                "Status" to 100.dp, "Description" to 500.dp
+                "Pub" to 120.dp, "Released" to 100.dp,
+                "Serial" to 120.dp, "MD5" to 260.dp, "SHA1" to 320.dp, "Franchise" to 150.dp, "Origin" to 150.dp, 
+                "Overlay" to 300.dp, "Modified" to 80.dp, "LocalStat" to 100.dp, "RemStat" to 100.dp, "DiscAt" to 140.dp, "EnrAt" to 140.dp, 
+                "State" to 300.dp, "Description" to 500.dp
             )
 
             // Collect uiState locally or use parent's (it's in the same file/scope)
@@ -367,19 +407,22 @@ fun GamesTable(
                         .padding(vertical = 4.dp)
                 ) {
                     val columns = listOf(
-                        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+                        "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
                         "Played", "Runtime", "Last Played", "Genre", "Btns", 
                         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-                        "Overlay", "Status", "Description"
+                        "Serial", "MD5", "SHA1", "Franchise", "Origin",
+                        "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
                     )
                     val widths = mapOf(
-                        "Title" to 200.dp, "System" to 150.dp, "Playlist" to 150.dp,
-                        "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
+                        "Title" to 200.dp, "Fav" to 60.dp, "System" to 150.dp, "Playlist" to 150.dp,
+                        "Type" to 120.dp, "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
                         "Played" to 80.dp, "Runtime" to 100.dp, "Last Played" to 150.dp,
                         "Genre" to 120.dp, "Btns" to 60.dp, "Players" to 60.dp,
                         "Orient" to 80.dp, "Res" to 100.dp, "Dev" to 120.dp,
-                        "Pub" to 120.dp, "Released" to 100.dp, "Overlay" to 300.dp,
-                        "Status" to 100.dp, "Description" to 500.dp
+                        "Pub" to 120.dp, "Released" to 100.dp,
+                        "Serial" to 120.dp, "MD5" to 260.dp, "SHA1" to 320.dp, "Franchise" to 150.dp, "Origin" to 150.dp, 
+                        "Overlay" to 300.dp, "Modified" to 80.dp, "LocalStat" to 100.dp, "RemStat" to 100.dp, "DiscAt" to 140.dp, "EnrAt" to 140.dp, 
+                        "State" to 300.dp, "Description" to 500.dp
                     )
 
                     columns.forEach { col ->
@@ -388,6 +431,7 @@ fun GamesTable(
                                 "Title" -> game.name
                                 "System" -> game.system
                                 "Playlist" -> game.playlistName
+                                "Type" -> game.systemCategory
                                 "Core" -> game.coreName
                                 "CRC32" -> game.crc
                                 "Path" -> game.path
@@ -406,8 +450,19 @@ fun GamesTable(
                                 "Dev" -> game.developer
                                 "Pub" -> game.publisher
                                 "Released" -> game.releaseyear.toString()
+                                "Fav" -> if (game.isFavorite) "YES" else "no"
+                                "Serial" -> game.serial
+                                "MD5" -> game.md5
+                                "SHA1" -> game.sha1
+                                "Franchise" -> game.franchise
+                                "Origin" -> game.origin
                                 "Overlay" -> game.preferredOverlay
-                                "Status" -> game.scanStatus
+                                "Modified" -> if (game.isUserModified) "DIRTY" else "clean"
+                                "LocalStat" -> game.localStatus
+                                "RemStat" -> game.remoteStatus
+                                "DiscAt" -> game.discoveredAt.toString()
+                                "EnrAt" -> game.enrichedAt.toString()
+                                "State" -> game.lastStatePath ?: ""
                                 "Description" -> game.description
                                 else -> ""
                             }
@@ -580,19 +635,23 @@ fun SystemsTable(
 
 @Composable
 fun MissingGamesTable(
-    games: List<com.retroplayarch.browser.retroplay.MissingGame>
+    games: List<com.retroplayarch.browser.retroplay.MissingGame>,
+    vm: DbExplorerViewModel = viewModel()
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
          Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(vertical = 8.dp)
         ) {
-            TableCell(text = "Filename", width = 300.dp, isHeader = true)
-            TableCell(text = "System", width = 150.dp, isHeader = true)
-            TableCell(text = "Reason", width = 200.dp, isHeader = true)
-            TableCell(text = "Path", width = 300.dp, isHeader = true)
+            TableCell(text = "Action", width = 80.dp, isHeader = true)
+            TableCell(text = "Filename", width = 250.dp, isHeader = true)
+            TableCell(text = "System", width = 120.dp, isHeader = true)
+            TableCell(text = "Reason", width = 180.dp, isHeader = true)
+            TableCell(text = "CRC", width = 100.dp, isHeader = true)
+            TableCell(text = "MD5", width = 220.dp, isHeader = true)
+            TableCell(text = "Path", width = 350.dp, isHeader = true)
         }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -600,12 +659,20 @@ fun MissingGamesTable(
                 Row(
                    modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                        .padding(vertical = 4.dp),
+                   verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TableCell(text = game.label, width = 300.dp) // Label is now Filename
-                    TableCell(text = game.system, width = 150.dp)
-                    TableCell(text = game.reason, width = 200.dp)
-                    TableCell(text = game.path, width = 300.dp)
+                    Box(modifier = Modifier.width(80.dp), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = { vm.retryEnrichment(game) }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Retry", tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    TableCell(text = game.label, width = 250.dp)
+                    TableCell(text = game.system, width = 120.dp)
+                    TableCell(text = game.reason, width = 180.dp)
+                    TableCell(text = game.crc, width = 100.dp)
+                    TableCell(text = game.md5, width = 220.dp)
+                    TableCell(text = game.path, width = 350.dp)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             }
@@ -691,6 +758,7 @@ fun GameDetailDialog(
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 DetailItem("Path", game.path)
+                DetailItem("Type", game.systemCategory)
                 DetailItem("Core", "${game.coreName}\n(${game.corePath})")
                 DetailItem("CRC", game.crc)
                 DetailItem("Playlist", game.playlistName)
@@ -710,16 +778,33 @@ fun GameDetailDialog(
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.End
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
+                    Button(
+                        onClick = { vm.scrapGame(game) },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("SCRAP", style = MaterialTheme.typography.labelMedium)
+                    }
+                    
+                    Spacer(Modifier.weight(1f))
+                    
                     TextButton(onClick = onDismiss) {
                         Text("Close")
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = { showEditDialog = true }) {
+                    Spacer(Modifier.width(4.dp))
+                    Button(
+                        onClick = { showEditDialog = true },
+                        modifier = Modifier.height(36.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Edit Metadata")
+                        Text("Edit", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -781,7 +866,7 @@ fun ColumnManagementMenu(
     var showFilterDialogForCol by remember { mutableStateOf<String?>(null) }
     
     val allColumns = listOf(
-        "Title", "System", "Playlist", "Core", "CRC32", "Path", 
+        "Title", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
         "Played", "Runtime", "Last Played", "Genre", "Btns", 
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
         "Overlay", "Status", "Description"
@@ -789,7 +874,7 @@ fun ColumnManagementMenu(
 
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Default.Settings, contentDescription = "Manage Columns", tint = if (uiState.columnFilters.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+            Icon(Icons.Default.Visibility, contentDescription = "Manage Columns", tint = if (uiState.columnFilters.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
         }
         
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

@@ -145,7 +145,7 @@ object ThumbnailDownloader {
             "cps", "capcom", "konami", "cave", "irem", "data east", "technos", 
             "toaplan", "williams", "midway", "namco", "taito", 
             "nintendo vs", "nintendo playchoice", "pce", "pgm", "sega arcade", "sammy",
-            "snk", "fbneo", "finalburn", "arcade"
+            "snk", "fbneo", "finalburn", "arcade", "various", "neo"
         )
         if (fbneoKeywords.any { normalized.contains(it) }) {
             return "FBNeo - Arcade Games"

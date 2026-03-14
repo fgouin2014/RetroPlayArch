@@ -42,6 +42,9 @@ interface GameDao {
     @Query("UPDATE games SET corePath = :corePath, coreName = :coreName WHERE system = :system AND isUserModified = 1")
     suspend fun updateCoresForSystemOverrides(system: String, corePath: String, coreName: String)
 
+    @Query("UPDATE games SET isFavorite = :isFavorite WHERE path = :path")
+    suspend fun updateFavoriteStatus(path: String, isFavorite: Boolean)
+
     @Update
     suspend fun updateGame(game: GameEntity)
 
@@ -70,12 +73,18 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSystemConfig(config: SystemConfigEntity)
 
-    // Scan Status Queries (LPL Decoupling - Phase 43)
-    @Query("SELECT * FROM games WHERE scanStatus = :status")
-    suspend fun getByStatus(status: String): List<GameEntity>
+    // Scan Status Queries (PHOENIX V6 Split)
+    @Query("SELECT * FROM games WHERE localStatus = :status")
+    suspend fun getByLocalStatus(status: String): List<GameEntity>
     
-    @Query("SELECT * FROM games WHERE system = :system AND scanStatus = :status")
-    suspend fun getBySystemAndStatus(system: String, status: String): List<GameEntity>
+    @Query("SELECT * FROM games WHERE remoteStatus = :status")
+    suspend fun getByRemoteStatus(status: String): List<GameEntity>
+    
+    @Query("SELECT * FROM games WHERE system = :system AND localStatus = :status")
+    suspend fun getBySystemAndLocalStatus(system: String, status: String): List<GameEntity>
+
+    @Query("SELECT * FROM games WHERE system = :system AND remoteStatus = :status")
+    suspend fun getBySystemAndRemoteStatus(system: String, status: String): List<GameEntity>
     
     @Query("SELECT * FROM games WHERE system = :system")
     suspend fun getGamesBySystemList(system: String): List<GameEntity>
@@ -110,6 +119,25 @@ interface GameDao {
 
     @Query("DELETE FROM rom_metadata")
     suspend fun clearMetadataCache()
+
+    // Categorical Virtual Playlists (Favorites/History)
+    @Query("SELECT * FROM games WHERE isFavorite = 1 AND systemCategory IN (:categories) GROUP BY path ORDER BY name ASC")
+    suspend fun getFavoritesByCategories(categories: List<String>): List<GameEntity>
+
+    @Query("SELECT COUNT(DISTINCT path) FROM games WHERE isFavorite = 1 AND systemCategory IN (:categories)")
+    suspend fun countFavoritesByCategories(categories: List<String>): Int
+
+    @Query("SELECT * FROM games WHERE lastPlayed != '' AND systemCategory IN (:categories) GROUP BY path ORDER BY lastPlayed DESC LIMIT 50")
+    suspend fun getRecentByCategories(categories: List<String>): List<GameEntity>
+
+    @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != '' AND systemCategory IN (:categories)")
+    suspend fun countRecentByCategories(categories: List<String>): Int
+
+    @Query("SELECT COUNT(DISTINCT path) FROM games WHERE isFavorite = 1")
+    suspend fun countFavorites(): Int
+
+    @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != ''")
+    suspend fun countRecent(): Int
 }
 
 data class ManufacturerCount(

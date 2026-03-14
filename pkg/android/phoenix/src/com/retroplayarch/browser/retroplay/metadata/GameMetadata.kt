@@ -8,5 +8,7 @@ data class GameMetadata(
     val genre: String = "",
     val releaseDate: String = "",
     val rating: Float = 0f,
-    val players: String = ""
+    val players: String = "",
+    val isBios: Boolean = false,
+    val isRunnable: Boolean = true
 )

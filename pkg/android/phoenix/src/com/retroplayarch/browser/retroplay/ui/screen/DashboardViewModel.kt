@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.SavedStateHandle
@@ -29,10 +30,7 @@ import com.retroplayarch.browser.retroplay.db.SystemConfigEntity
  */
 data class DashboardUiState(
     val heroGame: GameItem? = null,
-    val continueConsoles: List<GameItem> = emptyList(),
-    val continueMame: List<GameItem> = emptyList(),
-    val continueFbNeo: List<GameItem> = emptyList(),
-    val continueHacks: List<GameItem> = emptyList(),
+    val continueGames: List<GameItem> = emptyList(),
     val favoriteGames: List<GameItem> = emptyList(),
     val recentGames: List<GameItem> = emptyList(),
     val systems: List<SystemItem> = emptyList(),
@@ -64,6 +62,10 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
     
+    private val PREFS_NAME = "RetroPlayPrefs"
+    private val KEY_SHOW_FAILURES = "show_failed_enrichments"
+    private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    
     private var cachedAllGames: List<GameItem> = emptyList()
 
     fun updateSearchQuery(query: String) {
@@ -92,7 +94,7 @@ class DashboardViewModel(
             // 1. Try full library
             currentAllGames.isNotEmpty() -> currentAllGames.random()
             // 2. Fallback to History
-            state.continueConsoles.isNotEmpty() -> state.continueConsoles.random()
+            state.continueGames.isNotEmpty() -> state.continueGames.random()
             state.heroGame != null -> state.heroGame
             // 3. Fallback to Favorites
             state.favoriteGames.isNotEmpty() -> state.favoriteGames.random()
@@ -109,33 +111,28 @@ class DashboardViewModel(
                 // Skip empty emissions if we already have data (prevents flashes during sync)
                 if (allGames.isEmpty() && cachedAllGames.isNotEmpty()) return@collectLatest
                 
-                cachedAllGames = allGames
-                updateDashboardStats(allGames)
-                
-                // RE-ENRICH DASHBOARD CONTENT (Run on Default to avoid UI stutter)
-                val context = getApplication<Application>().applicationContext
-                val favs = withContext(Dispatchers.Default) {
-                    GameDataManager.enrichGames(context, _uiState.value.favoriteGames)
-                }
-                
-                _uiState.update { it.copy(favoriteGames = favs) }
-                
-                // Refresh Systems/History/Favorites as DB content changed
-                loadDashboardDataInternal()
+                val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
+                val filteredGames = if (showFailures) allGames else allGames.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+
+                cachedAllGames = filteredGames
+                updateDashboardStats(filteredGames)
             }
         }
         
-        // 2. Auto-sync playlists on startup (picks up new or modified LPL files)
+        // 2. Auto-sync playlists on startup - REMOVED for performance (Manual sync only via Phoenix Settings)
         viewModelScope.launch {
             try {
                 // Initial load: don't show spinner if we already have systems/games in DB
+                withContext(Dispatchers.IO) {
+                    GameDataManager.refreshUiData(getApplication())
+                }
                 loadDashboardDataInternal() 
                 
-                withContext(Dispatchers.IO) {
-                    GameDataManager.syncDatabase(getApplication(), forceRefresh = false)
-                }
+                // withContext(Dispatchers.IO) {
+                //    GameDataManager.syncDatabase(getApplication(), forceRefresh = false)
+                // }
             } catch (e: Exception) {
-                android.util.Log.e("DashboardVM", "Auto-sync Failed", e)
+                android.util.Log.e("DashboardVM", "Initial Load Failed", e)
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -195,13 +192,19 @@ class DashboardViewModel(
                 val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
                 val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
                 
+                val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
+
                 // Wait for Fast UI Elements (Systems, Favs, Recents)
                 val fastSystems = systemsDeferred.await()
-                val favorites = favoritesDeferred.await()
-                val history = historyDeferred.await()
+                val favorites = favoritesDeferred.await().let { list ->
+                    if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+                }
+                val history = historyDeferred.await().let { list ->
+                    if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+                }
 
                 // Extract Dynamic Theme from Absolute Last Game
-                val latestGame = history.absoluteLast ?: _uiState.value.heroGame ?: cachedAllGames.takeIf { it.isNotEmpty() }?.random()
+                val latestGame = history.firstOrNull() ?: _uiState.value.heroGame ?: cachedAllGames.takeIf { it.isNotEmpty() }?.random()
                 val themeResult = if (latestGame != null) {
                     val path = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
                     if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null
@@ -210,10 +213,7 @@ class DashboardViewModel(
                 _uiState.update { it.copy(
                     systems = fastSystems,
                     heroGame = latestGame,
-                    continueConsoles = history.consoles,
-                    continueMame = history.mame,
-                    continueFbNeo = history.fbneo,
-                    continueHacks = history.hacks,
+                    continueGames = history,
                     favoriteGames = GameDataManager.enrichGames(context, favorites),
                     dynamicTheme = themeResult,
                     isLoading = false
@@ -391,9 +391,16 @@ class DashboardViewModel(
         }
     }
     
+    suspend fun scrapeMetadata(context: android.content.Context, game: GameItem): Map<String, String>? {
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        return withContext(Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+        }
+    }
+
     fun scrapeGame(context: android.content.Context, game: GameItem) {
          viewModelScope.launch {
-            val scraped = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false) 
+            val scraped = scrapeMetadata(context, game)
             if (scraped != null) {
                 val updated = game.copy(
                     description = scraped["description"] ?: "",
@@ -410,5 +417,9 @@ class DashboardViewModel(
                 android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
             }
          }
+    }
+
+    suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
+        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
     }
 }

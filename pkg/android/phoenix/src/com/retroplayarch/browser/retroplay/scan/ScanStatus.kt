@@ -5,19 +5,47 @@ package com.retroplayarch.browser.retroplay.scan
  * 
  * Part of LPL Decoupling - Phase 43.1
  */
-enum class ScanStatus {
+/**
+ * Status for local identification (RDB, OpenVGDB, Gamelist)
+ */
+enum class LocalStatus {
     /**
-     * ROM discovered but metadata not yet enriched
+     * ROM discovered but metadata not yet checked locally
      */
     DISCOVERED,
     
     /**
-     * Metadata successfully enriched from RDB/OpenVGDB
+     * Metadata successfully found in local databases
      */
-    ENRICHED,
+    IDENTIFIED,
     
     /**
-     * Enrichment failed (ROM not found in databases)
+     * Not found in any local database
+     */
+    FAILED
+}
+
+/**
+ * Status for online metadata scraping (ScreenScraper.fr)
+ */
+enum class RemoteStatus {
+    /**
+     * Online scraping not yet attempted
+     */
+    NONE,
+    
+    /**
+     * Metadata successfully scraped from ScreenScraper
+     */
+    SCRAPED,
+    
+    /**
+     * Game was found but information was missing/incomplete
+     */
+    MISSING,
+    
+    /**
+     * Scraping failed (Network error, API limit)
      */
     FAILED
 }

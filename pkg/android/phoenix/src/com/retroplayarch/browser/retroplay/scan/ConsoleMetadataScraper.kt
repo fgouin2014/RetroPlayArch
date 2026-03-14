@@ -7,17 +7,22 @@ import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
 import com.retroplayarch.browser.retroplay.db.RDBManager
 import com.retroplayarch.browser.retroplay.db.OpenVGDBManager
 import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
+import java.io.PrintWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.PrintWriter
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Console Metadata Scraper
  * 
  * Enriches ROM entries with metadata from RDB (priority) and OpenVGDB (fallback).
- * Only processes entries with scanStatus = DISCOVERED.
+ * Only processes entries with localStatus = DISCOVERED.
  * 
- * Part of LPL Decoupling - Phase 43.1
+ * Part of PHOENIX V6 - Database Split
  */
 object ConsoleMetadataScraper {
     
@@ -58,158 +63,160 @@ object ConsoleMetadataScraper {
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
-        // 1. Query games: Unified pass for DISCOVERED and FAILED, or ALL if forceRefresh
+        // 1. Query games: DISCOVERED by default, ALL if forceRefresh
         val games = if (systemFilter != null) {
             if (forceRefresh) {
                 gameDao.getGamesBySystemList(systemFilter)
             } else {
-                gameDao.getBySystemAndStatus(systemFilter, ScanStatus.DISCOVERED.name) +
-                gameDao.getBySystemAndStatus(systemFilter, ScanStatus.FAILED.name)
+                gameDao.getBySystemAndLocalStatus(systemFilter, com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name)
             }
         } else {
             if (forceRefresh) {
                 gameDao.getAllGamesList()
             } else {
-                gameDao.getByStatus(ScanStatus.DISCOVERED.name) +
-                gameDao.getByStatus(ScanStatus.FAILED.name)
+                gameDao.getByLocalStatus(com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name)
             }
         }
         
         val totalGames = games.size
+        // PHOENIX: Concurrent enrichment logic
+        val enrichmentSemaphore = Semaphore(32) // More slots to let RDB pass through slow ScreenScraper calls
+        val sharedIndex = AtomicInteger(0)
+        val enrichedCount = AtomicInteger(0)
+        val failedCount = AtomicInteger(0)
         
-        // 2. Session Cache: We only need to track loaded RDBs for efficiency within the loop
-        val loadedSystems = mutableSetOf<String>()
+        // PHOENIX: SS Fail-safe (stop trying SS if it's consistently timing out)
+        val ssConsecutiveTimeouts = AtomicInteger(0)
+        val MAX_SS_TIMEOUTS = 5
         
-        var currentIndex = 0
-        for (game in games) {
-            currentIndex++
-            progressCallback(currentIndex, totalGames, game.label, null)
-            
-            // 3. Skip internal files (content_*.lpl)
-            if (game.path.contains("content_") || game.path.endsWith(".lpl", ignoreCase = true)) {
-                progressCallback(currentIndex, totalGames, game.label, "[SKIP] Ignoré: ${game.path.substringAfterLast('/')}")
-                enrichmentLog.add("[SKIP] Internal/Playlist: ${game.label} (${game.path})")
-                gameDao.updateGame(game.copy(
-                    scanStatus = ScanStatus.FAILED.name, // Mark as "failed" but essentially skipped
-                    enrichedAt = System.currentTimeMillis()
-                ))
-                failed++
-                continue
-            }
-
-            try {
-                var metadataToUse: Map<String, *>? = null
-                var source = ""
-
-                // --- PHASE 118: PERSEVERANCE FLOW ---
-                
-                // 1. Ensure MD5 exists (Legacy entries might need recalculation)
-                // PHOENIX: Skip MD5 calculation for Arcade (MAME/FBNeo) because it's slow and the filename/labels are better keys.
-                val isArcade = game.system.contains("MAME", ignoreCase = true) || 
-                               game.system.contains("FBNeo", ignoreCase = true) ||
-                               game.system.contains("FinalBurn", ignoreCase = true) ||
-                               game.system.contains("Arcade", ignoreCase = true)
-
-                var currentMd5 = game.md5
-                if (!isArcade && currentMd5.isEmpty()) {
-                    progressCallback(currentIndex, totalGames, game.label, "[--] Hachage MD5: ${game.label}")
-                    currentMd5 = RomDiscoveryScanner.calculateMd5(File(game.path))
-                    if (currentMd5.isNotEmpty()) {
-                        gameDao.updateGame(game.copy(md5 = currentMd5))
-                    }
-                }
-
-                // 2. Local Perseverance Cache Check
-                if (currentMd5.isNotEmpty()) {
-                    val cached = gameDao.getRomByHash(currentMd5)
-                    if (cached != null) {
-                        metadataToUse = mapOf(
-                            "name" to cached.titre,
-                            "developer" to cached.developpeur,
-                            "publisher" to cached.editeur,
-                            "releaseDate" to cached.dateSortie,
-                            "genre" to cached.genre,
-                            "description" to cached.synopsis
-                        )
-                        source = "[OK/CACHE]"
-                    }
-                }
-
-                // 3. ScreenScraper MD5 Lookup (if no cache)
-                if (metadataToUse == null && currentMd5.isNotEmpty()) {
-                    progressCallback(currentIndex, totalGames, game.label, "[--] Essai ScreenScraper (MD5): ${game.label}")
-                    val ssMetadata = ScreenScraperManager.getMetadata(
-                        context, game.path, game.label, game.crc, currentMd5, game.system
-                    )
-                    if (ssMetadata != null) {
-                        metadataToUse = ssMetadata
-                        source = "[OK/ScreenScraper]"
+        // 2. Session Cache
+        val loadedSystems = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        
+        coroutineScope {
+            games.map { game ->
+                async {
+                    enrichmentSemaphore.withPermit {
+                        val currentIndex = sharedIndex.incrementAndGet()
+                        progressCallback(currentIndex, totalGames, game.label, null)
                         
-                        // Save to Perseverance Cache
-                        gameDao.insertRomMetadata(RomMetadataEntity(
-                            md5 = currentMd5,
-                            titre = ssMetadata["name"],
-                            developpeur = ssMetadata["developer"],
-                            editeur = ssMetadata["publisher"],
-                            dateSortie = ssMetadata["releaseDate"],
-                            genre = ssMetadata["genre"],
-                            synopsis = ssMetadata["description"],
-                            systemeId = 0 // Optional
-                        ))
-                    }
-                }
+                        // 3. Skip internal files
+                        if (game.path.contains("content_") || game.path.endsWith(".lpl", ignoreCase = true)) {
+                            gameDao.updateGame(game.copy(
+                                localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name,
+                                enrichedAt = System.currentTimeMillis()
+                            ))
+                            failedCount.incrementAndGet()
+                            return@withPermit
+                        }
 
-                // 4. Legacy Fallbacks (RDB / Gamelist / VGDB)
-                if (metadataToUse == null) {
-                    val systemName = game.dbName.removeSuffix(".rdb")
-                    if (!loadedSystems.contains(systemName)) {
-                        RDBManager.loadSystem(context, systemName, forceReload = false) 
-                        loadedSystems.add(systemName)
-                    }
-                    
-                    val rdbMetadata = RDBManager.getMetadata(systemName, game.label, game.crc, hintPath = game.path)
-                    if (rdbMetadata != null) {
-                        metadataToUse = rdbMetadata
-                        source = "[OK/RDB]"
-                    }
-                }
+                        try {
+                            var metadataToUse: Map<String, *>? = null
+                            var source = ""
 
-                if (metadataToUse == null) {
-                    OpenVGDBManager.ensureLoaded(context)
-                    metadataToUse = OpenVGDBManager.getMetadataByCrc(game.crc)
-                        ?: OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
-                    source = "[OK/VGDB]"
+                            // 1. Validation
+                            val romFile = File(game.path)
+                            if (!romFile.exists()) {
+                                val msg = "[FAIL] File not found: ${game.path}"
+                                enrichmentLog.add(msg)
+                                progressCallback(currentIndex, totalGames, game.label, msg)
+                                failedCount.incrementAndGet()
+                                return@withPermit
+                            }
+
+                            val isArcade = game.system.contains("MAME", ignoreCase = true) || 
+                                           game.system.contains("FBNeo", ignoreCase = true) ||
+                                           game.system.contains("FinalBurn", ignoreCase = true) ||
+                                           game.system.contains("Arcade", ignoreCase = true)
+
+                            // 2. MD5
+                            var currentMd5 = game.md5
+                            if (!isArcade && currentMd5.isEmpty()) {
+                                currentMd5 = RomDiscoveryScanner.calculateMd5(romFile)
+                                if (currentMd5.isNotEmpty()) {
+                                    gameDao.updateGame(game.copy(md5 = currentMd5))
+                                }
+                            }
+
+                            // 3. Cache
+                            if (currentMd5.isNotEmpty()) {
+                                val cached = gameDao.getRomByHash(currentMd5)
+                                if (cached != null) {
+                                    metadataToUse = mapOf(
+                                        "name" to cached.titre,
+                                        "developer" to cached.developpeur,
+                                        "publisher" to cached.editeur,
+                                        "releaseDate" to cached.dateSortie,
+                                        "genre" to cached.genre,
+                                        "description" to cached.synopsis
+                                    )
+                                    source = "[OK/CACHE]"
+                                }
+                            }
+
+                            // 4. RDB / VGDB
+                            if (metadataToUse == null) {
+                                val systemName = game.dbName.removeSuffix(".rdb")
+                                if (!loadedSystems.contains(systemName)) {
+                                    RDBManager.loadSystem(context, systemName, forceReload = false) 
+                                    loadedSystems.add(systemName)
+                                }
+                                
+                                val rdbMetadata = RDBManager.getMetadata(systemName, game.label, game.crc, hintPath = game.path)
+                                if (rdbMetadata != null) {
+                                    metadataToUse = rdbMetadata
+                                    source = "[OK/RDB]"
+                                }
+                            }
+
+                            if (metadataToUse == null) {
+                                OpenVGDBManager.ensureLoaded(context)
+                                metadataToUse = OpenVGDBManager.getMetadataByCrc(game.crc)
+                                    ?: OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+                                source = "[OK/VGDB]"
+                            }
+
+                            // 5. ScreenScraper - DISABLED here (Use separate scrapeOnline for this)
+                            // if (metadataToUse == null && ssConsecutiveTimeouts.get() < MAX_SS_TIMEOUTS) { ... }
+                            
+                            val finalMetadata = metadataToUse
+                            if (finalMetadata != null) {
+                                enrichFromMetadata(gameDao, game, finalMetadata)
+                                val msg = "$source Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}"
+                                enrichmentLog.add(msg)
+                                progressCallback(currentIndex, totalGames, game.label, msg)
+                                enrichedCount.incrementAndGet()
+                            } else {
+                                val msg = "[FAIL] No match: ${game.label}"
+                                enrichmentLog.add(msg)
+                                progressCallback(currentIndex, totalGames, game.label, msg)
+                                
+                                // PHOENIX: Mark as FAILED locally
+                                gameDao.updateGame(game.copy(
+                                    localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name,
+                                    enrichedAt = System.currentTimeMillis()
+                                ))
+                                failedCount.incrementAndGet()
+                            }
+                            
+                        } catch (e: Exception) {
+                            errors.add("${game.label}: ${e.message}")
+                            val msg = "[ERROR] ${game.label}: ${e.message}"
+                            enrichmentLog.add(msg)
+                            progressCallback(currentIndex, totalGames, game.label, msg)
+                            gameDao.updateGame(game.copy(
+                                localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name,
+                                enrichedAt = System.currentTimeMillis()
+                            ))
+                            failedCount.incrementAndGet()
+                        }
+                    }
                 }
-                
-                val finalMetadata = metadataToUse
-                if (finalMetadata != null) {
-                    enrichFromMetadata(gameDao, game, finalMetadata)
-                    progressCallback(currentIndex, totalGames, game.label, "$source Matched: ${game.label}")
-                    enrichmentLog.add("$source Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}")
-                    enriched++
-                } else {
-                    progressCallback(currentIndex, totalGames, game.label, "[--] Non trouvé: ${game.label}")
-                    enrichmentLog.add("[FAIL] No match: ${game.label} (CRC: ${game.crc})")
-                    failed++
-                }
-                
-            } catch (e: Exception) {
-                val errorMsg = "Error: ${e.message}"
-                errors.add("${game.label}: ${e.message}")
-                progressCallback(currentIndex, totalGames, game.label, errorMsg)
-                enrichmentLog.add("[ERROR] ${game.label}: ${e.message}")
-                
-                gameDao.updateGame(game.copy(
-                    scanStatus = ScanStatus.FAILED.name,
-                    enrichedAt = System.currentTimeMillis()
-                ))
-                failed++
             }
-        }
+        }.forEach { it.await() }
         
         val result = EnrichmentResult(
-            enriched = enriched,
-            failed = failed,
+            enriched = enrichedCount.get(),
+            failed = failedCount.get(),
             errors = errors,
             duration = System.currentTimeMillis() - startTime
         )
@@ -296,7 +303,7 @@ object ConsoleMetadataScraper {
             developer = developer.ifEmpty { game.developer },
             publisher = publisher.ifEmpty { game.publisher },
             description = description.ifEmpty { game.description },
-            scanStatus = ScanStatus.ENRICHED.name,
+            localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name,
             enrichedAt = System.currentTimeMillis()
         )
         
@@ -321,20 +328,113 @@ object ConsoleMetadataScraper {
         
         // Reset FAILED games to DISCOVERED
         val failedGames = if (systemFilter != null) {
-            gameDao.getBySystemAndStatus(systemFilter, ScanStatus.FAILED.name)
+            gameDao.getBySystemAndLocalStatus(systemFilter, com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name)
         } else {
-            gameDao.getByStatus(ScanStatus.FAILED.name)
+            gameDao.getByLocalStatus(com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name)
         }
         
         failedGames.forEach { game ->
-            gameDao.updateGame(game.copy(scanStatus = ScanStatus.DISCOVERED.name))
+            gameDao.updateGame(game.copy(localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name))
         }
         
-        // Re-run enrichment
+        // Re-run local enrichment
         enrichGames(
             context = context,
             systemFilter = systemFilter,
             progressCallback = progressCallback
         )
+    }
+
+    /**
+     * PHOENIX V6: Phase 2 - Online Scrape via ScreenScraper
+     */
+    suspend fun scrapeOnline(
+        context: Context,
+        systemFilter: String? = null,
+        forceAll: Boolean = false,
+        progressCallback: (current: Int, total: Int, currentGame: String, logMessage: String?) -> Unit = { _, _, _, _ -> }
+    ): EnrichmentResult = withContext(Dispatchers.IO) {
+        val startTime = System.currentTimeMillis()
+        val errors = mutableListOf<String>()
+        val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
+        
+        val games = if (systemFilter != null) {
+            if (forceAll) gameDao.getGamesBySystemList(systemFilter)
+            else gameDao.getBySystemAndRemoteStatus(systemFilter, com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name)
+        } else {
+            if (forceAll) gameDao.getAllGamesList()
+            else gameDao.getByRemoteStatus(com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name)
+        }
+        
+        val totalGames = games.size
+        val enrichmentSemaphore = Semaphore(8) // Slower for ScreenScraper
+        val sharedIndex = AtomicInteger(0)
+        val enrichedCount = AtomicInteger(0)
+        val failedCount = AtomicInteger(0)
+        
+        coroutineScope {
+            games.map { game ->
+                async {
+                    enrichmentSemaphore.withPermit {
+                        val currentIndex = sharedIndex.incrementAndGet()
+                        progressCallback(currentIndex, totalGames, game.label, null)
+                        
+                        try {
+                            val romFile = File(game.path)
+                            if (!romFile.exists()) {
+                                failedCount.incrementAndGet()
+                                return@withPermit
+                            }
+
+                            val result = ScreenScraperManager.getMetadata(
+                                romPath = game.path,
+                                romLabel = game.label,
+                                crc = game.crc,
+                                md5 = game.md5,
+                                systemName = game.system
+                            )
+
+                            if (result != null) {
+                                // Update game with SS info
+                                val updated = game.copy(
+                                    description = (result["description"] ?: game.description) as String,
+                                    genre = (result["genre"] ?: game.genre) as String,
+                                    releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
+                                    developer = (result["developer"] ?: game.developer) as String,
+                                    publisher = (result["publisher"] ?: game.publisher) as String,
+                                    users = (result["players"] ?: game.users) as String,
+                                    remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED.name,
+                                    enrichedAt = System.currentTimeMillis()
+                                )
+                                gameDao.updateGame(updated)
+                                enrichedCount.incrementAndGet()
+                                
+                                // Cache for other variants
+                                if (game.md5.isNotEmpty()) {
+                                    gameDao.insertRomMetadata(RomMetadataEntity(
+                                        md5 = game.md5,
+                                        titre = result["name"] as? String,
+                                        developpeur = result["developer"] as? String,
+                                        editeur = result["publisher"] as? String,
+                                        dateSortie = result["releaseDate"] as? String,
+                                        genre = result["genre"] as? String,
+                                        synopsis = result["description"] as? String,
+                                        systemeId = (result["systemeId"] as? Int) ?: 0
+                                    ))
+                                }
+                            } else {
+                                gameDao.updateGame(game.copy(remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.MISSING.name))
+                                failedCount.incrementAndGet()
+                            }
+                        } catch (e: Exception) {
+                            gameDao.updateGame(game.copy(remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.FAILED.name))
+                            failedCount.incrementAndGet()
+                        }
+                    }
+                }
+            }
+        }.forEach { it.await() }
+
+        EnrichmentResult(enrichedCount.get(), failedCount.get(), errors, System.currentTimeMillis() - startTime)
     }
 }

@@ -119,11 +119,17 @@ public final class UserPreferences {
 
 		// --- INTERNAL PATHS (Private but faster/safer for system assets) ---
 		// Branding / Critical Paths for RetroPlayArch to function separate from
-		// RetroArch
+		// RetroArch (LPL Decoupling Phase 2)
 		String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
 
-		updates.put("libretro_info_path", storagePath + "/retroplayarch/info");
-		updates.put("content_database_path", dataDir + "/database/rdb");
+		// Ensure critical internal directories exist
+		File infoDir = new File(dataDir + "/info");
+		if (!infoDir.exists()) infoDir.mkdirs();
+		File dbDir = new File(dataDir + "/database/rdb");
+		if (!dbDir.exists()) dbDir.mkdirs();
+
+		updates.put("libretro_info_path", infoDir.getAbsolutePath());
+		updates.put("content_database_path", dbDir.getAbsolutePath());
 		updates.put("cheat_database_path", dataDir + "/cheats");
 		updates.put("assets_directory", dataDir + "/assets");
 		updates.put("overlay_directory", dataDir + "/overlays");
@@ -135,13 +141,24 @@ public final class UserPreferences {
 		// --- SHARED PATHS (Configured by user or defaults to RetroArch standard) ---
 		// PHOENIX: Restoring forced overrides to ensure RetroArch UI operates
 		// seamlessly on Phoenix directories and paths
-		updates.put("thumbnails_directory", storagePath + "/retroplayarch/thumbnails");
+		
+		// Safe Fallback for Thumbnails (Internal if External is missing/locked)
+		String thumbPath = storagePath + "/retroplayarch/thumbnails";
+		if (!new File(storagePath).canWrite() && !new File(thumbPath).exists()) {
+			thumbPath = dataDir + "/thumbnails";
+			new File(thumbPath).mkdirs();
+		}
+
+		updates.put("thumbnails_directory", thumbPath);
 		updates.put("savestate_directory", storagePath + "/retroplayarch/states");
 		updates.put("savefile_directory", storagePath + "/retroplayarch/saves");
 		updates.put("playlist_directory", storagePath + "/retroplayarch/playlists");
+		updates.put("content_favorites_path", storagePath + "/retroplayarch/playlists/builtin/content_favorites.lpl");
+		updates.put("content_history_path", storagePath + "/retroplayarch/playlists/content_history.lpl");
 		updates.put("screenshot_directory", storagePath + "/retroplayarch/screenshots");
 		updates.put("rgui_browser_directory", storagePath + "/retroplayarch");
 		updates.put("system_directory", storagePath + "/retroplayarch/system"); // Bios folder
+		updates.put("config_directory", storagePath + "/retroplayarch/config");
 
 		// --- BUILDBOT CONNECTIVITY ---
 		String arch = "arm64-v8a";
@@ -188,6 +205,7 @@ public final class UserPreferences {
 				updates.put("bundle_assets_dst_path", dstPath);
 				updates.put("bundle_assets_dst_path_subdir", dstPathSubdir);
 				updates.put("bundle_assets_extract_version_current", String.valueOf(version));
+				updates.put("bundle_assets_extract_last_version", String.valueOf(version));
 			}
 		} catch (NameNotFoundException ignored) {
 		}
@@ -206,7 +224,7 @@ public final class UserPreferences {
 			// PHOENIX: Removed applyKioskFusion from here.
 			// Kiosk mode will now be applied on-the-fly during game launch
 			// to keep "Advanced Settings" unlocked.
-			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig();
+			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig(ctx);
 
 		} catch (IOException e) {
 			Log.e(TAG, "Failed to surgically save config file to: " + path);

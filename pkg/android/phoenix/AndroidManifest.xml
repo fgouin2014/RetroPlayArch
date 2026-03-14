@@ -56,6 +56,13 @@
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />
             <meta-data android:name="android.app.func_name" android:value="ANativeActivity_onCreate" />
         </activity>
+        
+        <activity android:name="com.retroplayarch.browser.retroplay.util.StopEmulationActivity"
+                  android:theme="@android:style/Theme.NoDisplay"
+                  android:process=":stop_helper"
+                  android:exported="false"
+                  android:excludeFromRecents="true" />
+
         <activity android:name="com.retroplayarch.browser.debug.CoreSideloadActivity" android:exported="true"/>
       <provider
         android:name="com.retroplayarch.browser.provider.RetroDocumentsProvider"

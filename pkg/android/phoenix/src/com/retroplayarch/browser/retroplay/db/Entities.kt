@@ -45,13 +45,16 @@ data class GameEntity(
     // UI & Sync Flags
     val isUserModified: Boolean = false,
     
-    // Scan Tracking
-    val scanStatus: String = "ENRICHED", // DISCOVERED, ENRICHED, FAILED
+    // Scan Tracking (PHOENIX V6 Split)
+    val localStatus: String = "IDENTIFIED", // DISCOVERED, IDENTIFIED, FAILED
+    val remoteStatus: String = "NONE",      // NONE, SCRAPED, MISSING, FAILED
     val discoveredAt: Long = 0,
     val enrichedAt: Long = 0,
     
     // System Classification
-    val systemCategory: String = "CONSOLE" // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
+    val systemCategory: String = "CONSOLE", // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
+    val lastStatePath: String? = null,
+    val isFavorite: Boolean = false
 )
 
 @Entity(tableName = "system_configs")

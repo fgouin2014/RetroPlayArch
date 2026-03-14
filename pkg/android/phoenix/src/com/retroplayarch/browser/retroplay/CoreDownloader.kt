@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 object CoreDownloader {
     
     private const val TAG = "CoreDownloader"
-    // private const val BUILDBOT_BASE = "https://buildbot.libretro.com/nightly/android/latest/arm64-v8a"
+
     
     private val BUILDBOT_BASE: String
         get() {
@@ -269,6 +269,30 @@ object CoreDownloader {
             type = CoreType.ARCADE
         ),
         CoreInfo(
+            id = "mame2003",
+            displayName = "MAME 2003 (0.78)",
+            description = "Arcade (MAME 2003)",
+            systems = listOf("MAME"),
+            fileName = "mame2003_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/mame2003_libretro_android.so.zip",
+            coreName = "MAME 2003 (0.78)",
+            manufacturer = "MAME",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
+        ),
+        CoreInfo(
+            id = "mame2010",
+            displayName = "MAME 2010 (0.139)",
+            description = "Arcade (MAME 2010)",
+            systems = listOf("MAME"),
+            fileName = "mame2010_libretro_android.so.zip",
+            downloadUrl = "$BUILDBOT_BASE/mame2010_libretro_android.so.zip",
+            coreName = "MAME 2010 (0.139)",
+            manufacturer = "MAME",
+            systemName = "Arcade",
+            type = CoreType.ARCADE
+        ),
+        CoreInfo(
             id = "melonds",
             displayName = "melonDS",
             description = "Nintendo DS",
@@ -355,9 +379,6 @@ object CoreDownloader {
         return coresDir.absolutePath
     }
     
-    /**
-     * Get all available cores with their installation status
-     */
     /**
      * Download the raw .index file from the buildbot
      * This is the STRICT source of truth for the updater.
@@ -504,25 +525,13 @@ object CoreDownloader {
     }
 
     suspend fun getAvailableCores(context: Context): List<CoreInfo> = withContext(Dispatchers.IO) {
-        // Reuse the strict logic - "Available" is just a subset (Recommended)
-        // But for parity, let's make available return EVERYTHING properly formatted, 
-        // and let the UI filter or fallback to definitions if offline.
-        
-        // 1. Fetch ALL cores using strict Index -> Info logic
-        val allCores = getAdvancedCores(context) // This now implements the Phoenix Core Manager logic
+        // Fetch ALL cores using strict Index -> Info logic
+        val allCores = getAdvancedCores(context)
         
         if (allCores.isEmpty()) {
             return@withContext coreDefinitions // Fallback if offline
         }
         
-        // 2. Filter for "Recommended" functionality if needed? 
-        // Actually, CoreManagerViewModel calls getAvailableCores for "Recommended" list
-        // and getAdvancedCores for the big list.
-        // We can just return the same master list here or filter slightly? 
-        // Let's filter to keep the "Recommended" tab clean with only known defined cores + installed ones
-        
-        // Filter Removed: User wants ALL variants, not just the curated "Recommended" set.
-        // Return everything found on the buildbot + installed local cores.
         allCores
     }
 
@@ -550,9 +559,7 @@ object CoreDownloader {
                 .substringBefore("_libretro_android.so.zip")
                 .substringBefore(".so.zip")
 
-            // Strict Filter Removed: User requested original behavior
-            // val isExperimental = id.contains("experimental", ignoreCase = true) || ...
-            // if (isExperimental) return@mapNotNull null
+
 
             // 4. Parse Metadata from Info
             val simSoName = "${id}_libretro_android.so" // What the file WILL be named locally
@@ -589,15 +596,15 @@ object CoreDownloader {
             
             // CLEAN DISPLAY NAME: Strip buildbot suffixes
             displayName = displayName
-                .replace(" (Git)", "")
-                .replace(" (SVN)", "")
+                .replace(Regex("\\s\\((Git|SVN|v[0-9.]+|[0-9a-f]{7,})\\)", RegexOption.IGNORE_CASE), "")
+                .trim()
             
             // Legacy / Arcade Tagging
             val yearRegex = Regex(".*[ _](199\\d|20\\d\\d).*")
             var isLegacy = yearRegex.matches(displayName) || yearRegex.matches(id)
             
-            // Special case: Don't hide "mame2003_plus" or "fbneo" by default as they are standard on Android
-            if (id == "mame2003_plus" || id == "fbneo") isLegacy = false
+            // Special case: Don't hide important modern cores by default
+            if (id == "mame2003_plus" || id == "fbneo" || id == "mamearcade" || id == "mame") isLegacy = false
             
             // Systems List (for search/filtering)
             val systemsList = mutableListOf<String>()
@@ -665,14 +672,6 @@ object CoreDownloader {
                  displayName = if (systemName == "Arcade" && !coreName.contains("Arcade", ignoreCase = true)) "$coreName (Arcade)" else coreName
             }
              
-            // Removed custom formatting block to satisfy user request for standard nomenclature
-            // if (!displayName.contains(manufacturer) && manufacturer != "Various") ...
-
-            if (infoMap.isEmpty()) {
-                 coreName = id.replace("_", " ").split(" ").joinToString(" ") { it.replaceFirstChar { char -> if (char.isLowerCase()) char.titlecase(java.util.Locale.getDefault()) else char.toString() } }
-                 displayName = coreName
-            }
-            
             val systemsList = mutableListOf<String>()
             systemsList.add(systemName)
             if (manufacturer != "Various") systemsList.add(manufacturer)
@@ -964,8 +963,8 @@ object CoreDownloader {
             
             // CLEAN DISPLAY NAME: Strip buildbot suffixes
             displayName = displayName
-                .replace(" (Git)", "")
-                .replace(" (SVN)", "")
+                .replace(Regex("\\s\\((Git|SVN|v[0-9.]+|[0-9a-f]{7,})\\)", RegexOption.IGNORE_CASE), "")
+                .trim()
             
             val coreName = infoMap["corename"] ?: displayName
             

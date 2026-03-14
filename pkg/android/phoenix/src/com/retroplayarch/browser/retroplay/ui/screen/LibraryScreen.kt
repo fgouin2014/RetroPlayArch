@@ -92,12 +92,10 @@ fun LibraryScreen(
     val theme = (uiState as? LibraryUiState.Success)?.dynamicTheme
 
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
-        val primaryColor = MaterialTheme.colorScheme.primary
-        val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
-
-    Scaffold(
-        topBar = {
-            Column {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                topBar = {
+                    Column {
                 TopAppBar(
                     title = {
                         if (uiState is LibraryUiState.Success) {
@@ -364,15 +362,19 @@ fun LibraryScreen(
             }
         }
 
+        } // End Scaffold (96)
+
+        // PHOENIX: Overlays outside Scaffold to cover Bars
         if (showOverlayDialog && uiState is LibraryUiState.Success) {
             val state = uiState as LibraryUiState.Success
             val isVirtual = systemName == "History" || systemName == "Favorites" || systemName.startsWith("content_")
             
-            OverlaySelectorDialog(
+            com.retroplayarch.browser.retroplay.ui.screen.OverlaySelectorDialog(
                 onDismiss = { showOverlayDialog = false },
-                target = if (isVirtual) OverlayTarget.GLOBAL else OverlayTarget.SYSTEM,
+                target = if (isVirtual) com.retroplayarch.browser.retroplay.ui.screen.OverlayTarget.GLOBAL else com.retroplayarch.browser.retroplay.ui.screen.OverlayTarget.SYSTEM,
                 coreName = state.currentDefaultCorePath,
-                systemName = systemName
+                systemName = systemName,
+                romPath = "" // Explicitly pass empty for system-level overlays
             )
         }
 
@@ -390,21 +392,21 @@ fun LibraryScreen(
                     showCoreDialog = false
                     onCoresClick(systemName)
                 },
-                showApplyToPlaylist = false // Already implied in Library
+                showApplyToPlaylist = false
             )
         }
 
         if (editingGame != null) {
-            com.retroplayarch.browser.retroplay.ui.components.MetadataEditDialog(
+            com.retroplayarch.browser.retroplay.ui.components.MetadataEditOverlay(
                 game = editingGame!!,
                 onDismiss = { editingGame = null },
                 onConfirm = { updated -> 
                     viewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onScrape = { viewModel.scrapeGame(context, editingGame!!) }
+                onSearch = { q, s -> viewModel.searchMetadata(q, s) },
+                onAuto = { viewModel.scrapeMetadata(context, editingGame!!) }
             )
-
         }
 
         if (showMediaManagerDialog && mediaManagerGame != null) {
@@ -419,8 +421,8 @@ fun LibraryScreen(
                 }
             )
         }
-    }
-}
+    } // End root Box (95)
+} // End RetroPlayTheme (94)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

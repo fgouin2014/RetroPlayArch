@@ -111,6 +111,77 @@ fun SettingsScreen(
                     onClick = { showThemeDialog = true }
                 )
             }
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clickable { viewModel.setKioskMode(!uiState.isKioskModeEnabled) }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_visibility_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Mode Kiosk (Interface Restreinte)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (uiState.isKioskModeEnabled) "Activé (Menus RetroArch verrouillés)" 
+                                else "Désactivé (Menus RetroArch complets)", 
+                                style = MaterialTheme.typography.bodySmall, 
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = uiState.isKioskModeEnabled,
+                            onCheckedChange = { viewModel.setKioskMode(it) }
+                        )
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clickable { viewModel.setShowFailures(!uiState.showFailuresEnabled) }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_visibility_24),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Afficher les échecs d'enrichissement", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                if (uiState.showFailuresEnabled) "Activé (Clones et ROMs inconnues visibles)" 
+                                else "Désactivé (Nettoie votre bibliothèque)", 
+                                style = MaterialTheme.typography.bodySmall, 
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = uiState.showFailuresEnabled,
+                            onCheckedChange = { viewModel.setShowFailures(it) }
+                        )
+                    }
+                }
+            }
 
             // --- LIBRARY: NEW PHOENIX FLOW ---
             item { SettingsHeader("Bibliothèque (Scanner Phoenix)") }

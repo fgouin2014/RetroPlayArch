@@ -104,10 +104,10 @@ public final class MainMenuActivity extends PreferenceActivity {
 	public void finalStartup() {
 		Intent retro = new Intent(this, RetroActivityFuture.class);
 
-		// PHOENIX: Force Kiosk Mode OFF when entering Advanced Settings
-		ConfigFileHelper.INSTANCE.setKioskMode(this, false);
+
 		// Force Reload to ensure new config is read (unlocks menu if it was locked)
 		retro.putExtra("FORCE_RELOAD", true);
+
 
 		if (RetroActivityFuture.isRunning) {
 			// RetroActivity is already running - just bring it to front
