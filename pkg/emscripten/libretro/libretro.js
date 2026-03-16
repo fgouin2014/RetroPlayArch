@@ -12,6 +12,7 @@ var afs;
 var zipfs;
 var xhrfs;
 var romfs;
+var systemfs;
 var initializationCount = 0;
 var Module;
 var currentCore;
@@ -227,11 +228,26 @@ function romfsInit() {
    });
 }
 
+function systemfsInit() {
+   // create an XmlHttpRequest filesystem for the BIOS folder
+   BrowserFS.FileSystem.XmlHttpRequest.Create({baseUrl: "system/", index: "system_index.json"}, function(e, fs) {
+      if (e) {
+         systemfs = new BrowserFS.FileSystem.InMemory();
+         console.error("WEBPLAYER: error (systemfs): " + e + " falling back to in-memory filesystem");
+         appInitialized();
+      } else {
+         systemfs = fs;
+         console.log("WEBPLAYER: systemfs setup successful");
+         appInitialized();
+      }
+   });
+}
+
 function appInitialized() {
    /* Need to wait for the file system, the wasm runtime, and the zip download
       to complete before enabling the Run button. */
    initializationCount++;
-   if (initializationCount == 5) {
+   if (initializationCount == 6) {
       finishFileSystemSetup();
       preLoadingComplete();
    }
@@ -273,6 +289,7 @@ function finishFileSystemSetup() {
 
    mfs.mount('/home/web_user/retroarch', zipfs);
    mfs.mount('/home/web_user/retroarch/cores', new BrowserFS.FileSystem.InMemory());
+   mfs.mount('/home/web_user/retroarch/system', systemfs);
    mfs.mount('/home/web_user/retroarch/userdata', afs);
    mfs.mount('/home/web_user/retroarch/userdata/content/downloads', xhrfs);
    mfs.mount('/home/web_user/retroarch/userdata/content/roms', romfs);
@@ -440,6 +457,7 @@ $(function() {
    zipfsInit();
    xhrfsInit();
    romfsInit();
+   systemfsInit();
 });
 
 async function loadCoreFallback(currentCore) {
