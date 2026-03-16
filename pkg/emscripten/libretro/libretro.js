@@ -118,7 +118,7 @@ function zipfsInit() {
             if (idx + buf.byteLength > buffer.maxByteLength) {
                console.error("WEBPLAYER: error: bundle.zip is too large");
             }
-            bufferView.set(new Uint8Array(buf), idx, buf.byteLength);
+            bufferView.set(new Uint8Array(buf), idx);
             idx += buf.byteLength;
          }
          // create a ZipFS filesystem for the bundled data

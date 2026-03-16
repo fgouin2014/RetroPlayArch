@@ -116,51 +116,62 @@
          // RetroPlayArch: Auto-load ROM from URL parameter
          $(function() {
             const urlParams = new URLSearchParams(window.location.search);
-            const romUrl = urlParams.get('rom');
+            const romParam = urlParams.get('rom');   // e.g. /roms/Nintendo - NES/jeu.zip
             const coreParam = urlParams.get('core');
             
-            if (romUrl) {
-               console.log("PHOENIX: Auto-load ROM requested:", romUrl);
-               // Disable default autoStart to wait for the ROM fetch
+            if (romParam) {
+               console.log("PHOENIX: ROM mode active:", romParam);
                autoStart = false;
                
-               // Hook into appInitialized to fetch and inject the ROM
-               var checkReady = setInterval(function() {
-                  if (typeof initializationCount !== 'undefined' && initializationCount === 4 && typeof uploadData === 'function') {
-                     clearInterval(checkReady);
-                     console.log("PHOENIX: System ready, fetching ROM...");
-                     
-                     // If a specific core is requested, set it before starting
-                     if (coreParam) {
-                        console.log("PHOENIX: Switching to core:", coreParam);
-                        currentCore = coreParam;
-                        localStorage.setItem("core", coreParam);
-                     }
+               // Set core if specified
+               if (coreParam) {
+                  const activeCore = localStorage.getItem("core");
+                  if (coreParam !== activeCore) {
+                     localStorage.setItem("core", coreParam);
+                     location.reload();
+                     return;
+                  }
+               }
 
-                     fetch(romUrl)
-                        .then(response => {
-                           if (!response.ok) throw new Error("Server returned " + response.status);
-                           return response.arrayBuffer();
-                        })
-                        .then(data => {
-                           const name = romUrl.split('/').pop();
-                           uploadData(data, name);
-                           // Update arguments to load the ROM
-                           Module.arguments = ["-v", "/home/web_user/retroarch/userdata/content/" + name, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
-                           console.log("PHOENIX: ROM injected, starting RetroArch.");
-                           startRetroArch();
-                        })
-                        .catch(err => {
-                           console.error("PHOENIX: Failed to fetch ROM:", err);
-                           // Fallback: still start RetroArch so the user isn't stuck
-                           startRetroArch();
-                        });
+               // Wait until all 5 filesystems are mounted (including romfs)
+               var checkReady = setInterval(function() {
+                  if (typeof initializationCount !== 'undefined' && initializationCount >= 5) {
+                     clearInterval(checkReady);
+                     console.log("PHOENIX: All filesystems ready.");
+
+                     // Convert server URL path /roms/console/jeu.zip
+                     // -> VFS path /home/web_user/retroarch/userdata/content/roms/console/jeu.zip
+                     var romVfsPath;
+                     if (romParam.startsWith("/roms/")) {
+                        // Server ROM: use the romfs virtual mount directly (no download!)
+                        var relativePath = romParam.replace(/^\/roms\//, '');
+                        romVfsPath = "/home/web_user/retroarch/userdata/content/roms/" + relativePath;
+                        console.log("PHOENIX: Using romfs VFS path (no download):", romVfsPath);
+                        Module.arguments = ["-v", romVfsPath, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
+                        startRetroArch();
+                     } else {
+                        // External URL: must fetch and inject via uploadData
+                        console.log("PHOENIX: External ROM, fetching:", romParam);
+                        fetch(romParam)
+                           .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+                           .then(data => {
+                              const name = romParam.split('/').pop();
+                              uploadData(data, name);
+                              Module.arguments = ["-v", "/home/web_user/retroarch/userdata/content/" + name, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
+                              console.log("PHOENIX: ROM injected, starting RetroArch.");
+                              startRetroArch();
+                           })
+                           .catch(err => {
+                              console.error("PHOENIX: Failed to fetch ROM:", err);
+                              startRetroArch();
+                           });
+                     }
                   }
                }, 100);
             }
             
-            // Add a link to the Nintendo list in the navbar
-            $('#core-selector').parent().after('<li class="nav-item"><a class="nav-link" href="nes_test.html">Nintendo List</a></li>');
+            // Add a link to the library in the navbar
+            $('#core-selector').parent().after('<li class="nav-item"><a class="nav-link" href="systems.html">Library</a></li>');
          });
       </script>
    </body>
