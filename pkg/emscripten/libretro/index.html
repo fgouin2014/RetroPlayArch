@@ -148,10 +148,11 @@
                      clearInterval(checkReady);
                      
                      const fileName = romParam.split('/').pop();
-                     const vfsPath = '/home/web_user/retroarch/userdata/content/' + fileName;
+                     const cachePath = '/content/' + fileName;
+                     const vfsPath = '/home/web_user/retroarch/userdata' + cachePath;
                      
                      // Check if file already exists in persistent storage (afs)
-                     afs.exists(vfsPath, function(exists) {
+                     afs.exists(cachePath, function(exists) {
                         if (exists) {
                            console.log("PHOENIX: ROM found in cache, loading instantly:", vfsPath);
                            Module.arguments = ["-v", vfsPath, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
