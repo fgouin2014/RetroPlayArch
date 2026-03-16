@@ -103,6 +103,15 @@
             <img class="webplayer-preview img-fluid" src="media/canvas.png" width="960" height="720" alt="RetroArch Logo">
          </div>
       </div>
+
+      <!-- ROM Download Progress Overlay -->
+      <div id="rom-progress-overlay" class="rom-progress-overlay">
+         <div id="rom-progress-text">Preparing download...</div>
+         <div class="rom-progress-container">
+            <div id="rom-progress-bar" class="rom-progress-bar"></div>
+         </div>
+         <div id="rom-progress-status" style="font-size: 11px; opacity: 0.7;">0 MB / 0 MB</div>
+      </div>
       <script crossorigin="anonymous" src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
       <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/gh/jeresig/jquery.hotkeys@master/jquery.hotkeys.js"></script>
       <script crossorigin="anonymous" src="//cdnjs.cloudflare.com/ajax/libs/tether/1.3.4/js/tether.min.js"></script>
@@ -113,17 +122,17 @@
       <script src="core_list.js"></script>
       <script src="libretro.js"></script>
       <script>
-         // RetroPlayArch: Auto-load ROM from URL parameter
+         // RetroPlayArch: Auto-load ROM from URL parameter with IndexedDB caching
          $(function() {
             const urlParams = new URLSearchParams(window.location.search);
-            const romParam = urlParams.get('rom');   // e.g. /roms/Nintendo - NES/jeu.zip
+            const romParam = urlParams.get('rom'); // e.g. /roms/Nintendo - NES/jeu.zip
             const coreParam = urlParams.get('core');
             
             if (romParam) {
-               console.log("PHOENIX: ROM mode active:", romParam);
-               autoStart = false;
+               console.log("PHOENIX: ROM requested:", romParam);
+               autoStart = false; // We handle start manually after checking cache/fetching
                
-               // Set core if specified
+               // Set core if specified and reload if it changed
                if (coreParam) {
                   const activeCore = localStorage.getItem("core");
                   if (coreParam !== activeCore) {
@@ -133,41 +142,78 @@
                   }
                }
 
-               // Wait until all 5 filesystems are mounted (including romfs)
+               // Wait until all filesystems are mounted (including afs for persistent content)
                var checkReady = setInterval(function() {
-                  if (typeof initializationCount !== 'undefined' && initializationCount >= 5) {
+                  if (typeof initializationCount !== 'undefined' && initializationCount >= 5 && typeof afs !== 'undefined') {
                      clearInterval(checkReady);
-                     console.log("PHOENIX: All filesystems ready.");
-
-                     // Convert server URL path /roms/console/jeu.zip
-                     // -> VFS path /home/web_user/retroarch/userdata/content/roms/console/jeu.zip
-                     var romVfsPath;
-                     if (romParam.startsWith("/roms/")) {
-                        // Server ROM: use the romfs virtual mount directly (no download!)
-                        var relativePath = romParam.replace(/^\/roms\//, '');
-                        romVfsPath = "/home/web_user/retroarch/userdata/content/roms/" + relativePath;
-                        console.log("PHOENIX: Using romfs VFS path (no download):", romVfsPath);
-                        Module.arguments = ["-v", romVfsPath, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
-                        startRetroArch();
-                     } else {
-                        // External URL: must fetch and inject via uploadData
-                        console.log("PHOENIX: External ROM, fetching:", romParam);
-                        fetch(romParam)
-                           .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-                           .then(data => {
-                              const name = romParam.split('/').pop();
-                              uploadData(data, name);
-                              Module.arguments = ["-v", "/home/web_user/retroarch/userdata/content/" + name, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
-                              console.log("PHOENIX: ROM injected, starting RetroArch.");
-                              startRetroArch();
-                           })
-                           .catch(err => {
-                              console.error("PHOENIX: Failed to fetch ROM:", err);
-                              startRetroArch();
-                           });
-                     }
+                     
+                     const fileName = romParam.split('/').pop();
+                     const vfsPath = '/home/web_user/retroarch/userdata/content/' + fileName;
+                     
+                     // Check if file already exists in persistent storage (afs)
+                     afs.exists(vfsPath, function(exists) {
+                        if (exists) {
+                           console.log("PHOENIX: ROM found in cache, loading instantly:", vfsPath);
+                           Module.arguments = ["-v", vfsPath, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
+                           startRetroArch();
+                        } else {
+                           console.log("PHOENIX: ROM not in cache, starting download...");
+                           downloadAndInjectROM(romParam, fileName);
+                        }
+                     });
                   }
                }, 100);
+            }
+
+            function downloadAndInjectROM(url, name) {
+               $('#rom-progress-overlay').show();
+               
+               const xhr = new XMLHttpRequest();
+               xhr.open('GET', url, true);
+               xhr.responseType = 'arraybuffer';
+
+               xhr.onprogress = function(e) {
+                  if (e.lengthComputable) {
+                     const percent = Math.round((e.loaded / e.total) * 100);
+                     const loadedMB = (e.loaded / 1024 / 1024).toFixed(1);
+                     const totalMB = (e.total / 1024 / 1024).toFixed(1);
+                     
+                     $('#rom-progress-bar').css('width', percent + '%');
+                     $('#rom-progress-text').text("Downloading " + name + "... (" + percent + "%)");
+                     $('#rom-progress-status').text(loadedMB + " MB / " + totalMB + " MB");
+                  }
+               };
+
+               xhr.onload = function() {
+                  if (xhr.status === 200) {
+                     console.log("PHOENIX: Download complete, injecting to VFS...");
+                     $('#rom-progress-text').text("Extracting and saving to cache...");
+                     
+                     // Inject to VFS (uploadData persists it to afs/IndexedDB)
+                     uploadData(xhr.response, name);
+                     
+                     const vfsPath = '/home/web_user/retroarch/userdata/content/' + name;
+                     Module.arguments = ["-v", vfsPath, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
+                     
+                     $('#rom-progress-overlay').fadeOut();
+                     console.log("PHOENIX: ROM ready, starting RetroArch.");
+                     startRetroArch();
+                  } else {
+                     console.error("PHOENIX: Download failed with status", xhr.status);
+                     $('#rom-progress-text').text("Download failed! Starting menu...");
+                     setTimeout(() => {
+                        $('#rom-progress-overlay').fadeOut();
+                        startRetroArch();
+                     }, 2000);
+                  }
+               };
+
+               xhr.onerror = function() {
+                  console.error("PHOENIX: Network error during download");
+                  startRetroArch();
+               };
+
+               xhr.send();
             }
             
             // Add a link to the library in the navbar
