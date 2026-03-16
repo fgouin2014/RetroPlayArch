@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -22,6 +23,8 @@ object OpenVGDBManager {
     private val nameCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
     private val missCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     private val loadMutex = Mutex()
+    // PHOENIX: Throttle concurrent SQLite queries to prevent disk I/O thrashing
+    private val querySemaphore = kotlinx.coroutines.sync.Semaphore(4)
 
     /**
      * Extracts the database from assets to internal storage if necessary and opens it.
@@ -98,9 +101,9 @@ object OpenVGDBManager {
      * Table: ROMS, Columns: romID, romHashCRC, name, releaseDate, genre, developer, etc.
      * Note: CRC in OpenVGDB is often stored as HEX string.
      */
-    fun getMetadataByCrc(crc: String): Map<String, String>? {
-        val db = database ?: return null
-        if (crc.isEmpty()) return null
+    suspend fun getMetadataByCrc(crc: String): Map<String, String>? = querySemaphore.withPermit {
+        val db = database ?: return@withPermit null
+        if (crc.isEmpty()) return@withPermit null
         
         val startTime = System.currentTimeMillis()
         val cleanCrc = crc.trim().uppercase()
@@ -156,12 +159,12 @@ object OpenVGDBManager {
      * Fallback: Lookup by Name if CRC fails.
      * @param hintPath Optional path or filename used for region disambiguation (e.g. "USA", "Japan")
      */
-    fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false): Map<String, String>? {
-        val db = database ?: return null
+    suspend fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false): Map<String, String>? = querySemaphore.withPermit {
+        val db = database ?: return@withPermit null
         val startTime = System.currentTimeMillis()
 
         // MEMORY CACHE: Quick return if we already matched this exact string in this session
-        nameCache[name]?.let { return it }
+        nameCache[name]?.let { return@withPermit it }
         
         // MISS CACHE: Quick return if we already know this name doesn't exist
         if (missCache.containsKey(name)) {
@@ -288,10 +291,10 @@ object OpenVGDBManager {
 
             val duration = System.currentTimeMillis() - startTime
             if (duration > 50 || result != null) {
-                android.util.Log.d("OpenVGDB", "Query for Name $name: ${duration}ms ${if (result != null) "[OK]" else "[MISS]"}")
+                android.util.Log.v("OpenVGDB", "Query for Name $name: ${duration}ms ${if (result != null) "[OK]" else "[MISS]"}")
             } else if (!missCache.containsKey(name)) {
                 // Only log [MISS] once per session to reduce noise during sync
-                android.util.Log.d("OpenVGDB", "Query for Name $name: ${duration}ms [MISS]")
+                android.util.Log.v("OpenVGDB", "Query for Name $name: ${duration}ms [MISS]")
             }
             
             if (result != null) {

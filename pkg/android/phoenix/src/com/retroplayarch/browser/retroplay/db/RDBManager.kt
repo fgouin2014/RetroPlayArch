@@ -26,10 +26,22 @@ object RDBManager {
     private val RE_SPACES = Regex("\\s+")
     private val ARTICLES = listOf("the", "a", "an")
     private val ALLOWED_KEYS = setOf("name", "crc", "serial", "rom_name", "genre", "releaseyear", "developer", "description", "publisher")
+    private val HEX_CHARS = "0123456789ABCDEF".toCharArray()
 
-    private val systemCache = ConcurrentHashMap<String, SystemIndex>()
+    // PHOENIX: LRU Cache for RDB Indices (Max 4 concurrent systems)
+    // LinkedHashMap with accessOrder = true and removeEldestEntry
+    private val systemCache = object : LinkedHashMap<String, SystemIndex>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SystemIndex>?): Boolean {
+            val shouldEvict = size > 4
+            if (shouldEvict && eldest != null) {
+                android.util.Log.i("RDBManager", "Evicting RDB cache for: ${eldest.key} (LRU)")
+            }
+            return shouldEvict
+        }
+    }
+
     // loadingSystems can be just a private set now, guarding with mutex is enough for the check-then-act
-    private val loadingSystems = ConcurrentHashMap.newKeySet<String>() 
+    private val loadingSystems = HashSet<String>() 
     private val mutex = Mutex()
 
     /**
@@ -67,24 +79,25 @@ object RDBManager {
         return clean
     }
 
-    fun isSystemLoaded(systemName: String): Boolean {
+    suspend fun isSystemLoaded(systemName: String): Boolean = mutex.withLock {
         return systemCache.containsKey(systemName)
     }
 
-    fun unloadSystem(systemName: String) {
+    suspend fun unloadSystem(systemName: String) = mutex.withLock {
         systemCache.remove(systemName)
         android.util.Log.i("RDBManager", "Unloaded $systemName from memory")
     }
 
-    fun unloadAll() {
+    suspend fun unloadAll() = mutex.withLock {
         systemCache.clear()
         android.util.Log.i("RDBManager", "Cleared all RDB cache")
     }
 
-    fun getMetadata(sysName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
+    suspend fun getMetadata(sysName: String, gameLabel: String, crc: String? = null, hintPath: String? = null): Map<String, Any>? {
         val systemName = resolveLibretroName(sysName)
         if (systemName != sysName) android.util.Log.d("RDBManager", "Resolved system name: $sysName -> $systemName")
-        val index = systemCache[systemName] ?: return null
+        
+        val index = mutex.withLock { systemCache[systemName] } ?: return null
         
         // Priority 1: CRC Match (Exact & Fastest)
         if (!crc.isNullOrEmpty() && crc != "DETECT" && crc != "00000000") {
@@ -111,7 +124,7 @@ object RDBManager {
         // Priority 3: Exact Name Match
         val exactCandidates = index.byName[gameLabel.trim()]
         if (!exactCandidates.isNullOrEmpty()) {
-            android.util.Log.d("RDBManager", "Exact name matches found: ${exactCandidates.size} for $gameLabel")
+            android.util.Log.v("RDBManager", "Exact name matches found: ${exactCandidates.size} for $gameLabel")
             return findBestMatch(exactCandidates, gameLabel, hintPath)
         }
         
@@ -119,10 +132,11 @@ object RDBManager {
         val cleanLabel = sanitizeName(gameLabel)
         val cleanCandidates = index.byCleanName[cleanLabel]
         if (!cleanCandidates.isNullOrEmpty()) {
-            android.util.Log.d("RDBManager", "Clean name matches found: ${cleanCandidates.size} for $cleanLabel")
+            android.util.Log.v("RDBManager", "Clean name matches found: ${cleanCandidates.size} for $cleanLabel")
             return findBestMatch(cleanCandidates, gameLabel, hintPath)
         }
         
+        // Priority 5: PHOENIX Super-Clean Match (Deep symbol alignment for 709 retail set)
         // Priority 5: PHOENIX Super-Clean Match (Deep symbol alignment for 709 retail set)
         // Bridges gaps like "Battletoads & Double Dragon" vs "Battletoads-Double Dragon"
         val superCleanLabel = superSanitizeName(gameLabel)
@@ -140,9 +154,9 @@ object RDBManager {
      * Searches for games matching the query string (fuzzy/partial match).
      * Returns a list of candidates sorted by relevance.
      */
-    fun findCandidates(sysName: String, query: String): List<Map<String, Any>> {
+    suspend fun findCandidates(sysName: String, query: String): List<Map<String, Any>> {
         val systemName = resolveLibretroName(sysName)
-        val index = systemCache[systemName]
+        val index = mutex.withLock { systemCache[systemName] }
         if (index == null) {
             android.util.Log.e("RDBManager", "System not loaded: $systemName")
             return emptyList()
@@ -343,22 +357,21 @@ object RDBManager {
                             }
                             
                             // Index by CRC
-                            val crc = entry["crc"] as? ByteArray
-                            if (crc != null) {
-                                 val crcString = crc.joinToString("") { "%02X".format(it.toInt() and 0xFF) }
-                                 mapCrc[crcString] = entry
-                            } else {
-                                 // Handle integer CRCs (common in MessagePack) or String
-                                 val numericCrc = entry["crc"] as? Number
-                                 if (numericCrc != null) {
-                                     val crcString = "%08X".format(numericCrc.toLong() and 0xFFFFFFFFL)
-                                     mapCrc[crcString] = entry
-                                 } else {
-                                     val crcStr = entry["crc"] as? String
-                                     if (crcStr != null) {
-                                         mapCrc[crcStr.uppercase()] = entry
-                                     }
-                                 }
+                            val crcField = entry["crc"] ?: entry["crc32"]
+                            if (crcField is ByteArray) {
+                                val hexChars = CharArray(crcField.size * 2)
+                                for (j in crcField.indices) {
+                                    val v = crcField[j].toInt() and 0xFF
+                                    hexChars[j * 2] = HEX_CHARS[v ushr 4]
+                                    hexChars[j * 2 + 1] = HEX_CHARS[v and 0x0F]
+                                }
+                                val crcString = String(hexChars)
+                                mapCrc[crcString] = entry
+                            } else if (crcField is Number) {
+                                val crcString = "%08X".format(crcField.toLong() and 0xFFFFFFFFL)
+                                mapCrc[crcString] = entry
+                            } else if (crcField is String) {
+                                mapCrc[crcField.uppercase()] = entry
                             }
                             
                             // Serial? (For PSX etc)

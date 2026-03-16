@@ -18,6 +18,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
@@ -54,6 +55,7 @@ data class DashboardUiState(
  * 
  * Uses GameDataManager to fetch playlists, favorites, and history.
  */
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class DashboardViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle
@@ -107,7 +109,9 @@ class DashboardViewModel(
     init {
         // 1. Observe global games flow to update stats and search cache
         viewModelScope.launch {
-            GameDataManager.allGamesFlow.collectLatest { allGames ->
+            GameDataManager.allGamesFlow
+                .debounce(500)
+                .collectLatest { allGames ->
                 // Skip empty emissions if we already have data (prevents flashes during sync)
                 if (allGames.isEmpty() && cachedAllGames.isNotEmpty()) return@collectLatest
                 

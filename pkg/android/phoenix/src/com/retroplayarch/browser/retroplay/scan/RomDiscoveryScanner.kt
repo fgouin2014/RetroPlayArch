@@ -240,6 +240,13 @@ object RomDiscoveryScanner {
         )
         
         saveDiscoveryLog(result)
+        
+        // PHOENIX: Trigger UI Refresh so newly found games appear immediately
+        GameDataManager.refreshUiData(context)
+        
+        // PHOENIX: Export DB state back to LPL files for RetroArch compatibility
+        GameDataManager.syncAllPlaylistsToLpl(context)
+        
         return@withContext result
     }
     
@@ -337,14 +344,20 @@ object RomDiscoveryScanner {
             // Atari
             "a26", "a52", "a78", "lnx", "jag",
             // NEC
-            "pce", "sgx",
+            "pce", "sgx", "pbp",
             // SNK
             "ngp", "ngc",
             // Other
             "ws", "wsc",
             "zip", "7z",
             // Engines
-            "pak"
+            "pak",
+            // Computer/Other
+            "tap", "tzx", "d64", "prg", "t64", "adf", "vhd", "img", "lha", // Amiga/C64/Others
+            "cdi", "gdi", // Dreamcast
+            "cso", // PSP
+            "vb", // Virtual Boy
+            "m3u" // Playlists
         )
         
         return File(rootPath).walkTopDown()
@@ -374,10 +387,8 @@ object RomDiscoveryScanner {
         val systemInfo = com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(file.absolutePath)
         if (systemInfo != null) {
             // PHOENIX: ULTRA-ROBUST TRUST (Same as PlaylistScanner)
-            // If the folder matched a system, we TRUST it for any compressed file or valid extension.
-            if (ext == ".zip" || ext == ".7z" || ext == ".nes" || ext == ".sfc" || ext == ".gb" || ext == ".gba") {
-                return systemInfo.name
-            }
+            // If the folder matched a system, we TRUST it for any valid extension.
+            return systemInfo.name
         }
         
         // 2. SECONDARY STRATEGY: Extension Catch-all (for files in generic folders)
@@ -388,11 +399,31 @@ object RomDiscoveryScanner {
             "gbc" -> "Nintendo - Game Boy Color"
             "gba" -> "Nintendo - Game Boy Advance"
             "n64", "z64", "v64" -> "Nintendo - Nintendo 64"
-            "nds" -> "Nintendo - Nintendo DS" 
+            "nds" -> "Nintendo - Nintendo DS"
             "md", "gen", "smd" -> "Sega - Mega Drive - Genesis"
             "sms" -> "Sega - Master System - Mark III"
             "gg" -> "Sega - Game Gear"
             "pce", "sgx" -> "NEC - PC Engine - TurboGrafx 16"
+            "chd", "pbp", "cue" -> "Sony - PlayStation" // Generic PSX
+            "3ds", "cia" -> "Nintendo - Nintendo 3DS"
+            "iso", "rvz", "wua" -> {
+                // Heuristic for GC/Wii/WiiU if folder identification failed
+                if (file.absolutePath.contains("Wii", ignoreCase = true)) "Nintendo - Wii"
+                else if (file.absolutePath.contains("GameCube", ignoreCase = true)) "Nintendo - GameCube"
+                else null
+            }
+            "a26" -> "Atari - 2600"
+            "a52" -> "Atari - 5200"
+            "a78" -> "Atari - 7800"
+            "lnx" -> "Atari - Lynx"
+            "jag" -> "Atari - Jaguar"
+            "ws", "wsc" -> "Bandai - WonderSwan Color"
+            "tap", "tzx" -> "Sinclair - ZX Spectrum"
+            "lha" -> "Commodore - Amiga"
+            "cdi", "gdi" -> "Sega - Dreamcast"
+            "cso" -> "Sony - PlayStation Portable"
+            "vb" -> "Nintendo - Virtual Boy"
+            "32x" -> "Sega - 32X"
             "zip", "7z" -> {
                 // If folder didn't match, check Arcade Mapping
                 val arcadeEntry = ArcadeMappingManager.getEntry(file.name)
@@ -427,8 +458,8 @@ object RomDiscoveryScanner {
                     if (firstEntry.name.endsWith(".nes", ignoreCase = true)) {
                         val header = ByteArray(16)
                         val read = input.read(header)
-                        if (read == 16 && header[0] == 'N'.toByte() && header[1] == 'E'.toByte() && 
-                            header[2] == 'S'.toByte() && header[3] == 0x1A.toByte()) {
+                        if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
+                            header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
                             // Valid iNES header found, skip it (already read 16 bytes)
                         } else if (read > 0) {
                             crc.update(header, 0, read)
@@ -460,8 +491,8 @@ object RomDiscoveryScanner {
                 if (file.extension.lowercase() == "nes") {
                     val header = ByteArray(16)
                     val read = input.read(header)
-                    if (read == 16 && header[0] == 'N'.toByte() && header[1] == 'E'.toByte() && 
-                        header[2] == 'S'.toByte() && header[3] == 0x1A.toByte()) {
+                    if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
+                        header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
                         // It's an iNES header, CRC the rest
                     } else {
                         // Not an iNES header (or short file), reset or start from beginning
@@ -548,7 +579,29 @@ object RomDiscoveryScanner {
             "Sega - Mega Drive - Genesis" -> "Sega - Mega Drive - Genesis.rdb"
             "Sega - Master System - Mark III" -> "Sega - Master System - Mark III.rdb"
             "Sega - Game Gear" -> "Sega - Game Gear.rdb"
+            "Sega - Mega-CD - Sega CD" -> "Sega - Mega-CD - Sega CD.rdb"
+            "Sega - Saturn" -> "Sega - Saturn.rdb"
+            "Sega - Dreamcast" -> "Sega - Dreamcast.rdb"
             "Sony - PlayStation" -> "Sony - PlayStation.rdb"
+            "Sony - PlayStation Portable" -> "Sony - PlayStation Portable.rdb"
+            "NEC - PC Engine - TurboGrafx 16" -> "NEC - PC Engine - TurboGrafx 16.rdb"
+            "Atari - 2600" -> "Atari - 2600.rdb"
+            "Atari - 5200" -> "Atari - 5200.rdb"
+            "Atari - 7800" -> "Atari - 7800.rdb"
+            "Atari - Lynx" -> "Atari - Lynx.rdb"
+            "Atari - Jaguar" -> "Atari - Jaguar.rdb"
+            "Bandai - WonderSwan" -> "Bandai - WonderSwan.rdb"
+            "Bandai - WonderSwan Color" -> "Bandai - WonderSwan Color.rdb"
+            "Sinclair - ZX Spectrum" -> "Sinclair - ZX Spectrum.rdb"
+            "Nintendo - GameCube" -> "Nintendo - GameCube.rdb"
+            "Nintendo - Wii" -> "Nintendo - Wii.rdb"
+            "Nintendo - Nintendo 3DS" -> "Nintendo - Nintendo 3DS.rdb"
+            "Nintendo - Virtual Boy" -> "Nintendo - Virtual Boy.rdb"
+            "The 3DO Company - 3DO" -> "The 3DO Company - 3DO.rdb"
+            "Commodore - 64" -> "Commodore - 64.rdb"
+            "Commodore - Amiga" -> "Commodore - Amiga.rdb"
+            "MAME" -> "MAME.rdb"
+            "FBNeo - Arcade Games" -> "FBNeo - Arcade Games.rdb"
             else -> "$system.rdb"
         }
     }

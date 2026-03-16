@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.os.Environment
 import android.util.Log
+import android.os.Build
+import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.CoreDownloader
@@ -78,7 +80,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 thumbnailsDir = thumbnailsDir,
                 romsDir = romsDir,
                 isKioskModeEnabled = prefs.getBoolean(KEY_KIOSK_MODE, true),
-                showFailuresEnabled = prefs.getBoolean(KEY_SHOW_FAILURES, true)
+                showFailuresEnabled = prefs.getBoolean(KEY_SHOW_FAILURES, true),
+                isWebServerEnabled = true // Managed by MainActivity
             )
         }
     }
@@ -713,5 +716,6 @@ data class SettingsUiState(
     val dumpMessage: String = "",
     val needsRestart: Boolean = false,
     val isKioskModeEnabled: Boolean = true,
-    val showFailuresEnabled: Boolean = true
+    val showFailuresEnabled: Boolean = true,
+    val isWebServerEnabled: Boolean = false
 )

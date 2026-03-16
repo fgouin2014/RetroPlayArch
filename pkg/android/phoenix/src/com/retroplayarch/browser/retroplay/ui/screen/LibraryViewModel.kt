@@ -109,9 +109,6 @@ class LibraryViewModel(
                 // Ensure context is valid, though Application context is safe
                 if (playlistName.isEmpty()) throw IllegalArgumentException("Playlist name cannot be empty")
 
-                // 1. Ensure Database is synced
-                GameDataManager.syncDatabase(context)
-
                 // 2. Map clean names to internal file names
                 val targetPlaylist = when(playlistName) {
                     "Favorites" -> "content_favorites"

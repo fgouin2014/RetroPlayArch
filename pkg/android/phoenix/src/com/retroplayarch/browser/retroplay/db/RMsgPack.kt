@@ -112,10 +112,20 @@ class RMsgPack(private val inputStream: InputStream?) {
         }
     }
 
+    private val bufferThreadLocal = object : ThreadLocal<ByteArray>() {
+        override fun initialValue(): ByteArray = ByteArray(4096)
+    }
+
+    private fun getBuffer(length: Int): ByteArray {
+        val buf = bufferThreadLocal.get()
+        return if (length <= buf.size) buf else ByteArray(length)
+    }
+
     private fun readString(dis: DataInputStream, length: Int): String {
-        val bytes = ByteArray(length)
-        dis.readFully(bytes)
-        return String(bytes, Charsets.UTF_8)
+        if (length == 0) return ""
+        val buffer = getBuffer(length)
+        dis.readFully(buffer, 0, length)
+        return String(buffer, 0, length, Charsets.UTF_8)
     }
     
     private fun readBin(dis: DataInputStream, length: Int): ByteArray {

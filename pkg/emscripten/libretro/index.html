@@ -12,6 +12,7 @@
       <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.1.1/css/mdb.min.css">
       <link rel="stylesheet" type="text/css" href="libretro.css">
       <link rel="shortcut icon" href="media/retroarch.ico" />
+      <script src="coi-serviceworker.js"></script>
    </head>
    <body>
       <!--Navbar-->
@@ -102,8 +103,8 @@
             <img class="webplayer-preview img-fluid" src="media/canvas.png" width="960" height="720" alt="RetroArch Logo">
          </div>
       </div>
-      <script crossorigin="anonymous" src="//code.jquery.com/jquery-3.1.0.min.js"></script>
-      <script crossorigin="anonymous" src="//rawgit.com/jeresig/jquery.hotkeys/master/jquery.hotkeys.js"></script>
+      <script crossorigin="anonymous" src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
+      <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/gh/jeresig/jquery.hotkeys@master/jquery.hotkeys.js"></script>
       <script crossorigin="anonymous" src="//cdnjs.cloudflare.com/ajax/libs/tether/1.3.4/js/tether.min.js"></script>
       <script crossorigin="anonymous" src="//cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-alpha.3/js/bootstrap.min.js"></script>
       <script src="analytics.js"></script>
@@ -111,5 +112,56 @@
       <script src="browserfs.min.js"></script>
       <script src="core_list.js"></script>
       <script src="libretro.js"></script>
+      <script>
+         // RetroPlayArch: Auto-load ROM from URL parameter
+         $(function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const romUrl = urlParams.get('rom');
+            const coreParam = urlParams.get('core');
+            
+            if (romUrl) {
+               console.log("PHOENIX: Auto-load ROM requested:", romUrl);
+               // Disable default autoStart to wait for the ROM fetch
+               autoStart = false;
+               
+               // Hook into appInitialized to fetch and inject the ROM
+               var checkReady = setInterval(function() {
+                  if (typeof initializationCount !== 'undefined' && initializationCount === 4 && typeof uploadData === 'function') {
+                     clearInterval(checkReady);
+                     console.log("PHOENIX: System ready, fetching ROM...");
+                     
+                     // If a specific core is requested, set it before starting
+                     if (coreParam) {
+                        console.log("PHOENIX: Switching to core:", coreParam);
+                        currentCore = coreParam;
+                        localStorage.setItem("core", coreParam);
+                     }
+
+                     fetch(romUrl)
+                        .then(response => {
+                           if (!response.ok) throw new Error("Server returned " + response.status);
+                           return response.arrayBuffer();
+                        })
+                        .then(data => {
+                           const name = romUrl.split('/').pop();
+                           uploadData(data, name);
+                           // Update arguments to load the ROM
+                           Module.arguments = ["-v", "/home/web_user/retroarch/userdata/content/" + name, "-c", "/home/web_user/retroarch/userdata/retroarch.cfg"];
+                           console.log("PHOENIX: ROM injected, starting RetroArch.");
+                           startRetroArch();
+                        })
+                        .catch(err => {
+                           console.error("PHOENIX: Failed to fetch ROM:", err);
+                           // Fallback: still start RetroArch so the user isn't stuck
+                           startRetroArch();
+                        });
+                  }
+               }, 100);
+            }
+            
+            // Add a link to the Nintendo list in the navbar
+            $('#core-selector').parent().after('<li class="nav-item"><a class="nav-link" href="nes_test.html">Nintendo List</a></li>');
+         });
+      </script>
    </body>
 </html>
