@@ -1,1 +1,0 @@
-c:\androidProject\RetroPlayArch\pkg\android\phoenix\src\com\retroplayarch\browser\retroplay\ConfigFileHelper.kt:420:            val game = kotlinx.coroutines.runBlocking { db.gameDao().getGameByPath(romPath) }

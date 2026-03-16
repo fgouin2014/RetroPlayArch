@@ -87,7 +87,9 @@ object PlaylistManager {
         SystemInfo("Capcom - CP System II", isArcade = true),
         SystemInfo("Capcom - CP System III", isArcade = true),
         SystemInfo("SNK - Neo Geo", isArcade = true),
-        SystemInfo("PolyGame Master", isArcade = true)
+        SystemInfo("PolyGame Master", isArcade = true),
+        SystemInfo("The 3DO Company - 3DO"),
+        SystemInfo("Nintendo - Virtual Boy")
     )
 
     private val SYSTEM_SHORTHANDS = mapOf(
@@ -122,35 +124,42 @@ object PlaylistManager {
         "NeoGeo" to "SNK - Neo Geo",
         "Neo Geo" to "SNK - Neo Geo",
         "NGP" to "SNK - Neo Geo Pocket",
-        "NGPC" to "SNK - Neo Geo Pocket Color"
+        "NGPC" to "SNK - Neo Geo Pocket Color",
+        "Sega CD" to "Sega - Mega-CD - Sega CD",
+        "Mega CD" to "Sega - Mega-CD - Sega CD",
+        "Saturn" to "Sega - Saturn",
+        "Dreamcast" to "Sega - Dreamcast",
+        "Virtual Boy" to "Nintendo - Virtual Boy",
+        "VB" to "Nintendo - Virtual Boy",
+        "3DO" to "The 3DO Company - 3DO"
     )
 
     fun identifySystemFromPath(path: String): SystemInfo? {
         val clean = path.replace("\\", "/")
         val segments = clean.split("/").reversed().map { it.trim() }.filter { it.isNotEmpty() }
         
-        // PRIORITY 1: Exact Match (Case Insensitive) across all segments
+        // PRIORITY 1: Exact Match (Case Insensitive)
+        // Check ALL segments for an exact system name match first.
+        // If multiple match, the deepest one wins (most specific).
         for (trimmed in segments) {
             val exact = LIBRETRO_SYSTEMS.find { it.name.equals(trimmed, ignoreCase = true) }
             if (exact != null) return exact
         }
         
-        // PRIORITY 1.5: Arcade Fallback for flat files (MAME/Generic)
-        val ext = path.substringAfterLast(".", "").lowercase()
-        if (ext == "zip" || ext == "7z") {
-            val filename = segments.firstOrNull() ?: ""
-            val arcadeEntry = ArcadeMappingManager.getEntry(filename)
-            if (arcadeEntry != null) {
-                // If it's a known arcade game, and we are in a 'mame' folder or it's generic, 
-                // prioritize MAME for flat MAME support, otherwise FBNeo.
-                if (clean.contains("/mame/", ignoreCase = true)) return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
-                // For FBNeo, we usually have subfolders, so if it's NOT in a MAME folder, 
-                // but identified as arcade, it could be FBNeo (hierarchical).
-                return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
-            }
-        }
+        // PRIORITY 1.5: Arcade Root Check (Phase 136)
+        // If any segment contains known Arcade root keywords, and we are looking at a zip/7z, 
+        // give it higher weight to avoid matching brand-named subfolders (like /Atari/ in MAME).
+        val looksLikeArcade = clean.contains("/mame/", ignoreCase = true) || 
+                             clean.contains("/fbneo/", ignoreCase = true) || 
+                             clean.contains("/arcade/", ignoreCase = true)
         
-        // PRIORITY 2: Shorthand Match (NES, SNK, PSX, etc.) across all segments
+        val ext = path.substringAfterLast(".", "").lowercase()
+        if (looksLikeArcade && (ext == "zip" || ext == "7z")) {
+            if (clean.contains("/mame/", ignoreCase = true)) return LIBRETRO_SYSTEMS.find { it.name == "MAME" }
+            return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
+        }
+
+        // PRIORITY 2: Shorthand Match (NES, SNK, PSX, etc.)
         for (trimmed in segments) {
             val shorthandTarget = SYSTEM_SHORTHANDS[trimmed] ?: SYSTEM_SHORTHANDS.entries.find { 
                 it.key.equals(trimmed, ignoreCase = true) 
@@ -170,8 +179,11 @@ object PlaylistManager {
             if (lower == "fbneo" || lower == "arcade") return LIBRETRO_SYSTEMS.find { it.name == "FBNeo - Arcade Games" }
         }
 
-        // PRIORITY 3: Fuzzy Segment Match across all segments
+        // PRIORITY 3: Fuzzy Segment Match
         for (trimmed in segments) {
+            // PHOENIX: Avoid fuzzy matching short strings like "Atari" which collide with MAME subfolders
+            if (trimmed.length < 5) continue
+            
             val match = LIBRETRO_SYSTEMS.find { 
                 trimmed.contains(it.name, ignoreCase = true) || 
                 it.name.contains(trimmed, ignoreCase = true) 

@@ -11,6 +11,7 @@ var BrowserFS = BrowserFS;
 var afs;
 var zipfs;
 var xhrfs;
+var romfs;
 var initializationCount = 0;
 var Module;
 var currentCore;
@@ -96,12 +97,21 @@ function zipfsInit() {
    let buffer = new ArrayBuffer(256 * 1024 * 1024);
    let bufferView = new Uint8Array(buffer);
    let idx = 0;
-   // bundle should be in five parts (this can be changed later)
-   Promise.all([fetch("assets/frontend/bundle.zip.aa"),
+   // bundle should be in 13 parts (10MB each for better caching)
+   Promise.all([
+      fetch("assets/frontend/bundle.zip.aa"),
       fetch("assets/frontend/bundle.zip.ab"),
       fetch("assets/frontend/bundle.zip.ac"),
       fetch("assets/frontend/bundle.zip.ad"),
-      fetch("assets/frontend/bundle.zip.ae")
+      fetch("assets/frontend/bundle.zip.ae"),
+      fetch("assets/frontend/bundle.zip.af"),
+      fetch("assets/frontend/bundle.zip.ag"),
+      fetch("assets/frontend/bundle.zip.ah"),
+      fetch("assets/frontend/bundle.zip.ai"),
+      fetch("assets/frontend/bundle.zip.aj"),
+      fetch("assets/frontend/bundle.zip.ak"),
+      fetch("assets/frontend/bundle.zip.al"),
+      fetch("assets/frontend/bundle.zip.am")
    ]).then(function(resps) {
       Promise.all(resps.map((r) => r.arrayBuffer())).then(function(buffers) {
          for (let buf of buffers) {
@@ -142,11 +152,26 @@ function xhrfsInit() {
    });
 }
 
+function romfsInit() {
+   // create an XmlHttpRequest filesystem for the entire ROMs folder
+   BrowserFS.FileSystem.XmlHttpRequest.Create({baseUrl: "roms/", index: "roms_index.json"}, function(e, fs) {
+      if (e) {
+         romfs = new BrowserFS.FileSystem.InMemory();
+         console.error("WEBPLAYER: error (romfs): " + e + " falling back to in-memory filesystem");
+         appInitialized();
+      } else {
+         romfs = fs;
+         console.log("WEBPLAYER: romfs setup successful");
+         appInitialized();
+      }
+   });
+}
+
 function appInitialized() {
    /* Need to wait for the file system, the wasm runtime, and the zip download
       to complete before enabling the Run button. */
    initializationCount++;
-   if (initializationCount == 4) {
+   if (initializationCount == 5) {
       finishFileSystemSetup();
       preLoadingComplete();
    }
@@ -190,6 +215,7 @@ function finishFileSystemSetup() {
    mfs.mount('/home/web_user/retroarch/cores', new BrowserFS.FileSystem.InMemory());
    mfs.mount('/home/web_user/retroarch/userdata', afs);
    mfs.mount('/home/web_user/retroarch/userdata/content/downloads', xhrfs);
+   mfs.mount('/home/web_user/retroarch/userdata/content/roms', romfs);
    BrowserFS.initialize(mfs);
    mountBrowserFS();
 
@@ -353,6 +379,7 @@ $(function() {
    idbfsInit();
    zipfsInit();
    xhrfsInit();
+   romfsInit();
 });
 
 async function loadCoreFallback(currentCore) {

@@ -108,6 +108,14 @@ class MainActivity : ComponentActivity() {
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
         }
+
+        // Start Phoenix Web Server (Always-on)
+        val serverIntent = Intent(this, com.retroplayarch.browser.retroplay.service.WebServerService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serverIntent)
+        } else {
+            startService(serverIntent)
+        }
         
         // Initial check
         checkAndRequestPermissions()
@@ -443,6 +451,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var hasAttemptedInitialLoad = false
+
     override fun onResume() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
@@ -451,13 +461,13 @@ class MainActivity : ComponentActivity() {
         com.retroplayarch.browser.retroplay.util.ShortcutHelper.removeStopShortcut(this)
         
         // PHOENIX: Smart Refresh logic
-        // Only trigger if we literally have no systems (not even Favorites/History placeholders)
-        // or if it's the very first run. This avoids the infinite loop when History is just naturally empty.
+        // Only trigger initial load once if empty. 
+        // Subsequent refreshes should be user-initiated or triggered by specific events.
         val state = viewModel.uiState.value
-        if (!state.isLoading && state.systems.isEmpty()) {
+        if (!state.isLoading && state.systems.isEmpty() && !hasAttemptedInitialLoad) {
             android.util.Log.d("PhoenixUI", "MainActivity: Systems empty, triggering initial load")
+            hasAttemptedInitialLoad = true
             checkAndRequestPermissions(silent = true)
-            // viewModel.refresh() is already called inside checkAndRequestPermissions if all granted
         }
     }
 

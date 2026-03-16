@@ -270,3 +270,27 @@ tasks.register("copyCustomRdbs", Copy) {
 
 // Ensure RDBs are copied before build starts
 preBuild.dependsOn copyCustomRdbs
+
+// Custom Task: Bundle Phoenix Web Player framework
+tasks.register("copyWebPlayerAssets", Copy) {
+    description = "Copies Web Player framework files into app assets"
+    
+    // Main framework
+    from("../../emscripten/libretro") {
+        include "*.js", "*.wasm", "*.css", "*.html"
+        into "webplayer"
+    }
+    
+    // Media assets (Legacy & Phoenix)
+    from("../../../media") {
+        include "canvas.png", "retroarch.ico"
+        into "webplayer/media"
+    }
+
+    into "assets"
+    
+    doLast {
+        println "Bundled Phoenix Web Player assets and media into assets/webplayer"
+    }
+}
+preBuild.dependsOn copyWebPlayerAssets

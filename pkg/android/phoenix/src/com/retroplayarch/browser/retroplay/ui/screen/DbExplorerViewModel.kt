@@ -32,7 +32,7 @@ data class DbExplorerUiState(
         "Played", "Runtime", "Last Played", "Genre", "Btns", 
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
         "Serial", "MD5", "SHA1", "Franchise", "Origin",
-        "Overlay", "LocalStat", "RemStat", "Description"
+        "Overlay", "LocalStat", "RemStat", "DiscAt", "EnrAt", "Description"
     ),
     val columnFilters: Map<String, String> = emptyMap(),
     val sortOption: String = "Title",
@@ -315,7 +315,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
         
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val dbFile = getApplication<Application>().getDatabasePath("game_database_v15")
+                val dbFile = getApplication<Application>().getDatabasePath("PhoenixLibrary")
                 val dbShm = java.io.File(dbFile.absolutePath + "-shm")
                 val dbWal = java.io.File(dbFile.absolutePath + "-wal")
                 

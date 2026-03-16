@@ -19,6 +19,7 @@ import android.util.Log;
 public final class UserPreferences {
 	// Logging tag.
 	private static final String TAG = "UserPreferences";
+	public static final String KEY_WEB_SERVER_ENABLED = "web_server_enabled";
 
 	// Disallow explicit instantiation.
 	private UserPreferences() {

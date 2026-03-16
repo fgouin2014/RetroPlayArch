@@ -866,10 +866,11 @@ fun ColumnManagementMenu(
     var showFilterDialogForCol by remember { mutableStateOf<String?>(null) }
     
     val allColumns = listOf(
-        "Title", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
+        "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
         "Played", "Runtime", "Last Played", "Genre", "Btns", 
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-        "Overlay", "Status", "Description"
+        "Serial", "MD5", "SHA1", "Franchise", "Origin",
+        "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
     )
 
     Box {

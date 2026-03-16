@@ -154,6 +154,7 @@ object GameDataManager {
                 distinctDbs.forEach { com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, it) }
                 
                 val thumbnailsDir = getThumbnailsDirectory(context)
+                val updatedEntities = mutableListOf<GameEntity>()
                 
                 for (entity in discovered) {
                     if (!isActive) break
@@ -168,12 +169,22 @@ object GameDataManager {
                     )
                     
                     val enriched = createGameItem(context, lplItem, entity.system, thumbnailsDir, entity.corePath, entity.coreName, entity.preferredOverlay, allowNetworkScraping = true)
-                    if (enriched.remoteStatus == com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED) {
-                        // PERSISTENCE: Save result to Room
-                        dao.updateGame(mapItemToEntity(enriched))
-                        android.util.Log.d("Enrichment", "Enriched and SAVED to DB: ${enriched.name}")
+                    
+                    // PERSISTENCE: Accumulate result to save in batch
+                    // We update the DB if it was SCRAPED (Remote) or if it's now IDENTIFIED/FAILED (Local)
+                    if (enriched.remoteStatus == com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED || 
+                        enriched.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED) {
+                        updatedEntities.add(mapItemToEntity(enriched))
+                        android.util.Log.v("Enrichment", "Enrichment ready for batch: ${enriched.name} (${enriched.localStatus}/${enriched.remoteStatus})")
                     }
-                    delay(100) // Be gentle
+                    delay(50) // Be gentle but faster
+                }
+                
+                if (updatedEntities.isNotEmpty()) {
+                    dao.insertGames(updatedEntities)
+                    android.util.Log.i("Enrichment", "Saved batch of ${updatedEntities.size} enriched games to DB")
+                    // Trigger UI Refresh once per batch
+                    refreshUiData(context)
                 }
                 
                 android.util.Log.i("Enrichment", "Background enrichment batch complete")
@@ -337,6 +348,73 @@ object GameDataManager {
         }
     }
     
+    /**
+     * Export all games from DB to RetroArch-compatible .lpl files.
+     * This ensures that games discovered by Phoenix are also visible in standard RetroArch.
+     */
+    suspend fun syncAllPlaylistsToLpl(context: Context) = withContext(Dispatchers.IO) {
+        try {
+            val database = GameDatabase.getDatabase(context)
+            val dao = database.gameDao()
+            val allGames = dao.getAllGamesList()
+            
+            // Filter out internal/special playlists (Favorites has its own sync, History is managed by RA)
+            val exportableGames = allGames.filter { 
+                !it.playlistName.startsWith("content_") && 
+                it.playlistName != "Favorites" && 
+                it.playlistName != "History"
+            }
+            
+            val grouping = exportableGames.groupBy { it.playlistName }
+            
+            val configDirRaw = ConfigFileHelper.readConfigValue(context, "playlist_directory")
+            val playlistDir = if (!configDirRaw.isNullOrEmpty() && configDirRaw != "default") {
+                File(configDirRaw)
+            } else {
+                File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists")
+            }
+            playlistDir.mkdirs()
+
+            grouping.forEach { (name, games) ->
+                if (name.isEmpty()) return@forEach
+                val lplFile = File(playlistDir, "$name.lpl")
+                val items = games.map { game ->
+                    PlaylistManager.LplItem(
+                        path = game.path,
+                        label = game.label,
+                        core_path = game.corePath,
+                        core_name = game.coreName,
+                        crc = game.crc,
+                        db_name = game.dbName
+                    )
+                }
+                
+                val playlist = PlaylistManager.LplPlaylist(
+                    version = "1.5",
+                    default_core_path = games.firstOrNull { it.corePath.isNotEmpty() }?.corePath ?: "",
+                    default_core_name = games.firstOrNull { it.coreName.isNotEmpty() }?.coreName ?: "",
+                    label_display_mode = 0,
+                    right_thumbnail_mode = 0,
+                    left_thumbnail_mode = 0,
+                    sort_mode = 0,
+                    items = items
+                )
+                
+                val json = com.google.gson.GsonBuilder()
+                    .setPrettyPrinting()
+                    .disableHtmlEscaping()
+                    .create()
+                    .toJson(playlist)
+                
+                lplFile.writeText(json)
+            }
+            android.util.Log.i("GameDataManager", "Exported ${grouping.size} LPL playlists to disk")
+            PlaylistManager.clearCache()
+        } catch (e: Exception) {
+            android.util.Log.e("GameDataManager", "Failed to sync playlists to LPL", e)
+        }
+    }
+
     // ========== End LPL Decoupling ==========
 
     suspend fun ensureInitialized(context: Context) = withContext(Dispatchers.IO) {
@@ -415,12 +493,12 @@ object GameDataManager {
                             async(Dispatchers.Default) {
                                 concurrencySemaphore.acquire()
                                 try {
-                                    val cleanPath = (if (item.path?.contains("#") == true) item.path.substringBefore("#") else item.path ?: "").trim().replace("\r", "").replace("\n", "")
+                                    val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
                                     val existing = existingGames[cleanPath]
                                     if (existing != null && existing.isUserModified) {
                                         mapEntityToItem(context, existing)
                                     } else {
-                                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path ?: "", playlist.default_core_name ?: "", existing?.preferredOverlay)
+                                        createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
                                     }
                                 } catch (e: Exception) {
                                     android.util.Log.e("GameDataManager", "CRITICAL SYNC ERROR on item: $item", e)
@@ -440,7 +518,7 @@ object GameDataManager {
                     }
 
                     val entities = games.map { mapItemToEntity(it) }
-                    android.util.Log.d("GameDataManager", "Sync [${playlist.name}]: Inserting ${entities.size} games")
+                    android.util.Log.v("GameDataManager", "Sync [${playlist.name}]: Inserting ${entities.size} games")
                     dao.insertGames(entities)
                     dao.insertPlaylist(PlaylistEntity(playlist.name, System.currentTimeMillis()))
                     // Update Sync Info
@@ -450,7 +528,7 @@ object GameDataManager {
             }
 
             if (forceRefresh || needsUiRefresh || _allGamesFlow.value.isEmpty()) {
-                refreshUiData(context)
+                refreshUiDataInternal(context)
             }
             
             // Report Generation
@@ -477,27 +555,43 @@ object GameDataManager {
     }
 
     suspend fun enrichGames(context: Context, games: List<GameItem>): List<GameItem> = withContext(Dispatchers.Default) {
-        if (pathToSystemMap.isEmpty()) return@withContext games
+        if (pathToSystemMap.isEmpty() || games.isEmpty()) return@withContext games
         
+        // 1. Prepare batch lookup for games needing enrichment
+        val subPlaylistGames = games.filter { game ->
+            game.playlistName.startsWith("content_") || 
+            game.playlistName == "Favorites" || 
+            game.playlistName == "History"
+        }
+        
+        if (subPlaylistGames.isEmpty()) return@withContext games
+        
+        // 2. Batch fetch needed entities from DB in one go
+        val pathsToLookup = subPlaylistGames.map { it.path.replace("\\", "/").lowercase() }
+        val db = GameDatabase.getDatabase(context)
+        val entitiesMap = db.gameDao().getGamesByPaths(pathsToLookup).associateBy { it.path.replace("\\", "/").lowercase() }
+        val thumbnailsDir = getThumbnailsDirectory(context)
+        
+        val enrichmentSemaphore = Semaphore(12) // Limit concurrent enrichment
         coroutineScope {
             games.map { game ->
-                async {
-                    val isSubPlaylist = game.playlistName.startsWith("content_") || 
-                                      game.playlistName == "Favorites" || 
-                                      game.playlistName == "History"
-                                      
-                    if (isSubPlaylist) {
-                        val lookupPath = game.path.replace("\\", "/").lowercase()
-                        val mapping = pathToSystemMap[lookupPath]
-                        if (mapping != null) {
-                            val (realSystem, realLabel) = mapping
-                            // RE-ENRICH: Trigger if system name is a helper/generic one, or if label mismatch,
-                            // OR if critical metadata is missing.
-                            val isComplete = game.releaseyear > 0 && game.developer.isNotEmpty() && game.genre.isNotEmpty()
-                            val needsEnrich = game.system == "Favorites" || game.system == "History" || 
-                                            game.system.startsWith("content_") || game.label != realLabel || !isComplete
-                             if (needsEnrich) {
-                                val thumbnailsDir = getThumbnailsDirectory(context)
+                val lookupPath = game.path.replace("\\", "/").lowercase()
+                val mapping = pathToSystemMap[lookupPath]
+                
+                if (mapping != null && (game.playlistName.startsWith("content_") || game.playlistName == "Favorites" || game.playlistName == "History")) {
+                    val (realSystem, realLabel) = mapping
+                    val cached = entitiesMap[lookupPath]
+                    
+                    // CHECK IF ALREADY ENRICHED: Skip full re-creation if DB has complete metadata
+                    val isComplete = cached != null && cached.releaseyear > 0 && 
+                                   cached.developer.isNotEmpty() && cached.genre.isNotEmpty()
+                                   
+                    val needsEnrich = game.system == "Favorites" || game.system == "History" || 
+                                    game.system.startsWith("content_") || game.label != realLabel || !isComplete
+                    
+                    if (needsEnrich) {
+                        async {
+                            enrichmentSemaphore.withPermit {
                                 createGameItem(
                                     context,
                                     PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc, game.dbName),
@@ -507,9 +601,14 @@ object GameDataManager {
                                     game.coreName,
                                     game.preferredOverlay
                                 )
-                            } else game
-                        } else game
-                    } else game
+                            }
+                        }
+                    } else {
+                        // Already complete, just return game (avoiding async overhead)
+                        kotlinx.coroutines.CompletableDeferred(game)
+                    }
+                } else {
+                    kotlinx.coroutines.CompletableDeferred(game)
                 }
             }.awaitAll()
         }
@@ -940,24 +1039,19 @@ object GameDataManager {
         val isArcade = game.systemCategory.startsWith("ARCADE")
         
         val sysDirs = mutableListOf<String>()
-        if (thumbnailsDir != null) {
-            if (isArcade) {
-                // Arcade systems in LibRetro are strictly flattened.
-                if (resolvedSystem == "FBNeo - Arcade Games" || resolvedSystem == "MAME") {
-                    sysDirs.add("$thumbnailsDir/$resolvedSystem")
-                    val alternate = if (resolvedSystem == "MAME") "FBNeo - Arcade Games" else "MAME"
-                    sysDirs.add("$thumbnailsDir/$alternate")
-                } else if (resolvedSystem != null) {
-                    sysDirs.add("${thumbnailsDir}/$resolvedSystem")
-                    sysDirs.add("${thumbnailsDir}/FBNeo - Arcade Games")
-                    sysDirs.add("${thumbnailsDir}/MAME")
-                } else {
-                    sysDirs.add("${thumbnailsDir}/FBNeo - Arcade Games")
-                    sysDirs.add("${thumbnailsDir}/MAME")
-                }
-            } else if (resolvedSystem != null) {
+        if (isArcade) {
+            // Arcade systems in LibRetro are strictly flattened.
+            if (resolvedSystem == "FBNeo - Arcade Games" || resolvedSystem == "MAME") {
                 sysDirs.add("$thumbnailsDir/$resolvedSystem")
+                val alternate = if (resolvedSystem == "MAME") "FBNeo - Arcade Games" else "MAME"
+                sysDirs.add("$thumbnailsDir/$alternate")
+            } else {
+                sysDirs.add("${thumbnailsDir}/$resolvedSystem")
+                sysDirs.add("${thumbnailsDir}/FBNeo - Arcade Games")
+                sysDirs.add("${thumbnailsDir}/MAME")
             }
+        } else {
+            sysDirs.add("$thumbnailsDir/$resolvedSystem")
         }
 
         val boxartCandidates = mutableListOf<String>()
@@ -972,22 +1066,25 @@ object GameDataManager {
                 
                 // Include official Arcade name if known
                 val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
-                if (mappingEntry != null && !mappingEntry.name.isNullOrEmpty()) {
-                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                val mappingName = mappingEntry?.name
+                if (!mappingName.isNullOrEmpty()) {
+                    val safeMappingName = mappingName.replace(ILLEGAL_CHAR_REGEX, "_")
                     boxartCandidates.add("$sysDir/Named_Boxarts/$safeMappingName.png")
                 }
                 
                 snapCandidates.add("$sysDir/Named_Snaps/$safeRomName.png")
                 if (game.label.isNotEmpty()) snapCandidates.add("$sysDir/Named_Snaps/$safeLabel.png")
-                if (mappingEntry != null && mappingEntry.name != null) {
-                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                val mappingNameForSnap = mappingEntry?.name
+                if (!mappingNameForSnap.isNullOrEmpty()) {
+                    val safeMappingName = mappingNameForSnap.replace(ILLEGAL_CHAR_REGEX, "_")
                     snapCandidates.add("$sysDir/Named_Snaps/$safeMappingName.png")
                 }
                 
                 titleCandidates.add("$sysDir/Named_Titles/$safeRomName.png")
                 if (game.label.isNotEmpty()) titleCandidates.add("$sysDir/Named_Titles/$safeLabel.png")
-                if (mappingEntry != null && mappingEntry.name != null) {
-                    val safeMappingName = mappingEntry.name!!.replace(ILLEGAL_CHAR_REGEX, "_")
+                val mappingNameForTitle = mappingEntry?.name
+                if (!mappingNameForTitle.isNullOrEmpty()) {
+                    val safeMappingName = mappingNameForTitle.replace(ILLEGAL_CHAR_REGEX, "_")
                     titleCandidates.add("$sysDir/Named_Titles/$safeMappingName.png")
                 }
             } else {
@@ -1017,15 +1114,18 @@ object GameDataManager {
         val uniqueSnaps = snapCandidates.distinct().filter { it.isNotEmpty() }
         val uniqueTitles = titleCandidates.distinct().filter { it.isNotEmpty() }
 
-        val validBoxartPath = uniqueBoxarts.find { java.io.File(it).exists() } ?: uniqueBoxarts.firstOrNull() ?: ""
-        val validSnapPath = uniqueSnaps.find { java.io.File(it).exists() } ?: uniqueSnaps.firstOrNull() ?: ""
-        val validTitlePath = uniqueTitles.find { java.io.File(it).exists() } ?: uniqueTitles.firstOrNull() ?: ""
-
+        // PHOENIX OPTIMIZATION: 
+        // We used to call java.io.File(it).exists() for every candidate (up to 36 calls/game).
+        // With 30k games, that was 1M+ I/O calls during sync.
+        // Now, we return the HIGHEST PRIORITY path and let Coil handle the rest asynchronously.
+        val boxartPath = uniqueBoxarts.firstOrNull() ?: ""
+        val snapPath = uniqueSnaps.firstOrNull() ?: ""
+        val titlePath = uniqueTitles.firstOrNull() ?: ""
 
         return game.copy(
-            imagePath = validBoxartPath,
-            screenshotPath = validSnapPath,
-            titleScreenPath = validTitlePath,
+            imagePath = boxartPath,
+            screenshotPath = snapPath,
+            titleScreenPath = titlePath,
             thumbnailCandidates = uniqueBoxarts,
             screenshotCandidates = uniqueSnaps,
             titleScreenCandidates = uniqueTitles
@@ -1240,7 +1340,7 @@ object GameDataManager {
                 }
             },
             systemCategory = resolvedCategory,
-            localStatus = if (hasDbTitle) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED,
+            localStatus = if (hasDbTitle) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED,
             remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE,
             enrichedAt = if (hasDbTitle) System.currentTimeMillis() else 0,
             isFavorite = cached?.isFavorite == true || playlistName == "content_favorites" || playlistName == "Favorites"
@@ -1373,7 +1473,7 @@ object GameDataManager {
             arcadeButtons = 0, orientation = "", resolution = "",
             preferredOverlay = existingPreferredOverlay ?: "",
             systemCategory = "CONSOLE",
-            localStatus = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED,
+            localStatus = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED,
             remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE,
             enrichedAt = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) System.currentTimeMillis() else 0,
             isFavorite = cached?.isFavorite == true || playlistName == "content_favorites" || playlistName == "Favorites"
@@ -1444,39 +1544,43 @@ object GameDataManager {
     }
 
     suspend fun refreshUiData(context: Context) = withContext(Dispatchers.IO) {
+        syncMutex.withLock {
+            refreshUiDataInternal(context)
+        }
+    }
+
+    private suspend fun refreshUiDataInternal(context: Context) = withContext(Dispatchers.IO) {
         // Auto-Cleanup orphans before refreshing UI (Fixes duplicates after moving ROMs)
         cleanupMissingGames(context)
         
-        syncMutex.withLock {
-            val database = GameDatabase.getDatabase(context)
-            val dao = database.gameDao()
-            
-            // Just reload the flow from DB
-            val allEntities = dao.getAllGamesList()
-            val allItems = withContext(Dispatchers.Default) {
-                // Parallel processing for mapping to avoid UI jank during thumbnails resolution
-                allEntities.chunked(100).flatMap { chunk ->
-                    chunk.map { async { mapEntityToItem(context, it) } }.awaitAll()
-                }
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        
+        // Just reload the flow from DB
+        val allEntities = dao.getAllGamesList()
+        val allItems = withContext(Dispatchers.Default) {
+            // Parallel processing for mapping to avoid UI jank during thumbnails resolution
+            allEntities.chunked(100).flatMap { chunk ->
+                chunk.map { async { mapEntityToItem(context, it) } }.awaitAll()
             }
-            
-            val deduplicated = withContext(Dispatchers.Default) {
-                pathToSystemMap.clear()
-                allItems.forEach { item ->
-                    if (!item.playlistName.startsWith("content_")) {
-                        val normPath = item.path.replace("\\", "/").lowercase()
-                        pathToSystemMap[normPath] = Pair(item.system, item.label)
-                    }
-                }
-                
-                allItems
-                    .sortedWith(compareBy<GameItem> { it.systemCategory == "CONSOLE" }.thenByDescending { it.system.length })
-                    .distinctBy { it.path }
-            }
-            
-            _allGamesFlow.value = deduplicated
-            cachedAllGames = deduplicated
         }
+        
+        val deduplicated = withContext(Dispatchers.Default) {
+            pathToSystemMap.clear()
+            allItems.forEach { item ->
+                if (!item.playlistName.startsWith("content_")) {
+                    val normPath = item.path.replace("\\", "/").lowercase()
+                    pathToSystemMap[normPath] = Pair(item.system, item.label)
+                }
+            }
+            
+            allItems
+                .sortedWith(compareBy<GameItem> { it.systemCategory == "CONSOLE" }.thenByDescending { it.system.length })
+                .distinctBy { it.path }
+        }
+        
+        _allGamesFlow.value = deduplicated
+        cachedAllGames = deduplicated
     }
 
     fun mapItemToEntity(i: GameItem) = GameEntity(

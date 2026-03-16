@@ -136,6 +136,9 @@ interface GameDao {
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE isFavorite = 1")
     suspend fun countFavorites(): Int
 
+    @Query("SELECT * FROM games WHERE path IN (:paths)")
+    suspend fun getGamesByPaths(paths: List<String>): List<GameEntity>
+
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != ''")
     suspend fun countRecent(): Int
 }

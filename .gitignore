@@ -288,3 +288,26 @@ pkg/psl1ght/pkg/USRDIR/shaders_cg/
 !pkg/psl1ght/pkg/USRDIR/system/
 
 docs/doxy/
+
+# Phoenix / RetroPlayArch - Debug & Build Artifacts
+# These are temporary files generated during development and should NOT be committed
+*.db
+failed_roms.txt
+recent_logcat*.txt
+system_calls_audit.txt
+*_logcat*.txt
+launcher_calls.txt
+pkg/android/phoenix/build_*.txt
+pkg/android/phoenix/build_attempt*.txt
+pkg/android/phoenix/build_check*.txt
+pkg/android/phoenix/build_err*.txt
+pkg/android/phoenix/build_log*.txt
+pkg/android/phoenix/build_output*.txt
+pkg/android/phoenix/tmp_*.txt
+pkg/android/phoenix/logcat*.txt
+pkg/android/phoenix/coreinfo*.txt
+pkg/android/phoenix/unique_*.txt
+pkg/android/phoenix/*.txt
+
+# Emscripten bundle parts (large binaries, should not be in git)
+pkg/emscripten/libretro/frontend/bundle.zip.*
