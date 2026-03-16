@@ -43,6 +43,54 @@ var ModuleBase = {
    canvas: canvas
 };
 
+const BUNDLE_CACHE_DB = "RetroArchBundleCache";
+const BUNDLE_STORE = "bundles";
+
+class BundleCache {
+   static open() {
+      return new Promise((resolve, reject) => {
+         const req = indexedDB.open(BUNDLE_CACHE_DB, 1);
+         req.onupgradeneeded = (e) => {
+            e.target.result.createObjectStore(BUNDLE_STORE);
+         };
+         req.onsuccess = (e) => resolve(e.target.result);
+         req.onerror = (e) => reject(e.target.error);
+      });
+   }
+
+   static async get(key) {
+      try {
+         const db = await this.open();
+         return new Promise((resolve, reject) => {
+            const tx = db.transaction(BUNDLE_STORE, "readonly");
+            const req = tx.objectStore(BUNDLE_STORE).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.target.error);
+         });
+      } catch (e) { return null; }
+   }
+
+   static async set(key, val) {
+      try {
+         const db = await this.open();
+         return new Promise((resolve, reject) => {
+            const tx = db.transaction(BUNDLE_STORE, "readwrite");
+            const req = tx.objectStore(BUNDLE_STORE).put(val, key);
+            req.onsuccess = () => resolve();
+            req.onerror = () => reject(req.target.error);
+         });
+      } catch (e) {}
+   }
+
+   static async clear() {
+      return new Promise((resolve) => {
+         const req = indexedDB.deleteDatabase(BUNDLE_CACHE_DB);
+         req.onsuccess = () => resolve();
+         req.onerror = () => resolve();
+      });
+   }
+}
+
 function cleanupStorage() {
    localStorage.clear();
    if (BrowserFS.FileSystem.IndexedDB.isAvailable()) {
@@ -56,6 +104,11 @@ function cleanupStorage() {
       req.onblocked = function() {
          console.error("Couldn't delete database due to the operation being blocked");
       };
+      
+      // Also clear our manual bundle cache
+      BundleCache.clear().then(() => {
+         console.log("Deleted bundle cache successfully");
+      });
    }
 
    document.getElementById("btnClean").disabled = true;
@@ -92,49 +145,56 @@ function idbfsInit() {
    }
 }
 
-function zipfsInit() {
+async function zipfsInit() {
    // 256 MB max bundle size
    let buffer = new ArrayBuffer(256 * 1024 * 1024);
    let bufferView = new Uint8Array(buffer);
    let idx = 0;
-   // bundle should be in 13 parts (10MB each for better caching)
-   Promise.all([
-      fetch("assets/frontend/bundle.zip.aa"),
-      fetch("assets/frontend/bundle.zip.ab"),
-      fetch("assets/frontend/bundle.zip.ac"),
-      fetch("assets/frontend/bundle.zip.ad"),
-      fetch("assets/frontend/bundle.zip.ae"),
-      fetch("assets/frontend/bundle.zip.af"),
-      fetch("assets/frontend/bundle.zip.ag"),
-      fetch("assets/frontend/bundle.zip.ah"),
-      fetch("assets/frontend/bundle.zip.ai"),
-      fetch("assets/frontend/bundle.zip.aj"),
-      fetch("assets/frontend/bundle.zip.ak"),
-      fetch("assets/frontend/bundle.zip.al"),
-      fetch("assets/frontend/bundle.zip.am")
-   ]).then(function(resps) {
-      Promise.all(resps.map((r) => r.arrayBuffer())).then(function(buffers) {
-         for (let buf of buffers) {
-            if (idx + buf.byteLength > buffer.maxByteLength) {
-               console.error("WEBPLAYER: error: bundle.zip is too large");
-            }
-            bufferView.set(new Uint8Array(buf), idx);
-            idx += buf.byteLength;
+   
+   const parts = ["aa", "ab", "ac", "ad", "ae", "af", "ag", "ah", "ai", "aj", "ak", "al", "am"];
+   
+   try {
+      const buffers = await Promise.all(parts.map(async part => {
+         const fileName = "bundle.zip." + part;
+         let data = await BundleCache.get(fileName);
+         if (data) {
+            console.log("WEBPLAYER: bundle part loaded from IDB cache:", fileName);
+            return data;
          }
-         // create a ZipFS filesystem for the bundled data
-         BrowserFS.FileSystem.ZipFS.Create({zipData: BrowserFS.BFSRequire('buffer').Buffer(new Uint8Array(buffer, 0, idx))}, function(e, fs) {
-            if (e) {
-               zipfs = new BrowserFS.FileSystem.InMemory();
-               console.error("WEBPLAYER: error (zipfs): " + e + " falling back to in-memory filesystem");
-               appInitialized();
-            } else {
-               zipfs = fs;
-               console.log("WEBPLAYER: zipfs setup successful");
-               appInitialized();
-            }
-         });
-      })
-   });
+         
+         console.log("WEBPLAYER: bundle part not in cache, fetching:", fileName);
+         const resp = await fetch("assets/frontend/" + fileName);
+         if (!resp.ok) throw new Error("HTTP " + resp.status);
+         data = await resp.arrayBuffer();
+         await BundleCache.set(fileName, data);
+         return data;
+      }));
+
+      for (let buf of buffers) {
+         if (idx + buf.byteLength > buffer.maxByteLength) {
+            console.error("WEBPLAYER: error: bundle.zip is too large");
+         }
+         bufferView.set(new Uint8Array(buf), idx);
+         idx += buf.byteLength;
+      }
+      
+      // create a ZipFS filesystem for the bundled data
+      BrowserFS.FileSystem.ZipFS.Create({zipData: BrowserFS.BFSRequire('buffer').Buffer(new Uint8Array(buffer, 0, idx))}, function(e, fs) {
+         if (e) {
+            zipfs = new BrowserFS.FileSystem.InMemory();
+            console.error("WEBPLAYER: error (zipfs): " + e + " falling back to in-memory filesystem");
+            appInitialized();
+         } else {
+            zipfs = fs;
+            console.log("WEBPLAYER: zipfs setup successful");
+            appInitialized();
+         }
+      });
+   } catch (err) {
+      console.error("WEBPLAYER: critical bundle loading error", err);
+      zipfs = new BrowserFS.FileSystem.InMemory();
+      appInitialized();
+   }
 }
 
 function xhrfsInit() {
