@@ -23,6 +23,7 @@ import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
 import com.retroplayarch.browser.retroplay.util.ScannerUtils
+import androidx.room.withTransaction
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -86,7 +87,10 @@ object GameDataManager {
     }
 
     private suspend fun calculateFileHash(file: File): String {
-        return ScannerUtils.calculateMd5(file)
+        // PHOENIX V7.5: Millisecond sync check.
+        // Reading 10MB of LPL text for MD5 on every navigation was causing a 5s delay.
+        if (!file.exists()) return ""
+        return "${file.length()}_${file.lastModified()}"
     }
 
     private val syncMutex = Mutex()
@@ -97,6 +101,13 @@ object GameDataManager {
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
     private val ILLEGAL_CHAR_REGEX = Regex("[&*/:\\`\"<>?\\\\|]")
     private var cachedThumbnailsDir: String? = null
+    
+    // PHOENIX V7.2: In-Memory Media File Cache for O(1) existence checks.
+    // Stores relative paths (e.g., "System Name/Named_Boxarts/Game (USA).png").
+    private var mediaFileCache = java.util.concurrent.ConcurrentHashMap<String, HashSet<String>>()
+    private val mediaCacheMutex = Mutex()
+    private var lastMediaCacheBuildTime = 0L
+    private var lastMediaCacheBuildPath: String = ""
 
     // Memory optimization: Local cache to avoid heavy contention on JVM String.intern() table
     // during massive parallel scans (fixes "Davey!" frame drops)
@@ -117,6 +128,8 @@ object GameDataManager {
         logoCache.clear()
         cachedThumbnailsDir = null
         _allGamesFlow.value = emptyList()
+        lastMediaCacheBuildTime = 0L
+        lastMediaCacheBuildPath = ""
         com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.clearCache()
     }
 
@@ -155,6 +168,7 @@ object GameDataManager {
                 distinctDbs.forEach { com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, it) }
                 
                 val thumbnailsDir = getThumbnailsDirectory(context)
+                buildMediaCache(thumbnailsDir) // Ensure media cache is available for mapping
                 val updatedEntities = mutableListOf<GameEntity>()
                 
                 for (entity in discovered) {
@@ -471,7 +485,7 @@ object GameDataManager {
                              playlist.name.contains("PGM", ignoreCase = true)
 
                 when (target) {
-                    ScanTarget.ALL -> true
+                    ScanTarget.ALL -> !playlist.name.startsWith("content_") && playlist.name != "Favorites" && playlist.name != "History"
                     ScanTarget.CONSOLES -> !isArcade && !playlist.name.startsWith("content_") && playlist.name != "Favorites" && playlist.name != "History"
                     ScanTarget.ARCADES -> isArcade && !playlist.name.startsWith("content_") && playlist.name != "Favorites" && playlist.name != "History"
                 }
@@ -572,10 +586,11 @@ object GameDataManager {
         val db = GameDatabase.getDatabase(context)
         val entitiesMap = db.gameDao().getGamesByPaths(pathsToLookup).associateBy { it.path.replace("\\", "/").lowercase() }
         val thumbnailsDir = getThumbnailsDirectory(context)
+        buildMediaCache(thumbnailsDir) // Ensure cache is built before enrichment
         
         val enrichmentSemaphore = Semaphore(12) // Limit concurrent enrichment
-        coroutineScope {
-            games.map { game ->
+        val enrichedResults = coroutineScope {
+            subPlaylistGames.map { game ->
                 val lookupPath = game.path.replace("\\", "/").lowercase()
                 val mapping = pathToSystemMap[lookupPath]
                 
@@ -594,25 +609,24 @@ object GameDataManager {
                         async {
                             enrichmentSemaphore.withPermit {
                                 createGameItem(
-                                    context,
-                                    PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc, game.dbName),
-                                    realSystem,
-                                    thumbnailsDir,
-                                    game.corePath,
-                                    game.coreName,
-                                    game.preferredOverlay
+                                    context = context,
+                                    item = com.retroplayarch.browser.retroplay.PlaylistManager.LplItem(game.path, realLabel, game.corePath, game.coreName, game.crc, game.dbName),
+                                    playlistName = realSystem,
+                                    thumbnailsDir = thumbnailsDir,
+                                    defaultCorePath = game.corePath,
+                                    defaultCoreName = game.coreName,
+                                    existingPreferredOverlay = game.preferredOverlay,
+                                    cachedEntity = cached
                                 )
                             }
                         }
-                    } else {
-                        // Already complete, just return game (avoiding async overhead)
-                        kotlinx.coroutines.CompletableDeferred(game)
-                    }
-                } else {
-                    kotlinx.coroutines.CompletableDeferred(game)
-                }
-            }.awaitAll()
+                    } else { null }
+                } else { null }
+            }.filterNotNull().awaitAll()
         }
+
+        val enrichmentMap = enrichedResults.associateBy { it.path }
+        games.map { enrichmentMap[it.path] ?: it }
     }
 
     suspend fun loadGamesByPlaylist(context: Context, playlistName: String): List<GameItem> = withContext(Dispatchers.IO) {
@@ -629,14 +643,14 @@ object GameDataManager {
             val syncDao = database.playlistSyncDao()
 
             // 1. Resolve LPL metadata (need the path for timestamp check)
-            val allPlaylists = PlaylistManager.loadPlaylists(context)
-            val playlist = allPlaylists.find { it.name == playlistName }
+            val playlist = PlaylistManager.loadPlaylist(context, playlistName)
             
             // LPL Decoupling Main Fix:
             // If no LPL file exists (Direct-DB scan), we MUST return the DB content directly
             if (playlist == null) {
                 val directDbGames = gameDao.getGamesByPlaylistList(playlistName)
-                val items = directDbGames.map { mapEntityToItem(context, it) }
+                val thumbnailsDir = getThumbnailsDirectory(context) // Resolve once
+                val items = directDbGames.map { mapEntityToItem(context, it, thumbnailsDir) }
                 val finalItems = enrichGames(context, items)
                 playlistCache[playlistName] = finalItems
                 return@withLock finalItems
@@ -651,7 +665,8 @@ object GameDataManager {
 
             // SMART SYNC: If DB has games AND hash matches, return immediately
             if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
-                val items = dbGames.map { mapEntityToItem(context, it) }
+                val thumbnailsDir = getThumbnailsDirectory(context) // Resolve once
+                val items = dbGames.map { mapEntityToItem(context, it, thumbnailsDir) }
                 val finalItems = enrichGames(context, items)
                 playlistCache[playlistName] = finalItems
                 return@withLock finalItems
@@ -660,6 +675,7 @@ object GameDataManager {
             // SYNC TRIGGERED: Load from file, enrich, and update DB
             android.util.Log.i("Sync", "Syncing playlist [$playlistName] (Hash changed or first run)")
             val thumbnailsDir = getThumbnailsDirectory(context)
+            buildMediaCache(thumbnailsDir) // Refresh cache before sync
 
             // 3. Optimization: Determine which games really need RDB enrichment
             val lplItems = playlist.items
@@ -706,10 +722,30 @@ object GameDataManager {
             
             val finalItems = enrichGames(context, freshItems)
             
-            // Atomic Persistence
-            gameDao.deleteGamesByPlaylist(playlistName)
-            gameDao.insertGames(finalItems.map { mapItemToEntity(it) })
-            syncDao.updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlistName, System.currentTimeMillis(), currentHash))
+            // Atomic Persistence with Merging Strategy
+            val finalEntities = finalItems.map { mapItemToEntity(it) }
+            
+            // PHOENIX V7.1: Instead of deleting, we merge with existing DB state to preserve 
+            // the 'Winner' media cache and discovery dates.
+            val existingByPath = dbGames.associateBy { it.path }
+            val mergedEntities = finalEntities.map { newEntity ->
+                val existing = existingByPath[newEntity.path]
+                if (existing != null) {
+                    newEntity.copy(
+                        mediaBaseName = existing.mediaBaseName ?: newEntity.mediaBaseName,
+                        mediaSystemRel = existing.mediaSystemRel ?: newEntity.mediaSystemRel,
+                        discoveredAt = existing.discoveredAt.takeIf { it > 0 } ?: newEntity.discoveredAt,
+                        enrichedAt = existing.enrichedAt.takeIf { it > 0 } ?: newEntity.enrichedAt,
+                        localStatus = if (existing.localStatus == "IDENTIFIED") "IDENTIFIED" else newEntity.localStatus
+                    )
+                } else newEntity
+            }
+            
+            database.withTransaction {
+                gameDao.deleteGamesByPlaylist(playlistName)
+                gameDao.insertGames(mergedEntities)
+                syncDao.updateSyncInfo(com.retroplayarch.browser.retroplay.db.PlaylistSync(playlistName, System.currentTimeMillis(), currentHash))
+            }
             
             playlistCache[playlistName] = finalItems
             finalItems
@@ -998,13 +1034,16 @@ object GameDataManager {
         return PlaylistManager.identifySystemFromPath(path)?.name
     }
 
-    private fun getThumbnailsDirectory(context: Context): String {
+    fun getThumbnailsDirectory(context: Context): String {
         cachedThumbnailsDir?.let { return it }
         
         // 1. Try RetroArch Config
-        val config = ConfigFile(UserPreferences.getDefaultConfigPath(context))
+        val configPath = UserPreferences.getDefaultConfigPath(context)
+        Log.i("Phoenix", "Resolving Thumbnails. Config path: $configPath")
+        val config = ConfigFile(configPath)
         val raw = config.getString("thumbnails_directory")
         var path = if (!raw.isNullOrEmpty()) raw.replace("\"", "").trim() else ""
+        Log.i("Phoenix", "Config thumbnails_directory: '$path'")
         
         // 2. Try Standard Fallbacks
         if (path.isEmpty() || !File(path).exists()) {
@@ -1012,13 +1051,71 @@ object GameDataManager {
             val candidates = listOf(
                 File(root, "RetroArch/thumbnails"),
                 File(root, "retroplayarch/thumbnails"),
+                File(root, "RetroPlayArch/thumbnails"),
                 File(context.getExternalFilesDir(null), "thumbnails")
             )
-            path = candidates.find { it.exists() }?.absolutePath ?: candidates.first().absolutePath
+            val found = candidates.find { it.exists() }
+            Log.i("Phoenix", "Fallback candidates: ${candidates.map { it.absolutePath }}")
+            Log.i("Phoenix", "Found candidate: ${found?.absolutePath ?: "NONE"}")
+            path = found?.absolutePath ?: candidates.first().absolutePath
         }
         
         cachedThumbnailsDir = path
+        Log.i("Phoenix", "Final resolved Thumbnails Dir: '$path'")
         return path
+    }
+
+    /**
+     * PHOENIX V7.2: Scans the thumbnails directory to build an in-memory map of existing images.
+     * This allows us to perform "File.exists()" checks at O(1) speed during mapping.
+     */
+    private suspend fun buildMediaCache(thumbnailsDir: String, force: Boolean = false) {
+        if (!force && lastMediaCacheBuildPath == thumbnailsDir && System.currentTimeMillis() - lastMediaCacheBuildTime < 10000) {
+            Log.i("Phoenix", "Media cache build skipped (Fresh). Time since last: ${System.currentTimeMillis() - lastMediaCacheBuildTime}ms")
+            return
+        }
+
+        mediaCacheMutex.withLock {
+            if (!force && lastMediaCacheBuildPath == thumbnailsDir && System.currentTimeMillis() - lastMediaCacheBuildTime < 10000) {
+                return@withLock
+            }
+
+            val root = File(thumbnailsDir)
+            if (!root.exists() || !root.isDirectory) {
+                Log.w("Phoenix", "Media cache build skipped: Root '$thumbnailsDir' does not exist or is not a directory.")
+                return@withLock
+            }
+            
+            val startTime = System.currentTimeMillis()
+            val newCache = java.util.concurrent.ConcurrentHashMap<String, HashSet<String>>()
+            
+            val systems = root.listFiles()?.filter { it.isDirectory }
+            Log.i("Phoenix", "Building media cache for ${systems?.size ?: 0} systems in '$thumbnailsDir'")
+            
+            systems?.forEach { systemDir ->
+                val systemName = systemDir.name
+                val files = HashSet<String>(1000)
+                
+                listOf("Named_Boxarts", "Named_Snaps", "Named_Titles").forEach { subDirName ->
+                    val subDir = File(systemDir, subDirName)
+                    if (subDir.exists() && subDir.isDirectory) {
+                        subDir.list()?.forEach { fileName ->
+                            if (fileName.endsWith(".png")) {
+                                files.add("$subDirName/$fileName")
+                            }
+                        }
+                    }
+                }
+                if (files.isNotEmpty()) {
+                    newCache[systemName] = files
+                }
+            }
+            mediaFileCache = newCache
+            lastMediaCacheBuildTime = System.currentTimeMillis()
+            lastMediaCacheBuildPath = thumbnailsDir
+            val duration = lastMediaCacheBuildTime - startTime
+            Log.i("Phoenix", "Media cache built in ${duration}ms with ${mediaFileCache.size} systems and ${mediaFileCache.values.sumOf { it.size }} images")
+        }
     }
 
     private fun resolveMediaPaths(game: GameItem, thumbnailsDir: String): GameItem {
@@ -1040,14 +1137,24 @@ object GameDataManager {
         if (!game.mediaBaseName.isNullOrEmpty()) {
             val base = game.mediaBaseName
             val sysDir = "$thumbnailsDir/$resolvedSystem"
-            return game.copy(
-                imagePath = "$sysDir/Named_Boxarts/$base.png",
-                screenshotPath = "$sysDir/Named_Snaps/$base.png",
-                titleScreenPath = "$sysDir/Named_Titles/$base.png",
-                thumbnailCandidates = listOf("$sysDir/Named_Boxarts/$base.png"),
-                screenshotCandidates = listOf("$sysDir/Named_Snaps/$base.png"),
-                titleScreenCandidates = listOf("$sysDir/Named_Titles/$base.png")
-            )
+            
+            // PHOENIX V7.4: Verify shortcut against cache before trusting it.
+            // If the user deleted the image but the DB still has the baseName, we must re-resolve.
+            val cacheForSys = mediaFileCache[resolvedSystem]
+            if (cacheForSys != null && (
+                cacheForSys.contains("Named_Boxarts/$base.png") ||
+                cacheForSys.contains("Named_Snaps/$base.png") ||
+                cacheForSys.contains("Named_Titles/$base.png")
+            )) {
+                return game.copy(
+                    imagePath = "$sysDir/Named_Boxarts/$base.png",
+                    screenshotPath = "$sysDir/Named_Snaps/$base.png",
+                    titleScreenPath = "$sysDir/Named_Titles/$base.png",
+                    thumbnailCandidates = listOf("$sysDir/Named_Boxarts/$base.png"),
+                    screenshotCandidates = listOf("$sysDir/Named_Snaps/$base.png"),
+                    titleScreenCandidates = listOf("$sysDir/Named_Titles/$base.png")
+                )
+            }
         }
         
         // SYSTEM-AWARE PRIORITY: 
@@ -1131,16 +1238,47 @@ object GameDataManager {
         val uniqueSnaps = snapCandidates.distinct().filter { it.isNotEmpty() }
         val uniqueTitles = titleCandidates.distinct().filter { it.isNotEmpty() }
 
-        // PHOENIX OPTIMIZATION: 
-        // We used to call java.io.File(it).exists() for every candidate (up to 36 calls/game).
-        // With 30k games, that was 1M+ I/O calls during sync.
-        // Now, we return the HIGHEST PRIORITY path and let Coil handle the rest asynchronously.
-        val boxartPath = uniqueBoxarts.firstOrNull() ?: ""
-        val snapPath = uniqueSnaps.firstOrNull() ?: ""
-        val titlePath = uniqueTitles.firstOrNull() ?: ""
+        // PHOENIX V7.2 (Image Recovery): 
+        // We restore the "existence" check using the In-Memory Media Cache.
+        // This is O(1) and does not call disk I/O, maintaining the 7s fix performance.
+        fun findBestCandidate(candidates: List<String>, type: String): String {
+            if (candidates.isEmpty()) return ""
+            if (mediaFileCache.isEmpty()) {
+                Log.w("Phoenix", "Media cache is EMPTY during $type resolution for ${game.label}")
+            }
+            
+            // 1. First Pass: check against cache for absolute certainty
+            candidates.forEach { path ->
+                val parts = path.split("/")
+                if (parts.size >= 3) {
+                    val system = parts[parts.size - 3]
+                    val subDir = parts[parts.size - 2]
+                    val file = parts[parts.size - 1]
+                    val relativePath = "$subDir/$file"
+                    
+                    if (mediaFileCache[system]?.contains(relativePath) == true) {
+                        return path
+                    }
+                }
+            }
+            
+            // 2. Second Pass: If cache is empty (scan failed or missing),
+            // we return the first one as a baseline for Coil/Download.
+            if (mediaFileCache.isEmpty()) {
+                return candidates.firstOrNull() ?: ""
+            }
+            
+            // PHOENIX V7.4: If cache IS populated but has no match, RETURN EMPTY.
+            // Do not guess. Guessing leads to 404s and incorrect media association.
+            return ""
+        }
+
+        val boxartPath = findBestCandidate(uniqueBoxarts, "Boxart")
+        val snapPath = findBestCandidate(uniqueSnaps, "Snap")
+        val titlePath = findBestCandidate(uniqueTitles, "Title")
 
         // PHOENIX V7: Identify the "Winner" candidate to cache it
-        val winnerPath = uniqueBoxarts.firstOrNull() ?: ""
+        val winnerPath = boxartPath.ifEmpty { snapPath }.ifEmpty { titlePath }
         val winnerBaseName = if (winnerPath.isNotEmpty()) {
             winnerPath.substringAfterLast("/").substringBeforeLast(".png")
         } else null
@@ -1165,7 +1303,8 @@ object GameDataManager {
         defaultCorePath: String, 
         defaultCoreName: String,
         existingPreferredOverlay: String? = null,
-        allowNetworkScraping: Boolean = false
+        allowNetworkScraping: Boolean = false,
+        cachedEntity: GameEntity? = null
     ): GameItem = withContext(Dispatchers.Default) {
         val safePlaylist = StringCache.get(playlistName)
         val rawPath = item.path.trim().replace("\r", "").replace("\n", "").replace("\\", "/")
@@ -1179,7 +1318,7 @@ object GameDataManager {
         // Before parsing RDBs or mapping hardware, check if we already have this game ENRICHED in Room
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
-        val cached = dao.getGameByPath(lookupPath)
+        val cached = cachedEntity ?: dao.getGameByPath(lookupPath)
         
         if (cached != null) {
             val isFavoriteFromDb = cached.isFavorite || playlistName == "content_favorites" || playlistName == "Favorites"
@@ -1598,12 +1737,16 @@ object GameDataManager {
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
         
-        // Just reload the flow from DB
+        // 1. Resolve Thumbnails once per scan (Fixes 7s delay from redundant I/O)
+        val thumbnailsDir = getThumbnailsDirectory(context)
+        buildMediaCache(thumbnailsDir) // Populate In-Memory Cache for fast resolution
+        
+        // 2. Just reload the flow from DB
         val allEntities = dao.getAllGamesList()
         val allItems = withContext(Dispatchers.Default) {
             // Parallel processing for mapping to avoid UI jank during thumbnails resolution
             allEntities.chunked(100).flatMap { chunk ->
-                chunk.map { async { mapEntityToItem(context, it) } }.awaitAll()
+                chunk.map { async { mapEntityToItem(context, it, thumbnailsDir) } }.awaitAll()
             }
         }
         
@@ -1641,8 +1784,8 @@ object GameDataManager {
         mediaBaseName = i.mediaBaseName
     )
 
-    fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
-        val thumbnailsDir = getThumbnailsDirectory(context)
+    fun mapEntityToItem(context: Context, e: GameEntity, overrideThumbnailsDir: String? = null): GameItem {
+        val thumbnailsDir = overrideThumbnailsDir ?: getThumbnailsDirectory(context)
         val item = GameItem(
             name = e.name, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc = e.crc, dbName = e.dbName,
             playlistName = e.playlistName, 

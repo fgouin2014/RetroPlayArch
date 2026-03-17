@@ -283,42 +283,16 @@ object PlaylistManager {
             // for games scanned via Direct DB method
             try {
                 val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
-                val allDbGames = db.gameDao().getAllGamesList()
+                // Fetch ALL distinct playlist names in DB that don't have an LPL file
+                val dbPlaylistNames = db.gameDao().getAllGamesList()
+                    .map { it.playlistName }
+                    .distinct()
+                    .filter { it != "content_history" && it != "content_favorites" && it != "History" && it != "Favorites" }
                 
-                val dbPlaylists = allDbGames
-                    .filter { it.playlistName != "content_history" && it.playlistName != "content_favorites" && it.playlistName != "History" && it.playlistName != "Favorites" }
-                    .groupBy { it.playlistName }
-                
-                dbPlaylists.forEach { (playlistName, games) ->
+                dbPlaylistNames.forEach { playlistName ->
                     val existing = playlists.find { it.name == playlistName }
-                    
                     if (existing == null) {
-                        // Create a virtual playlist for these games
-                        val virtualItems = games.map { entity ->
-                            LplItem(
-                                path = entity.path,
-                                label = entity.label.ifEmpty { entity.name },
-                                core_path = entity.corePath,
-                                core_name = entity.coreName,
-                                crc = entity.crc,
-                                db_name = entity.dbName
-                            )
-                        }
-                        
-                        val virtualPlaylist = LplPlaylist(
-                            version = "1.0",
-                            default_core_path = "",
-                            default_core_name = "",
-                            label_display_mode = 0,
-                            right_thumbnail_mode = 0,
-                            left_thumbnail_mode = 0,
-                            sort_mode = 0,
-                            items = virtualItems
-                        ).apply {
-                            name = playlistName
-                            filePath = "" // Indicator for virtual/DB-only
-                        }
-                        playlists.add(virtualPlaylist)
+                        loadVirtualPlaylist(context, playlistName)?.let { playlists.add(it) }
                     }
                 }
             } catch (e: Exception) {
@@ -329,6 +303,61 @@ object PlaylistManager {
             playlists
         } finally {
             playlistMutex.unlock()
+        }
+    }
+
+    suspend fun loadPlaylist(context: Context, playlistName: String): LplPlaylist? {
+        val dirs = getAllPlaylistDirectories(context)
+        for (dir in dirs) {
+            val file = File(dir, "$playlistName.lpl")
+            if (file.exists()) {
+                val playlist = parseLplFile(file)
+                if (playlist != null) {
+                    playlist.name = playlistName
+                    playlist.filePath = file.absolutePath
+                    return playlist
+                }
+            }
+        }
+        // Fallback: Virtual Playlist from DB
+        return loadVirtualPlaylist(context, playlistName)
+    }
+
+    private suspend fun loadVirtualPlaylist(context: Context, playlistName: String): LplPlaylist? = withContext(Dispatchers.IO) {
+        try {
+            val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+            // CRITICAL OPTIMIZATION: Only fetch games for THIS specific playlist, not the whole DB!
+            val games = db.gameDao().getGamesByPlaylistList(playlistName)
+            
+            if (games.isEmpty()) return@withContext null
+            
+            val virtualItems = games.map { entity ->
+                LplItem(
+                    path = entity.path,
+                    label = entity.label.ifEmpty { entity.name },
+                    core_path = entity.corePath,
+                    core_name = entity.coreName,
+                    crc = entity.crc,
+                    db_name = entity.dbName
+                )
+            }
+            
+            return@withContext LplPlaylist(
+                version = "1.0",
+                default_core_path = "",
+                default_core_name = "",
+                label_display_mode = 0,
+                right_thumbnail_mode = 0,
+                left_thumbnail_mode = 0,
+                sort_mode = 0,
+                items = virtualItems
+            ).apply {
+                name = playlistName
+                filePath = "" 
+            }
+        } catch (e: Exception) {
+            Log.e("PlaylistManager", "Failed to load virtual playlist [$playlistName] from DB", e)
+            null
         }
     }
 

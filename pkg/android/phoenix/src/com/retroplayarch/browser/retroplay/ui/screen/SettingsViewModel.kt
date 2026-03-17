@@ -12,6 +12,7 @@ import com.retroplayarch.browser.retroplay.CoreDownloader
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
+import com.retroplayarch.browser.retroplay.scan.ScanStatusProvider
 import com.retroplayarch.browser.preferences.util.ConfigFile
 import com.retroplayarch.browser.preferences.util.UserPreferences
 import kotlinx.coroutines.*
@@ -51,6 +52,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     init {
         refreshStatus()
+        observeScanEvents()
+    }
+
+    private fun observeScanEvents() {
+        viewModelScope.launch {
+            ScanStatusProvider.taskEvents.collect { event ->
+                _uiState.update { it.copy(completionMessage = event.summary) }
+            }
+        }
     }
 
     /**
@@ -434,40 +444,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     /**
      * Forces a full synchronization between LPL files and Room DB,
      * re-applying all metadata (arcade mappings, etc).
+     * Delegates to ScanService for background execution (Phase 16.1)
      */
     fun forceSyncDatabase() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Force Sync starting...") }
-        
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                // Also refresh Kiosk config during Sync
-                com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
-                
-                var lastUpdate = 0L
-                com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(getApplication(), forceRefresh = true) { status ->
-                    val now = System.currentTimeMillis()
-                    if (now - lastUpdate > 100) {
-                        _uiState.update { it.copy(scanProgressMessage = status) }
-                        lastUpdate = now
-                    }
-                }
-                withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        scanProgressMessage = "Sync Complete!",
-                        dumpMessage = "Base de données synchronisée avec succès."
-                    ) }
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        dumpMessage = "Erreur lors de la synchro: ${e.message}"
-                    ) }
-                }
-            }
-        }
+        val context = getApplication<android.app.Application>()
+        com.retroplayarch.browser.retroplay.service.ScanService.startDatabaseSync(context)
     }
 
     fun clearDumpStatus() {
@@ -599,41 +580,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     /**
      * Scans the database and removes entries where the physical file no longer exists.
+     * Delegates to ScanService for background execution (Phase 16.1)
      */
     fun removeOrphans() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Vérification des fichiers orphelins...") }
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(getApplication())
-                val allGames = db.gameDao().getAllGamesList()
-                var removedCount = 0
-                
-                allGames.forEach { game ->
-                    val file = File(game.path)
-                    if (!file.exists()) {
-                        db.gameDao().delete(game)
-                        removedCount++
-                    }
-                }
-                
-                withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        dumpMessage = "Nettoyage terminé : $removedCount entrées orphelines supprimées."
-                    ) }
-                    GameDataManager.refreshUiData(getApplication())
-                    refreshStatus()
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        dumpMessage = "Erreur nettoyage orphelins: ${e.message}"
-                    ) }
-                }
-            }
-        }
+        val context = getApplication<android.app.Application>()
+        com.retroplayarch.browser.retroplay.service.ScanService.startCleanup(context)
     }
 
 
@@ -729,5 +680,6 @@ data class SettingsUiState(
     val needsRestart: Boolean = false,
     val isKioskModeEnabled: Boolean = true,
     val showFailuresEnabled: Boolean = true,
-    val isWebServerEnabled: Boolean = false
+    val isWebServerEnabled: Boolean = false,
+    val completionMessage: String? = null
 )

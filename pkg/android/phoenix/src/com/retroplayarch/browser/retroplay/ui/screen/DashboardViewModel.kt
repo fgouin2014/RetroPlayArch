@@ -218,7 +218,7 @@ class DashboardViewModel(
                     systems = fastSystems,
                     heroGame = latestGame,
                     continueGames = history,
-                    favoriteGames = GameDataManager.enrichGames(context, favorites),
+                    favoriteGames = favorites,
                     dynamicTheme = themeResult,
                     isLoading = false
                 ) }

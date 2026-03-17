@@ -252,6 +252,15 @@ fun ScanEnrichmentDialog(
                 ) {
                     Text("Démarrer")
                 }
+            } else if (uiState.isScanning) {
+                Button(
+                    onClick = { 
+                        com.retroplayarch.browser.retroplay.service.ScanService.stop(context)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Arrêter")
+                }
             } else if (uiState.result != null) {
                 Button(onClick = { 
                     viewModel.dismiss()

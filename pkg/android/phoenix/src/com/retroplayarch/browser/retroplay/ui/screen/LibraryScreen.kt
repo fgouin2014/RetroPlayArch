@@ -193,6 +193,22 @@ fun LibraryScreen(
                                             showCoreDialog = true
                                         }
                                     )
+                                    DropdownMenuItem(
+                                        text = { Text("Images de cette page") },
+                                        leadingIcon = { Icon(Icons.Default.CloudDownload, contentDescription = null) },
+                                        onClick = {
+                                            showSettingsMenu = false
+                                            viewModel.downloadPageThumbnails(context)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Infos de cette page (SS)") },
+                                        leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                                        onClick = {
+                                            showSettingsMenu = false
+                                            viewModel.enrichPageWithScreenScraper(context)
+                                        }
+                                    )
                                     Divider()
                                     DropdownMenuItem(
                                         text = { Text("Sélecteur d'Overlay") },

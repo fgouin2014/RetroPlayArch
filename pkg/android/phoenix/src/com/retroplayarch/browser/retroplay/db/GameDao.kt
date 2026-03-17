@@ -80,6 +80,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE remoteStatus = :status")
     suspend fun getByRemoteStatus(status: String): List<GameEntity>
     
+    @Query("SELECT * FROM games WHERE systemCategory = :category")
+    suspend fun getBySystemCategory(category: String): List<GameEntity>
+    
     @Query("SELECT * FROM games WHERE system = :system AND localStatus = :status")
     suspend fun getBySystemAndLocalStatus(system: String, status: String): List<GameEntity>
 
@@ -141,7 +144,16 @@ interface GameDao {
 
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != ''")
     suspend fun countRecent(): Int
+
+    @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
+    suspend fun getSystemSummary(): List<SystemSummary>
 }
+
+data class SystemSummary(
+    val system: String,
+    val systemCategory: String,
+    val count: Int
+)
 
 data class ManufacturerCount(
     val manufacturer: String,

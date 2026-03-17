@@ -25,10 +25,13 @@ import com.retroplayarch.browser.retroplay.DirectoryPicker
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.ui.dialog.RomDiscoveryDialog
 import com.retroplayarch.browser.retroplay.ui.dialog.ScanEnrichmentDialog
+import com.retroplayarch.browser.retroplay.ui.dialog.ScreenScraperEnrichmentDialog
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Delete
 import android.os.Environment
 import android.widget.Toast
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,6 +52,9 @@ fun SettingsScreen(
     var showClearDbConfirm by remember { mutableStateOf(false) }
     var showResetOptions by remember { mutableStateOf(false) }
     
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    
     // Directory Picker State
     var showDirectoryPicker by remember { mutableStateOf(false) }
     var pickerInitialPath by remember { mutableStateOf<String?>(null) }
@@ -57,6 +63,7 @@ fun SettingsScreen(
     // LPL Decoupling Dialogs (Phase 43.3)
     var showRomDiscoveryDialog by remember { mutableStateOf(false) }
     var showMetadataEnrichmentDialog by remember { mutableStateOf(false) }
+    var showScreenScraperEnrichmentDialog by remember { mutableStateOf(false) }
     
     var showConfigDump by remember { mutableStateOf<String?>(null) }
 
@@ -70,7 +77,28 @@ fun SettingsScreen(
         }
     }
 
+    // React to background task completion
+    LaunchedEffect(uiState.completionMessage) {
+        uiState.completionMessage?.let { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+        }
+    }
+
     Scaffold(
+        snackbarHost = { 
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+        },
         topBar = {
             TopAppBar(
                 title = { Text("Paramètres Phoenix", fontWeight = FontWeight.Bold) },
@@ -222,29 +250,84 @@ fun SettingsScreen(
             // --- LIBRARY: NEW PHOENIX FLOW ---
             item { SettingsHeader("Bibliothèque (Scanner Phoenix)") }
             item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(
-                        onClick = { showRomDiscoveryDialog = true },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Découvrir", style = MaterialTheme.typography.titleSmall)
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Row 1: Discovery & Local Meta
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            onClick = { showRomDiscoveryDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Découvrir", style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        Surface(
+                            onClick = { showMetadataEnrichmentDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Enrichir", style = MaterialTheme.typography.titleSmall)
+                            }
                         }
                     }
-                    Surface(
-                        onClick = { showMetadataEnrichmentDialog = true },
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Enrichir", style = MaterialTheme.typography.titleSmall)
+                    
+                    // Row 2: Online Scrape
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            onClick = { showScreenScraperEnrichmentDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(painterResource(id = R.drawable.ic_cloud_download_24), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Scrapper", style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        // Spacer for symmetry
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    // Row 3: Maintenance (Sync & Clean)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            onClick = { 
+                                scope.launch { snackbarHostState.showSnackbar("Synchronisation lancée...") }
+                                viewModel.forceSyncDatabase() 
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.2f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Synchroniser", style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                        Surface(
+                            onClick = { 
+                                scope.launch { snackbarHostState.showSnackbar("Nettoyage lancé...") }
+                                viewModel.removeOrphans() 
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Nettoyer", style = MaterialTheme.typography.titleSmall)
+                            }
                         }
                     }
                 }
@@ -430,14 +513,6 @@ fun SettingsScreen(
                     status = "Recrée les fichiers statiques (OpenVGDB)",
                     iconRes = R.drawable.ic_sync_24,
                     onClick = { viewModel.rebuildWebIndex() }
-                )
-            }
-            item {
-                SettingsCard(
-                    title = "Forcer la Synchronisation",
-                    status = "Recréer la base depuis les fichiers LPL",
-                    iconRes = R.drawable.ic_sync_24,
-                    onClick = { viewModel.forceSyncDatabase() }
                 )
             }
             item {
@@ -800,6 +875,12 @@ fun SettingsScreen(
     if (showMetadataEnrichmentDialog) {
         ScanEnrichmentDialog(
             onDismiss = { showMetadataEnrichmentDialog = false }
+        )
+    }
+
+    if (showScreenScraperEnrichmentDialog) {
+        ScreenScraperEnrichmentDialog(
+            onDismiss = { showScreenScraperEnrichmentDialog = false }
         )
     }
 }

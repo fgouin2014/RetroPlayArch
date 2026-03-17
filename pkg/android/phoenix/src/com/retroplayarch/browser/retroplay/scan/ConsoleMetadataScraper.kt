@@ -395,7 +395,7 @@ object ConsoleMetadataScraper {
         }
         
         val totalGames = games.size
-        val enrichmentSemaphore = Semaphore(8) // Slower for ScreenScraper
+        val enrichmentSemaphore = Semaphore(1) // STRICT LIMIT: 1 thread for ScreenScraper
         val sharedIndex = AtomicInteger(0)
         val enrichedCount = AtomicInteger(0)
         val failedCount = AtomicInteger(0)
