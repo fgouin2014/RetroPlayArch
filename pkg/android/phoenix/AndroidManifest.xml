@@ -96,5 +96,13 @@
           android:foregroundServiceType="specialUse">
           <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Web Server for RetroPlayArch assets and Emscripten Web Player." />
       </service>
+
+      <service
+          android:name="com.retroplayarch.browser.retroplay.service.ScanService"
+          android:enabled="true"
+          android:exported="false"
+          android:foregroundServiceType="specialUse">
+          <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Background ROM metadata enrichment and image scraping logic." />
+      </service>
     </application>
 </manifest>

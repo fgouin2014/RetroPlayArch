@@ -154,165 +154,44 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    init {
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.scan.ScanStatusProvider.progress.collect { prog ->
+                if (prog.taskName == "Téléchargement des Miniatures") {
+                    _uiState.update { it.copy(
+                        isBusy = prog.isRunning,
+                        activeTask = if (prog.isRunning) "Thumbnails" else null,
+                        progress = prog.current,
+                        statusMessage = prog.currentItem,
+                        lastResult = if (!prog.isRunning && prog.summary != null) 
+                                        UpdateResult("Mise à jour terminée", prog.summary) 
+                                     else it.lastResult
+                    ) }
+                }
+            }
+        }
+    }
+
     fun startThumbnailDownload(
         targetPlaylists: List<PlaylistManager.LplPlaylist>,
         types: Set<ThumbnailType>
     ) {
-        viewModelScope.launch {
-            val allGames = targetPlaylists.flatMap { playlist ->
-                playlist.items.map { item ->
-                    val romFile = File(if (item.path.contains("#")) item.path.substringBefore("#") else item.path)
-                    val romBaseName = romFile.nameWithoutExtension
-                    Triple(playlist.name, romBaseName, item.label)
-                }
-            }
-
-            if (allGames.isEmpty()) {
-                _uiState.update { it.copy(error = "No games found in selected playlist(s)") }
-                return@launch
-            }
-
-            _uiState.update { it.copy(activeTask = "Thumbnails", progress = 0, statusMessage = "Preparing...", isBusy = true) }
-
-            withContext(Dispatchers.IO) {
-                val thumbnailsDir = android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/thumbnails"
-                
-                ArcadeMappingManager.ensureLoaded(getApplication())
-
-                // PERFORMANCE: Pre-resolve all systems from games
-                val systemsToPreload = mutableSetOf<String>()
-                allGames.forEach { triple ->
-                    val playlistName = triple.first
-                    val label = triple.third
-                    
-                    var resolved = ThumbnailDownloader.resolveLibretroSystemName(playlistName)
-                    if (resolved == playlistName && ThumbnailDownloader.getPlaylistName(playlistName) == null) {
-                         // Find item to get db_name
-                         val currentItem = targetPlaylists.flatMap { it.items }.find { it.label == label }
-                         val dbName = currentItem?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
-                         if (!dbName.isNullOrEmpty()) {
-                             resolved = ThumbnailDownloader.resolveLibretroSystemName(dbName)
-                         }
-                    }
-                    systemsToPreload.add(resolved)
-                }
-                
-                systemsToPreload.forEach { resolved ->
-                    Log.i("OnlineUpdaterViewModel", "Preloading cache for strict folder: $resolved")
-                    ThumbnailDownloader.preloadSystemCache(thumbnailsDir, resolved)
-                }
-
-                var successCount = 0
-                var partialCount = 0
-                var existingCount = 0
-                var failCount = 0
-                val errorLog = mutableListOf<String>()
-                val skipLog = mutableListOf<String>() 
-
-                var lastProgressUpdate = 0L
-                allGames.forEachIndexed { index, triple ->
-                    val (playlistName, romBaseName, label) = triple
-                    
-                    // Throttled UI Update: Max 10 per second to keep it "rolling"
-                    val now = System.currentTimeMillis()
-                    if (now - lastProgressUpdate > 100 || index == allGames.size - 1) {
-                        updateProgress((index * 100 / allGames.size), label)
-                        lastProgressUpdate = now
-                    }
-                    var resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(playlistName)
-                    
-                    // If the playlist name remains unknown (not mapped and not caught by regex),
-                    // try using the db_name from the playlist item metadata.
-                    if (resolvedSystem == playlistName && ThumbnailDownloader.getPlaylistName(playlistName) == null) {
-                         // Find the item to get its db_name (mixed system support)
-                         val currentItem = targetPlaylists.flatMap { it.items }.find { it.label == label }
-                         val dbName = currentItem?.db_name?.removeSuffix(".lpl")?.removeSuffix(".rdb")
-                         if (!dbName.isNullOrEmpty()) {
-                             resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(dbName)
-                         }
-                    }
-
-                    // APPLY FILTERS & RESOLVE TRUE ARCADE NAME
-                    var trueLabelToDownload = label
-                    val isArcade = resolvedSystem == "MAME" || resolvedSystem == "FBNeo - Arcade Games" || resolvedSystem.contains("Arcade", ignoreCase = true)
-                    
-                    if (isArcade) {
-                        val entry = ArcadeMappingManager.getEntry(romBaseName)
-                        // Use the true Name from ArcadeMapping if available (e.g. '88 Games), as Libretro uses it for thumbnails
-                        if (entry != null && !entry.name.isNullOrEmpty()) {
-                            trueLabelToDownload = entry.name ?: ""
-                        }
-                        
-                        // Manufacturer filter
-                        val filterManufacturer = uiState.value.selectedManufacturer
-                        if (!filterManufacturer.isNullOrEmpty()) {
-                            val manufacturer = entry?.manufacturer ?: ""
-                            if (!manufacturer.contains(filterManufacturer, ignoreCase = true)) {
-                                return@forEachIndexed // Skip this game
-                            }
-                        }
-                    }
-
-                    val gameThumbnailsDir = "$thumbnailsDir/$resolvedSystem"
-                    val result = ThumbnailDownloader.downloadForGame(
-                        context = getApplication(),
-                        consoleName = resolvedSystem, 
-                        gameName = romBaseName,
-                        destinationDir = gameThumbnailsDir,
-                        thumbnailsBaseDir = thumbnailsDir, 
-                        types = types,
-                        fallbackGameName = trueLabelToDownload,
-                        overwrite = !uiState.value.skipExisting
-                    ) { status ->
-                        updateProgress((index * 100 / allGames.size), status)
-                    }
-                    
-                    if (result.hasAnyDownload) {
-                        if (result.newlyDownloaded) {
-                            // Determine if it was FULL or PARTIAL based on requested types
-                            val allRequestedDownloaded = types.all { type ->
-                                when(type) {
-                                    ThumbnailDownloader.ThumbnailType.BOXART -> result.boxartDownloaded
-                                    ThumbnailDownloader.ThumbnailType.SCREENSHOT -> result.screenshotDownloaded
-                                    ThumbnailDownloader.ThumbnailType.TITLE -> result.titleDownloaded
-                                }
-                            }
-                            
-                            if (allRequestedDownloaded) {
-                                successCount++
-                            } else {
-                                partialCount++
-                            }
-                        } else {
-                            existingCount++
-                            skipLog.add("$label (Complet)")
-                        }
-                    } else {
-                        failCount++
-                        errorLog.add("$label : Introuvable sur le serveur")
-                    }
-                }
-
-                
-                // Cleanup Cache
-                ThumbnailDownloader.clearCache()
-                
-                // SAVE PERSISTENT LOG
-                saveThumbnailSyncLog(successCount, partialCount, existingCount, failCount, errorLog, skipLog)
-
-                _uiState.update { 
-                    it.copy(
-                        isBusy = false,
-                        activeTask = null,
-                        lastResult = UpdateResult(
-                            title = "Mise à jour des miniatures terminée",
-                            message = "Ignorés (Complet) : $existingCount\nPartiels (Nouveaux types) : $partialCount\nNouveaux (Complets) : $successCount\nÉchecs : $failCount",
-                            details = if (errorLog.isNotEmpty()) errorLog else null
-                        )
-                    )
-                }
-            }
-        }
+        val playlistNames = ArrayList(targetPlaylists.map { it.name })
+        val typeNames = ArrayList(types.map { it.name })
+        
+        com.retroplayarch.browser.retroplay.service.ScanService.startThumbnailSync(
+            context = getApplication(),
+            playlists = playlistNames,
+            types = typeNames,
+            skipExisting = uiState.value.skipExisting
+        )
+        
+        _uiState.update { it.copy(
+            isBusy = true, 
+            activeTask = "Thumbnails", 
+            progress = 0, 
+            statusMessage = "Starting background service..."
+        ) }
     }
 
     private fun saveThumbnailSyncLog(success: Int, partial: Int, skipped: Int, failed: Int, errors: List<String>, skips: List<String>) {

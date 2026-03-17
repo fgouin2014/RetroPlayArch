@@ -28,7 +28,30 @@ class ScanEnrichmentViewModel : ViewModel() {
 
     fun setInitialSystem(system: String?) {
         _uiState.update { it.copy(result = null) } // Clear previous results if any
-        // Note: The actual selection logic in UI will use the system ID
+    }
+
+    init {
+        // Observe background progress
+        viewModelScope.launch {
+            ScanStatusProvider.progress.collect { prog ->
+                _uiState.update { state ->
+                    val newLogs = if (prog.lastLog != null && prog.lastLog != state.logs.lastOrNull()) {
+                        (state.logs + prog.lastLog).takeLast(200)
+                    } else {
+                        state.logs
+                    }
+                    
+                    state.copy(
+                        isScanning = prog.isRunning,
+                        progress = prog.current,
+                        total = prog.total,
+                        currentFile = prog.currentItem,
+                        logs = newLogs,
+                        result = prog.result
+                    )
+                }
+            }
+        }
     }
 
     fun loadSystems(context: Context) {
@@ -55,57 +78,22 @@ class ScanEnrichmentViewModel : ViewModel() {
         
         val force = _uiState.value.forceRefresh
 
+        // PHOENIX: Start the Background Service instead of a local coroutine
+        com.retroplayarch.browser.retroplay.service.ScanService.startEnrich(
+            context = context,
+            systemFilter = systemFilter,
+            forceRefresh = force
+        )
+        
         _uiState.update { 
             it.copy(
                 isScanning = true, 
                 progress = 0, 
                 total = 0, 
-                currentFile = "Initializing...", 
-                logs = listOf("Mode: ${if (force) "Full Refresh" else "New/Failed Only"}"), 
+                currentFile = "Starting Service...", 
+                logs = listOf("Service: Démarrage de l'enrichissement..."), 
                 result = null
             ) 
-        }
-
-        viewModelScope.launch {
-            try {
-                val result = ConsoleMetadataScraper.enrichGames(
-                    context = context,
-                    systemFilter = systemFilter,
-                    forceRefresh = force,
-                    progressCallback = { current, total, currentFile, logMsg ->
-                        _uiState.update { state ->
-                            val newLogs = if (logMsg != null) {
-                                (state.logs + logMsg).takeLast(200) // Keep increased buffer
-                            } else {
-                                state.logs
-                            }
-                            
-                            state.copy(
-                                progress = current,
-                                total = total,
-                                currentFile = currentFile,
-                                logs = newLogs
-                            )
-                        }
-                    }
-                )
-
-                _uiState.update { 
-                    it.copy(
-                        isScanning = false, 
-                        result = result,
-                        currentFile = "Completed"
-                    ) 
-                }
-            } catch (e: Exception) {
-                _uiState.update { 
-                    it.copy(
-                        isScanning = false, 
-                        logs = (it.logs + "CRITICAL ERROR: ${e.message}").takeLast(50),
-                        currentFile = "Error"
-                    ) 
-                }
-            }
         }
     }
 

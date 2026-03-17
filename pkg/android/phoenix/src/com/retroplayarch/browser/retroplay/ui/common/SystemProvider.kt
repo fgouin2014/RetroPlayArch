@@ -11,19 +11,8 @@ object SystemProvider {
         val database = GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
         
-        val allGamesRaw = gameDao.getAllGamesList()
-        val prefs = context.getSharedPreferences("RetroPlayPrefs", android.content.Context.MODE_PRIVATE)
-        val showFailures = prefs.getBoolean("show_failed_enrichments", true)
-        
-        val allGames = if (showFailures) allGamesRaw 
-                       else allGamesRaw.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name }
-
-        val coreGames = allGames.filter { 
-            !it.playlistName.startsWith("content_") && 
-            it.playlistName != "Favorites" && 
-            it.playlistName != "History" 
-        }
-        val systemGroups = coreGames.groupBy { it.system }
+        // 1. Fetch group summaries via optimized SQL query
+        val summaries = gameDao.getSystemSummary()
         val configs = gameDao.getAllSystemConfigs().associateBy { it.systemName }
         
         val result = mutableListOf<SystemItem>()
@@ -37,30 +26,37 @@ object SystemProvider {
 
         // --- CONSOLE CATEGORY ---
         result.add(SystemItem("Consoles", type = SystemType.HEADER, logo = GameDataManager.resolveConsoleLogo(context, null, "console"), isArcade = false))
-        val consoles = coreGames.filter { it.systemCategory == "CONSOLE" }
-            .map { it.system }.filter { it.isNotBlank() && it != "CONSOLE" }.distinct().sorted()
-            
-        consoles.forEach { sys ->
-            val count = systemGroups[sys]?.size ?: 0
-            val config = configs[sys]
-            result.add(SystemItem(sys, logo = GameDataManager.resolveConsoleLogo(context, config?.customLogoPath, sys), isArcade = false, gameCount = count))
-        }
+        
+        summaries.filter { it.systemCategory == "CONSOLE" }
+            .sortedBy { it.system }
+            .forEach { summary ->
+                val sys = summary.system
+                if (sys.isNotBlank()) {
+                    val config = configs[sys]
+                    result.add(SystemItem(sys, logo = GameDataManager.resolveConsoleLogo(context, config?.customLogoPath, sys), isArcade = false, gameCount = summary.count))
+                }
+            }
 
         // --- ARCADE CATEGORY ---
-        val mameGames = coreGames.filter { it.systemCategory == "ARCADE_MAME" }
-        if (mameGames.isNotEmpty()) {
+        // For Arcade, we still need grouping by manufacturer. 
+        // We'll only fetch the arcade games to reduce memory footprint.
+        val arcadeSummaries = summaries.filter { it.systemCategory.startsWith("ARCADE") }
+        
+        if (arcadeSummaries.any { it.systemCategory == "ARCADE_MAME" }) {
+            val mameGames = gameDao.getBySystemCategory("ARCADE_MAME")
             processArcadeCategory(context, "MAME Arcade", "MAME", mameGames, configs, result)
         }
         
-        val fbneoGames = coreGames.filter { it.systemCategory == "ARCADE_FBNEO" }
-        if (fbneoGames.isNotEmpty()) {
+        if (arcadeSummaries.any { it.systemCategory == "ARCADE_FBNEO" }) {
+            val fbneoGames = gameDao.getBySystemCategory("ARCADE_FBNEO")
             processArcadeCategory(context, "FBNeo Arcade", "Final Burn Neo", fbneoGames, configs, result)
         }
 
-        val hackGames = coreGames.filter { it.systemCategory == "ARCADE_HACKS" }
-        if (hackGames.isNotEmpty()) {
+        val hackSummaries = arcadeSummaries.filter { it.systemCategory == "ARCADE_HACKS" }
+        if (hackSummaries.isNotEmpty()) {
+            val hackCount = hackSummaries.sumOf { it.count }
             result.add(SystemItem("Arcade Hacks & Prototypes", type = SystemType.HEADER, logo = GameDataManager.resolveConsoleLogo(context, null, "hacks"), isArcade = true))
-            result.add(SystemItem("Arcade Hacks", logo = GameDataManager.resolveConsoleLogo(context, null, "hacks"), parentSystem = "Arcade Hacks & Prototypes", gameCount = hackGames.size, isArcade = true))
+            result.add(SystemItem("Arcade Hacks", logo = GameDataManager.resolveConsoleLogo(context, null, "hacks"), parentSystem = "Arcade Hacks & Prototypes", gameCount = hackCount, isArcade = true))
         }
         
         result
