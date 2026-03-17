@@ -128,6 +128,29 @@ object ArcadeMappingManager {
         return null
     }
     
+    fun getParentRomName(romName: String): String? {
+        val clean = romName.lowercase().trim()
+            .substringAfterLast("/")
+            .substringAfterLast("\\")
+            .substringBeforeLast(".")
+            
+        // If we have an exact match, check if it's considered a clone or has a parent in name logic
+        // But the mapping itself doesn't explicitly have a 'parent' field. 
+        // We use the stripping heuristic from getEntry.
+        if (clean.length < 4) return null
+        
+        val map = arcadeMap ?: return null
+        
+        // Try stripping 1, 2, or 3 chars
+        for (i in 1..3) {
+            val guess = clean.substring(0, clean.length - i)
+            if (map.containsKey(guess)) {
+                return guess
+            }
+        }
+        return null
+    }
+
     fun clearCache() {
         fuzzyCache.clear()
     }

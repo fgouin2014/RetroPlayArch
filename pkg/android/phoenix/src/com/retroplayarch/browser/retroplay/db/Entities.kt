@@ -54,7 +54,11 @@ data class GameEntity(
     // System Classification
     val systemCategory: String = "CONSOLE", // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
     val lastStatePath: String? = null,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+
+    // Media Cache (PHOENIX V7)
+    val mediaSystemRel: String? = null,
+    val mediaBaseName: String? = null
 )
 
 @Entity(tableName = "system_configs")

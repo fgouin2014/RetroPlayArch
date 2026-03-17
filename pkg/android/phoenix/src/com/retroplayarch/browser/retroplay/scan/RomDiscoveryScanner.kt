@@ -11,10 +11,8 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.zip.CRC32
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
-import java.util.zip.ZipInputStream
 import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
+import com.retroplayarch.browser.retroplay.util.ScannerUtils
 
 /**
  * ROM Discovery Scanner
@@ -38,7 +36,7 @@ object RomDiscoveryScanner {
     
     data class DiscoveryResult(
         val discovered: Int,
-        val skipped: Int,
+        val skipped: List<String>,
         val errors: List<String>,
         val duration: Long
     )
@@ -61,7 +59,7 @@ object RomDiscoveryScanner {
         val startTime = System.currentTimeMillis()
         val errors = mutableListOf<String>()
         var discovered = 0
-        var skipped = 0
+        val skipped = mutableListOf<String>()
         
         discoveryLog.clear()
         discoveryLog.add("--- Discovery Scan Started: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())} ---")
@@ -86,7 +84,7 @@ object RomDiscoveryScanner {
             android.util.Log.e(TAG, "Invalid directory: $rootPath")
             return@withContext DiscoveryResult(
                 discovered = 0,
-                skipped = 0,
+                skipped = emptyList(),
                 errors = errors,
                 duration = System.currentTimeMillis() - startTime
             )
@@ -106,20 +104,20 @@ object RomDiscoveryScanner {
                 val system = identifySystem(file)
                 if (system == null) {
                     android.util.Log.d(TAG, "Skipped (no system): ${file.name}")
-                    skipped++
+                    skipped.add(file.name)
                     return@forEachIndexed
                 }
                 
-                // 3. Calculate Hashes (Phase 118)
-                val crc32 = calculateCrc32(file)
-                val md5 = calculateMd5(file)
+                // 3. Hashes (via ScannerUtils)
+                val crc32 = ScannerUtils.calculateCrc32(file)
+                val md5 = ScannerUtils.calculateMd5(file)
                 
                 // 4. Resolve Metadata (Specialized for Arcade + Gamelist)
                 val isArcade = isArcadeSystem(system)
                 val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, file, system)
                 
                 var resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } 
-                    ?: com.retroplayarch.browser.retroplay.PlaylistScanner.cleanFilename(file.nameWithoutExtension)
+                    ?: ScannerUtils.cleanFilename(file.nameWithoutExtension)
                 var localStatus = if (glMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED
                 var remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE
 
@@ -138,7 +136,7 @@ object RomDiscoveryScanner {
                     }
                     android.util.Log.d(TAG, "Skipped ($reason): ${file.name}")
                     discoveryLog.add("[SKIP/BIOS] ${file.name} ($reason)")
-                    skipped++
+                    skipped.add(file.name)
                     return@forEachIndexed
                 }
                 
@@ -200,7 +198,14 @@ object RomDiscoveryScanner {
                     playCount = 0,
                     runtimeTotalSeconds = 0,
                     systemCategory = if (isArcade) {
-                        if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" else "ARCADE_FBNEO"
+                        val isHack = file.name.contains("plus", true) || 
+                                     file.name.contains("unity", true) || 
+                                     file.name.contains("mix", true) ||
+                                     file.name.contains("hbmame", true)
+                        
+                        if (isHack) "ARCADE_HACKS"
+                        else if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" 
+                        else "ARCADE_FBNEO"
                     } else "CONSOLE"
                 ).let { 
                     // Special override: If system was generic but we used an arcade filter, set the real system
@@ -226,11 +231,11 @@ object RomDiscoveryScanner {
                 android.util.Log.e(TAG, error, e)
                 discoveryLog.add(error)
                 errors.add("${file.name}: ${e.message}")
-                skipped++
+                skipped.add("${file.name}: catch ${e.message}")
             }
         }
         
-        android.util.Log.d(TAG, "Scan complete: discovered=$discovered, skipped=$skipped, errors=${errors.size}")
+        android.util.Log.d(TAG, "Scan complete: discovered=$discovered, skipped=${skipped.size}, errors=${errors.size}")
         
         val result = DiscoveryResult(
             discovered = discovered,
@@ -246,6 +251,9 @@ object RomDiscoveryScanner {
         
         // PHOENIX: Export DB state back to LPL files for RetroArch compatibility
         GameDataManager.syncAllPlaylistsToLpl(context)
+        
+        // PHOENIX: Update Web Server static indexing (Phase 8)
+        com.retroplayarch.browser.retroplay.service.WebServerService.generateAll(context)
         
         return@withContext result
     }
@@ -284,7 +292,7 @@ object RomDiscoveryScanner {
             sb.append("--- RetroPlay Discovery Log (${format.format(Date())}) ---\n\n")
             sb.append("Summary:\n")
             sb.append("- Duration: ${result.duration / 1000}s\n")
-            sb.append("- Total Files Processed: ${result.discovered + result.skipped}\n")
+            sb.append("- Total Files Processed: ${result.discovered + result.skipped.size}\n")
             sb.append("- Total Games Discovered: ${result.discovered}\n")
             sb.append("- Errors: ${result.errors.size}\n")
             sb.append("- Skipped Files: ${result.skipped}\n\n")
@@ -433,136 +441,7 @@ object RomDiscoveryScanner {
             else -> null
         }
     }
-    /**
-     * Calculate CRC32 for ROM file (with ZIP support)
-     */
-    suspend fun calculateCrc32(file: File): String {
-        return when (file.extension.lowercase()) {
-            "zip" -> calculateZipCrc32(file)
-            else -> calculateFileCrc32(file)
-        }
-    }
-
-
-    private suspend fun calculateZipCrc32(zipFile: File): String = withContext(Dispatchers.IO) {
-        try {
-            ZipFile(zipFile).use { zip ->
-                val firstEntry = zip.entries().asSequence()
-                    .firstOrNull { !it.isDirectory }
-                    ?: return@withContext "DETECT"
-                
-                zip.getInputStream(firstEntry).use { input ->
-                    val crc = CRC32()
-                    
-                    // PHOENIX: Skip iNES header (16 bytes) if present even in ZIPs
-                    if (firstEntry.name.endsWith(".nes", ignoreCase = true)) {
-                        val header = ByteArray(16)
-                        val read = input.read(header)
-                        if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
-                            header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
-                            // Valid iNES header found, skip it (already read 16 bytes)
-                        } else if (read > 0) {
-                            crc.update(header, 0, read)
-                        }
-                    }
-
-                    val buffer = ByteArray(8192)
-                    var read: Int
-                    while (input.read(buffer).also { read = it } != -1) {
-                        crc.update(buffer, 0, read)
-                    }
-                    crc.value.toString(16).uppercase().padStart(8, '0')
-                }
-            }
-        } catch (e: Exception) {
-            "DETECT"
-        }
-    }
-    
-    /**
-     * Calculate CRC32 for regular file
-     */
-    private suspend fun calculateFileCrc32(file: File): String = withContext(Dispatchers.IO) {
-        try {
-            file.inputStream().use { input ->
-                val crc = CRC32()
-                
-                // PHOENIX: Skip iNES header (16 bytes) if present for higher RDB match rate
-                if (file.extension.lowercase() == "nes") {
-                    val header = ByteArray(16)
-                    val read = input.read(header)
-                    if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
-                        header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
-                        // It's an iNES header, CRC the rest
-                    } else {
-                        // Not an iNES header (or short file), reset or start from beginning
-                        // Since we can't 'reset' a raw inputStream easily without mark/reset,
-                        // if we already read bytes, we should probably update CRC with them
-                        // or better: just handle it gracefully.
-                        if (read > 0) crc.update(header, 0, read)
-                    }
-                }
-
-                val buffer = ByteArray(8192)
-                var read: Int
-                while (input.read(buffer).also { read = it } != -1) {
-                    crc.update(buffer, 0, read)
-                }
-                crc.value.toString(16).uppercase().padStart(8, '0')
-            }
-        } catch (e: Exception) {
-            "DETECT"
-        }
-    }
-
-    /**
-     * Calculate MD5 for ROM file (with ZIP support) - Phase 118
-     */
-    suspend fun calculateMd5(file: File): String {
-        return when (file.extension.lowercase()) {
-            "zip" -> calculateZipMd5(file)
-            else -> calculateFileMd5(file)
-        }
-    }
-
-    private suspend fun calculateZipMd5(zipFile: File): String = withContext(Dispatchers.IO) {
-        try {
-            ZipInputStream(zipFile.inputStream()).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                    if (!entry.isDirectory) {
-                        val digest = MessageDigest.getInstance("MD5")
-                        val buffer = ByteArray(8192)
-                        var read: Int
-                        while (zis.read(buffer).also { read = it } != -1) {
-                            digest.update(buffer, 0, read)
-                        }
-                        return@withContext digest.digest().joinToString("") { "%02x".format(it) }
-                    }
-                    entry = zis.nextEntry
-                }
-            }
-            ""
-        } catch (e: Exception) {
-            ""
-        }
-    }
-
-    private suspend fun calculateFileMd5(file: File): String = withContext(Dispatchers.IO) {
-        try {
-            val digest = MessageDigest.getInstance("MD5")
-            val buffer = ByteArray(8192)
-            file.inputStream().use { input ->
-                var read: Int
-                while (input.read(buffer).also { read = it } != -1) {
-                    digest.update(buffer, 0, read)
-                }
-            }
-            digest.digest().joinToString("") { "%02x".format(it) }
-        } catch (e: Exception) {
-            ""
-        }
-    }
+    // PHOENIX: MD5 and CRC32 methods removed. Now using ScannerUtils.
     
     /**
      * Map system name to RDB database filename

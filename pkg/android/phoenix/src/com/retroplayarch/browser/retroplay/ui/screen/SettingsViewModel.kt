@@ -9,23 +9,27 @@ import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.CoreDownloader
-import com.retroplayarch.browser.retroplay.PlaylistScanner
-import com.retroplayarch.browser.preferences.util.UserPreferences
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.GameDataManager
+import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.preferences.util.ConfigFile
+import com.retroplayarch.browser.preferences.util.UserPreferences
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import java.io.File
-import kotlinx.coroutines.flow.update
+
+/**
+ * Scan Result for modern Phoenix Scanner
+ */
+data class PhoenixScanResult(
+    val totalGames: Int,
+    val newGames: Int,
+    val errors: List<String> = emptyList(),
+    val skippedFiles: List<String> = emptyList()
+)
 
 /**
  * ViewModel for the Settings Screen.
- * Handles theme persistence, library scanning, and status updates.
  */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -33,6 +37,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val KEY_THEME = "selected_theme"
     private val KEY_KIOSK_MODE = "kiosk_mode_enabled"
     private val KEY_SHOW_FAILURES = "show_failed_enrichments"
+    private val KEY_WEB_SERVER = "web_server_enabled"
     
     companion object {
         private const val TAG = "SettingsVM"
@@ -81,7 +86,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 romsDir = romsDir,
                 isKioskModeEnabled = prefs.getBoolean(KEY_KIOSK_MODE, true),
                 showFailuresEnabled = prefs.getBoolean(KEY_SHOW_FAILURES, true),
-                isWebServerEnabled = true // Managed by MainActivity
+                isWebServerEnabled = prefs.getBoolean(KEY_WEB_SERVER, false)
             )
         }
     }
@@ -101,6 +106,35 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         prefs.edit().putBoolean(KEY_SHOW_FAILURES, enabled).apply()
         _uiState.update { it.copy(showFailuresEnabled = enabled) }
         // Force refresh UI globally if possible, or ViewModels will pick it up on next load/collect
+    }
+
+    /**
+     * Toggles Web Server state.
+     */
+    fun setWebServerEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WEB_SERVER, enabled).apply()
+        _uiState.update { it.copy(isWebServerEnabled = enabled) }
+        
+        // If enabling, trigger a background indexing to ensure it's ready
+        if (enabled) {
+            com.retroplayarch.browser.retroplay.service.WebServerService.generateAll(getApplication())
+        }
+    }
+
+    /**
+     * Manually rebuilds the web server index.
+     */
+    fun rebuildWebIndex() {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Régénération de l'index Web...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.service.WebServerService.generateAll(getApplication())
+            withContext(Dispatchers.Main) {
+                _uiState.update { it.copy(
+                    isScanning = false,
+                    dumpMessage = "Index Web régénéré avec succès."
+                ) }
+            }
+        }
     }
 
     /**
@@ -182,6 +216,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             GameDataManager.ScanTarget.ARCADES -> "Arcades"
             GameDataManager.ScanTarget.ALL -> "Full"
         }
+        val systemFilter = when (target) {
+            GameDataManager.ScanTarget.CONSOLES -> "ALL_CONSOLES"
+            GameDataManager.ScanTarget.ARCADES -> "ALL_ARCADES"
+            GameDataManager.ScanTarget.ALL -> null
+        }
+        
         _uiState.value = _uiState.value.copy(
             isScanning = true, 
             scanProgressMessage = "Initializing $targetLabel scan..."
@@ -190,62 +230,34 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             // Ensure latest Kiosk config is used
             com.retroplayarch.browser.retroplay.ConfigFileHelper.ensureKioskSource(getApplication(), force = true)
-            // STEP 1: File System Scan
-            val result = PlaylistScanner.scanDirectory(getApplication(), rootDir, target) { status ->
-                _uiState.value = _uiState.value.copy(scanProgressMessage = status)
+            
+            // STEP 1: Direct File System to Database Scan
+            val result = RomDiscoveryScanner.scanDirectory(
+                getApplication(), 
+                rootDir.absolutePath, 
+                systemFilter
+            ) { current, total, file ->
+                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
             }
             
             // Persist this path as the "official" ROMs directory
             prefs.edit().putString("last_scan_path", rootDir.absolutePath).apply()
             
-            // Auto-sync the database after scan to apply new metadata
-            _uiState.update { it.copy(scanProgressMessage = "Synchronisation ($targetLabel)...") }
-            
-            // Clear cache AGAIN to ensure we read the fresh LPL files
-            GameDataManager.clearCache()
-            
-            var lastUpdate = 0L
-            
-            // STEP 2: Metadata Sync (Targeted vs Full)
-            // If the scanner explicitly updated specific playlists, we ONLY sync those.
-            // This prevents "scanning NES" when you only touched "GBC".
-            if (result.updatedPlaylistNames.isNotEmpty()) {
-                result.updatedPlaylistNames.forEach { playlistName ->
-                    _uiState.update { it.copy(scanProgressMessage = "Sync: $playlistName") }
-                    com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(
-                        getApplication(),
-                        target = target,
-                        forceRefresh = true,
-                        specificPlaylist = playlistName
-                    ) { status ->
-                        // Optional inner progress
-                    }
-                }
-            } else {
-                // Fallback: If no playlists updated (or legacy/full scan), do standard sync
-                // But only if we actually found something or if it's a full scan request
-                if (target == GameDataManager.ScanTarget.ALL || result.totalGames > 0) {
-                     com.retroplayarch.browser.retroplay.GameDataManager.syncDatabase(
-                        getApplication(), 
-                        target = target,
-                        forceRefresh = true
-                    ) { status ->
-                        val now = System.currentTimeMillis()
-                        if (now - lastUpdate > 100) { 
-                            _uiState.update { it.copy(scanProgressMessage = status) }
-                            lastUpdate = now
-                        }
-                    }
-                } else {
-                     _uiState.update { it.copy(scanProgressMessage = "Aucun changement détecté.") }
-                }
-            }
+            // Trigger UI Refresh
+            _uiState.update { it.copy(scanProgressMessage = "Refreshing Library...") }
+            GameDataManager.refreshUiData(getApplication())
             
             withContext(Dispatchers.Main) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
-                    scanResult = result
+                    scanResult = PhoenixScanResult(
+                        totalGames = result.discovered,
+                        newGames = result.discovered, // Simplified for now
+                        errors = result.errors,
+                        skippedFiles = result.skipped
+                    )
                 )
+                refreshStatus()
             }
         }
     }
@@ -708,12 +720,12 @@ data class SettingsUiState(
     val romsDir: String = "Loading...",
     val isScanning: Boolean = false,
     val scanProgressMessage: String = "",
-    val scanResult: PlaylistScanner.ScanResult? = null,
+    val scanResult: PhoenixScanResult? = null,
+    val dumpMessage: String = "",
     val isRepairing: Boolean = false,
     val repairStatus: String = "",
     val repairResult: Pair<Int, Int>? = null,
     val isDumping: Boolean = false,
-    val dumpMessage: String = "",
     val needsRestart: Boolean = false,
     val isKioskModeEnabled: Boolean = true,
     val showFailuresEnabled: Boolean = true,

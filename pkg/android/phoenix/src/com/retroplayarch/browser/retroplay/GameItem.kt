@@ -59,5 +59,9 @@ data class GameItem(
     val saveStateThumbnailPath: String? = null,
     val lastStatePath: String? = null,
     val systemCategory: String = "CONSOLE", // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+
+    // Media Cache (PHOENIX V7)
+    val mediaSystemRel: String? = null,
+    val mediaBaseName: String? = null
 ) : Parcelable

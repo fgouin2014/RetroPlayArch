@@ -22,6 +22,7 @@ import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
 import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
+import com.retroplayarch.browser.retroplay.util.ScannerUtils
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -85,7 +86,7 @@ object GameDataManager {
     }
 
     private suspend fun calculateFileHash(file: File): String {
-        return RomDiscoveryScanner.calculateMd5(file)
+        return ScannerUtils.calculateMd5(file)
     }
 
     private val syncMutex = Mutex()
@@ -1031,7 +1032,23 @@ object GameDataManager {
         val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeTitle = game.name.replace(ILLEGAL_CHAR_REGEX, "_")
-        val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
+        val resolvedSystem = game.mediaSystemRel ?: ThumbnailDownloader.resolveLibretroSystemName(game.system)
+
+        // PHOENIX V7 SHORT-CIRCUIT:
+        // If we already have a cached media base name, use it directly to avoid 
+        // redundant candidate generation and I/O-less filtering.
+        if (!game.mediaBaseName.isNullOrEmpty()) {
+            val base = game.mediaBaseName
+            val sysDir = "$thumbnailsDir/$resolvedSystem"
+            return game.copy(
+                imagePath = "$sysDir/Named_Boxarts/$base.png",
+                screenshotPath = "$sysDir/Named_Snaps/$base.png",
+                titleScreenPath = "$sysDir/Named_Titles/$base.png",
+                thumbnailCandidates = listOf("$sysDir/Named_Boxarts/$base.png"),
+                screenshotCandidates = listOf("$sysDir/Named_Snaps/$base.png"),
+                titleScreenCandidates = listOf("$sysDir/Named_Titles/$base.png")
+            )
+        }
         
         // SYSTEM-AWARE PRIORITY: 
         // - Consoles: Prioritize LABEL (e.g. "Super Mario World (USA)")
@@ -1122,13 +1139,21 @@ object GameDataManager {
         val snapPath = uniqueSnaps.firstOrNull() ?: ""
         val titlePath = uniqueTitles.firstOrNull() ?: ""
 
+        // PHOENIX V7: Identify the "Winner" candidate to cache it
+        val winnerPath = uniqueBoxarts.firstOrNull() ?: ""
+        val winnerBaseName = if (winnerPath.isNotEmpty()) {
+            winnerPath.substringAfterLast("/").substringBeforeLast(".png")
+        } else null
+
         return game.copy(
             imagePath = boxartPath,
             screenshotPath = snapPath,
             titleScreenPath = titlePath,
             thumbnailCandidates = uniqueBoxarts,
             screenshotCandidates = uniqueSnaps,
-            titleScreenCandidates = uniqueTitles
+            titleScreenCandidates = uniqueTitles,
+            mediaSystemRel = resolvedSystem,
+            mediaBaseName = winnerBaseName
         )
     }
 
@@ -1286,7 +1311,7 @@ object GameDataManager {
             ?: item.label
         
         // PHOENIX: Do NOT clean filenames if they come from a known database (Standard Libretro Nomenclature)
-        val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else PlaylistScanner.cleanFilename(rawTitle))
+        val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else ScannerUtils.cleanFilename(rawTitle))
 
         // 5. UNKNOWN LOGIC (Strict Arcade)
         // If ArcadeMapping is missing, it IS missing. We don't care if OpenVGDB found it (likely a bad match if not in Mapping)
@@ -1360,7 +1385,7 @@ object GameDataManager {
         // 1. MD5 Calculation (Source of Truth) - Defer if possible to avoid startup I/O
         var md5 = ""
         if (allowNetworkScraping) {
-            md5 = RomDiscoveryScanner.calculateMd5(File(cleanPath))
+            md5 = ScannerUtils.calculateMd5(File(cleanPath))
         }
         
         // 2. Cache Lookup
@@ -1452,7 +1477,7 @@ object GameDataManager {
             ?: rdbMeta?.get("name")?.toString()
             ?: item.label
         
-        val finalTitle = StringCache.get(if (glMeta != null || rdbMeta != null) rawTitle else PlaylistScanner.cleanFilename(rawTitle))
+        val finalTitle = StringCache.get(if (glMeta != null || rdbMeta != null) rawTitle else ScannerUtils.cleanFilename(rawTitle))
         
         if (metadataToUse == null && glMeta == null && vgdbMeta == null && rdbMeta == null) {
             val filename = cleanPath.substringAfterLast("/").substringAfterLast("\\")
@@ -1514,8 +1539,25 @@ object GameDataManager {
                 game.preferredOverlay
             }
             
-            if (game.systemCategory != newCategory || game.preferredOverlay != newOverlay) {
-                game.copy(systemCategory = newCategory, preferredOverlay = newOverlay)
+            // PHOENIX V7: Populate Media Cache if missing
+            var updatedMediaSystem = game.mediaSystemRel
+            var updatedMediaBaseName = game.mediaBaseName
+            
+            if (updatedMediaSystem == null || updatedMediaBaseName == null) {
+                val thumbnailsDir = getThumbnailsDirectory(context)
+                val tempItem = mapEntityToItem(context, game)
+                updatedMediaSystem = tempItem.mediaSystemRel
+                updatedMediaBaseName = tempItem.mediaBaseName
+            }
+            
+            if (game.systemCategory != newCategory || game.preferredOverlay != newOverlay || 
+                game.mediaSystemRel != updatedMediaSystem || game.mediaBaseName != updatedMediaBaseName) {
+                game.copy(
+                    systemCategory = newCategory, 
+                    preferredOverlay = newOverlay,
+                    mediaSystemRel = updatedMediaSystem,
+                    mediaBaseName = updatedMediaBaseName
+                )
             } else {
                 null
             }
@@ -1594,7 +1636,9 @@ object GameDataManager {
         remoteStatus = i.remoteStatus.name,
         discoveredAt = i.discoveredAt, enrichedAt = i.enrichedAt,
         lastStatePath = i.lastStatePath,
-        isFavorite = i.isFavorite
+        isFavorite = i.isFavorite,
+        mediaSystemRel = i.mediaSystemRel,
+        mediaBaseName = i.mediaBaseName
     )
 
     fun mapEntityToItem(context: Context, e: GameEntity): GameItem {
@@ -1611,7 +1655,9 @@ object GameDataManager {
             remoteStatus = try { com.retroplayarch.browser.retroplay.scan.RemoteStatus.valueOf(e.remoteStatus) } catch(e: Exception) { com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE },
             discoveredAt = e.discoveredAt, enrichedAt = e.enrichedAt,
             lastStatePath = e.lastStatePath,
-            isFavorite = e.isFavorite
+            isFavorite = e.isFavorite,
+            mediaSystemRel = e.mediaSystemRel,
+            mediaBaseName = e.mediaBaseName
         )
         return resolveMediaPaths(item, thumbnailsDir)
     }

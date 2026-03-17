@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.retroplayarch.browser.retroplay.util.ScannerUtils
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,7 +32,7 @@ fun SearchMetadataDialog(
     onDismiss: () -> Unit
 ) {
     var query by remember { 
-        mutableStateOf(com.retroplayarch.browser.retroplay.PlaylistScanner.cleanForSearch(initialQuery)) 
+        mutableStateOf(ScannerUtils.cleanForSearch(initialQuery)) 
     }
     var results by remember { mutableStateOf<List<Map<String, String>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }

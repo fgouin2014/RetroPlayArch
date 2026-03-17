@@ -48,7 +48,6 @@ fun SettingsScreen(
     var showFlushConfirm2 by remember { mutableStateOf(false) }
     var showClearDbConfirm by remember { mutableStateOf(false) }
     var showResetOptions by remember { mutableStateOf(false) }
-    var showOrphanConfirm by remember { mutableStateOf(false) }
     
     // Directory Picker State
     var showDirectoryPicker by remember { mutableStateOf(false) }
@@ -206,16 +205,15 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Serveur Web Phoenix", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Actif (http://localhost:8080)", 
+                                if (uiState.isWebServerEnabled) "Activé (http://localhost:8080)" 
+                                else "Désactivé (Économies de batterie)", 
                                 style = MaterialTheme.typography.bodySmall, 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Text(
-                            "ACTIF",
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(end = 8.dp)
+                        Switch(
+                            checked = uiState.isWebServerEnabled,
+                            onCheckedChange = { viewModel.setWebServerEnabled(it) }
                         )
                     }
                 }
@@ -428,6 +426,14 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
+                    title = "Régénérer Index Web",
+                    status = "Recrée les fichiers statiques (OpenVGDB)",
+                    iconRes = R.drawable.ic_sync_24,
+                    onClick = { viewModel.rebuildWebIndex() }
+                )
+            }
+            item {
+                SettingsCard(
                     title = "Forcer la Synchronisation",
                     status = "Recréer la base depuis les fichiers LPL",
                     iconRes = R.drawable.ic_sync_24,
@@ -626,11 +632,9 @@ fun SettingsScreen(
             title = { Text("Résultat du Scan") },
             text = {
                 val sb = StringBuilder()
-                sb.append("Total des jeux identifiés : ${result.totalGames}\n")
-                sb.append("Nouveaux jeux ajoutés : ${result.newGames}\n")
-                sb.append("Playlists mises à jour : ${result.updatedPlaylists}\n")
+                sb.append("Jeux découverts : ${result.totalGames}\n")
                 if (result.errors.isNotEmpty() || result.skippedFiles.isNotEmpty()) {
-                    sb.append("\nProblèmes trouvés : ${result.errors.size + result.skippedFiles.size}")
+                    sb.append("Problèmes : ${result.errors.size + result.skippedFiles.size}\n")
                 }
                 Text(sb.toString())
             },
