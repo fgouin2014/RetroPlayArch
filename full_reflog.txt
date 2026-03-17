@@ -1,0 +1,53 @@
+d654bc0aaaaef20963cdf8fe6043b8f69fb33ac6 HEAD@{0} chore(phoenix): stabilize project and cleanup recovery files
+e1e9b917dcf2f14568dbd991b0e7d9ea160b88ef HEAD@{1} feat(ui,perf): UI Polish, Caching & Continue Playing Updates (Phases 36-40)
+e1e9b917dcf2f14568dbd991b0e7d9ea160b88ef HEAD@{2} feat(ui,perf): UI Polish, Caching & Continue Playing Updates (Phases 36-40)
+06d2430578d02e762af044cfe8b8e2815359262c HEAD@{3} feat: implement native cheat alignment & UI polish, add brain docs to repo
+e73c35eed4b696267ca168ab79fe2b0e64f4a1cc HEAD@{4} feat(ui): add cheat search and redesign core selector with premium integrated footer
+125d268f88884296a56d2dbb630c51741c59e2bb HEAD@{5} feat(ui): overhaul library and details screens with console switcher and premium refinements
+47dd3ba70b2983c5a8c7e5cdb70c944b62362335 HEAD@{6} Refactor Core Selector (Compose): Implemented Apply/Cancel logic with checkbox for persistent LPL updates
+03d6f4385f62e1c5df4a3f5f789c6cfcf018f427 HEAD@{7} Refactor Core Selector (Compose & XML): Simplified UI, added REMEMBER button, visual highlighting, and robust core discovery
+7a9ca56bd358480f430892ee806ad8ef5481a861 HEAD@{8} Phoenix: Fix core selector layout (NestedScrollView) and headers for better visibility
+d21297eed2f82fb896cd91d31f518c87e1c65e4a HEAD@{9} fix(phoenix): dashboard navigation and startup stabilization
+6ff154aeb1c48490f285961cb1ad7c8056f2f66d HEAD@{10} Phoenix: Ajout de la persistence des cores dans les fichiers .lpl et amelioration du selecteur (recherche)
+0d357d03670624d197f436d2aed8c0a315129f8f HEAD@{11} feat(phoenix): complete frontend modernization and stabilization
+4db6225c2664735fd1389632046b2422683c6105 HEAD@{12} feat: Connect Home Dashboard to real RetroArch data (Phase 3)
+e0424224c636cf03ff7e04733d85ca24bc63e602 HEAD@{13} feat: Implement Home Dashboard with Jetpack Compose (Phase 2)
+5b90f32ac99ceed66f3b84ee9e9f4231ae8f22a4 HEAD@{14} fix: Correct type mismatches in dynamic theming
+998228aa65013b801085f275f874da6c2ffc1aaf HEAD@{15} feat: Implement Material You dynamic theming
+130cc78265b3c682e45f3d8ccec1ca979dc1caf9 HEAD@{16} fix: Core Updater connectivity and path unification
+130cc78265b3c682e45f3d8ccec1ca979dc1caf9 HEAD@{17} fix: Core Updater connectivity and path unification
+92d8e6c74fcd421164e60287fe40c9907c990a29 HEAD@{18} Merge branch 'feature/quick-load-thumbnails' into master - Save State Thumbnails implementation
+a80ffdf80fabec59ca323a6a6c70ef02cbb8d347 HEAD@{19} chore: Add build_output.txt to gitignore
+ef6ebcaa000a151e17dfe25ef37d1bf4be5d2130 HEAD@{20} fix: Implement save search fallback for first-launch
+e4a3495dfbea275589c403e4b549e7002e09c46c HEAD@{21} feat(ui): Add PNG thumbnails to Quick Load Card with white noise fallback
+a80ffdf80fabec59ca323a6a6c70ef02cbb8d347 HEAD@{22} chore: Add build_output.txt to gitignore
+a80ffdf80fabec59ca323a6a6c70ef02cbb8d347 HEAD@{23} chore: Add build_output.txt to gitignore
+c7f8e26bfa3aa313e6b5141860e3bc2ac8ef5841 HEAD@{24} docs: Add Kiosk mode configuration reference
+fdc7d9ca5797d8a0704d87aab4c0286ab829db25 HEAD@{25} fix: Remove obsolete appendConfig parameter from launch calls
+dd8ea3c127a1d95e8915b890753e071a66bc3b79 HEAD@{26} ui(filemanager): Add File Commander layouts and vector icons
+fc65f1e30038dd393eb1d9e7148735d63aeed0f2 HEAD@{27} feat(filemanager): Add complete File Commander implementation
+9fcaa5eec9c55f56f48a0f1d6355f79a2b9d749e HEAD@{28} feat(storage): Add secure FileProvider for scoped storage compliance
+7fdf5b928ba780461d2422ddb8ca44c1fc6658bf HEAD@{29} fix(launcher): Use dynamic FileProvider authority for multi-flavor builds
+c110cd8f381734f3764b5cf77a2a8d9303ce77a6 HEAD@{30} feat: Dynamic core-to-folder mapping system
+4068c000c8f120c92e07ae73e12a0ac9843e5a9c HEAD@{31} feat: Smart save state sorting by slot number
+04491ea9299f70e019e7bb4a1bb91378aaae80fd HEAD@{32} feat: Kiosk Override Injection + Auto-Slot Copy + Fixes
+114b94aa129354f1ebb6a56b3c0d26af96ea81ec HEAD@{33} feat(phoenix): implement standalone kiosk config generation
+04491ea9299f70e019e7bb4a1bb91378aaae80fd HEAD@{34} feat: Kiosk Override Injection + Auto-Slot Copy + Fixes
+04491ea9299f70e019e7bb4a1bb91378aaae80fd HEAD@{35} feat: Kiosk Override Injection + Auto-Slot Copy + Fixes
+114b94aa129354f1ebb6a56b3c0d26af96ea81ec HEAD@{36} feat(phoenix): implement standalone kiosk config generation
+114b94aa129354f1ebb6a56b3c0d26af96ea81ec HEAD@{37} feat(phoenix): implement standalone kiosk config generation
+d5995ae02e375c7c3359c39e0aa5b98e84f7d09d HEAD@{38} Fix Supafaust crash: Enforce internal config, fix ABI, isolate saves, mark unstable
+0561299928616a0f4d32552c93ce5ab0c44ef519 HEAD@{39} Fix: Enforce correct core loading via config override and resolve save nesting for bSNES via strict mapping
+0561299928616a0f4d32552c93ce5ab0c44ef519 HEAD@{40} Fix: Enforce correct core loading via config override and resolve save nesting for bSNES via strict mapping
+28c97b846ca3182b65ecc6c172402851bdb109b5 HEAD@{41} fix(phoenix): Save Manager & DETECTED Tab Improvements - Fixed DETECTED tab not refreshing on re-click - Implemented dynamic save filtering by selected Core (Spinner) - Enabled 'CHARGER' footer button to open Save Manager - Added getCurrentSelectedCore() helper
+a7805a22c53949e8c1d2db49b716fb012bcdd86f HEAD@{42} feat(phoenix): Separate clean launch from state-aware launch - Added launchCleanGame() for PLAY button clean boots - Created phoenix_explicit_state_requested flag to distinguish Intent states - Phoenix patch now only loads states explicitly passed via EXTRA_SAVESTATE - Prevents unwanted auto-loading while preserving DETECTED tab functionality - Both launch flows verified working without error messages
+9588ffa79683264a874fe67b1d3990e71dd3a9bd HEAD@{43} Docs: Add documentation for Strict Save State Loading Architecture
+25e69371aa115eff0dcf0066d452b34eecbbad71 HEAD@{44} Fix: Implement Strict Manual Save State Loading.
+b8f954eece5334c4223d57f5ac15c4a745df92af HEAD@{45} feat(ui): implement Native Core Selector in Game List (modifies .lpl header)
+c1e588dc28e42311e00c9d71e6c943c2a0aa37f8 HEAD@{46} ca ne marche pas
+c71c64350607753f9915bd8bc1d6626539fdc41c HEAD@{47} feat(core): native LPL core selection & enhanced save browser
+b8f954eece5334c4223d57f5ac15c4a745df92af HEAD@{48} feat(ui): implement Native Core Selector in Game List (modifies .lpl header)
+ec5f237e2d48595e16a8e37e8e35e58d34d675c6 HEAD@{49} feat(playlists): implement dynamic paths from retroarch.cfg and finalize launcher
+fb05eb0311600ffc9bcac1fed6bc759bf9f8b3b4 HEAD@{50} feat(saves): implement robust intent-based savestate loading & strict core mapping
+f63c14f98a070583cf32b0477f58b39aa3c60f54 HEAD@{51} feat(phoenix): add internal File Commander with dual-pane support
+2110a5b1e308d16cf05c48ea525176580dc216a6 HEAD@{52} Initial commit of current RetroPlayArch state

@@ -109,18 +109,20 @@ class MainActivity : ComponentActivity() {
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
         }
 
-        // Start Phoenix Web Server (Always-on)
-        val serverIntent = Intent(this, com.retroplayarch.browser.retroplay.service.WebServerService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(serverIntent)
-        } else {
-            startService(serverIntent)
+        // Start Phoenix Web Server (Conditional)
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+        val isWebServerEnabled = prefs.getBoolean("web_server_enabled", false)
+        if (isWebServerEnabled) {
+            val serverIntent = Intent(this, com.retroplayarch.browser.retroplay.service.WebServerService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serverIntent)
+            } else {
+                startService(serverIntent)
+            }
         }
         
         // Initial check
         checkAndRequestPermissions()
-
-        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
 
         setContent {
             val themePreset = androidx.compose.runtime.remember { 

@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Semaphore
+import com.retroplayarch.browser.retroplay.util.ScannerUtils
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -25,6 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * Part of PHOENIX V6 - Database Split
  */
 object ConsoleMetadataScraper {
+    
+    private const val TAG = "MetadataScraper"
     
     data class EnrichmentResult(
         val enriched: Int,
@@ -131,7 +134,7 @@ object ConsoleMetadataScraper {
                             // 2. MD5
                             var currentMd5 = game.md5
                             if (!isArcade && currentMd5.isEmpty()) {
-                                currentMd5 = RomDiscoveryScanner.calculateMd5(romFile)
+                                currentMd5 = ScannerUtils.calculateMd5(romFile)
                                 if (currentMd5.isNotEmpty()) {
                                     gameDao.updateGame(game.copy(md5 = currentMd5))
                                 }
@@ -164,7 +167,17 @@ object ConsoleMetadataScraper {
                                 val rdbMetadata = RDBManager.getMetadata(systemName, game.label, game.crc, hintPath = game.path)
                                 if (rdbMetadata != null) {
                                     metadataToUse = rdbMetadata
-                                    source = "[OK/RDB]"
+                                    source = if (systemName.contains("HBMAME", ignoreCase = true)) "[OK/HACK]" else "[OK/RDB]"
+                                } else if (isArcade) {
+                                    // PHOENIX: Parent-Matching Fallback for Arcade Clones
+                                    val parentName = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path)
+                                    if (parentName != null) {
+                                        val parentMetadata = RDBManager.getMetadata(systemName, parentName, hintPath = "$parentName.zip")
+                                        if (parentMetadata != null) {
+                                            metadataToUse = parentMetadata
+                                            source = "[OK/PARENT-MATCH]"
+                                        }
+                                    }
                                 }
                             }
 
@@ -181,12 +194,27 @@ object ConsoleMetadataScraper {
                             val finalMetadata = metadataToUse
                             if (finalMetadata != null) {
                                 enrichFromMetadata(gameDao, game, finalMetadata)
-                                val msg = "$source Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}"
+                                
+                                // Enhanced Log Message with Type Identification
+                                val typeTag = when {
+                                    source == "[OK/HACK]" || game.path.contains("hack", ignoreCase = true) || game.path.contains("plus", ignoreCase = true) -> "[HACK] "
+                                    source == "[OK/PARENT-MATCH]" -> "[CLONE] "
+                                    isArcade && com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path) != null -> "[CLONE] "
+                                    else -> ""
+                                }
+                                
+                                val msg = "$source ${typeTag}Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}"
                                 enrichmentLog.add(msg)
                                 progressCallback(currentIndex, totalGames, game.label, msg)
                                 enrichedCount.incrementAndGet()
                             } else {
-                                val msg = "[FAIL] No match: ${game.label}"
+                                // For failed arcade games, try to identify if it's a clone/hack for better logging
+                                val typeTag = when {
+                                    game.path.contains("hack", ignoreCase = true) || game.path.contains("plus", ignoreCase = true) -> "[HACK] "
+                                    isArcade && com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path) != null -> "[CLONE] "
+                                    else -> ""
+                                }
+                                val msg = "[FAIL] ${typeTag}No match: ${game.label}"
                                 enrichmentLog.add(msg)
                                 progressCallback(currentIndex, totalGames, game.label, msg)
                                 

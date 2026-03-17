@@ -74,6 +74,7 @@ fun DashboardScreen(
     var selectorTargetSystem by remember { mutableStateOf("") }
 
     var editingGame by remember { mutableStateOf<GameItem?>(null) }
+    var showEnrichmentWarning by remember { mutableStateOf(false) }
 
     fun onAssignCoreClick(game: GameItem) {
         scope.launch {
@@ -184,7 +185,7 @@ fun DashboardScreen(
                             onGlobalSearch = onGlobalSearch,
                             onGenreClick = onGenreClick,
                             onOrphanGamesClick = onOrphanGamesClick,
-                            onManualSync = onManualSync,
+                            onManualSync = { showEnrichmentWarning = true },
                             onToggleFavorite = { dashboardViewModel.toggleFavorite(context, it) },
                             onEdit = onEdit, // Pass the DashboardScreen's onEdit parameter
                             onAssignCore = { onAssignCoreClick(it) },
@@ -354,6 +355,31 @@ fun DashboardScreen(
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { types ->
                     dashboardViewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
+                }
+            )
+        }
+
+        if (showEnrichmentWarning) {
+            AlertDialog(
+                onDismissRequest = { showEnrichmentWarning = false },
+                title = { Text("Enrichissement Global") },
+                text = { 
+                    Text("Phoenix va analyser l'intégralité de votre bibliothèque pour compléter les métadonnées manquantes (Titres, Genres, Joueurs).\n\nCe processus peut être long selon la taille de votre collection. Voulez-vous continuer ?")
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showEnrichmentWarning = false
+                            onManualSync()
+                        }
+                    ) {
+                        Text("Continuer")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showEnrichmentWarning = false }) {
+                        Text("Annuler")
+                    }
                 }
             )
         }

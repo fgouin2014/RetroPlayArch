@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.util.ScannerUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Semaphore
@@ -128,7 +129,7 @@ object ScreenScraperManager {
         }
 
         // Priority 4: Search by Name Fallback (HEAVY)
-        val cleanName = com.retroplayarch.browser.retroplay.PlaylistScanner.cleanForSearch(romLabel)
+        val cleanName = ScannerUtils.cleanForSearch(romLabel)
         Log.i(TAG, "[$gameLogName] Searching ScreenScraper by Name (HEAVY): $cleanName (SysId=$resolvedSystemId)")
         val result = queryApi("jeuInfos.php", "romnom=${URLEncoder.encode(cleanName, "UTF-8")}&systemeid=$resolvedSystemId")
         
