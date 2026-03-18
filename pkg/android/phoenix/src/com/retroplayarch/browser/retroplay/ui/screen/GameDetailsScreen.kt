@@ -138,7 +138,6 @@ fun GameDetailsScreen(
     ) { padding ->
         // Viewer State
         var showMediaViewer by remember { mutableStateOf(false) }
-        var showMediaManager by remember { mutableStateOf(false) }
         var initialViewerIndex by remember { mutableStateOf(0) }
         
         // Build Image List for Viewer & Display
@@ -668,19 +667,6 @@ fun GameDetailsScreen(
                                         onDismiss = { showGallery = false }
                                     )
                                 }
-                                
-                                if (showMediaManager) {
-                                    com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
-                                        game = game,
-                                        onDismiss = { showMediaManager = false },
-                                        onDownloadSpecific = { types ->
-                                            viewModel.downloadSpecificMedia(context, types)
-                                        }
-                                    )
-                                }
-
-                                // Removed Legacy CheatDialog - Now uses Full Screen Manager
-                                // if (showCheatDialog) { ... }
 
                                 if (showSaveDialog) {
                                      SaveBrowserDialog(
@@ -690,56 +676,60 @@ fun GameDetailsScreen(
                                         onDismiss = { showSaveDialog = false }
                                     )
                                 }
+                            } // End Column (306)
+                        } // End Surface (300)
+                    } // End item (299)
                             
-                            // 9. DIAGNOSTICS (User requested: "si je vairais l'image ou le path")
-                            var showDiagnostics by remember { mutableStateOf(false) }
-                            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                                TextButton(
-                                    onClick = { showDiagnostics = !showDiagnostics },
-                                    contentPadding = PaddingValues(0.dp)
+                    // 9. DIAGNOSTICS
+                    item {
+                        var showDiagnostics by remember { mutableStateOf(false) }
+                        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            TextButton(
+                                onClick = { showDiagnostics = !showDiagnostics },
+                                contentPadding = PaddingValues(0.dp)
+                            ) {
+                                Text(
+                                    text = if (showDiagnostics) "[-] MASQUER LES DIAGNOSTICS" else "[+] AFFICHER LES DIAGNOSTICS", 
+                                    style = MaterialTheme.typography.labelSmall, 
+                                    color = primaryColor
+                                )
+                            }
+                            
+                            AnimatedVisibility(
+                                visible = showDiagnostics,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
+                            ) {
+                                Card(
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.3f)),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                                 ) {
-                                    Text(
-                                        text = if (showDiagnostics) "[-] MASQUER LES DIAGNOSTICS" else "[+] AFFICHER LES DIAGNOSTICS", 
-                                        style = MaterialTheme.typography.labelSmall, 
-                                        color = primaryColor
-                                    )
-                                }
-                                
-                                AnimatedVisibility(
-                                    visible = showDiagnostics,
-                                    enter = expandVertically() + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut()
-                                ) {
-                                    Card(
-                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.3f)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                                    ) {
-                                        Column(modifier = Modifier.padding(12.dp)) {
-                                            Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
-                                            Text("DB SOURCE: ${game.dbName}", style = MaterialTheme.typography.labelSmall)
-                                            Text("CHEMIN: ${game.path}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
-                                            Spacer(Modifier.height(8.dp))
-                                            Text("CANDIDATS THUMBNAILS:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                            game.thumbnailCandidates.forEach {
-                                                val exists = java.io.File(it).exists()
-                                                Text(
-                                                    text = (if (exists) "[OK] " else "[KO] ") + it.substringAfterLast("/"), 
-                                                    style = MaterialTheme.typography.bodySmall, 
-                                                    fontSize = 10.sp,
-                                                    color = if (exists) Color.Green else MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
+                                    Column(modifier = Modifier.padding(12.dp)) {
+                                        Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
+                                        Text("DB SOURCE: ${game.dbName}", style = MaterialTheme.typography.labelSmall)
+                                        Text("CHEMIN: ${game.path}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
+                                        Spacer(Modifier.height(8.dp))
+                                        Text("CANDIDATS THUMBNAILS:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                        game.thumbnailCandidates.forEach {
+                                            val exists = java.io.File(it).exists()
+                                            Text(
+                                                text = (if (exists) "[OK] " else "[KO] ") + it.substringAfterLast("/"), 
+                                                style = MaterialTheme.typography.bodySmall, 
+                                                fontSize = 10.sp,
+                                                color = if (exists) Color.Green else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
                                 }
                             }
-                            
-                            Spacer(modifier = Modifier.height(100.dp))
                         }
+                    } // End Diagnostics item
+                    
+                    item {
+                        Spacer(modifier = Modifier.height(100.dp))
                     }
-                }
-            } // End LazyColumn
+                } // End LazyColumn
 
             // Z-INDEX FIX: Overlay Buttons (Top of everything)
             // Back & Actions Row (Top Aligned, Floating)
@@ -821,28 +811,28 @@ fun GameDetailsScreen(
                                     onSettingsClick()
                                 }
                             )
+                        }
                     }
                 }
             }
-        }
             
-                if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
-                    EnrichmentSelectionDialog(
-                        currentGame = game,
-                        candidate = selectedEnrichmentCandidate!!,
-                        onConfirm = { selectedFields ->
-                            viewModel.applyEnrichment(context, selectedEnrichmentCandidate!!, selectedFields)
-                            showEnrichmentSelectionDialog = false
-                            selectedEnrichmentCandidate = null
-                        },
-                        onDismiss = { 
-                            showEnrichmentSelectionDialog = false 
-                            selectedEnrichmentCandidate = null
-                        }
-                    )
-                }
-            } // End Box component (188)
-        } // End Scaffold (100)
+            if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
+                EnrichmentSelectionDialog(
+                    currentGame = game,
+                    candidate = selectedEnrichmentCandidate!!,
+                    onConfirm = { selectedFields ->
+                        viewModel.applyEnrichment(context, selectedEnrichmentCandidate!!, selectedFields)
+                        showEnrichmentSelectionDialog = false
+                        selectedEnrichmentCandidate = null
+                    },
+                    onDismiss = { 
+                        showEnrichmentSelectionDialog = false 
+                        selectedEnrichmentCandidate = null
+                    }
+                )
+            }
+        } // End Box (183)
+    } // End Scaffold (95)
 
         // PHOENIX: Overlays outside Scaffold to cover Bars
         if (showCoreDialog) {
@@ -888,15 +878,16 @@ fun GameDetailsScreen(
         if (showMediaManager) {
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
                 game = game,
+                mediaStatuses = uiState.mediaStatuses,
                 onDismiss = { showMediaManager = false },
                 onDownloadSpecific = { types ->
                     viewModel.downloadSpecificMedia(context, types)
                 }
             )
         }
-    } // End root Box (96)
-} // End RetroPlayTheme (95)
-}
+    } // End root Box
+} // End RetroPlayTheme
+} // End GameDetailsScreen
 
 @Composable
 private fun DetailBadge(

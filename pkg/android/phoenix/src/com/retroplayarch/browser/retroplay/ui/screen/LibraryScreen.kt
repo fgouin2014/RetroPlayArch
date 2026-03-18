@@ -428,6 +428,7 @@ fun LibraryScreen(
         if (showMediaManagerDialog && mediaManagerGame != null) {
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
                 game = mediaManagerGame!!,
+                mediaStatuses = (uiState as? LibraryUiState.Success)?.mediaStatuses ?: emptyMap(),
                 onDismiss = { 
                     showMediaManagerDialog = false 
                     mediaManagerGame = null
@@ -530,6 +531,30 @@ fun LibraryFilterShade(state: LibraryUiState.Success, viewModel: LibraryViewMode
                 currentLetter = state.currentLetter,
                 onLetterSelected = { viewModel.filterByLetter(it) }
             )
+        }
+
+        // Perf Counter: Subtle badge showing item count and load time
+        if (state.displayGames.isNotEmpty()) {
+            val totalGames = state.allGames.size
+            val loadTimeS = state.loadingTimeMs / 1000f
+            val perfText = if (state.loadingTimeMs > 0) {
+                "${totalGames} jeux chargés en ${String.format("%.1fs", loadTimeS)}"
+            } else {
+                "${totalGames} jeux"
+            }
+
+            Surface(
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = perfText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    textAlign = TextAlign.End
+                )
+            }
         }
     }
 }

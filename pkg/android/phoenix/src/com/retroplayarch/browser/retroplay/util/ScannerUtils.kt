@@ -59,6 +59,12 @@ object ScannerUtils {
 
         clean = clean.replace("_", " ")
         clean = clean.replace("&", "and")
+        
+        // PHOENIX: Modern Normalization (Numerals, Accents)
+        val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
+        clean = utils.replaceRomanWithArabic(clean)
+        clean = utils.deAccent(clean)
+        
         clean = clean.replace("\\s+".toRegex(), " ")
         return clean.trim()
     }

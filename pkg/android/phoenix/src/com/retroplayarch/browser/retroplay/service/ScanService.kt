@@ -205,6 +205,7 @@ class ScanService : Service() {
                     }
                 )
                 val summary = "Terminé : ${result.enriched} enrichis, ${result.failed} échecs"
+                com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(this@ScanService)
                 ScanStatusProvider.finishTask(result, summary)
                 showFinalNotification("Enrichissement terminé", summary)
             } catch (e: Exception) {
@@ -445,6 +446,7 @@ class ScanService : Service() {
                     }
                 )
                 val summary = "Terminé : ${result.enriched} enrichis, ${result.failed} échecs"
+                com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(this@ScanService)
                 ScanStatusProvider.finishTask(result, summary)
                 showFinalNotification("Scraping ScreenScraper terminé", summary)
             } catch (e: Exception) {
@@ -519,6 +521,7 @@ class ScanService : Service() {
                     }
                 }
                 val summary = "Enrichissement terminé : $successCount jeux enrichis, $failCount échecs"
+                com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(this@ScanService)
                 ScanStatusProvider.finishTask(null, summary)
                 showFinalNotification("Enrichissement Page terminé", summary)
             } catch (e: Exception) {

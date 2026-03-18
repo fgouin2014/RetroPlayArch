@@ -224,6 +224,7 @@ class LibraryViewModel(
                 // 5. START OBSERVING GLOBAL FLOW (Managed by dataCollectionJob)
                 dataCollectionJob = launch {
                     GameDataManager.allGamesFlow.collectLatest { allPlatformGames ->
+                        val collectionStartTime = System.currentTimeMillis()
                         if (allPlatformGames.isEmpty()) return@collectLatest
                         
                         // Move processing off UI thread
@@ -255,7 +256,7 @@ class LibraryViewModel(
                             // GameDataManager.allPlatformGames flow is already enriched from DB.
                             globalGames = allPlatformGames.sortedBy { it.name.lowercase() }
                             
-                            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
+                            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, collectionStartTime)
                         }
                     }
                 }
@@ -285,6 +286,11 @@ class LibraryViewModel(
                     val resolvedSystem = com.retroplayarch.browser.retroplay.ThumbnailDownloader.resolveLibretroSystemName(game.system)
                     val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
 
+                    // Initialize statuses
+                    _uiState.update { state ->
+                        if (state is LibraryUiState.Success) state.copy(mediaStatuses = types.associateWith { "Démarrage..." }) else state
+                    }
+
                     val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
                         context = context,
                         consoleName = resolvedSystem, 
@@ -292,10 +298,29 @@ class LibraryViewModel(
                         destinationDir = destinationDirWithSystem,
                         thumbnailsBaseDir = thumbDir,
                         fallbackGameName = game.name,
-                        types = types
+                        types = types,
+                        progressCallback = { type, status ->
+                            _uiState.update { state ->
+                                if (state is LibraryUiState.Success) {
+                                    state.copy(mediaStatuses = state.mediaStatuses + (type to status))
+                                } else state
+                            }
+                        }
                     )
                     
                     if (result.hasAnyDownload) {
+                        // Final update based on result
+                        _uiState.update { state ->
+                            if (state is LibraryUiState.Success) {
+                                val newStatuses = state.mediaStatuses.toMutableMap()
+                                types.forEach { type ->
+                                    val success = result.isTypeDownloaded(type)
+                                    newStatuses[type] = if (success) "Présent" else "Manquant"
+                                }
+                                state.copy(mediaStatuses = newStatuses)
+                            } else state
+                        }
+
                         val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path) ?: game
                         withContext(Dispatchers.Main) {
                              android.widget.Toast.makeText(context, "Téléchargement terminé", android.widget.Toast.LENGTH_SHORT).show()
@@ -560,7 +585,7 @@ class LibraryViewModel(
             selectedManufacturer = ""
         }
         viewModelScope.launch {
-            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, newState)
+            updateDisplay(0, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, newState, System.currentTimeMillis())
         }
     }
 
@@ -568,11 +593,11 @@ class LibraryViewModel(
         val next = if (gridColumns >= 3) 1 else gridColumns + 1
         gridColumns = next
         viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, System.currentTimeMillis())
         }
     }
 
-    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean) = withContext(Dispatchers.Default) {
+    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean, startTime: Long = 0) = withContext(Dispatchers.Default) {
         val currentState = _uiState.value as? LibraryUiState.Success ?: return@withContext
         
         // Update persistent state
@@ -687,7 +712,8 @@ class LibraryViewModel(
                     gridColumns = gridColumns,
                     currentPage = safePage,
                     totalPages = totalPages,
-                    showFailuresEnabled = showFailures
+                    showFailuresEnabled = showFailures,
+                    loadingTimeMs = if (startTime > 0) System.currentTimeMillis() - startTime else state.loadingTimeMs
                     // Ephemeral flags (searchOpen, showCategoryExplorer, alphabetOpen) ARE PRESERVED
                 )
             } else state
@@ -699,7 +725,7 @@ class LibraryViewModel(
         val newState = if (selectedPlayerCount == players) "" else players
         selectedPlayerCount = newState
         viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, System.currentTimeMillis())
         }
     }
 
@@ -748,7 +774,9 @@ sealed class LibraryUiState {
         val gridColumns: Int = 2,
         val showFailuresEnabled: Boolean = true,
         val availableSystems: List<SystemItem> = emptyList(),
-        val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null
+        val loadingTimeMs: Long = 0,
+        val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
+        val mediaStatuses: Map<ThumbnailType, String> = emptyMap()
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()
 

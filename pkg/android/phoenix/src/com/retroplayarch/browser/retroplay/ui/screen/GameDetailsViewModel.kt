@@ -30,7 +30,8 @@ data class GameDetailsUiState(
     val isAutoSaveEnabled: Boolean = false,
     val isLoading: Boolean = true,
     val enrichmentResults: List<Map<String, Any>> = emptyList(),
-    val refreshTrigger: Long = 0L
+    val refreshTrigger: Long = 0L,
+    val mediaStatuses: Map<ThumbnailType, String> = emptyMap()
 )
 
 class GameDetailsViewModel : ViewModel() {
@@ -314,6 +315,7 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             try {
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Démarrage..." }) }
                 val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
                 // 1. Get destination directory
                 val thumbDir = LibraryUiState.getThumbnailsDir(context)
@@ -330,7 +332,10 @@ class GameDetailsViewModel : ViewModel() {
                     destinationDir = destinationDirWithSystem,
                     thumbnailsBaseDir = thumbDir,
                     fallbackGameName = game.name,
-                    types = types
+                    types = types,
+                    progressCallback = { type, status ->
+                        _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + (type to status)) }
+                    }
                 )
                 
                 if (result.newlyDownloaded) {
@@ -341,8 +346,16 @@ class GameDetailsViewModel : ViewModel() {
                 _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
                 android.util.Log.d("GameDetailsVM", "Media download triggered refresh: ${_uiState.value.refreshTrigger}")
                 }
+                
+                // Clear statuses after a short delay or set to final
+                _uiState.update { 
+                    it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> 
+                        t to (if (result.isTypeDownloaded(t)) "Présent" else "Manquant")
+                    })
+                }
             } catch (e: Exception) {
                 android.util.Log.e("PhoenixUI", "Granular download failed", e)
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Échec" }) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }

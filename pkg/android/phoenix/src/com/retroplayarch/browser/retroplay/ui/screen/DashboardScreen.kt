@@ -352,6 +352,7 @@ fun DashboardScreen(
         if (mediaManagerGame != null) {
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
                 game = mediaManagerGame!!,
+                mediaStatuses = uiState.mediaStatuses,
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { types ->
                     dashboardViewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
@@ -440,7 +441,8 @@ fun DashboardHeroPage(
                     onAssignCore = { onAssignCore(it) },
                     onManageMedia = { game -> onManageMedia(game) },
                     isFavorite = isGameFavorite(hero),
-                    refreshTrigger = refreshTrigger
+                    refreshTrigger = refreshTrigger,
+                    mediaStatuses = uiState.mediaStatuses
                 )
             } else {
                 com.retroplayarch.browser.retroplay.ui.components.EmptyStateBanner(

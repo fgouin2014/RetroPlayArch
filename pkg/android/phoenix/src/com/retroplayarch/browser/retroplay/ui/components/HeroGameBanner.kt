@@ -46,7 +46,8 @@ fun HeroGameBanner(
     onAssignCore: (GameItem) -> Unit = {},
     onManageMedia: (GameItem) -> Unit = {},
     isFavorite: Boolean = false,
-    refreshTrigger: Long = 0L
+    refreshTrigger: Long = 0L,
+    mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap()
 ) {
     if (game == null) return
 
@@ -73,6 +74,7 @@ fun HeroGameBanner(
         if (mediaManagerGame != null) {
             MediaManagerDialog(
                 game = mediaManagerGame!!,
+                mediaStatuses = mediaStatuses,
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { types ->
                     onManageMedia(mediaManagerGame!!)
