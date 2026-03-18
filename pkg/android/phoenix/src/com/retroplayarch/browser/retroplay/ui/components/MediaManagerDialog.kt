@@ -25,6 +25,7 @@ import java.io.File
 @Composable
 fun MediaManagerDialog(
     game: GameItem,
+    mediaStatuses: Map<ThumbnailType, String>,
     onDismiss: () -> Unit,
     onDownloadSpecific: (Set<ThumbnailType>) -> Unit
 ) {
@@ -65,6 +66,7 @@ fun MediaManagerDialog(
                     icon = Icons.Default.Image,
                     path = game.imagePath,
                     candidates = game.thumbnailCandidates,
+                    status = mediaStatuses[ThumbnailType.BOXART],
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) }
                 )
                 
@@ -76,6 +78,7 @@ fun MediaManagerDialog(
                     icon = Icons.Default.Wallpaper,
                     path = game.screenshotPath,
                     candidates = game.screenshotCandidates,
+                    status = mediaStatuses[ThumbnailType.SCREENSHOT],
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) }
                 )
 
@@ -86,6 +89,7 @@ fun MediaManagerDialog(
                     icon = Icons.Default.Title,
                     path = game.titleScreenPath,
                     candidates = game.titleScreenCandidates,
+                    status = mediaStatuses[ThumbnailType.TITLE],
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) }
                 )
 
@@ -122,6 +126,7 @@ private fun MediaStatusRow(
     icon: ImageVector,
     path: String,
     candidates: List<String>,
+    status: String?,
     onDownload: () -> Unit
 ) {
     // Determine existence based on candidates or direct path
@@ -167,10 +172,22 @@ private fun MediaStatusRow(
             Column {
                 Text(label, style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (exists) {
+                    if (status != null && status != "Présent" && status != "Manquant") {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(12.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    } else if (exists || status == "Présent") {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Présent", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00C853))
+                    } else if (status == "Échec") {
+                        Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Échec", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     } else {
                         Icon(Icons.Default.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))

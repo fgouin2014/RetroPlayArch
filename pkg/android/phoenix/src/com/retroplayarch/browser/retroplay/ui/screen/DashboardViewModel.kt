@@ -47,7 +47,8 @@ data class DashboardUiState(
     val availableGenres: List<String> = emptyList(),
     val topPlayedGames: List<GameItem> = emptyList(),
     val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
-    val refreshTrigger: Long = 0L
+    val refreshTrigger: Long = 0L,
+    val mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap()
 )
 
 /**
@@ -120,6 +121,11 @@ class DashboardViewModel(
 
                 cachedAllGames = filteredGames
                 updateDashboardStats(filteredGames)
+                
+                // If the dashboard is currently empty or we just got games, refresh the Hero/Favs
+                if (_uiState.value.heroGame == null && filteredGames.isNotEmpty()) {
+                    loadDashboardDataInternal()
+                }
             }
         }
         
@@ -240,6 +246,11 @@ class DashboardViewModel(
                 val romFile = java.io.File(game.path)
                 val romBaseName = romFile.nameWithoutExtension
 
+                // Initialize statuses
+                _uiState.update { state ->
+                    state.copy(mediaStatuses = types.associateWith { "Démarrage..." })
+                }
+
                 val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
                     context = context,
                     consoleName = resolvedSystem,
@@ -248,8 +259,23 @@ class DashboardViewModel(
                     thumbnailsBaseDir = thumbDir,
                     types = types,
                     fallbackGameName = game.label,
-                    overwrite = true
-                ) { /* status hook */ }
+                    overwrite = true,
+                    progressCallback = { type, status ->
+                         _uiState.update { state ->
+                            state.copy(mediaStatuses = state.mediaStatuses + (type to status))
+                        }
+                    }
+                )
+                
+                // Final update based on result
+                _uiState.update { state ->
+                    val newStatuses = state.mediaStatuses.toMutableMap()
+                    types.forEach { type ->
+                        val success = result.isTypeDownloaded(type)
+                        newStatuses[type] = if (success) "Présent" else "Manquant"
+                    }
+                    state.copy(mediaStatuses = newStatuses)
+                }
                 
                 if (result.hasAnyDownload) {
                     // Make sure the GameItem knows it has new media

@@ -691,58 +691,30 @@ fun GameDetailDialog(
     val context = LocalContext.current
 
     if (showEditDialog) {
-        val item = GameDataManager.mapEntityToItem(context, game)
+        var item by remember { mutableStateOf<GameItem?>(null) }
+        androidx.compose.runtime.LaunchedEffect(game) {
+            item = GameDataManager.mapEntityToItem(context, game)
+        }
 
-        DbInspectorEditDialog(
-            game = item,
-            availableCores = availableCores,
-            context = context,
-            onDismiss = { showEditDialog = false },
-            onConfirm = { updatedItem ->
-                val updatedEntity = GameDataManager.mapItemToEntity(updatedItem)
-                vm.updateGame(updatedEntity)
-                showEditDialog = false
-                onDismiss() // Close detail dialog too to refresh view
-            },
-            onScrap = { itemToScrap ->
-                // Map item back to entity for scraping logic (or update Scrap logic to take Item)
-                // ViewModel scrapGame takes Entity.
-                val entityToScrap = GameDataManager.mapItemToEntity(itemToScrap)
-                vm.scrapGame(entityToScrap)
-                // The dialog observes 'game' prop? 
-                // Wait, Dialog is passed 'item' which is derived from 'game' (prop).
-                // 'game' (Entity) is passed to GameDetailDialog.
-                // If vm.scrapGame updates the DB, the list in DbExplorerScreen updates?
-                // Yes, loadData() is called.
-                // But GameDetailDialog holds 'game' as a parameter.
-                // If the parent list updates, does 'selectedGame' in GamesTable update?
-                // 'selectedGame' is state in GamesTable. It is set to a specific object.
-                // If the list refreshes, 'selectedGame' might point to OLD object.
-                // We might need to close the dialog or refresh 'selectedGame'.
-                // For now, let's just trigger the scrap.
-                // If we want the dialog to update, we need to pass the NEW game entity from the list.
-                // But 'selectedGame' is not automatically updated when list changes.
-                // Maybe simplified: Just close dialogs on scrap? No, user wants to see result.
-                
-                // Workaround: VM could expose 'lastUpdatedGame' or we trust that 
-                // touching the DB won't auto-refresh the 'selectedGame' reference.
-                // Actually, if we update DB, we call loadData, which updates 'uiState.games'.
-                // 'selectedGame' is a local ref. It won't change.
-                // So the Dialog won't see the update unless we manually fetch it or close/reopen.
-                
-                // Let's rely on the user closing/reopening for now OR
-                // if we want live update, we'd need to observe the game by ID.
-                
-                // However, the VM.scrapGame updates the DB.
-                // Maybe we can update the LOCAL item in the dialog too?
-                // But scrapGame is async.
-                
-                // For Phase 25, let's just trigger it. 
-                // IMPROVEMENT: Close the edit dialog after scrap? 
-                // "Scraping..." toast?
-                // Let's leave it as is. The VM will update DB.
-            }
-        )
+        if (item != null) {
+            DbInspectorEditDialog(
+                game = item!!,
+                availableCores = availableCores,
+                context = context,
+                onDismiss = { showEditDialog = false },
+                onConfirm = { updatedItem ->
+                    val updatedEntity = GameDataManager.mapItemToEntity(updatedItem)
+                    vm.updateGame(updatedEntity)
+                    showEditDialog = false
+                    onDismiss() // Close detail dialog too to refresh view
+                },
+                onScrap = { itemToScrap ->
+                    // Map item back to entity for scraping logic
+                    val entityToScrap = GameDataManager.mapItemToEntity(itemToScrap)
+                    vm.scrapGame(entityToScrap)
+                }
+            )
+        }
     }
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {

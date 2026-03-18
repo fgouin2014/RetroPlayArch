@@ -58,7 +58,10 @@ data class GameEntity(
 
     // Media Cache (PHOENIX V7)
     val mediaSystemRel: String? = null,
-    val mediaBaseName: String? = null
+    val mediaBaseName: String? = null,
+    val imagePath: String = "",
+    val screenshotPath: String = "",
+    val titleScreenPath: String = ""
 )
 
 @Entity(tableName = "system_configs")

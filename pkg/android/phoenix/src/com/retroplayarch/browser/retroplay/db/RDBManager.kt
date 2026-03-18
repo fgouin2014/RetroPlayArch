@@ -137,7 +137,6 @@ object RDBManager {
         }
         
         // Priority 5: PHOENIX Super-Clean Match (Deep symbol alignment for 709 retail set)
-        // Priority 5: PHOENIX Super-Clean Match (Deep symbol alignment for 709 retail set)
         // Bridges gaps like "Battletoads & Double Dragon" vs "Battletoads-Double Dragon"
         val superCleanLabel = superSanitizeName(gameLabel)
         val superCandidates = index.bySuperCleanName[superCleanLabel]
@@ -148,6 +147,46 @@ object RDBManager {
         
         android.util.Log.w("RDBManager", "No RDB match found for: $gameLabel (CRC: $crc)")
         return null
+    }
+
+    /**
+     * PHOENIX: Finds all "official" names in the RDB that match the super-sanitized version 
+     * of the provided name. This allows finding tagged names (USA, Europe) even if 
+     * the provided name is short.
+     */
+    suspend fun getAllOfficialNames(sysName: String, gameName: String): List<String> {
+        val systemName = resolveLibretroName(sysName)
+        val index = mutex.withLock { systemCache[systemName] } ?: return emptyList()
+        
+        val superClean = superSanitizeName(gameName)
+        val candidates = index.bySuperCleanName[superClean] ?: return emptyList()
+        
+        // PHOENIX V7.9.4: Prioritize and cap candidates to avoid "Candidate Explosion"
+        // (e.g. 100+ hacks/translations for Final Fantasy VI)
+        val prioritizedNames = candidates
+            .asSequence()
+            .map { entry ->
+                val name = entry["name"] as? String ?: ""
+                val region = (entry["region"] as? String)?.lowercase() ?: ""
+                val isHack = name.contains("hack", ignoreCase = true) || name.contains("[h", ignoreCase = true)
+                val isPseudo = name.contains("proto", ignoreCase = true) || name.contains("beta", ignoreCase = true)
+                
+                // Weighting system: lower score = higher priority
+                var score = 100
+                if (region.contains("usa") || region.contains("world") || region.contains("europe")) score -= 50
+                if (isHack || isPseudo) score += 200
+                
+                Triple(name, score, name.length)
+            }
+            .filter { it.first.isNotEmpty() }
+            .sortedWith(compareBy<Triple<String, Int, Int>> { it.second }.thenBy { it.third }) // Priority then shortest name
+            .map { it.first }
+            .distinct()
+            .take(12) // Hard cap to prevent "Centaine de fois" loops
+            .toList()
+
+        android.util.Log.i("RDBManager", "Found ${prioritizedNames.size} prioritized official names for '$gameName' (key: '$superClean')")
+        return prioritizedNames
     }
 
     /**
@@ -270,11 +309,11 @@ object RDBManager {
     private fun detectRegion(text: String): String? {
         val t = text.uppercase()
         return when {
-            t.contains(" (USA)") || t.contains(" (CANADA)") -> "USA"
-            t.contains(" (JAPAN)") -> "Japan"
+            t.contains(" (USA)") || t.contains(" (CANADA)") || t.contains(" (U)") -> "USA"
+            t.contains(" (JAPAN)") || t.contains(" (J)") -> "Japan"
             t.contains(" (WORLD)") -> "World"
             t.contains(" (EUROPE)") || t.contains(" (FRANCE)") || t.contains(" (GERMANY)") || 
-            t.contains(" (SPAIN)") || t.contains(" (ITALY)") || t.contains(" (UK)") -> "Europe"
+            t.contains(" (SPAIN)") || t.contains(" (ITALY)") || t.contains(" (UK)") || t.contains(" (E)") -> "Europe"
             t.contains(" (ASIA)") || t.contains(" (CHINA)") || t.contains(" (KOREA)") -> "Asia"
             t.contains(" (BRAZIL)") -> "Brazil"
             else -> null
@@ -420,7 +459,8 @@ object RDBManager {
             if (s.startsWith("$art ")) s = s.removePrefix("$art ").trim()
         }
         
-        // 3. Symbol Normalization
+        // 3. PHOENIX: Normalization (Numerals, Symbols)
+        s = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils.replaceRomanWithArabic(s)
         s = s.replace("&", "and")
         
         // 4. Strip ALL non-alphanumeric characters (Extreme fuzziness)
