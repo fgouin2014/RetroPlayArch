@@ -12,7 +12,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.zip.CRC32
 import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
-import com.retroplayarch.browser.retroplay.util.ScannerUtils
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 
 /**
  * ROM Discovery Scanner
@@ -108,16 +108,16 @@ object RomDiscoveryScanner {
                     return@forEachIndexed
                 }
                 
-                // 3. Hashes (via ScannerUtils)
-                val crc32 = ScannerUtils.calculateCrc32(file)
-                val md5 = ScannerUtils.calculateMd5(file)
+                // 3. Hashes (via PhoenixScannerUtils)
+                val crc32 = PhoenixScannerUtils.calculateCrc32(file)
+                val md5 = PhoenixScannerUtils.calculateMd5(file)
                 
                 // 4. Resolve Metadata (Specialized for Arcade + Gamelist)
                 val isArcade = isArcadeSystem(system)
                 val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, file, system)
                 
                 var resolvedTitle = glMeta?.name?.takeIf { it.isNotEmpty() } 
-                    ?: ScannerUtils.cleanFilename(file.nameWithoutExtension)
+                    ?: PhoenixScannerUtils.cleanFilename(file.nameWithoutExtension)
                 var localStatus = if (glMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED
                 var remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE
 
@@ -441,7 +441,7 @@ object RomDiscoveryScanner {
             else -> null
         }
     }
-    // PHOENIX: MD5 and CRC32 methods removed. Now using ScannerUtils.
+    // PHOENIX: MD5 and CRC32 methods removed. Now using PhoenixScannerUtils.
     
     /**
      * Map system name to RDB database filename

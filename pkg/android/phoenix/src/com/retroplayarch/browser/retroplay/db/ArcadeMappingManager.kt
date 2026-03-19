@@ -14,7 +14,9 @@ import java.io.InputStreamReader
 object ArcadeMappingManager {
 
     private var arcadeMap: Map<String, ArcadeEntry>? = null
-    private val fuzzyCache = java.util.concurrent.ConcurrentHashMap<String, ArcadeEntry>()
+    private var nameToEntryMap: Map<String, ArcadeEntry>? = null
+    // Cache for fuzzy lookups, including "MISSES" (mapped to null)
+    private val fuzzyCache = java.util.concurrent.ConcurrentHashMap<String, ArcadeEntry?>()
 
     data class ArcadeEntry(
         val count: Int,
@@ -45,8 +47,22 @@ object ArcadeMappingManager {
             context.assets.open("database/arcade_mapping.json").use { inputStream ->
                 val reader = InputStreamReader(inputStream)
                 val type = object : TypeToken<Map<String, ArcadeEntry>>() {}.type
-                arcadeMap = Gson().fromJson(reader, type)
-                android.util.Log.i("ArcadeMapping", "Loaded ${arcadeMap?.size} arcade mappings")
+                val map: Map<String, ArcadeEntry> = Gson().fromJson(reader, type)
+                arcadeMap = map
+                
+                // PHOENIX V8.6: Pre-index by Name for O(1) title lookups
+                val nameMap = mutableMapOf<String, ArcadeEntry>()
+                map.values.forEach { entry ->
+                    entry.name?.let { name ->
+                        val cleanName = name.lowercase().trim()
+                        if (cleanName.isNotEmpty() && !nameMap.containsKey(cleanName)) {
+                            nameMap[cleanName] = entry
+                        }
+                    }
+                }
+                nameToEntryMap = nameMap
+                
+                android.util.Log.i("ArcadeMapping", "Loaded ${map.size} arcade mappings and ${nameMap.size} name indexes")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -110,18 +126,29 @@ object ArcadeMappingManager {
         
         if (entry != null) return entry
 
-        // 3. Fuzzy / Label Lookup (Remove parenthesis etc)
+        // 3. Precise Name/Label Lookup (O(1))
+        val cleanLabel = romNameOrLabel.lowercase().trim()
+        nameToEntryMap?.get(cleanLabel)?.let { return it }
+
+        // 4. Fuzzy / Label Lookup (Remove parenthesis etc)
         if (romNameOrLabel.contains("(") || romNameOrLabel.contains("[")) {
             val fuzzy = romNameOrLabel.substringBefore("(").substringBefore("[").trim().lowercase()
             if (fuzzy.length >= 3) {
-                fuzzyCache[fuzzy]?.let { return it }
-
-                // Return first entry where the name contains the fuzzy string
-                val found = map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
-                if (found != null) {
-                    fuzzyCache[fuzzy] = found
-                    return found
+                // Check cache (covers both hits and MISSES)
+                if (fuzzyCache.containsKey(fuzzy)) {
+                    return fuzzyCache[fuzzy]
                 }
+
+                // First try exact name match with the fuzzy string (O(1))
+                nameToEntryMap?.get(fuzzy)?.let {
+                    fuzzyCache[fuzzy] = it
+                    return it
+                }
+
+                // Last Resort: Linear scan (O(N)). Only do this ONCE per string due to cache.
+                val found = map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
+                fuzzyCache[fuzzy] = found // Store result (could be null)
+                return found
             }
         }
         

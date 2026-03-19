@@ -22,7 +22,7 @@ import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
 import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
-import com.retroplayarch.browser.retroplay.util.ScannerUtils
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import androidx.room.withTransaction
 
 /**
@@ -109,6 +109,10 @@ object GameDataManager {
     private var lastMediaCacheBuildTime = 0L
     private var lastMediaCacheBuildPath: String = ""
     private const val MEDIA_CACHE_TTL = 300_000L // 5 minutes
+    
+    // PHOENIX V8.6: Deferred Cleanup Throttling
+    private var lastCleanupTime = 0L
+    private const val CLEANUP_INTERVAL = 3600_000L // 1 hour
 
     // Memory optimization: Local cache to avoid heavy contention on JVM String.intern() table
     // during massive parallel scans (fixes "Davey!" frame drops)
@@ -534,6 +538,12 @@ object GameDataManager {
                     onProgress?.invoke("Synchro : ${playlist.name}...")
                     val existingGames = dao.getGamesByPlaylistList(playlist.name).associateBy { it.path }
                     
+                    // PHOENIX: Bulk warming for high-performance sync
+                    val dbName = playlist.name.removeSuffix(".lpl").removeSuffix(".rdb")
+                    com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+                    val labelsToWarm = playlist.items.map { it.label }.distinct()
+                    com.retroplayarch.browser.retroplay.db.RDBManager.getMetadataBulk(context, dbName, labelsToWarm)
+
                     val games: List<GameItem> = coroutineScope {
                         playlist.items.map { item ->
                             async(Dispatchers.Default) {
@@ -547,8 +557,19 @@ object GameDataManager {
                                         createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
                                     }
                                 } catch (e: Exception) {
-                                    android.util.Log.e("GameDataManager", "CRITICAL SYNC ERROR on item: $item", e)
-                                    throw e
+                                    android.util.Log.e("GameDataManager", "SYNC ERROR on ${item.label}", e)
+                                    // Non-fatal fallback
+                                    GameItem(
+                                        name = PhoenixScannerUtils.cleanFilename(item.label),
+                                        label = item.label,
+                                        description = "",
+                                        path = item.path,
+                                        system = playlist.name,
+                                        playlistName = playlist.name,
+                                        corePath = item.core_path.ifEmpty { playlist.default_core_path },
+                                        coreName = item.core_name.ifEmpty { playlist.default_core_name },
+                                        localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED
+                                    )
                                 } finally {
                                     concurrencySemaphore.release()
                                 }
@@ -696,58 +717,47 @@ object GameDataManager {
             val currentHash = calculateFileHash(lplFile)
             val dbGames = gameDao.getGamesByPlaylistList(playlistName)
 
-            // SMART SYNC: If DB has games AND hash matches, return immediately
+            // PHOENIX V8.8: ULTRA-FAST LOADING
+            // If the hash matches and we have games, WE TRUST THEM. 
+            // We do NOT call enrichGames() or any media resolution during the critical UI blocking path.
             if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
-                val thumbnailsDir = getThumbnailsDirectory(context) // Resolve once
+                val thumbnailsDir = getThumbnailsDirectory(context)
                 val items = dbGames.map { mapEntityToItem(context, it, thumbnailsDir) }
-                val finalItems = enrichGames(context, items)
-                playlistCache[playlistName] = finalItems
-                return@withLock finalItems
+                playlistCache[playlistName] = items
+                
+                // Optional: Trigger a background check for missing metadata if needed
+                // GlobalScope.launch(Dispatchers.IO) { enrichMissingInBackground(context, items) }
+                
+                return@withLock items
             }
 
-            // SYNC TRIGGERED: Load from file, enrich, and update DB
+            // SYNC TRIGGERED: Only here do we perform the heavy lifting
             android.util.Log.i("Sync", "Syncing playlist [$playlistName] (Hash changed or first run)")
             val thumbnailsDir = getThumbnailsDirectory(context)
-            buildMediaCache(thumbnailsDir) // Refresh cache before sync
+            buildMediaCache(thumbnailsDir) 
 
-            // 3. Optimization: Determine which games really need RDB enrichment
             val lplItems = playlist.items
             
-            val itemsNeedingRdb = lplItems.filter { item ->
-                val cached = dbGames.find { it.path == item.path }
-                if (cached == null) return@filter true
-                if (cached.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name) return@filter true
-                if (cached.isUserModified) return@filter false
-                
-                val missingMetadata = cached.releaseyear <= 0 || 
-                                     cached.genre.isEmpty() || 
-                                     cached.developer.isEmpty() || 
-                                     cached.description.isEmpty()
-                
-                val labelIsCorrupted = cached.label != item.label
-                missingMetadata || labelIsCorrupted
-            }
-            
-            if (itemsNeedingRdb.isNotEmpty()) {
-                val distinctDbs = itemsNeedingRdb
-                    .map { it.db_name }
-                    .filter { it.isNotEmpty() }
-                    .map { it.removeSuffix(".lpl").removeSuffix(".rdb") }
-                    .toMutableSet()
-                
-                distinctDbs.add(playlistName)
-                distinctDbs.forEach { db ->
-                    com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, db)
-                }
-            }
-
-            // PHOENIX: Limit parallel enrichment to avoid SQLite/CPU saturation
-            val enrichmentSemaphore = Semaphore(16)
+            // Limit parallel enrichment to avoid SQLite/CPU saturation
+            val enrichmentSemaphore = Semaphore(8) // Lowered to 8 to keep system responsive
             val freshItems = coroutineScope {
-                playlist.items.map { item ->
+                lplItems.map { item ->
                     async(Dispatchers.Default) {
                         enrichmentSemaphore.withPermit {
-                            createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                            try {
+                                createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                            } catch (e: Exception) {
+                                GameItem(
+                                    name = PhoenixScannerUtils.cleanFilename(item.label),
+                                    label = item.label, 
+                                    description = "",
+                                    path = item.path, 
+                                    system = playlistName, 
+                                    playlistName = playlistName,
+                                    corePath = item.core_path.ifEmpty { playlist.default_core_path },
+                                    localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED
+                                )
+                            }
                         }
                     }
                 }.awaitAll()
@@ -1159,10 +1169,10 @@ object GameDataManager {
             Log.i("Phoenix", "Media cache built in ${duration}ms with ${mediaFileCache.size} systems and ${mediaFileCache.values.sumOf { it.size }} images")
         }
     }
-
+    
     private suspend fun resolveMediaPaths(context: Context, game: GameItem, thumbnailsDir: String, forceRefresh: Boolean = false): GameItem {
-        // Prepare base name for media matching (strip archive separators)
-        val pathForNaming = if (game.path.contains("#")) game.path.substringBefore("#") else game.path
+        // Prepare base name for media matching (PHOENIX V8.6: Use internal filename if ZIP)
+        val pathForNaming = if (game.path.contains("#")) game.path.substringAfterLast("#") else game.path
         val romBaseName = pathForNaming.replace("\\", "/")
             .substringAfterLast("/")
             .substringBeforeLast(".")
@@ -1172,6 +1182,15 @@ object GameDataManager {
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeTitle = game.name.replace(ILLEGAL_CHAR_REGEX, "_")
         val resolvedSystem = game.mediaSystemRel ?: ThumbnailDownloader.resolveLibretroSystemName(game.system)
+
+        // PHOENIX V8.6: Ultra-Fast Short-Circuit
+        // If the system has NO media in our cache AT ALL, skip variant generation and DB lookups.
+        val sysCache = mediaFileCache[resolvedSystem]
+        if (sysCache == null || (sysCache["Named_Boxarts"].isNullOrEmpty() && sysCache["Named_Snaps"].isNullOrEmpty() && sysCache["Named_Titles"].isNullOrEmpty())) {
+            return if (!forceRefresh && game.imagePath.isNotEmpty()) game else game.copy(
+                imagePath = "", screenshotPath = "", titleScreenPath = ""
+            )
+        }
 
         // PHOENIX V7.8: DB-First Short Circuit
         // If the database already has resolved paths, we trust them IF the base file still exists in cache.
@@ -1284,21 +1303,39 @@ object GameDataManager {
                 
                 val distinctVariants = allVariants.distinct().toMutableSet()
                 
-                // 2. RDB Official Names Lookup (PHOENIX V7.9.6)
-                // This allows matching (J) to (Japan) by trying all names known to the Libretro RDB.
-                try {
-                    // PHOENIX: Ensure system RDB is loaded to support name expansion
-                    com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, game.system)
-                    
-                    val officialNames = com.retroplayarch.browser.retroplay.db.RDBManager.getAllOfficialNames(game.system, game.label.ifEmpty { game.name })
-                    if (officialNames.isNotEmpty()) {
-                        officialNames.forEach { official ->
-                            distinctVariants.add(official)
-                            distinctVariants.add(official.replace(ILLEGAL_CHAR_REGEX, "_"))
+                // PHOENIX V8.4: Smart Short-Circuit
+                // Only resort to expensive RDB fuzzy search (full table scan) if we haven't found a match in our local media cache.
+                val systemCacheForPreCheck = mediaFileCache[resolvedSystem]
+                var matchFoundInCache = false
+                if (systemCacheForPreCheck != null) {
+                    for (variant in distinctVariants) {
+                        val vPng = "$variant.png"
+                        val safeVPng = variant.replace(ILLEGAL_CHAR_REGEX, "_") + ".png"
+                        if (systemCacheForPreCheck["Named_Boxarts"]?.contains(vPng) == true || 
+                            systemCacheForPreCheck["Named_Boxarts"]?.contains(safeVPng) == true ||
+                            systemCacheForPreCheck["Named_Snaps"]?.contains(vPng) == true ||
+                            systemCacheForPreCheck["Named_Snaps"]?.contains(safeVPng) == true) {
+                            matchFoundInCache = true
+                            break
                         }
                     }
-                } catch (e: Exception) {
-                    Log.w("GameDataManager", "RDB official names lookup failed: ${e.message}")
+                }
+
+                if (!matchFoundInCache) {
+                    try {
+                        // PHOENIX: Ensure system RDB is loaded to support name expansion
+                        com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, game.system)
+                        
+                        val officialNames = com.retroplayarch.browser.retroplay.db.RDBManager.getAllOfficialNames(game.system, game.label.ifEmpty { game.name })
+                        if (officialNames.isNotEmpty()) {
+                            officialNames.forEach { official ->
+                                distinctVariants.add(official)
+                                distinctVariants.add(official.replace(ILLEGAL_CHAR_REGEX, "_"))
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.w("GameDataManager", "RDB official names lookup failed: ${e.message}")
+                    }
                 }
 
                 // 3. Exact Name Mapping (Priority: Original -> Safe -> Additional)
@@ -1541,7 +1578,7 @@ object GameDataManager {
 
         // 3. RDB Fallback (Rare for Arcade)
         val dbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = cached?.md5 ?: "") else null
 
         // 3.5 GAMELIST.XML SUPPLEMENTATION (Phase 116)
         val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, File(cleanPath), system)
@@ -1582,7 +1619,7 @@ object GameDataManager {
             ?: item.label
         
         // PHOENIX: Do NOT clean filenames if they come from a known database (Standard Libretro Nomenclature)
-        val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else ScannerUtils.cleanFilename(rawTitle))
+        val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else PhoenixScannerUtils.cleanFilename(rawTitle))
 
         // 5. UNKNOWN LOGIC (Strict Arcade)
         // If ArcadeMapping is missing, it IS missing. We don't care if OpenVGDB found it (likely a bad match if not in Mapping)
@@ -1656,7 +1693,7 @@ object GameDataManager {
         // 1. MD5 Calculation (Source of Truth) - Defer if possible to avoid startup I/O
         var md5 = ""
         if (allowNetworkScraping) {
-            md5 = ScannerUtils.calculateMd5(File(cleanPath))
+            md5 = PhoenixScannerUtils.calculateMd5(File(cleanPath))
         }
         
         // 2. Cache Lookup
@@ -1709,7 +1746,7 @@ object GameDataManager {
             val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
             val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
             if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
-            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, item.label, item.crc) else null
+            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = md5) else null
         } else null
 
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
@@ -1748,7 +1785,7 @@ object GameDataManager {
             ?: rdbMeta?.get("name")?.toString()
             ?: item.label
         
-        val finalTitle = StringCache.get(if (glMeta != null || rdbMeta != null) rawTitle else ScannerUtils.cleanFilename(rawTitle))
+        val finalTitle = StringCache.get(if (glMeta != null || rdbMeta != null) rawTitle else PhoenixScannerUtils.cleanFilename(rawTitle))
         
         if (metadataToUse == null && glMeta == null && vgdbMeta == null && rdbMeta == null) {
             val filename = cleanPath.substringAfterLast("/").substringAfterLast("\\")
@@ -1838,19 +1875,31 @@ object GameDataManager {
         }
     }
 
-    suspend fun cleanupMissingGames(context: Context) = withContext(Dispatchers.IO) {
+    suspend fun cleanupMissingGames(context: Context, force: Boolean = false) = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        if (!force && (now - lastCleanupTime) < CLEANUP_INTERVAL) {
+            Log.d("GameDataManager", "Post-startup cleanup skipped (Throttled)")
+            return@withContext
+        }
+        
+        lastCleanupTime = now
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
         val allGames = dao.getAllGamesList()
         
+        val startTime = System.currentTimeMillis()
         val orphans = allGames.filter { 
             val f = File(it.path)
             !f.exists() 
         }.map { it.path }
         
         if (orphans.isNotEmpty()) {
-            Log.i("GameDataManager", "Cleaning up ${orphans.size} orphaned games from database")
+            Log.i("Performance", "Cleaning up ${orphans.size} orphaned games from database (took ${System.currentTimeMillis() - startTime}ms)")
             dao.deleteGamesByPaths(orphans)
+            // Note: We don't trigger another refresh here to avoid UI flicker. 
+            // The missing games will disappear on the next intentional refresh or app restart.
+        } else {
+            Log.d("Performance", "No orphaned games found (check took ${System.currentTimeMillis() - startTime}ms)")
         }
     }
 
@@ -1862,8 +1911,6 @@ object GameDataManager {
 
     private suspend fun refreshUiDataInternal(context: Context) = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
-        // Auto-Cleanup orphans before refreshing UI (Fixes duplicates after moving ROMs)
-        cleanupMissingGames(context)
         
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
@@ -1898,10 +1945,17 @@ object GameDataManager {
                 .distinctBy { it.path }
         }
         
-        _allGamesFlow.value = deduplicated
-        cachedAllGames = deduplicated
-        val duration = System.currentTimeMillis() - startTime
-        android.util.Log.i("Performance", "refreshUiDataInternal (Total Games: ${deduplicated.size}) took ${duration}ms")
+        withContext(Dispatchers.Main) {
+            _allGamesFlow.value = deduplicated
+            cachedAllGames = deduplicated
+            val duration = System.currentTimeMillis() - startTime
+            android.util.Log.i("Performance", "refreshUiDataInternal (Total Games: ${deduplicated.size}) took ${duration}ms")
+            
+            // PHOENIX V8.6: Defer cleanup to background to keep dashboard load under 3s
+            GlobalScope.launch(Dispatchers.IO) {
+                cleanupMissingGames(context)
+            }
+        }
     }
 
     fun mapItemToEntity(i: GameItem) = GameEntity(
@@ -1944,6 +1998,42 @@ object GameDataManager {
             screenshotPath = e.screenshotPath,
             titleScreenPath = e.titleScreenPath
         )
-        return resolveMediaPaths(context, item, thumbnailsDir, forceRefresh)
+                // PHOENIX V8.7: Deferred Media Resolution
+        // We skip resolveMediaPaths here to make playlist loading instant (<100ms for 30k games).
+        // The UI (GameCard) or a background worker will handle resolution when needed.
+        return item
+    }
+   suspend fun getFailedEnrichments(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val entities = dao.getAllGamesList().filter { 
+            it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name || 
+            it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name ||
+            it.remoteStatus == com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name
+        }
+        val thumbnailsDir = getThumbnailsDirectory(context)
+        entities.map { mapEntityToItem(context, it, thumbnailsDir) }
+    }
+
+    /**
+     * PHOENIX MAINTENANCE: Global Synopsis Cleanup
+     * Iterates over all games in DB and applies PhoenixScannerUtils.cleanSynopsis.
+     */
+    suspend fun cleanExistingSynopses(context: Context) = withContext(Dispatchers.IO) {
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
+        val allGames = dao.getAllGamesList()
+        
+        val entitiesToUpdate = allGames.mapNotNull { entity ->
+            val cleaned = PhoenixScannerUtils.cleanSynopsis(entity.description)
+            if (cleaned != entity.description) {
+                entity.copy(description = cleaned)
+            } else null
+        }
+        
+        if (entitiesToUpdate.isNotEmpty()) {
+            android.util.Log.i("Maintenance", "Cleaning ${entitiesToUpdate.size} synopses...")
+            dao.insertGames(entitiesToUpdate) 
+        }
     }
 }

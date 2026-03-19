@@ -41,8 +41,8 @@ object ThemeManager {
         val accent: Int                // Extra vibrant for special highlights
     )
     
-    // Cache to avoid re-extracting palettes for the same artwork
-    private val paletteCache = mutableMapOf<String, DynamicColorScheme>()
+    // PHOENIX V8.2: Size-limited cache to prevent memory pressure from thousands of game cards
+    private val paletteCache = android.util.LruCache<String, DynamicColorScheme>(200)
     
     /**
      * Extract color palette from game artwork
@@ -58,8 +58,8 @@ object ThemeManager {
         useCache: Boolean = true
     ): DynamicColorScheme = withContext(Dispatchers.IO) {
         // Check cache first
-        if (useCache && paletteCache.containsKey(imagePath)) {
-            return@withContext paletteCache[imagePath]!!
+        if (useCache && paletteCache.get(imagePath) != null) {
+            return@withContext paletteCache.get(imagePath)!!
         }
         
         try {
@@ -81,7 +81,7 @@ object ThemeManager {
             bitmap.recycle() // Free memory immediately
             
             // Cache the result
-            if (useCache) paletteCache[imagePath] = scheme
+            if (useCache) paletteCache.put(imagePath, scheme)
             
             scheme
         } catch (e: Exception) {
@@ -165,13 +165,13 @@ object ThemeManager {
      * Clear palette cache (call when memory is low)
      */
     fun clearCache() {
-        paletteCache.clear()
+        paletteCache.evictAll()
     }
     
     /**
      * Get cache size
      */
-    fun getCacheSize(): Int = paletteCache.size
+    fun getCacheSize(): Int = paletteCache.size()
     
     // ========== Color Manipulation Utilities ==========
     

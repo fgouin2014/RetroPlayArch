@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Semaphore
-import com.retroplayarch.browser.retroplay.util.ScannerUtils
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -134,7 +134,7 @@ object ConsoleMetadataScraper {
                             // 2. MD5
                             var currentMd5 = game.md5
                             if (!isArcade && currentMd5.isEmpty()) {
-                                currentMd5 = ScannerUtils.calculateMd5(romFile)
+                                currentMd5 = PhoenixScannerUtils.calculateMd5(romFile)
                                 if (currentMd5.isNotEmpty()) {
                                     gameDao.updateGame(game.copy(md5 = currentMd5))
                                 }
@@ -164,7 +164,7 @@ object ConsoleMetadataScraper {
                                     loadedSystems.add(systemName)
                                 }
                                 
-                                val rdbMetadata = RDBManager.getMetadata(systemName, game.label, game.crc, hintPath = game.path)
+                                val rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = game.md5, hintPath = game.path)
                                 if (rdbMetadata != null) {
                                     metadataToUse = rdbMetadata
                                     source = if (systemName.contains("HBMAME", ignoreCase = true)) "[OK/HACK]" else "[OK/RDB]"
@@ -172,7 +172,7 @@ object ConsoleMetadataScraper {
                                     // PHOENIX: Parent-Matching Fallback for Arcade Clones
                                     val parentName = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path)
                                     if (parentName != null) {
-                                        val parentMetadata = RDBManager.getMetadata(systemName, parentName, hintPath = "$parentName.zip")
+                                        val parentMetadata = RDBManager.getMetadata(context, systemName, parentName, md5 = "", hintPath = "$parentName.zip")
                                         if (parentMetadata != null) {
                                             metadataToUse = parentMetadata
                                             source = "[OK/PARENT-MATCH]"

@@ -5,7 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
-import com.retroplayarch.browser.retroplay.util.ScannerUtils
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Semaphore
@@ -129,7 +129,7 @@ object ScreenScraperManager {
         }
 
         // Priority 4: Search by Name Fallback (HEAVY)
-        val cleanName = ScannerUtils.cleanForSearch(romLabel)
+        val cleanName = PhoenixScannerUtils.cleanForSearch(romLabel)
         Log.i(TAG, "[$gameLogName] Searching ScreenScraper by Name (HEAVY): $cleanName (SysId=$resolvedSystemId)")
         val result = queryApi("jeuInfos.php", "romnom=${URLEncoder.encode(cleanName, "UTF-8")}&systemeid=$resolvedSystemId")
         
@@ -380,7 +380,9 @@ object ScreenScraperManager {
             
             metadata["name"]?.let { filteredMetadata["name"] = it }
             if (config.scrapeSynopsis) {
-                (metadata["description"] ?: metadata["synopsis"])?.let { filteredMetadata["description"] = it }
+                (metadata["description"] ?: metadata["synopsis"])?.let { 
+                    filteredMetadata["description"] = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.cleanSynopsis(it)
+                }
             }
             if (config.scrapeDeveloper) metadata["developer"]?.let { filteredMetadata["developer"] = it }
             if (config.scrapePublisher) metadata["publisher"]?.let { filteredMetadata["publisher"] = it }
