@@ -375,7 +375,7 @@ class GameDetailsViewModel : ViewModel() {
             // 2. Try RDB
             val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
             val rdbMeta = if (dbName.isNotEmpty()) {
-                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(dbName, game.name, game.crc)
+                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.name, md5 = game.md5)
             } else null
 
             // 3. Extract New Description

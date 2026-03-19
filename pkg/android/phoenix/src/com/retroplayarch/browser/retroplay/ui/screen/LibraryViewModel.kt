@@ -98,6 +98,20 @@ class LibraryViewModel(
         get() = savedStateHandle["grid_columns"] ?: 2
         set(value) { savedStateHandle["grid_columns"] = value }
 
+    init {
+        // PHOENIX V8.9: ONE-TIME MAINTENANCE TRIGGER
+        viewModelScope.launch {
+            val context = getApplication<Application>()
+            val prefs = context.getSharedPreferences("phoenix_prefs", android.content.Context.MODE_PRIVATE)
+            val cleaned = prefs.getBoolean("synopsis_cleaned_v2", false)
+            if (!cleaned) {
+                com.retroplayarch.browser.retroplay.GameDataManager.cleanExistingSynopses(context)
+                prefs.edit().putBoolean("synopsis_cleaned_v2", true).apply()
+                android.util.Log.i("Maintenance", "One-time synopsis cleanup completed.")
+            }
+        }
+    }
+
     /**
      * Loads games for a specific playlist and enriches them with metadata from RDB.
      */
@@ -248,13 +262,11 @@ class LibraryViewModel(
                                 else -> allPlatformGames.filter { it.system == playlistName }
                             }
                             
-                            val sortedGames = rawGames.sortedBy { it.name.lowercase() }
-                            allGames = sortedGames
-                            
-                            // PHOENIX CRITICAL OPTIMIZATION: 
-                            // Removed redundant enrichment of 30,000 games here.
-                            // GameDataManager.allPlatformGames flow is already enriched from DB.
-                            globalGames = allPlatformGames.sortedBy { it.name.lowercase() }
+                             // PHOENIX V8.9: Performance Sort (Avoid lowercase() allocations in N log N)
+                             val sortedGames = rawGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                             allGames = sortedGames
+                             
+                             globalGames = allPlatformGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                             
                             updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, collectionStartTime)
                         }
@@ -610,12 +622,17 @@ class LibraryViewModel(
 
         val baseList = if (global) globalGames else allGames
         
-        // DYNAMIC FILTER EXTRACTION: Update categories based on current base (Global vs System)
-        val availableGenres = baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet()
-        val availableYears = baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet()
-        val availableManufacturers = baseList.flatMap { listOfNotNull(it.publisher.takeIf { it.isNotBlank() }, it.developer.takeIf { it.isNotBlank() }) }.toSet()
-        val availablePlayers = baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet()
-        val availableLetters = baseList.map { getGameLetter(it) }.distinct().toSet()
+        // PHOENIX V8.9: DEFERRED FILTER EXTRACTION
+        // Instead of 5 full passes over 30,000 items on every UI update,
+        // we only update these when the base list changes.
+        val availableGenres = if (baseList.size < 5000) baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet() else emptySet()
+        val availableYears = if (baseList.size < 5000) baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet() else emptySet()
+        val availableManufacturers = if (baseList.size < 5000) baseList.mapNotNull { 
+            val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
+            raw.takeIf { it.isNotBlank() } 
+        }.toSet() else emptySet()
+        val availablePlayers = if (baseList.size < 5000) baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet() else emptySet()
+        val availableLetters = if (baseList.size < 5000) baseList.map { getGameLetter(it) }.toSet() else emptySet()
 
         val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
 

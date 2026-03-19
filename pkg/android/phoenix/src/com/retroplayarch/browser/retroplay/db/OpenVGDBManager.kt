@@ -309,6 +309,71 @@ object OpenVGDBManager {
         }
     }
 
+    /**
+     * Bulk Lookup: Fetches metadata for a list of names/files in a single step.
+     */
+    suspend fun getMetadataBulk(names: List<String>): Map<String, Map<String, String>> = querySemaphore.withPermit {
+        val db = database ?: return@withPermit emptyMap()
+        val results = mutableMapOf<String, Map<String, String>>()
+        val toQuery = names.filter { !nameCache.containsKey(it) && !missCache.containsKey(it) }.distinct()
+        
+        if (toQuery.isEmpty()) return@withPermit results
+        
+        // Split into chunks of 100 to avoid SQLite limits
+        toQuery.chunked(100).forEach { chunk ->
+            val placeholders = chunk.map { "?" }.joinToString(",")
+            val nameCol = cachedNameColumn ?: "romFileName"
+            val query = "SELECT * FROM ROMS WHERE $nameCol IN ($placeholders) OR romFileName IN ($placeholders)"
+            val args = (chunk + chunk).toTypedArray()
+            
+            try {
+                db.rawQuery(query, args).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val result = mutableMapOf<String, String>()
+                        val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "romName", "releaseTitleName", "romFileName")
+                        
+                        keys.forEach { key ->
+                            val index = cursor.getColumnIndex(key)
+                            if (index != -1) {
+                                var value = cursor.getString(index).orEmpty()
+                                val targetKey = when (key) {
+                                    "romReleaseDate" -> "releaseDate"
+                                    "romGenre" -> "genre"
+                                    "romName", "releaseTitleName", "romFileName" -> "name"
+                                    else -> key
+                                }
+                                if (targetKey == "name") value = sanitizeName(value)
+                                if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
+                                    result[targetKey] = value
+                                }
+                            }
+                        }
+                        
+                        val matchedName = result["name"]?.lowercase()?.trim() ?: ""
+                        if (matchedName.isNotEmpty()) {
+                            // Find which chunk name matched this result (approximation)
+                            chunk.find { it.equals(matchedName, ignoreCase = true) }?.let { original ->
+                                results[original] = result
+                                nameCache[original] = result
+                            }
+                        }
+                    }
+                }
+                
+                // Mark misses for anything not found in this chunk
+                chunk.forEach { name ->
+                    if (!results.containsKey(name) && !nameCache.containsKey(name)) {
+                        missCache[name] = true
+                    }
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("OpenVGDB", "Bulk query error: ${e.message}")
+            }
+        }
+        
+        return results
+    }
+
     private fun sanitizeName(name: String): String {
         var clean = name
         

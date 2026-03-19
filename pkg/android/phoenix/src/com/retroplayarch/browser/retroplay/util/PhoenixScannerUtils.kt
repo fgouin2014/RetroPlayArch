@@ -10,9 +10,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * ScannerUtils - Centralized utilities for naming, hashing, and cleaning during ROM discovery.
+ * PhoenixScannerUtils - Centralized utilities for naming, hashing, and cleaning during ROM discovery.
  */
-object ScannerUtils {
+object PhoenixScannerUtils {
 
     /**
      * Clean filename for display (strips regions, versions, extensions)
@@ -96,8 +96,8 @@ object ScannerUtils {
                     val crc = CRC32()
                     val header = ByteArray(16)
                     val read = input.read(header)
-                    if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
-                        header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
+                    if (read == 16 && header[0].toInt().toChar() == 'N' && header[1].toInt().toChar() == 'E' && 
+                        header[2].toInt().toChar() == 'S' && header[3] == 0x1A.toByte()) {
                         // Header skipped
                     } else if (read > 0) {
                         crc.update(header, 0, read)
@@ -123,8 +123,8 @@ object ScannerUtils {
                 if (file.extension.lowercase() == "nes") {
                     val header = ByteArray(16)
                     val read = input.read(header)
-                    if (read == 16 && header[0] == 'N'.code.toByte() && header[1] == 'E'.code.toByte() && 
-                        header[2] == 'S'.code.toByte() && header[3] == 0x1A.toByte()) {
+                    if (read == 16 && header[0].toInt().toChar() == 'N' && header[1].toInt().toChar() == 'E' && 
+                        header[2].toInt().toChar() == 'S' && header[3] == 0x1A.toByte()) {
                         // Header skipped
                     } else if (read > 0) {
                         crc.update(header, 0, read)
@@ -165,7 +165,7 @@ object ScannerUtils {
                         while (zis.read(buffer).also { read = it } != -1) {
                             digest.update(buffer, 0, read)
                         }
-                        return digest.digest().joinToString("") { "%02x".format(it) }
+                        return digest.digest().joinToString("") { String.format("%02x", it) }
                     }
                     entry = zis.nextEntry
                 }
@@ -184,8 +184,45 @@ object ScannerUtils {
                     digest.update(buffer, 0, read)
                 }
             }
-            return digest.digest().joinToString("") { "%02x".format(it) }
+            return digest.digest().joinToString("") { String.format("%02x", it) }
         } catch (e: Exception) {}
         return ""
+    }
+
+    /**
+     * Clean ScreenScraper synopsis by stripping technical tags and signatures.
+     */
+    fun cleanSynopsis(text: String): String {
+        if (text.isEmpty()) return ""
+        
+        var clean = text
+        
+        // 1. Strip common ScreenScraper technical tags
+        val technicalTags = listOf(
+            Regex("\\[Description\\]", RegexOption.IGNORE_CASE),
+            Regex("\\[Technical Info\\]", RegexOption.IGNORE_CASE),
+            Regex("\\(Source : .*?\\)", RegexOption.IGNORE_CASE),
+            Regex("\\[ID: .*?\\]", RegexOption.IGNORE_CASE),
+            Regex("---.*?---", RegexOption.DOT_MATCHES_ALL)
+        )
+        
+        technicalTags.forEach { regex ->
+            clean = clean.replace(regex, "")
+        }
+        
+        // 2. Strip redundant prefixes
+        val prefixes = listOf("Synopsis :", "Description :", "Genre :", "Date de sortie :", "Joueurs :")
+        prefixes.forEach { prefix ->
+            if (clean.trim().startsWith(prefix, ignoreCase = true)) {
+                clean = clean.trim().substring(prefix.length).trim()
+            }
+        }
+        
+        // 3. Normalize whitespace and newlines
+        clean = clean.replace("\r", "")
+        clean = clean.replace("\n{3,}".toRegex(), "\n\n")
+        clean = clean.trim()
+        
+        return clean
     }
 }

@@ -3,7 +3,15 @@ package com.retroplayarch.browser.retroplay.db
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "games", primaryKeys = ["path", "playlistName"])
+@Entity(
+    tableName = "games", 
+    primaryKeys = ["path", "playlistName"],
+    indices = [
+        androidx.room.Index("system"),
+        androidx.room.Index("localStatus"),
+        androidx.room.Index("remoteStatus")
+    ]
+)
 data class GameEntity(
     val path: String,
     val name: String, // Libretro 'name'
