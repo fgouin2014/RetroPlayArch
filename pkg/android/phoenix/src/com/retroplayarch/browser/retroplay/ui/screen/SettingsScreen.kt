@@ -47,28 +47,30 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    var showThemeDialog by remember { mutableStateOf(false) }
-    var showFlushConfirm1 by remember { mutableStateOf(false) }
-    var showFlushConfirm2 by remember { mutableStateOf(false) }
-    var showClearDbConfirm by remember { mutableStateOf(false) }
-    var showResetOptions by remember { mutableStateOf(false) }
+    val activeDialog by viewModel.activeDialog.collectAsState()
+    
+    // UI Helpers (Booleans for individual dialog visibility based on activeDialog)
+    val showReconcileDialog = activeDialog == SettingsDialog.RECONCILE
+    val showRomDiscoveryDialog = activeDialog == SettingsDialog.ROM_DISCOVERY
+    val showMetadataEnrichmentDialog = activeDialog == SettingsDialog.METADATA_ENRICHMENT
+    val showScreenScraperEnrichmentDialog = activeDialog == SettingsDialog.SCREEN_SCRAPER
+    val showThemeDialog = activeDialog == SettingsDialog.THEME
+    val showFlushConfirm1 = activeDialog == SettingsDialog.RESET_CONFIRM_1
+    val showFlushConfirm2 = activeDialog == SettingsDialog.RESET_CONFIRM_2
+    val showClearDbConfirm = activeDialog == SettingsDialog.CLEAR_DB_CONFIRM
+    val showResetOptions = activeDialog == SettingsDialog.RESET_OPTIONS
+    val showDirectoryPicker = activeDialog == SettingsDialog.DIRECTORY_PICKER
+    val showLegacyScanOptions = activeDialog == SettingsDialog.LEGACY_SCAN_OPTIONS
+    val showDebugMenu = activeDialog == SettingsDialog.DEBUG_MENU
+    val showConfigDumpEnabled = activeDialog == SettingsDialog.CONFIG_DUMP
     
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     
-    // Directory Picker State
-    var showDirectoryPicker by remember { mutableStateOf(false) }
+    // Directory Picker Contextual State
     var pickerInitialPath by remember { mutableStateOf<String?>(null) }
     var onDirectorySelected by remember { mutableStateOf<((File) -> Unit)?>(null) }
     
-    // LPL Decoupling Dialogs (Phase 43.3)
-    var showRomDiscoveryDialog by remember { mutableStateOf(false) }
-    var showMetadataEnrichmentDialog by remember { mutableStateOf(false) }
-    var showScreenScraperEnrichmentDialog by remember { mutableStateOf(false) }
-    var showReconcileDialog by remember { mutableStateOf(false) }
-    
-    var showConfigDump by remember { mutableStateOf<String?>(null) }
-
     // Navigation helper
     val navigateTo: (String) -> Unit = { className ->
         try {
@@ -137,7 +139,7 @@ fun SettingsScreen(
                     title = "Thème de l'Interface",
                     status = uiState.currentThemeLabel,
                     iconRes = R.drawable.ic_palette_24,
-                    onClick = { showThemeDialog = true }
+                    onClick = { viewModel.showDialog(SettingsDialog.THEME) }
                 )
             }
             item {
@@ -256,7 +258,7 @@ fun SettingsScreen(
                     // Row 1: Discovery & Local Meta
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
-                            onClick = { showRomDiscoveryDialog = true },
+                            onClick = { viewModel.showDialog(SettingsDialog.ROM_DISCOVERY) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
                             modifier = Modifier.weight(1f)
@@ -268,7 +270,7 @@ fun SettingsScreen(
                             }
                         }
                         Surface(
-                            onClick = { showMetadataEnrichmentDialog = true },
+                            onClick = { viewModel.showDialog(SettingsDialog.METADATA_ENRICHMENT) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
                             modifier = Modifier.weight(1f)
@@ -284,7 +286,7 @@ fun SettingsScreen(
                     // Row 2: Online Scrape
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
-                            onClick = { showScreenScraperEnrichmentDialog = true },
+                            onClick = { viewModel.showDialog(SettingsDialog.SCREEN_SCRAPER) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
                             modifier = Modifier.weight(1f)
@@ -336,7 +338,7 @@ fun SettingsScreen(
                     // Row 4: Recovery (Media Reconcile)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
-                            onClick = { showReconcileDialog = true },
+                            onClick = { viewModel.showDialog(SettingsDialog.RECONCILE) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.fillMaxWidth()
@@ -358,17 +360,16 @@ fun SettingsScreen(
             // --- LIBRARY: HERITAGE / PATHS ---
             item { SettingsHeader("Compatibilité & Chemins") }
             item {
-                var showHeritageMenu by remember { mutableStateOf(false) }
                 SettingsCard(
                     title = "Générateur de Playlists (.lpl)",
                     status = "Scan classique (Console, Arcade, Réparation)",
                     iconRes = R.drawable.ic_build_24,
-                    onClick = { showHeritageMenu = true }
+                    onClick = { viewModel.showDialog(SettingsDialog.LEGACY_SCAN_OPTIONS) }
                 )
                 
-                if (showHeritageMenu) {
+                if (showLegacyScanOptions) {
                     AlertDialog(
-                        onDismissRequest = { showHeritageMenu = false },
+                        onDismissRequest = { viewModel.dismissDialog() },
                         title = { Text("Playlists Rétro (Legacy)") },
                         text = {
                             Column {
@@ -376,7 +377,7 @@ fun SettingsScreen(
                                     headlineContent = { Text("Scan Consoles") },
                                     supportingContent = { Text("SNES, Genesis, NES, etc.") },
                                     modifier = Modifier.clickable { 
-                                        showHeritageMenu = false
+                                        viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
@@ -385,14 +386,14 @@ fun SettingsScreen(
                                             prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
                                             viewModel.scanConsoles(selectedFile)
                                         }
-                                        showDirectoryPicker = true
+                                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Scan Arcades") },
                                     supportingContent = { Text("MAME, FBNeo, CPS") },
                                     modifier = Modifier.clickable { 
-                                        showHeritageMenu = false
+                                        viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
@@ -401,14 +402,14 @@ fun SettingsScreen(
                                             prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
                                             viewModel.scanArcades(selectedFile)
                                         }
-                                        showDirectoryPicker = true
+                                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Scan Complet") },
                                     supportingContent = { Text("Toute la bibliothèque") },
                                     modifier = Modifier.clickable { 
-                                        showHeritageMenu = false
+                                        viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
                                         val prefs = context.getSharedPreferences("retroplay", android.content.Context.MODE_PRIVATE)
                                         val lastPath = prefs.getString("last_scan_path", defaultPath) ?: defaultPath
@@ -417,25 +418,25 @@ fun SettingsScreen(
                                             prefs.edit().putString("last_scan_path", selectedFile.absolutePath).apply()
                                             viewModel.startScan(selectedFile)
                                         }
-                                        showDirectoryPicker = true
+                                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Réparer les Chemins") },
                                     supportingContent = { Text("Vérifier entrées invalides") },
                                     modifier = Modifier.clickable { 
-                                        showHeritageMenu = false
+                                        viewModel.dismissDialog()
                                         pickerInitialPath = uiState.romsDir
                                         onDirectorySelected = { selectedFile ->
                                             viewModel.startRepair(selectedFile)
                                         }
-                                        showDirectoryPicker = true
+                                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                                     }
                                 )
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { showHeritageMenu = false }) { Text("FERMER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("FERMER") }
                         }
                     )
                 }
@@ -451,7 +452,7 @@ fun SettingsScreen(
                         onDirectorySelected = { selectedFile ->
                             viewModel.updateConfigValue("playlist_directory", selectedFile.absolutePath)
                         }
-                        showDirectoryPicker = true
+                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                     }
                 )
             }
@@ -465,7 +466,7 @@ fun SettingsScreen(
                         onDirectorySelected = { selectedFile ->
                             viewModel.updateConfigValue("thumbnails_directory", selectedFile.absolutePath)
                         }
-                        showDirectoryPicker = true
+                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                     }
                 )
             }
@@ -479,7 +480,7 @@ fun SettingsScreen(
                         onDirectorySelected = { selectedFile ->
                             viewModel.updateRomsDir(selectedFile.absolutePath)
                         }
-                        showDirectoryPicker = true
+                        viewModel.showDialog(SettingsDialog.DIRECTORY_PICKER)
                     }
                 )
             }
@@ -526,7 +527,10 @@ fun SettingsScreen(
                     title = "Audit de la Base (Debug)",
                     status = "Identifier les chemins des 3324 jeux",
                     iconRes = R.drawable.ic_search_24,
-                    onClick = { viewModel.debugDbPaths() }
+                    onClick = { 
+                        viewModel.debugDbPaths()
+                        viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
+                    }
                 )
             }
             item {
@@ -542,12 +546,12 @@ fun SettingsScreen(
                     title = "Réinitialiser la Bibliothèque",
                     status = "Wipe DB, Cache ou Reset Total (Nuclear)",
                     iconRes = R.drawable.ic_delete_24,
-                    onClick = { showResetOptions = true }
+                    onClick = { viewModel.showDialog(SettingsDialog.RESET_OPTIONS) }
                 )
                 
                 if (showResetOptions) {
                     AlertDialog(
-                        onDismissRequest = { showResetOptions = false },
+                        onDismissRequest = { viewModel.dismissDialog() },
                         title = { Text("Options de Réinitialisation") },
                         text = {
                             Column {
@@ -555,47 +559,47 @@ fun SettingsScreen(
                                     headlineContent = { Text("Vider la Base (Simple)") },
                                     supportingContent = { Text("Efface jeux et cache. Nécessite un re-scan.") },
                                     modifier = Modifier.clickable { 
-                                        showResetOptions = false
-                                        showClearDbConfirm = true 
+                                        viewModel.dismissDialog()
+                                        viewModel.showDialog(SettingsDialog.CLEAR_DB_CONFIRM) 
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Audit d'intégrité (Vérifier fichiers)") },
                                     supportingContent = { Text("Marque les jeux manquants sans les supprimer.") },
                                     modifier = Modifier.clickable { 
-                                        showResetOptions = false
-                                        viewModel.removeOrphans()
+                                        viewModel.dismissDialog()
+                                        viewModel.dumpScanAudit(context)
+                                        viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Master Reset (Nuclear)") },
                                     supportingContent = { Text("Efface TOUT (Playlists + DB) et reconstruit.") },
                                     modifier = Modifier.clickable { 
-                                        showResetOptions = false
-                                        showFlushConfirm1 = true 
+                                        viewModel.dismissDialog()
+                                        viewModel.showDialog(SettingsDialog.RESET_CONFIRM_1) 
                                     }
                                 )
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { showResetOptions = false }) { Text("ANNULER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("ANNULER") }
                         }
                     )
                 }
             }
             
             item {
-                var showDebugMenu by remember { mutableStateOf(false) }
                 SettingsCard(
                     title = "Outils de Diagnostic",
                     status = "Sauvegarde de config, DB et logs système",
                     iconRes = R.drawable.ic_build_24,
-                    onClick = { showDebugMenu = true }
+                    onClick = { viewModel.showDialog(SettingsDialog.DEBUG_MENU) }
                 )
                 
                 if (showDebugMenu) {
                     AlertDialog(
-                        onDismissRequest = { showDebugMenu = false },
+                        onDismissRequest = { viewModel.dismissDialog() },
                         title = { Text("Outils Diagnostic") },
                         text = {
                             Column {
@@ -603,15 +607,16 @@ fun SettingsScreen(
                                     headlineContent = { Text("Exporter RetroArch.cfg") },
                                     supportingContent = { Text("Dump du fichier de configuration") },
                                     modifier = Modifier.clickable { 
-                                        showDebugMenu = false
-                                        showConfigDump = viewModel.dumpConfig()
+                                        viewModel.dismissDialog()
+                                        viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
+                                        viewModel.updateConfigDump(viewModel.dumpConfig())
                                     }
                                 )
                                 ListItem(
                                     headlineContent = { Text("Exporter Base Room (Dump)") },
                                     supportingContent = { Text("Vers /backups pour inspection externe") },
                                     modifier = Modifier.clickable { 
-                                        showDebugMenu = false
+                                        viewModel.dismissDialog()
                                         viewModel.dumpDatabase()
                                     }
                                 )
@@ -619,22 +624,11 @@ fun SettingsScreen(
                                     headlineContent = { Text("Logs de dernière session") },
                                     supportingContent = { Text("Consulter les logs de scan/enrichissement") },
                                     modifier = Modifier.clickable { 
-                                        showDebugMenu = false
-                                        // Logic to show last scan log if exists
+                                        viewModel.dismissDialog()
                                         val logFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs/last_scan.txt")
                                         if (logFile.exists()) {
-                                            val logContent = logFile.readText()
-                                            val scrollView = android.widget.ScrollView(context)
-                                            val textView = android.widget.TextView(context)
-                                            textView.text = logContent
-                                            textView.setPadding(30, 20, 30, 20)
-                                            textView.textSize = 12f
-                                            scrollView.addView(textView)
-                                            android.app.AlertDialog.Builder(context)
-                                                .setTitle("Journal de Scan")
-                                                .setView(scrollView)
-                                                .setPositiveButton("OK", null)
-                                                .show()
+                                            viewModel.updateConfigDump(logFile.readText())
+                                            viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
                                         } else {
                                             Toast.makeText(context, "Aucun log trouvé.", android.widget.Toast.LENGTH_SHORT).show()
                                         }
@@ -643,7 +637,7 @@ fun SettingsScreen(
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { showDebugMenu = false }) { Text("FERMER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("FERMER") }
                         }
                     )
                 }
@@ -651,35 +645,25 @@ fun SettingsScreen(
         }
     }
 
-    // --- DIALOGS ---
+    // --- DIALOGS (Professional Section) ---
 
+    // Directory Picker
     if (showDirectoryPicker) {
         DirectoryPicker(
             initialPath = pickerInitialPath,
-            onDismiss = { showDirectoryPicker = false },
+            onDismiss = { viewModel.dismissDialog() },
             onSelect = { selectedFile -> 
-                showDirectoryPicker = false
+                viewModel.dismissDialog()
                 onDirectorySelected?.invoke(selectedFile)
             }
         )
     }
 
-    showConfigDump?.let { dump ->
-        AlertDialog(
-            onDismissRequest = { showConfigDump = null },
-            title = { Text("Config Dump") },
-            text = { Text(dump) },
-            confirmButton = {
-                TextButton(onClick = { showConfigDump = null }) { Text("OK") }
-            }
-        )
-    }
-
-    // Theme Selection Dialog
+    // Theme Selection
     if (showThemeDialog) {
         val themes = listOf("K.I.T.T. (Red)" to "red", "K.A.R.R. (Amber)" to "amber", "Matrix (Green)" to "green", "GLaDOS (Monochrome)" to "gray")
         AlertDialog(
-            onDismissRequest = { showThemeDialog = false },
+            onDismissRequest = { viewModel.dismissDialog() },
             title = { Text("Sélectionner le thème") },
             text = {
                 Column {
@@ -689,8 +673,7 @@ fun SettingsScreen(
                                 .fillMaxWidth()
                                 .clickable { 
                                     viewModel.selectTheme(value)
-                                    showThemeDialog = false
-                                    // Trigger activity recreate if needed, but Compose should react to state
+                                    viewModel.dismissDialog()
                                 }
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -799,10 +782,10 @@ fun SettingsScreen(
     }
 
     // Dump Status / Feedback
-    if (uiState.dumpMessage.isNotEmpty()) {
+    if (showConfigDumpEnabled) {
         AlertDialog(
-            onDismissRequest = { viewModel.clearDumpStatus() },
-            title = { Text("Export de la Base de Données") },
+            onDismissRequest = { viewModel.dismissDialog() },
+            title = { Text("Journal / Diagnostic") },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     if (uiState.isDumping) {
@@ -828,7 +811,7 @@ fun SettingsScreen(
             },
             confirmButton = {
                 if (!uiState.isDumping) {
-                    TextButton(onClick = { viewModel.clearDumpStatus() }) { Text("OK") }
+                    TextButton(onClick = { viewModel.dismissDialog() }) { Text("OK") }
                 }
             }
         )
@@ -837,17 +820,14 @@ fun SettingsScreen(
     // Flush Confirmation Dialog 1
     if (showFlushConfirm1) {
         AlertDialog(
-            onDismissRequest = { showFlushConfirm1 = false },
+            onDismissRequest = { viewModel.dismissDialog() },
             title = { Text("Master Reset Phoenix") },
             text = { Text("Voulez-vous réinitialiser complètement votre base de données et reconstruire vos index Phoenix ?") },
             confirmButton = {
-                TextButton(onClick = { 
-                    showFlushConfirm1 = false
-                    showFlushConfirm2 = true 
-                }) { Text("OUI") }
+                TextButton(onClick = { viewModel.showDialog(SettingsDialog.RESET_CONFIRM_2) }) { Text("OUI") }
             },
             dismissButton = {
-                TextButton(onClick = { showFlushConfirm1 = false }) { Text("NON") }
+                TextButton(onClick = { viewModel.dismissDialog() }) { Text("NON") }
             }
         )
     }
@@ -855,19 +835,19 @@ fun SettingsScreen(
     // Flush Confirmation Dialog 2
     if (showFlushConfirm2) {
         AlertDialog(
-            onDismissRequest = { showFlushConfirm2 = false },
+            onDismissRequest = { viewModel.dismissDialog() },
             title = { Text("Confirmation de Reconstruction") },
-            text = { Text("Cela va vider la base interne, effacer le cache et relancer une détection complète. Êtes-vous sûr ?") },
+            text = { Text("Cela va vider la base interne et relancer une détection complète. Êtes-vous sûr ?") },
             confirmButton = {
                 TextButton(onClick = { 
-                    showFlushConfirm2 = false
+                    viewModel.dismissDialog()
                     viewModel.masterReset()
                 }) { 
                     Text("TOUT RECONSTRUIRE", color = MaterialTheme.colorScheme.error) 
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showFlushConfirm2 = false }) { Text("ANNULER") }
+                TextButton(onClick = { viewModel.dismissDialog() }) { Text("ANNULER") }
             }
         )
     }
@@ -890,27 +870,27 @@ fun SettingsScreen(
     // LPL Decoupling - Phase 43.3: Scanner Dialogs
     if (showRomDiscoveryDialog) {
         RomDiscoveryDialog(
-            onDismiss = { showRomDiscoveryDialog = false }
+            onDismiss = { viewModel.dismissDialog() }
         )
     }
     
     if (showMetadataEnrichmentDialog) {
         ScanEnrichmentDialog(
-            onDismiss = { showMetadataEnrichmentDialog = false }
+            onDismiss = { viewModel.dismissDialog() }
         )
     }
 
     if (showScreenScraperEnrichmentDialog) {
         ScreenScraperEnrichmentDialog(
-            onDismiss = { showScreenScraperEnrichmentDialog = false }
+            onDismiss = { viewModel.dismissDialog() }
         )
     }
 
     if (showReconcileDialog) {
         ReconcileDialog(
-            onDismiss = { showReconcileDialog = false },
+            onDismiss = { viewModel.dismissDialog() },
             onReconcile = { systemFilter ->
-                scope.launch { snackbarHostState.showSnackbar("Réconciliation des médias lancée...") }
+                viewModel.dismissDialog()
                 viewModel.reconcileMedia(systemFilter)
             }
         )

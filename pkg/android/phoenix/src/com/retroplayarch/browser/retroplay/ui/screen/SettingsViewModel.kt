@@ -1,5 +1,9 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 import android.app.Application
 import android.content.Context
 import android.os.Environment
@@ -30,6 +34,25 @@ data class PhoenixScanResult(
 )
 
 /**
+ * PHOENIX V15.3: Professional Dialog Management
+ */
+enum class SettingsDialog {
+    ROM_DISCOVERY,
+    METADATA_ENRICHMENT,
+    SCREEN_SCRAPER,
+    RECONCILE,
+    THEME,
+    RESET_CONFIRM_1,
+    RESET_CONFIRM_2,
+    CLEAR_DB_CONFIRM,
+    RESET_OPTIONS,
+    DIRECTORY_PICKER,
+    CONFIG_DUMP,
+    LEGACY_SCAN_OPTIONS,
+    DEBUG_MENU
+}
+
+/**
  * ViewModel for the Settings Screen.
  */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -47,6 +70,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    // Professional Dialog State Management
+    private val _activeDialog = MutableStateFlow<SettingsDialog?>(null)
+    val activeDialog: StateFlow<SettingsDialog?> = _activeDialog.asStateFlow()
+
+    fun showDialog(dialog: SettingsDialog) {
+        _activeDialog.value = dialog
+    }
+
+    fun dismissDialog() {
+        _activeDialog.value = null
+    }
 
     private var repairJob: kotlinx.coroutines.Job? = null
 
@@ -453,6 +488,39 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun clearDumpStatus() {
         _uiState.update { it.copy(dumpMessage = "") }
+    }
+
+    /**
+     * Updates the diagnostic dump message.
+     */
+    fun updateConfigDump(text: String) {
+        _uiState.update { it.copy(dumpMessage = text) }
+    }
+
+    /**
+     * Trigger a scan audit dump.
+     */
+    fun dumpScanAudit(context: Context) {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Génération de l'audit...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                com.retroplayarch.browser.retroplay.service.ScanService.startCleanup(context)
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Audit généré. Consultez les logs pour plus de détails."
+                    ) }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur Audit : ${e.message}"
+                    ) }
+                }
+            }
+        }
     }
 
     /**
