@@ -435,6 +435,20 @@ fun LibraryScreen(
                 },
                 onDownloadSpecific = { types ->
                     viewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
+                },
+                onSelectLocal = { type ->
+                    viewModel.openMediaPicker(mediaManagerGame!!, type)
+                }
+            )
+        }
+
+        (uiState as? LibraryUiState.Success)?.pickerState?.let { picker ->
+            com.retroplayarch.browser.retroplay.ui.components.ThumbnailPicker(
+                systemName = picker.game.system,
+                thumbnailType = picker.type,
+                onDismiss = { viewModel.closeMediaPicker() },
+                onFileSelected = { path ->
+                    viewModel.updateMediaFromPicker(context, path)
                 }
             )
         }

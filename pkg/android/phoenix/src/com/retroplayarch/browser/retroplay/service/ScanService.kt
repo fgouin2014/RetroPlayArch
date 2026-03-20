@@ -549,37 +549,56 @@ class ScanService : Service() {
                 withContext(Dispatchers.IO) {
                     val allGames = gameDao.getAllGamesList()
                     val total = allGames.size
+                    if (total == 0) return@withContext
+                    
+                    var missingCount = 0
+                    val missingPaths = mutableListOf<String>()
                     
                     allGames.forEachIndexed { index, game ->
                         if (!isActive) return@forEachIndexed
                         
-                        if (index % 10 == 0) {
+                        if (index % 20 == 0) {
                             updateNotification(index, total, game.label)
                             ScanStatusProvider.updateProgress(
                                 isRunning = true,
                                 current = index,
                                 total = total,
                                 currentItem = game.label,
-                                lastLog = "Vérification : ${game.label}"
+                                lastLog = "Audit : ${game.label}"
                             )
                         }
 
-                        val file = java.io.File(game.path)
-                        if (!file.exists()) {
-                            gameDao.delete(game)
-                            removedCount++
+                        if (!java.io.File(game.path).exists()) {
+                            missingPaths.add(game.path)
+                            missingCount++
                         }
                     }
                     
-                    // Final synchronization
+                    // PHOENIX V9: Safety Safeguard
+                    if (total > 20 && missingCount > (total / 2)) {
+                        val errorMsg = "Audit ANNULÉ : Trop de fichiers manquants ($missingCount/$total). Vérifiez votre stockage !"
+                        Log.w("ScanService", errorMsg)
+                        ScanStatusProvider.updateProgress(isRunning = false, lastLog = errorMsg)
+                        showFinalNotification("Audit de la bibliothèque", errorMsg)
+                        return@withContext
+                    }
+
+                    if (missingPaths.isNotEmpty()) {
+                        missingPaths.forEach { path ->
+                            gameDao.updateLocalStatus(path, com.retroplayarch.browser.retroplay.scan.LocalStatus.MISSING.name)
+                        }
+                    }
+                    
+                    // Final synchronization (Sync playlists to include MISSING badges if supported, or just refresh caches)
                     com.retroplayarch.browser.retroplay.GameDataManager.syncAllPlaylistsToLpl(this@ScanService)
                     com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(this@ScanService)
+                    
+                    val summary = "Audit terminé : $missingCount entrées marquées comme MANQUANTES"
+                    ScanStatusProvider.finishTask(null, summary)
+                    showFinalNotification("Audit terminé", summary)
                 }
-                val summary = "Nettoyage terminé : $removedCount entrées orphelines supprimées"
-                ScanStatusProvider.finishTask(null, summary)
-                showFinalNotification("Nettoyage terminé", summary)
             } catch (e: Exception) {
-                Log.e(TAG, "Cleanup task failed", e)
+                Log.e(TAG, "Audit task failed", e)
                 ScanStatusProvider.updateProgress(isRunning = false, lastLog = "Erreur: ${e.message}")
             } finally {
                 stopForeground(true)

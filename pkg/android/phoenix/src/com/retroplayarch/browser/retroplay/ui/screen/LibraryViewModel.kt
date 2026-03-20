@@ -41,6 +41,7 @@ class LibraryViewModel(
 
     private var allGames = listOf<GameItem>()
     private var globalGames = listOf<GameItem>()
+    private var currentPlaylistName: String = ""
     
     private val _immediateSearchQuery = MutableStateFlow(savedStateHandle.get<String>("search") ?: "")
     val immediateSearchQuery = _immediateSearchQuery.asStateFlow()
@@ -118,6 +119,7 @@ class LibraryViewModel(
     fun loadPlaylist(context: Context, playlistName: String, initialManufacturer: String? = null) {
         playlistJob?.cancel()
         dataCollectionJob?.cancel()
+        currentPlaylistName = playlistName
         
         playlistJob = viewModelScope.launch {
             // SOFT LOADING: Only show loading state if we have no games yet
@@ -235,38 +237,33 @@ class LibraryViewModel(
                     }
                 }
 
-                // 5. START OBSERVING GLOBAL FLOW (Managed by dataCollectionJob)
+                // 5. START OBSERVING TARGETED FLOW (PHOENIX V8.9 Optimized)
                 dataCollectionJob = launch {
-                    GameDataManager.allGamesFlow.collectLatest { allPlatformGames ->
-                        val collectionStartTime = System.currentTimeMillis()
-                        if (allPlatformGames.isEmpty()) return@collectLatest
+                    val context = getApplication<Application>().applicationContext
+                    val flow = when {
+                        playlistName == "Favorites" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isFavorite = true)
+                        playlistName == "Arcade Favorites" -> GameDataManager.getCategoryFlow(context, "ARCADE", isFavorite = true)
+                        playlistName == "History" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isHistory = true)
+                        playlistName == "Arcade History" -> GameDataManager.getCategoryFlow(context, "ARCADE", isHistory = true)
                         
-                        // Move processing off UI thread
+                        targetPlaylist == "MAME Arcade" || targetPlaylist == "MAME" -> GameDataManager.getCategoryFlow(context, "ARCADE_MAME")
+                        targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" -> GameDataManager.getCategoryFlow(context, "ARCADE_FBNEO")
+                        targetPlaylist == "Arcade Hacks" -> GameDataManager.getCategoryFlow(context, "ARCADE_HACKS")
+                        
+                        else -> GameDataManager.getPlaylistFlow(context, playlistName)
+                    }
+
+                    flow.collectLatest { playlistGames ->
+                        val collectionStartTime = System.currentTimeMillis()
+                        if (playlistGames.isEmpty() && allGames.isNotEmpty()) return@collectLatest
+                        
                         withContext(Dispatchers.Default) {
-                            val rawGames = when {
-                                playlistName == "Favorites" -> 
-                                    allPlatformGames.filter { it.isFavorite && it.systemCategory == "CONSOLE" }
-                                playlistName == "Arcade Favorites" -> 
-                                    allPlatformGames.filter { it.isFavorite && it.systemCategory.startsWith("ARCADE") }
-                                playlistName == "History" -> 
-                                    allPlatformGames.filter { it.lastPlayed.isNotEmpty() && it.systemCategory == "CONSOLE" }
-                                playlistName == "Arcade History" -> 
-                                    allPlatformGames.filter { it.lastPlayed.isNotEmpty() && it.systemCategory.startsWith("ARCADE") }
-                                    
-                                targetPlaylist == "MAME Arcade" || targetPlaylist == "MAME" -> 
-                                    allPlatformGames.filter { it.systemCategory == "ARCADE_MAME" }
-                                targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" || targetPlaylist.contains("FinalBurn", ignoreCase = true) -> 
-                                    allPlatformGames.filter { it.systemCategory == "ARCADE_FBNEO" }
-                                targetPlaylist == "Arcade Hacks" || targetPlaylist == "Hacks & Prototypes" || targetPlaylist == "Arcade Hacks & Prototypes" ->
-                                    allPlatformGames.filter { it.systemCategory == "ARCADE_HACKS" }
-                                else -> allPlatformGames.filter { it.system == playlistName }
-                            }
-                            
-                             // PHOENIX V8.9: Performance Sort (Avoid lowercase() allocations in N log N)
-                             val sortedGames = rawGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                             // PHOENIX V8.9: Performance Sort 
+                             val sortedGames = playlistGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                              allGames = sortedGames
                              
-                             globalGames = allPlatformGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                             // Global search still uses the full flow if needed, but we default to empty for speed
+                             // globalGames = GameDataManager.allGamesFlow.value // Only load if search is active
                             
                             updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, collectionStartTime)
                         }
@@ -410,11 +407,49 @@ class LibraryViewModel(
             val state = _uiState.value
             if (state is LibraryUiState.Success) {
                 // Update the item in the list directly without full reload
-                val newAllGames = state.allGames.map { if (it.path == game.path) game else it }
+                val newAllGames = if (allGames.isNotEmpty()) allGames.map { if (it.path == game.path) game else it } else state.allGames.map { if (it.path == game.path) game else it }
                 val newDisplayGames = state.displayGames.map { if (it.path == game.path) game else it }
+                
+                if (allGames.isNotEmpty()) allGames = newAllGames
+
                  _uiState.update { 
                     if (it is LibraryUiState.Success) it.copy(allGames = newAllGames, displayGames = newDisplayGames) else it
                 }
+            }
+        }
+    }
+
+    fun openMediaPicker(game: GameItem, type: ThumbnailType) {
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(pickerState = PickerState(game, type)) else it 
+        }
+    }
+
+    fun closeMediaPicker() {
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(pickerState = null) else it 
+        }
+    }
+
+    fun updateMediaFromPicker(context: Context, path: String) {
+        val state = _uiState.value as? LibraryUiState.Success ?: return
+        val picker = state.pickerState ?: return
+        val game = picker.game
+        val type = picker.type
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = path)
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = path)
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = path)
+            }
+            
+            GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                closeMediaPicker()
+                // Update UI state directly
+                updateGame(context, updatedGame)
             }
         }
     }
@@ -622,17 +657,26 @@ class LibraryViewModel(
 
         val baseList = if (global) globalGames else allGames
         
-        // PHOENIX V8.9: DEFERRED FILTER EXTRACTION
-        // Instead of 5 full passes over 30,000 items on every UI update,
-        // we only update these when the base list changes.
-        val availableGenres = if (baseList.size < 5000) baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet() else emptySet()
-        val availableYears = if (baseList.size < 5000) baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet() else emptySet()
-        val availableManufacturers = if (baseList.size < 5000) baseList.mapNotNull { 
+        // PHOENIX V8.9: DEFERRED ROOM-BASED FILTER EXTRACTION
+        // Instead of 5 full map/toSet passes over 30,000 items,
+        // we use optimized DISTINCT Room queries.
+        val context = getApplication<Application>().applicationContext
+        val currentPlaylist = if (global) "GLOBAL_SEARCH" else currentPlaylistName
+
+        val availableGenres = if (!global && baseList.isNotEmpty()) {
+            GameDataManager.getDistinctGenres(context, currentPlaylist).toSet() 
+        } else if (baseList.size < 2000) baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet() else emptySet()
+        
+        val availableYears = if (!global && baseList.isNotEmpty()) {
+            GameDataManager.getDistinctYears(context, currentPlaylist).map { it.toString() }.toSet()
+        } else if (baseList.size < 2000) baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet() else emptySet()
+
+        val availableManufacturers = if (baseList.size < 2000) baseList.mapNotNull { 
             val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
             raw.takeIf { it.isNotBlank() } 
         }.toSet() else emptySet()
-        val availablePlayers = if (baseList.size < 5000) baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet() else emptySet()
-        val availableLetters = if (baseList.size < 5000) baseList.map { getGameLetter(it) }.toSet() else emptySet()
+        val availablePlayers = if (baseList.size < 2000) baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet() else emptySet()
+        val availableLetters = if (baseList.size < 2000) baseList.map { getGameLetter(it) }.toSet() else emptySet()
 
         val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
 
@@ -731,9 +775,32 @@ class LibraryViewModel(
                     totalPages = totalPages,
                     showFailuresEnabled = showFailures,
                     loadingTimeMs = if (startTime > 0) System.currentTimeMillis() - startTime else state.loadingTimeMs
-                    // Ephemeral flags (searchOpen, showCategoryExplorer, alphabetOpen) ARE PRESERVED
                 )
             } else state
+        }
+
+        // PHOENIX V10: Background Media Polish for current page
+        // Ensures images show up on first load without a full global scan.
+        viewModelScope.launch(Dispatchers.IO) {
+            val polisher = mutableListOf<GameItem>()
+            val pageItems = getPageItems(sourceList, safePage)
+            pageItems.forEach { item ->
+                if (item.imagePath.isEmpty()) {
+                    val resolved = GameDataManager.resolveMediaForItem(context, item, saveToDb = true)
+                    if (resolved.imagePath.isNotEmpty()) polisher.add(resolved)
+                }
+            }
+            if (polisher.isNotEmpty()) {
+                withContext(Dispatchers.Main) {
+                    _uiState.update { state ->
+                        if (state is LibraryUiState.Success) {
+                            state.copy(
+                                displayGames = state.displayGames.map { g -> polisher.find { it.path == g.path } ?: g }
+                            )
+                        } else state
+                    }
+                }
+            }
         }
     }
 
@@ -793,7 +860,8 @@ sealed class LibraryUiState {
         val availableSystems: List<SystemItem> = emptyList(),
         val loadingTimeMs: Long = 0,
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
-        val mediaStatuses: Map<ThumbnailType, String> = emptyMap()
+        val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
+        val pickerState: PickerState? = null
     ) : LibraryUiState()
     data class Error(val message: String) : LibraryUiState()
 

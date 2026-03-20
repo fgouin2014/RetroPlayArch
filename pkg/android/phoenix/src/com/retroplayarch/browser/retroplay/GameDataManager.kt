@@ -1922,21 +1922,32 @@ object GameDataManager {
      * Re-runs local path resolution for all games using existing metadata.
      * DOES NOT re-scrape from network.
      */
-    suspend fun reconcileAllMedia(context: Context, progress: (Int, Int) -> Unit = { _, _ -> }) = withContext(Dispatchers.IO) {
+    suspend fun reconcileAllMedia(
+        context: Context, 
+        systemFilter: String? = null,
+        progress: (Int, Int) -> Unit = { _, _ -> }
+    ) = withContext(Dispatchers.IO) {
         val thumbnailsDir = getThumbnailsDirectory(context)
-        // buildMediaCache removed. Direct disk checks are now used.
         
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
-        val allGames = dao.getAllGamesList()
+        val allGamesList = dao.getAllGamesList()
+        
+        val allGames = when (systemFilter) {
+            null, "ALL_SYSTEMS" -> allGamesList
+            "ALL_CONSOLES" -> allGamesList.filter { it.systemCategory == "CONSOLE" }
+            "ALL_ARCADES" -> allGamesList.filter { it.systemCategory.startsWith("ARCADE") }
+            else -> allGamesList.filter { it.system == systemFilter }
+        }
+        
         val total = allGames.size
         
-        Log.i("Phoenix", "Starting Media Reconciliation for $total games...")
+        Log.i("Phoenix", "Starting Media Reconciliation for $total games (Filter: $systemFilter)...")
         
         val updatedBatch = mutableListOf<GameEntity>()
         allGames.forEachIndexed { index, entity ->
             val item = mapEntityToItem(context, entity, thumbnailsDir)
-            val resolved = resolveMediaPaths( item, thumbnailsDir, forceRefresh = true)
+            val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
             
             if (index < 10) {
                 android.util.Log.d("Phoenix", "Reconcile [${entity.name}]: Boxart=${resolved.imagePath ?: "NONE"}")

@@ -8,6 +8,8 @@ import androidx.room.PrimaryKey
     primaryKeys = ["path", "playlistName"],
     indices = [
         androidx.room.Index("system"),
+        androidx.room.Index("playlistName"),
+        androidx.room.Index("lastPlayed"),
         androidx.room.Index("localStatus"),
         androidx.room.Index("remoteStatus")
     ]
@@ -32,33 +34,34 @@ data class GameEntity(
     val users: String = "",     // Libretro 'users' (Players)
     val description: String = "",
     
+
     // New Parity Fields
     val serial: String = "",
     val md5: String = "",
     val sha1: String = "",
     val franchise: String = "",
     val origin: String = "",
-    
+
     // Play Stats (RetroPlayArch Specific)
     val playCount: Int = 0,
     val runtimeTotalSeconds: Long = 0,
     val lastPlayed: String = "",
-    
+
     // Media & Hardware (RetroPlayArch Specific)
     val arcadeButtons: Int = 0,
     val orientation: String = "",
     val resolution: String = "",
     val preferredOverlay: String = "",
-    
+
     // UI & Sync Flags
     val isUserModified: Boolean = false,
-    
+
     // Scan Tracking (PHOENIX V6 Split)
     val localStatus: String = "IDENTIFIED", // DISCOVERED, IDENTIFIED, FAILED
     val remoteStatus: String = "NONE",      // NONE, SCRAPED, MISSING, FAILED
     val discoveredAt: Long = 0,
     val enrichedAt: Long = 0,
-    
+
     // System Classification
     val systemCategory: String = "CONSOLE", // CONSOLE, ARCADE_MAME, ARCADE_FBNEO, ARCADE_HACKS
     val lastStatePath: String? = null,

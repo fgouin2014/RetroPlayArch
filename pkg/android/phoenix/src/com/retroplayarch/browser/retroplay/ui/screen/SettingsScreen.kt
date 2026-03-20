@@ -26,6 +26,7 @@ import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.ui.dialog.RomDiscoveryDialog
 import com.retroplayarch.browser.retroplay.ui.dialog.ScanEnrichmentDialog
 import com.retroplayarch.browser.retroplay.ui.dialog.ScreenScraperEnrichmentDialog
+import com.retroplayarch.browser.retroplay.ui.dialog.ReconcileDialog
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Delete
@@ -64,6 +65,7 @@ fun SettingsScreen(
     var showRomDiscoveryDialog by remember { mutableStateOf(false) }
     var showMetadataEnrichmentDialog by remember { mutableStateOf(false) }
     var showScreenScraperEnrichmentDialog by remember { mutableStateOf(false) }
+    var showReconcileDialog by remember { mutableStateOf(false) }
     
     var showConfigDump by remember { mutableStateOf<String?>(null) }
 
@@ -316,7 +318,7 @@ fun SettingsScreen(
                         }
                         Surface(
                             onClick = { 
-                                scope.launch { snackbarHostState.showSnackbar("Nettoyage lancé...") }
+                                scope.launch { snackbarHostState.showSnackbar("Audit d'intégrité lancé...") }
                                 viewModel.removeOrphans() 
                             },
                             shape = RoundedCornerShape(12.dp),
@@ -326,7 +328,27 @@ fun SettingsScreen(
                             Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                                 Spacer(Modifier.height(8.dp))
-                                Text("Nettoyer", style = MaterialTheme.typography.titleSmall)
+                                Text("Audit", style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                    }
+
+                    // Row 4: Recovery (Media Reconcile)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            onClick = { showReconcileDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp), 
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Spacer(Modifier.width(12.dp))
+                                Text("Réconcilier les Médias (Local)", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                         }
                     }
@@ -538,8 +560,8 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Supprimer les jeux manquants (Orphelins)") },
-                                    supportingContent = { Text("Prune la base des fichiers supprimés manuellement.") },
+                                    headlineContent = { Text("Audit d'intégrité (Vérifier fichiers)") },
+                                    supportingContent = { Text("Marque les jeux manquants sans les supprimer.") },
                                     modifier = Modifier.clickable { 
                                         showResetOptions = false
                                         viewModel.removeOrphans()
@@ -881,6 +903,16 @@ fun SettingsScreen(
     if (showScreenScraperEnrichmentDialog) {
         ScreenScraperEnrichmentDialog(
             onDismiss = { showScreenScraperEnrichmentDialog = false }
+        )
+    }
+
+    if (showReconcileDialog) {
+        ReconcileDialog(
+            onDismiss = { showReconcileDialog = false },
+            onReconcile = { systemFilter ->
+                scope.launch { snackbarHostState.showSnackbar("Réconciliation des médias lancée...") }
+                viewModel.reconcileMedia(systemFilter)
+            }
         )
     }
 }

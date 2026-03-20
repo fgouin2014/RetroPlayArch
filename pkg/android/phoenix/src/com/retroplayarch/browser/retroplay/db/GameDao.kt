@@ -51,6 +51,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE playlistName = :playlistName")
     suspend fun getGamesByPlaylistList(playlistName: String): List<GameEntity>
 
+    @Query("SELECT COUNT(*) FROM games WHERE playlistName = :playlistName")
+    suspend fun countGamesByPlaylist(playlistName: String): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: PlaylistEntity)
 
@@ -147,6 +150,41 @@ interface GameDao {
 
     @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
     suspend fun getSystemSummary(): List<SystemSummary>
+
+    // --- OPTIMIZED PHOENIX V8.9 QUERIES ---
+
+    @Query("SELECT * FROM games WHERE lastPlayed != '' ORDER BY lastPlayed DESC LIMIT 1")
+    suspend fun getLastPlayedGame(): GameEntity?
+
+    @Query("SELECT * FROM games ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomGame(): GameEntity?
+
+    @Query("SELECT * FROM games WHERE playlistName = :playlistName ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandomGameByPlaylist(playlistName: String): GameEntity?
+
+    @Query("SELECT DISTINCT genre FROM games WHERE playlistName = :playlistName AND genre != '' ORDER BY genre ASC")
+    suspend fun getDistinctGenresByPlaylist(playlistName: String): List<String>
+
+    @Query("SELECT DISTINCT releaseyear FROM games WHERE playlistName = :playlistName AND releaseyear != 0 ORDER BY releaseyear DESC")
+    suspend fun getDistinctYearsByPlaylist(playlistName: String): List<Int>
+
+    @Query("SELECT COUNT(*) FROM games")
+    suspend fun getTotalGamesCount(): Int
+
+    @Query("SELECT SUM(runtimeTotalSeconds) FROM games")
+    suspend fun getTotalRuntimeSeconds(): Long?
+
+    @Query("SELECT SUM(playCount) FROM games")
+    suspend fun getTotalPlayCount(): Int?
+
+    @Query("SELECT * FROM games WHERE playlistName = :playlistName ORDER BY name ASC LIMIT :limit OFFSET :offset")
+    suspend fun getGamesByPlaylistPaged(playlistName: String, limit: Int, offset: Int): List<GameEntity>
+
+    @Query("UPDATE games SET localStatus = :status WHERE path = :path")
+    suspend fun updateLocalStatus(path: String, status: String)
+
+    @Query("DELETE FROM games WHERE path = :path")
+    suspend fun deleteGameByPath(path: String)
 }
 
 data class SystemSummary(

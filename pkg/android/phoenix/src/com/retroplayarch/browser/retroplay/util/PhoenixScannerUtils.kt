@@ -1,5 +1,6 @@
 package com.retroplayarch.browser.retroplay.util
 
+import android.net.Uri
 import java.io.File
 import java.security.MessageDigest
 import java.util.zip.CRC32
@@ -13,6 +14,31 @@ import kotlinx.coroutines.withContext
  * PhoenixScannerUtils - Centralized utilities for naming, hashing, and cleaning during ROM discovery.
  */
 object PhoenixScannerUtils {
+
+    /**
+     * Convert a local file path to a safe Coil model string (properly URI-encoded).
+     * Essential for handling filenames with spaces/periods when using refresh triggers.
+     */
+    fun toCoilModel(path: String, refreshTrigger: Long = 0L): Any {
+        if (path.isEmpty()) return ""
+        if (!path.startsWith("/")) return path // Already a URI or resource
+
+        val file = File(path)
+        try {
+            // Priority: Always use android.net.Uri for local files to ensure proper encoding
+            val uri = Uri.fromFile(file)
+            return if (refreshTrigger > 0) {
+                uri.buildUpon().appendQueryParameter("t", refreshTrigger.toString()).build().toString()
+            } else {
+                // If no trigger, we can return the File object which is more efficient for Coil
+                file
+            }
+        } catch (e: Exception) {
+            // Fallback for non-Android environments or errors
+            return if (refreshTrigger > 0) "file://$path?t=$refreshTrigger" else file
+        }
+    }
+
 
     /**
      * Clean filename for display (strips regions, versions, extensions)
@@ -224,5 +250,39 @@ object PhoenixScannerUtils {
         clean = clean.trim()
         
         return clean
+    }
+
+    /**
+     * PHOENIX: Sanitize name for thumbnail matching (RetroArch convention)
+     * Replaces & * / : ` " < > ? \ | with _
+     */
+    fun sanitizeThumbnailName(name: String): String {
+        return name.replace("[&*/:`\"<>?\\\\|]".toRegex(), "_").trim()
+    }
+
+    /**
+     * Get the base name used for thumbnail matching.
+     * Following RetroArch conventions: Exact ROM name or Label.
+     */
+    fun getThumbnailBaseName(path: String, label: String): String {
+        // 1. Get exact filename from path (ignoring directory)
+        val fullFilename = if (path.contains("#")) {
+            path.substringAfterLast("#")
+        } else {
+            path.substringAfterLast("/")
+        }
+        
+        // 2. Strip extension only (don't use cleanFilename here, it's too aggressive)
+        val baseFromPath = if (fullFilename.contains(".")) {
+            fullFilename.substringBeforeLast(".")
+        } else {
+            fullFilename
+        }
+
+        // PHOENIX: In Discovery, we want the ROM name.
+        // If the label is different (e.g. from Scraping), it might also be valid.
+        // We return the sanitized version of the most "specific" one.
+        // For local discovery, the filename is the most reliable source for "exact match".
+        return sanitizeThumbnailName(baseFromPath)
     }
 }

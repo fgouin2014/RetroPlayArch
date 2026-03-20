@@ -31,7 +31,9 @@ data class GameDetailsUiState(
     val isLoading: Boolean = true,
     val enrichmentResults: List<Map<String, Any>> = emptyList(),
     val refreshTrigger: Long = 0L,
-    val mediaStatuses: Map<ThumbnailType, String> = emptyMap()
+    val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
+    val isFileMissing: Boolean = false,
+    val pickerState: PickerState? = null
 )
 
 class GameDetailsViewModel : ViewModel() {
@@ -65,7 +67,7 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 // 1. Background Work (IO)
-                val (theme, saves, isFav, compInfo, autoOptions) = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val sext = withContext(kotlinx.coroutines.Dispatchers.IO) {
                     // Extract Dynamic Theme
                     val themeResult = if (game.screenshotPath.isNotEmpty()) {
                         ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
@@ -133,9 +135,11 @@ class GameDetailsViewModel : ViewModel() {
                     val autoLoad = checkConfigValue(context, game, finalName, "savestate_auto_load")
                     val autoSave = checkConfigValue(context, game, finalName, "savestate_auto_save")
                     
-                    Quint(themeResult, savesResult, isFavResult, compatibleResult to coreInfo, autoLoad to autoSave)
+                    val isMissing = !java.io.File(game.path).exists()
+                    
+                    Sext(themeResult, savesResult, isFavResult, compatibleResult to coreInfo, autoLoad to autoSave, isMissing)
                 }
-
+                val (theme, saves, isFav, compInfo, autoOptions, _) = sext
                 val (compatibleResult, coreInfo) = compInfo
                 val (autoLoad, autoSave) = autoOptions
 
@@ -150,6 +154,7 @@ class GameDetailsViewModel : ViewModel() {
                         compatibleCores = compatibleResult,
                         isAutoLoadEnabled = autoLoad,
                         isAutoSaveEnabled = autoSave,
+                        isFileMissing = sext.sixth,
                         isLoading = false
                     )
                 }
@@ -161,7 +166,7 @@ class GameDetailsViewModel : ViewModel() {
     }
 
     // Helper for tuple-like return in initialize
-    private data class Quint<A, B, C, D, E>(val first: A, val second: B, val third: C, val fourth: D, val fifth: E)
+    private data class Sext<A, B, C, D, E, F>(val first: A, val second: B, val third: C, val fourth: D, val fifth: E, val sixth: F)
 
     fun applyCore(context: Context, corePath: String, coreName: String) {
         val game = uiState.value.game ?: return
@@ -397,6 +402,14 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
+    fun deleteGameEntry(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.GameDataManager.deleteGame(context, game.path)
+            // The UI will likely close this activity or screen once the game is deleted
+        }
+    }
+
     suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         return withContext(Dispatchers.IO) {
@@ -482,5 +495,40 @@ class GameDetailsViewModel : ViewModel() {
 
     suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
         return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
+    }
+
+    fun openMediaPicker(game: GameItem, type: ThumbnailType) {
+        _uiState.update { it.copy(pickerState = PickerState(game, type)) }
+    }
+
+    fun closeMediaPicker() {
+        _uiState.update { it.copy(pickerState = null) }
+    }
+
+    fun updateMediaFromPicker(context: Context, path: String) {
+        val state = _uiState.value.pickerState ?: return
+        val game = state.game
+        val type = state.type
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = path)
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = path)
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = path)
+            }
+            
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                closeMediaPicker()
+                // Update local game state
+                _uiState.update { 
+                    it.copy(
+                        game = updatedGame, 
+                        refreshTrigger = System.currentTimeMillis()
+                    ) 
+                }
+            }
+        }
     }
 }

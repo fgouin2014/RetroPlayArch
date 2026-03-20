@@ -98,7 +98,9 @@ fun HeroGameBanner(
                 // 1. Background Artwork (Optimized: No blur for performance)
                 if (backgroundPath.isNotEmpty()) {
                     AsyncImage(
-                        model = if (refreshTrigger > 0) "$backgroundPath?t=$refreshTrigger" else backgroundPath,
+                        model = if (backgroundPath.isNotEmpty()) {
+                            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(backgroundPath, refreshTrigger)
+                        } else backgroundPath,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
@@ -203,7 +205,9 @@ fun HeroGameBanner(
                                     // Unified fallback: Title -> Screenshot -> Image
                                     listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
                                 }
-                                if (refreshTrigger > 0 && base.isNotEmpty()) "$base?t=$refreshTrigger" else base
+                                if (base.isNotEmpty()) {
+                                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base, refreshTrigger)
+                                } else base
                             },
                             contentDescription = game.name,
                             contentScale = ContentScale.Crop,
