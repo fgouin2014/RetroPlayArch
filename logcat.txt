@@ -132613,10 +132613,10 @@
 01-22 07:20:17.032  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.033  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.034  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.034  7737  7848 V HTTPDNS : GET /d?dn=1f30fd93e785379458c4a86557d9a01aebcc83324e4fc03015c5398a743e5dc4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.034  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.034  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.034  7737  7848 V HTTPDNS : 
+01-22 07:20:17.034  7737  7848 V HTTPDNS : GET /d?dn=1f30fd93e785379458c4a86557d9a01aebcc83324e4fc03015c5398a743e5dc4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.034  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.034  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.034  7737  7848 V HTTPDNS : 
 01-22 07:20:17.034  7737  7848 V HTTPDNS : }
 01-22 07:20:17.034  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=1f30fd93e785379458c4a86557d9a01aebcc83324e4fc03015c5398a743e5dc4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.034  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:0
@@ -132631,10 +132631,10 @@
 01-22 07:20:17.045  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.045  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.045  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.045  7737  7848 V HTTPDNS : GET /d?dn=2a1aac2607d58bcd79c047f88e5af4aaff3656bfad4c6d613be85dd6e0f779f4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.045  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.045  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.045  7737  7848 V HTTPDNS : 
+01-22 07:20:17.045  7737  7848 V HTTPDNS : GET /d?dn=2a1aac2607d58bcd79c047f88e5af4aaff3656bfad4c6d613be85dd6e0f779f4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.045  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.045  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.045  7737  7848 V HTTPDNS : 
 01-22 07:20:17.045  7737  7848 V HTTPDNS : }
 01-22 07:20:17.045  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=2a1aac2607d58bcd79c047f88e5af4aaff3656bfad4c6d613be85dd6e0f779f4&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.045  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:0
@@ -132645,10 +132645,10 @@
 01-22 07:20:17.056  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.056  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.056  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.056  7737  7848 V HTTPDNS : GET /d?dn=4d96420e469458ffed1e7fa92a242b22b7f06c5ccc2633f82856d007e134813f&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.056  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.056  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.056  7737  7848 V HTTPDNS : 
+01-22 07:20:17.056  7737  7848 V HTTPDNS : GET /d?dn=4d96420e469458ffed1e7fa92a242b22b7f06c5ccc2633f82856d007e134813f&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.056  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.056  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.056  7737  7848 V HTTPDNS : 
 01-22 07:20:17.056  7737  7848 V HTTPDNS : }
 01-22 07:20:17.056  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=4d96420e469458ffed1e7fa92a242b22b7f06c5ccc2633f82856d007e134813f&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.056  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:0
@@ -132659,10 +132659,10 @@
 01-22 07:20:17.066  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.066  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.068  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.068  7737  7848 V HTTPDNS : GET /d?dn=606d65192d2764f58f9f74df1b0798980aa07ea06203565d87d7a62d1db1bb47&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.068  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.068  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.068  7737  7848 V HTTPDNS : 
+01-22 07:20:17.068  7737  7848 V HTTPDNS : GET /d?dn=606d65192d2764f58f9f74df1b0798980aa07ea06203565d87d7a62d1db1bb47&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.068  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.068  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.068  7737  7848 V HTTPDNS : 
 01-22 07:20:17.068  7737  7848 V HTTPDNS : }
 01-22 07:20:17.068  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=606d65192d2764f58f9f74df1b0798980aa07ea06203565d87d7a62d1db1bb47&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.068  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:0
@@ -132673,10 +132673,10 @@
 01-22 07:20:17.078  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.078  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.079  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.079  7737  7848 V HTTPDNS : GET /d?dn=bafd8ba2fbf5e551ebef2b4e90058f732be442935db35badcd141a5a68d9bf55&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.079  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.079  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.079  7737  7848 V HTTPDNS : 
+01-22 07:20:17.079  7737  7848 V HTTPDNS : GET /d?dn=bafd8ba2fbf5e551ebef2b4e90058f732be442935db35badcd141a5a68d9bf55&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.079  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.079  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.079  7737  7848 V HTTPDNS : 
 01-22 07:20:17.079  7737  7848 V HTTPDNS : }
 01-22 07:20:17.079  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=bafd8ba2fbf5e551ebef2b4e90058f732be442935db35badcd141a5a68d9bf55&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.079  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:0
@@ -132688,10 +132688,10 @@
 01-22 07:20:17.090  7737  7848 D HTTPDNS : AesHttpDns(3), channel isConnected:true, writable:true
 01-22 07:20:17.090  7737  7848 D HTTPDNS : AesHttpDns(3) event writable
 01-22 07:20:17.090  7737  7848 V HTTPDNS : AesHttpDns(3)send httpReq:{
-01-22 07:20:17.090  7737  7848 V HTTPDNS : GET /d?dn=af1945b7cd6e4aca965b5eb28432ebcffe4ee88a29e105b6cd8880f81d337420&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
-01-22 07:20:17.090  7737  7848 V HTTPDNS : Connection: keep-alive
-01-22 07:20:17.090  7737  7848 V HTTPDNS : Host: 119.29.29.90
-01-22 07:20:17.090  7737  7848 V HTTPDNS : 
+01-22 07:20:17.090  7737  7848 V HTTPDNS : GET /d?dn=af1945b7cd6e4aca965b5eb28432ebcffe4ee88a29e105b6cd8880f81d337420&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a HTTP/1.1
+01-22 07:20:17.090  7737  7848 V HTTPDNS : Connection: keep-alive
+01-22 07:20:17.090  7737  7848 V HTTPDNS : Host: 119.29.29.90
+01-22 07:20:17.090  7737  7848 V HTTPDNS : 
 01-22 07:20:17.090  7737  7848 V HTTPDNS : }
 01-22 07:20:17.090  7737  7848 D HTTPDNS : AesHttpDns(3)lookup send byUrl: http://119.29.29.90/d?dn=af1945b7cd6e4aca965b5eb28432ebcffe4ee88a29e105b6cd8880f81d337420&ip=&clientip=1&ttl=1&id=52386&type=addrs&alg=aes&sdk=1_4.10.1a
 01-22 07:20:17.091  7737  7848 D HTTPDNS : AesHttpDns(3)send request count:1, res:194
@@ -133244,26 +133244,26 @@
 01-22 07:20:17.674  7737  7848 D HTTPDNS : AesHttpDns(3)receive response get len:-1, lastLen:571
 01-22 07:20:17.674  7737  7848 D HTTPDNS : AesHttpDns(3)receive response get total len:571
 01-22 07:20:17.674  7737  7848 V HTTPDNS : AesHttpDns(3)receive rspHttpRsp:{
-01-22 07:20:17.674  7737  7848 V HTTPDNS : HTTP/1.1 200 OK
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Server: Http Server
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Content-Type: text/html
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Date: Thu, 22 Jan 2026 12:20:17 GMT
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Connection: close
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: browsing-topics=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: identity-credentials-get=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: join-ad-interest-group=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: private-state-token-issuance=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: private-state-token-redemption=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: run-ad-auction=()
-01-22 07:20:17.674  7737  7848 V HTTPDNS : Transfer-Encoding: chunked
-01-22 07:20:17.674  7737  7848 V HTTPDNS : 
-01-22 07:20:17.674  7737  7848 V HTTPDNS : 80
-01-22 07:20:17.674  7737  7848 V HTTPDNS : 977298a1238ae555285e5b8b3c600f04c298fc13d2d4b44c3d77a9152b835a4a3d4c7ef037a8a3444bdab43040eb93c206108844d769456b8b4b91b68d122a98
-01-22 07:20:17.674  7737  7848 V HTTPDNS : 0
-01-22 07:20:17.674  7737  7848 V HTTPDNS : 
+01-22 07:20:17.674  7737  7848 V HTTPDNS : HTTP/1.1 200 OK
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Server: Http Server
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Content-Type: text/html
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Date: Thu, 22 Jan 2026 12:20:17 GMT
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Connection: close
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: browsing-topics=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: identity-credentials-get=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: join-ad-interest-group=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: private-state-token-issuance=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: private-state-token-redemption=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Permissions-Policy: run-ad-auction=()
+01-22 07:20:17.674  7737  7848 V HTTPDNS : Transfer-Encoding: chunked
+01-22 07:20:17.674  7737  7848 V HTTPDNS : 
+01-22 07:20:17.674  7737  7848 V HTTPDNS : 80
+01-22 07:20:17.674  7737  7848 V HTTPDNS : 977298a1238ae555285e5b8b3c600f04c298fc13d2d4b44c3d77a9152b835a4a3d4c7ef037a8a3444bdab43040eb93c206108844d769456b8b4b91b68d122a98
+01-22 07:20:17.674  7737  7848 V HTTPDNS : 0
+01-22 07:20:17.674  7737  7848 V HTTPDNS : 
 01-22 07:20:17.674  7737  7848 V HTTPDNS : }
-01-22 07:20:17.675  7737  7848 D HTTPDNS : AesHttpDns(3)receive rawLen:571, raw:[80
-01-22 07:20:17.675  7737  7848 D HTTPDNS : 977298a1238ae555285e5b8b3c600f04c298fc13d2d4b44c3d77a9152b835a4a3d4c7ef037a8a3444bdab43040eb93c206108844d769456b8b4b91b68d122a98
+01-22 07:20:17.675  7737  7848 D HTTPDNS : AesHttpDns(3)receive rawLen:571, raw:[80
+01-22 07:20:17.675  7737  7848 D HTTPDNS : 977298a1238ae555285e5b8b3c600f04c298fc13d2d4b44c3d77a9152b835a4a3d4c7ef037a8a3444bdab43040eb93c206108844d769456b8b4b91b68d122a98
 01-22 07:20:17.675  7737  7848 D HTTPDNS : 0], rsp body content:[]
 01-22 07:20:17.676  7737  7848 D HTTPDNS : Close java.nio.channels.SocketChannel[connected local=/172.18.11.218:49358 remote=/119.29.29.90:80]
 01-22 07:20:17.677  7737  7848 D HTTPDNS : Close java.nio.channels.SocketChannel[unconnected]
@@ -228795,11 +228795,11 @@
 01-22 07:38:22.215 10604 10723 I [SC]ConfigurationManager: fromString sync: scloud-sync-policy, mode = CACHE_ONLY, caller = com.samsung.android.scloud.sync.policy.SyncSchedulePolicyChecker.getConfiguration(r8-map-id-764c62f694ce884bff376a6f60467832ea7698205721d20dd38df22723eabed2:4)
 01-22 07:38:22.215 10604 10723 I [SC]ConfigurationManager: fromString async: scloud-sync-policy, mode = CACHE_ONLY, caller = A5.k.c(r8-map-id-764c62f694ce884bff376a6f60467832ea7698205721d20dd38df22723eabed2:65)
 01-22 07:38:22.216 10604 10724 I [SC]ConfigurationLoader: load: scloud-sync-policy
-01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: getConfiguration():configuration = {
-01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 	"syncTierPolicy": 
-01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 		{
-01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 			"isOn": true
-01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 		}
+01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: getConfiguration():configuration = {
+01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 	"syncTierPolicy": 
+01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 		{
+01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 			"isOn": true
+01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: 		}
 01-22 07:38:22.217 10604 10723 I [SC][SyncSchedulePolicyChecker]: }
 01-22 07:38:22.217 10604 10723 I [SC][SamsungCloudE2EESync]: name: com.samsung.scsp.framework.storage.data, version : 1.2.0010, isAccountRequiredFeature = true, isDrsSupported = false, platformConfigurationRequire = true
 01-22 07:38:22.218 10604 10723 I KMX|DeviceInfoManagementImpl: KmxSdk v2.0.16-release
