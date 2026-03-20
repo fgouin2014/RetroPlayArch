@@ -75,6 +75,13 @@ fun GameDetailsScreen(
     var showEnrichmentSelectionDialog by remember { mutableStateOf(false) }
     var selectedEnrichmentCandidate by remember { mutableStateOf<Map<String, Any>?>(null) }
     var showMediaManager by remember { mutableStateOf(false) }
+    var showMissingDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState.isFileMissing) {
+        if (uiState.isFileMissing) {
+            showMissingDialog = true
+        }
+    }
 
     LaunchedEffect(game) {
         viewModel.loadGame(context, game)
@@ -153,8 +160,8 @@ fun GameDetailsScreen(
         val currentScreenshot = if (screenshotIndex < screenshotCandidates.size) {
             screenshotCandidates[screenshotIndex]
         } else {
-            // Screen fallback: TitleScreen -> Boxart -> screenshotPath (first found)
-            listOf(game.titleScreenPath, game.imagePath, game.screenshotPath).firstOrNull { it.isNotEmpty() } ?: ""
+            // Screen fallback: Screenshot -> TitleScreen -> Boxart (first found)
+            listOf(game.screenshotPath, game.titleScreenPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
         }
 
         // Display State for Card (Boxart)
@@ -163,8 +170,8 @@ fun GameDetailsScreen(
         val currentBoxart = if (boxartIndex < boxartCandidates.size) {
             boxartCandidates[boxartIndex] 
         } else {
-            // Boxart fallback: TitleScreen -> Screenshot -> imagePath (first found)
-            listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+            // Boxart fallback: Boxart -> TitleScreen -> Screenshot (first found)
+            listOf(game.imagePath, game.titleScreenPath, game.screenshotPath).firstOrNull { it.isNotEmpty() } ?: ""
         }
 
         if (showMediaViewer && viewerImages.isNotEmpty()) {
@@ -209,7 +216,9 @@ fun GameDetailsScreen(
                         }
                 ) {
                    AsyncImage(
-                        model = if (uiState.refreshTrigger > 0) "$currentScreenshot?t=${uiState.refreshTrigger}" else currentScreenshot,
+                        model = if (currentScreenshot.isNotEmpty()) {
+                            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentScreenshot, uiState.refreshTrigger)
+                        } else currentScreenshot,
                         contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
                             .fillMaxSize()
@@ -379,7 +388,9 @@ fun GameDetailsScreen(
                                             elevation = CardDefaults.cardElevation(4.dp)
                                         ) {
                                             AsyncImage(
-                                                model = if (uiState.refreshTrigger > 0) "$currentBoxart?t=${uiState.refreshTrigger}" else currentBoxart,
+                                                model = if (currentBoxart.isNotEmpty()) {
+                                                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentBoxart, uiState.refreshTrigger)
+                                                } else currentBoxart,
                                                 contentDescription = "Boxart",
                                                 modifier = Modifier.fillMaxSize(),
                                                 contentScale = ContentScale.FillBounds,
@@ -874,14 +885,55 @@ fun GameDetailsScreen(
                 onAuto = { viewModel.scrapeMetadata(context, game) }
             )
         }
-
         if (showMediaManager) {
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
-                game = game,
+                game = uiState.game ?: game,
                 mediaStatuses = uiState.mediaStatuses,
                 onDismiss = { showMediaManager = false },
                 onDownloadSpecific = { types ->
                     viewModel.downloadSpecificMedia(context, types)
+                },
+                onSelectLocal = { type ->
+                    viewModel.openMediaPicker(uiState.game ?: game, type)
+                }
+            )
+        }
+
+        uiState.pickerState?.let { picker ->
+            com.retroplayarch.browser.retroplay.ui.components.ThumbnailPicker(
+                systemName = picker.game.system,
+                thumbnailType = picker.type,
+                onDismiss = { viewModel.closeMediaPicker() },
+                onFileSelected = { path ->
+                    viewModel.updateMediaFromPicker(context, path)
+                }
+            )
+        }
+
+        if (showMissingDialog) {
+            AlertDialog(
+                onDismissRequest = { showMissingDialog = false },
+                icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                title = { Text("Fichier non trouvé") },
+                text = { 
+                    Text("Le fichier ROM est introuvable sur votre stockage.\n\nSouhaitez-vous retirer ce jeu de votre bibliothèque ?\n(Cela ne supprimera pas vos sauvegardes si elles existent encore)") 
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            viewModel.deleteGameEntry(context)
+                            showMissingDialog = false
+                            onBackClick() // Close screen after deletion
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Supprimer du Phoenix")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showMissingDialog = false }) {
+                        Text("Garder l'entrée")
+                    }
                 }
             )
         }

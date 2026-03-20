@@ -253,7 +253,7 @@ object ThumbnailDownloader {
 
             // 5. If we're here, we really need to try the network
             for (variant in variants) {
-                val variantFile = File(destinationDir, "${type.folder}/$variant.png")
+                val variantFile = File(destinationDir, "${type.folder}/$gameName.png")
                 
                 progressCallback(type, "Recherche...")
                 
@@ -324,6 +324,7 @@ object ThumbnailDownloader {
         } else if (name.contains("Volume ", ignoreCase = true)) {
             variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
         }
+
 
         // 2. Regex-based Tag Stripping & Cleanup
         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
@@ -462,14 +463,6 @@ object ThumbnailDownloader {
             
             Log.i(TAG, "Downloaded: ${destination.absolutePath}")
             
-            // PHOENIX V7.9.3: Notify GameDataManager to update its in-memory cache
-            // This allows the UI to find the new file immediately.
-            val fileName = destination.name
-            val parentName = destination.parentFile?.name ?: "" // e.g. Named_Boxarts
-            val systemName = destination.parentFile?.parentFile?.name ?: "" // e.g. Nintendo - Game Boy Color
-            if (systemName.isNotEmpty() && parentName.isNotEmpty()) {
-                com.retroplayarch.browser.retroplay.GameDataManager.addFileToMediaCache(systemName, parentName, fileName)
-            }
             
             return true
             
