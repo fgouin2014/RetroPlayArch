@@ -50,7 +50,7 @@ class ScreenScraperEnrichmentViewModel : ViewModel() {
                 sys to sys
             }.sortedBy { it.second.lowercase() }
             
-            val allSystems = listOf(null to "Tout (All Systems)") + mappedSystems
+            val allSystems = listOf(null to "All") + mappedSystems
             
             _uiState.update { it.copy(systems = allSystems) }
         }
