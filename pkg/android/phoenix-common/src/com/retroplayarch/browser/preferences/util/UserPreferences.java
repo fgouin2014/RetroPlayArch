@@ -43,6 +43,8 @@ public final class UserPreferences {
 			File extsd = ctx.getExternalFilesDir(null);
 			external = extsd.getAbsolutePath();
 		}
+		
+		final String storagePath = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
 
 		// Native library directory and data directory for this front-end.
 		final String dataDir = ctx.getApplicationInfo().dataDir;
@@ -65,19 +67,30 @@ public final class UserPreferences {
 			append_path = File.separator + "retroarch.cfg";
 		}
 
+		// PHOENIX: Priority path resolution for Scoped Storage compatibility
+		// 1. /retroplayarch/retroarch.cfg (Preferred/Custom)
+		String retroPlayPath = storagePath + "/retroplayarch/retroarch.cfg";
+		if (new File(retroPlayPath).exists()) return retroPlayPath;
+		
+		// 2. /retroarch.cfg (Standard Root)
+		String standardRootPath = storagePath + "/retroarch.cfg";
+		if (new File(standardRootPath).exists()) return standardRootPath;
+
+		// 3. App Private External Storage
 		if (external != null) {
 			String confPath = external + append_path;
 			if (new File(confPath).exists())
 				return confPath;
-		} else if (internal != null) {
-			String confPath = internal + append_path;
-			if (new File(confPath).exists())
-				return confPath;
-		} else {
-			String confPath = "/mnt/extsd" + append_path;
-			if (new File(confPath).exists())
-				return confPath;
 		}
+
+		// 4. App Private Internal Storage
+		String internalConfPath = ctx.getFilesDir() + append_path;
+		if (new File(internalConfPath).exists())
+			return internalConfPath;
+
+		// 5. Legacy SD Card
+		if (new File("/mnt/extsd/retroarch.cfg").exists())
+			return "/mnt/extsd/retroarch.cfg";
 
 		// Config file does not exist. Create empty one.
 

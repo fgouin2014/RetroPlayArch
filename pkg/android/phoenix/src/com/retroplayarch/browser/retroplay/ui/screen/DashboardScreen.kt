@@ -356,6 +356,20 @@ fun DashboardScreen(
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { types ->
                     dashboardViewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
+                },
+                onSelectLocal = { type ->
+                    dashboardViewModel.openMediaPicker(mediaManagerGame!!, type)
+                }
+            )
+        }
+
+        uiState.pickerState?.let { picker ->
+            com.retroplayarch.browser.retroplay.ui.components.ThumbnailPicker(
+                systemName = picker.game.system,
+                thumbnailType = picker.type,
+                onDismiss = { dashboardViewModel.closeMediaPicker() },
+                onFileSelected = { path ->
+                    dashboardViewModel.updateMediaFromPicker(context, path)
                 }
             )
         }

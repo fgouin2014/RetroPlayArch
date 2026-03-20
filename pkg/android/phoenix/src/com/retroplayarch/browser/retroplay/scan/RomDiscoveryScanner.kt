@@ -172,8 +172,11 @@ object RomDiscoveryScanner {
                     }
                 }
                 
-                // 5. Insert into DB
-                val entity = GameEntity(
+
+                val thumbnailsDir = GameDataManager.getThumbnailsDirectory(context)
+                
+                // 5. Insert into DB (with Media Resolution)
+                var entity = GameEntity(
                     path = file.absolutePath.replace("\\", "/"),
                     name = resolvedTitle,
                     label = resolvedTitle, 
@@ -190,36 +193,24 @@ object RomDiscoveryScanner {
                     publisher = publisher,
                     genre = genre,
                     releaseyear = year.toIntOrNull() ?: 0,
-                    orientation = orientation,
                     arcadeButtons = buttons,
+                    orientation = orientation,
                     discoveredAt = System.currentTimeMillis(),
                     enrichedAt = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) System.currentTimeMillis() else 0,
-                    lastPlayed = "",
-                    playCount = 0,
-                    runtimeTotalSeconds = 0,
                     systemCategory = if (isArcade) {
                         val isHack = file.name.contains("plus", true) || 
                                      file.name.contains("unity", true) || 
                                      file.name.contains("mix", true) ||
                                      file.name.contains("hbmame", true)
-                        
                         if (isHack) "ARCADE_HACKS"
                         else if (system.contains("MAME", ignoreCase = true)) "ARCADE_MAME" 
                         else "ARCADE_FBNEO"
                     } else "CONSOLE"
-                ).let { 
-                    // Special override: If system was generic but we used an arcade filter, set the real system
-                    if (it.system == "ARCADE_GENERIC") {
-                        val realSystem = if (systemFilter == "MAME") "MAME" else "FBNeo - Arcade Games"
-                        it.copy(
-                            system = realSystem,
-                            playlistName = realSystem,
-                            dbName = "$realSystem.rdb"
-                        )
-                    } else it
-                }
+                )
 
-                android.util.Log.d(TAG, "Inserting: ${entity.name} to playlist=${entity.playlistName} category=${entity.systemCategory}")
+                // RESOLVE LOCAL MEDIA (PHOENIX V16)
+                entity = GameDataManager.resolveMediaPathsForEntity(context, entity, thumbnailsDir)
+
                 gameDao.insertOrReplace(entity)
                 val status = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) "[OK/IDENTIFIED] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
                 android.util.Log.d(TAG, status)

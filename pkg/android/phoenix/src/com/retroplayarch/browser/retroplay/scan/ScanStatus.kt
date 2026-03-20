@@ -22,7 +22,12 @@ enum class LocalStatus {
     /**
      * Not found in any local database
      */
-    FAILED
+    FAILED,
+
+    /**
+     * File marked as missing from the physical storage (PHOENIX V9)
+     */
+    MISSING
 }
 
 /**

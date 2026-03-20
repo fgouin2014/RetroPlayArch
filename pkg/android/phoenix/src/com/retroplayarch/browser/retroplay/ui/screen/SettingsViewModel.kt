@@ -657,6 +657,35 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
+    /**
+     * PHOENIX V10: Triggers bulk local media reconciliation.
+     * Searches for local image files matching database entries without re-scraping.
+     */
+    fun reconcileMedia(systemFilter: String? = null) {
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Réconciliation des médias locaux...") }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                GameDataManager.reconcileAllMedia(getApplication(), systemFilter = systemFilter) { current, total ->
+                    _uiState.update { it.copy(scanProgressMessage = "Réconciliation ($current/$total)...") }
+                }
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Réconciliation terminée ! Vos images locales ont été liées aux fiches de jeux."
+                    ) }
+                    refreshStatus()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(
+                        isScanning = false,
+                        dumpMessage = "Erreur pendant la réconciliation: ${e.message}"
+                    ) }
+                }
+            }
+        }
+    }
 }
 
 /**

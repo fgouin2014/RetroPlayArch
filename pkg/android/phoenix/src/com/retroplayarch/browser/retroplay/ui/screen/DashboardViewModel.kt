@@ -48,12 +48,13 @@ data class DashboardUiState(
     val topPlayedGames: List<GameItem> = emptyList(),
     val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
     val refreshTrigger: Long = 0L,
-    val mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap()
+    val mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap(),
+    val pickerState: PickerState? = null
 )
 
 /**
- * DashboardViewModel - Manages real data for the Home Dashboard.
- * 
+ * DashboardViewModel manages the state for the main entry screen.
+ *
  * Uses GameDataManager to fetch playlists, favorites, and history.
  */
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -61,27 +62,34 @@ class DashboardViewModel(
     application: Application,
     private val savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
-    
+
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
-    
+
     private val PREFS_NAME = "RetroPlayPrefs"
     private val KEY_SHOW_FAILURES = "show_failed_enrichments"
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    
+
     private var cachedAllGames: List<GameItem> = emptyList()
 
     fun updateSearchQuery(query: String) {
-        val currentAllGames = cachedAllGames
+        if (cachedAllGames.isEmpty() && query.isNotEmpty()) {
+            // PHOENIX V10: Trigger background indexing only when user starts searching
+            viewModelScope.launch(Dispatchers.IO) {
+                GameDataManager.refreshUiData(getApplication())
+                // allGamesFlow will update cachedAllGames via a separate observer or manual check
+            }
+        }
+
+        val currentAllGames = GameDataManager.allGamesFlow.value
         _uiState.update { state ->
             val results = if (query.length < 2) {
                 emptyList()
             } else if (currentAllGames.isEmpty()) {
-                // If main cache is empty, we can't search yet
                 emptyList()
             } else {
-                currentAllGames.filter { 
-                    it.name.contains(query, ignoreCase = true) || 
+                currentAllGames.filter {
+                    it.name.contains(query, ignoreCase = true) ||
                     it.system.contains(query, ignoreCase = true)
                 }.take(20)
             }
@@ -92,7 +100,7 @@ class DashboardViewModel(
     fun shuffleAndLaunch(): GameItem? {
         val state = _uiState.value
         val currentAllGames = cachedAllGames
-        
+
         val chosen = when {
             // 1. Try full library
             currentAllGames.isNotEmpty() -> currentAllGames.random()
@@ -108,45 +116,13 @@ class DashboardViewModel(
     }
 
     init {
-        // 1. Observe global games flow to update stats and search cache
-        viewModelScope.launch {
-            GameDataManager.allGamesFlow
-                .debounce(500)
-                .collectLatest { allGames ->
-                // Skip empty emissions if we already have data (prevents flashes during sync)
-                if (allGames.isEmpty() && cachedAllGames.isNotEmpty()) return@collectLatest
-                
-                val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
-                val filteredGames = if (showFailures) allGames else allGames.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+        // PHOENIX V8.9: Performance Fix - Dashboard now loads stats and Hero game
+        // lazily from Room instead of subscribing to a global Flow of 30,000 items.
 
-                cachedAllGames = filteredGames
-                updateDashboardStats(filteredGames)
-                
-                // If the dashboard is currently empty or we just got games, refresh the Hero/Favs
-                if (_uiState.value.heroGame == null && filteredGames.isNotEmpty()) {
-                    loadDashboardDataInternal()
-                }
-            }
-        }
-        
-        // 2. Auto-sync playlists on startup - REMOVED for performance (Manual sync only via Phoenix Settings)
-        viewModelScope.launch {
-            try {
-                // Initial load: don't show spinner if we already have systems/games in DB
-                withContext(Dispatchers.IO) {
-                    GameDataManager.refreshUiData(getApplication())
-                }
-                loadDashboardDataInternal() 
-                
-                // withContext(Dispatchers.IO) {
-                //    GameDataManager.syncDatabase(getApplication(), forceRefresh = false)
-                // }
-            } catch (e: Exception) {
-                android.util.Log.e("DashboardVM", "Initial Load Failed", e)
-            } finally {
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
+        // 1. Trigger initial data load
+        loadDashboardData()
+
+        // PHOENIX V15: COMPLETELY REMOVED allGamesFlow. 30k items = startup death.
     }
 
     fun manualSync() {
@@ -171,7 +147,7 @@ class DashboardViewModel(
              try {
                  withContext(Dispatchers.IO) {
                      GameDataManager.syncDatabase(
-                         getApplication(), 
+                         getApplication(),
                          forceRefresh = true,
                          specificPlaylist = systemName
                      )
@@ -186,7 +162,7 @@ class DashboardViewModel(
              }
          }
     }
-    
+
     private fun loadDashboardData() {
         viewModelScope.launch {
             loadDashboardDataInternal()
@@ -195,13 +171,13 @@ class DashboardViewModel(
 
     private suspend fun loadDashboardDataInternal() = coroutineScope {
         val context = getApplication<Application>().applicationContext
-        
+
         try {
                 // 1. Parallel Load: Systems (Fast via provider), Favorites, History
                 val systemsDeferred = async { SystemProvider.getSystems(context) }
                 val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
                 val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
-                
+
                 val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
 
                 // Wait for Fast UI Elements (Systems, Favs, Recents)
@@ -213,11 +189,17 @@ class DashboardViewModel(
                     if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
                 }
 
-                // Extract Dynamic Theme from Absolute Last Game
-                val latestGame = history.firstOrNull() ?: _uiState.value.heroGame ?: cachedAllGames.takeIf { it.isNotEmpty() }?.random()
+                // PHOENIX V15: ABSOLUTE HERO. No random, no state-carry, NO FALLBACKS.
+                var latestGame: GameItem? = history.firstOrNull()
+
+                // PHOENIX V10: On-Demand Media Resolution for Hero
+                if (latestGame != null && latestGame.screenshotPath.isEmpty() && latestGame.imagePath.isEmpty()) {
+                    latestGame = GameDataManager.resolveMediaForItem(context, latestGame, saveToDb = true)
+                }
+
                 val themeResult = if (latestGame != null) {
-                    val path = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
-                    if (path.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(path) else null
+                    val artworkPath = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
+                    if (artworkPath.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(artworkPath) else null
                 } else null
 
                 _uiState.update { it.copy(
@@ -229,8 +211,30 @@ class DashboardViewModel(
                     isLoading = false
                 ) }
 
-                // The heavy stats calculation happens in the collectLatest block above 
-                // when GameDataManager.allGamesFlow emits.
+                // PHOENIX V10: Background Media Polish for Recents & Favorites
+                // This ensures images show up even if they weren't in the DB cache yet.
+                viewModelScope.launch(Dispatchers.IO) {
+                    val polisher = mutableListOf<GameItem>()
+                    (history.take(5) + favorites.take(5)).forEach { item ->
+                        if (item.imagePath.isEmpty()) {
+                            val resolved = GameDataManager.resolveMediaForItem(context, item, saveToDb = true)
+                            if (resolved.imagePath.isNotEmpty()) polisher.add(resolved)
+                        }
+                    }
+                    if (polisher.isNotEmpty()) {
+                        withContext(Dispatchers.Main) {
+                            _uiState.update { state ->
+                                state.copy(
+                                    continueGames = state.continueGames.map { h -> polisher.find { it.path == h.path } ?: h },
+                                    favoriteGames = state.favoriteGames.map { f -> polisher.find { it.path == f.path } ?: f }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // PHOENIX V8.9: Load stats lazily
+                updateDashboardStats()
             } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message) }
             }
@@ -242,7 +246,7 @@ class DashboardViewModel(
                 val thumbDir = com.retroplayarch.browser.retroplay.ui.screen.LibraryUiState.getThumbnailsDir(context)
                 val resolvedSystem = com.retroplayarch.browser.retroplay.ThumbnailDownloader.resolveLibretroSystemName(game.system)
                 val destinationDir = "$thumbDir/$resolvedSystem"
-                
+
                 val romFile = java.io.File(game.path)
                 val romBaseName = romFile.nameWithoutExtension
 
@@ -292,40 +296,52 @@ class DashboardViewModel(
         }
     }
 
-    private fun updateDashboardStats(allGames: List<GameItem>) {
-        if (allGames.isEmpty()) return
-        
+    fun openMediaPicker(game: GameItem, type: com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType) {
+        _uiState.update { it.copy(pickerState = PickerState(game, type)) }
+    }
+
+    fun closeMediaPicker() {
+        _uiState.update { it.copy(pickerState = null) }
+    }
+
+    fun updateMediaFromPicker(context: android.content.Context, path: String) {
+        val state = _uiState.value.pickerState ?: return
+        val game = state.game
+        val type = state.type
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val updatedGame = when (type) {
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.BOXART -> game.copy(imagePath = path)
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = path)
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.TITLE -> game.copy(titleScreenPath = path)
+            }
+            
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                closeMediaPicker()
+                // Refresh dashboard to reflect change in hero/recents
+                loadDashboardDataInternal() 
+            }
+        }
+    }
+
+    private fun updateDashboardStats() {
         viewModelScope.launch(Dispatchers.Default) {
-             val totalSec = allGames.sumOf { it.runtimeTotalSeconds }
+             val context = getApplication<Application>()
+             val totalSec = GameDataManager.getTotalRuntimeSeconds(context)
              val totalHours = totalSec / 3600
              val totalMins = (totalSec % 3600) / 60
              val formattedPlaytime = if (totalHours > 0) "${totalHours}h ${totalMins}m" else "${totalMins}m"
              
-             val totalSessions = allGames.sumOf { it.playCount }
-             
-             val genres = allGames.mapNotNull { it.genre.takeIf { it.isNotEmpty() } }
-                 .groupBy { it }
-                 .mapValues { it.value.size }
-                 .toList()
-                 .sortedByDescending { it.second }
-                 .take(10)
-                 .map { it.first }
-
-             val mostPlayedSys = allGames
-                 .filter { it.runtimeTotalSeconds > 0 }
-                 .groupBy { it.system }
-                 .maxByOrNull { group -> group.value.sumOf { it.runtimeTotalSeconds } }
-                 ?.key ?: ""
+             val totalSessions = GameDataManager.getTotalPlayCount(context)
+             val totalGames = GameDataManager.getTotalGamesCount(context)
 
              _uiState.update { 
                  it.copy(
-                     totalGames = allGames.size,
+                     totalGames = totalGames.toInt(),
                      totalPlaytime = formattedPlaytime,
-                     totalSessions = totalSessions,
-                     mostPlayedSystem = mostPlayedSys,
-                     availableGenres = genres,
-                     topPlayedGames = allGames.filter { it.runtimeTotalSeconds > 0 }.sortedByDescending { it.runtimeTotalSeconds }.take(5),
-                     recentGames = allGames.takeLast(10).reversed()
+                     totalSessions = totalSessions
                  )
              }
         }

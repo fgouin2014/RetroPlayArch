@@ -1,0 +1,5 @@
+*.sqlite
+*.tgz
+build/
+
+.DS_Store
