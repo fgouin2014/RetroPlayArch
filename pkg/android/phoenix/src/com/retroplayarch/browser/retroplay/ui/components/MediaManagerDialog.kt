@@ -1,6 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,8 @@ fun MediaManagerDialog(
     game: GameItem,
     mediaStatuses: Map<ThumbnailType, String>,
     onDismiss: () -> Unit,
-    onDownloadSpecific: (Set<ThumbnailType>) -> Unit
+    onDownloadSpecific: (Set<ThumbnailType>) -> Unit,
+    onSelectLocal: (ThumbnailType) -> Unit = {}
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -67,7 +69,8 @@ fun MediaManagerDialog(
                     path = game.imagePath,
                     candidates = game.thumbnailCandidates,
                     status = mediaStatuses[ThumbnailType.BOXART],
-                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) }
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) },
+                    onSelectLocal = { onSelectLocal(ThumbnailType.BOXART) }
                 )
                 
                 // Divider
@@ -79,7 +82,8 @@ fun MediaManagerDialog(
                     path = game.screenshotPath,
                     candidates = game.screenshotCandidates,
                     status = mediaStatuses[ThumbnailType.SCREENSHOT],
-                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) }
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) },
+                    onSelectLocal = { onSelectLocal(ThumbnailType.SCREENSHOT) }
                 )
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -90,7 +94,8 @@ fun MediaManagerDialog(
                     path = game.titleScreenPath,
                     candidates = game.titleScreenCandidates,
                     status = mediaStatuses[ThumbnailType.TITLE],
-                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) }
+                    onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) },
+                    onSelectLocal = { onSelectLocal(ThumbnailType.TITLE) }
                 )
 
                 Spacer(Modifier.height(32.dp))
@@ -106,7 +111,6 @@ fun MediaManagerDialog(
                     Button(
                         onClick = { 
                             onDownloadSpecific(setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT, ThumbnailType.TITLE))
-                            onDismiss()
                         },
                         modifier = Modifier.weight(1.5f)
                     ) {
@@ -127,7 +131,8 @@ private fun MediaStatusRow(
     path: String,
     candidates: List<String>,
     status: String?,
-    onDownload: () -> Unit
+    onDownload: () -> Unit,
+    onSelectLocal: () -> Unit = {}
 ) {
     // Determine existence based on candidates or direct path
     // If 'path' is populated in GameItem, it means we found one.
@@ -149,20 +154,41 @@ private fun MediaStatusRow(
         ) {
             // Preview or Icon
             Surface(
+                onClick = onSelectLocal, // PHOENIX V11: Robust Material3 click handling
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha=0.5f),
                 modifier = Modifier.size(48.dp)
             ) {
-                if (previewPath != null) {
-                    AsyncImage(
-                        model = File(previewPath),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box { // Box to allow overlaying 'Edit' icon
+                    if (previewPath != null) {
+                        AsyncImage(
+                            model = File(previewPath),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    // PHOENIX V11: Add a subtle 'Edit' indicator for manual selection
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .padding(2.dp)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f), RoundedCornerShape(topStart = 4.dp))
+                        )
                     }
                 }
             }
