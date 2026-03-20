@@ -45,6 +45,7 @@ fun RomDiscoveryDialog(
     
     val systems = remember(folders) {
         listOf(
+            null to "All",
             "ALL_CONSOLES" to "All Consoles", 
             "ALL_ARCADES" to "All Arcade",
             "FBNeo - Arcade Games" to "FBNeo - Arcade Games",
@@ -57,7 +58,7 @@ fun RomDiscoveryDialog(
     var total by remember { mutableStateOf(0) }
     var currentFile by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<RomDiscoveryScanner.DiscoveryResult?>(null) }
-    var selectedSystem by remember { mutableStateOf<String?>("ALL_CONSOLES") }
+    var selectedSystem by remember { mutableStateOf<String?>(null) }
     var showEnrichmentDialog by remember { mutableStateOf(false) }
     
     // Calculate scan path based on selected system
@@ -102,7 +103,7 @@ fun RomDiscoveryDialog(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !isScanning
                     ) {
-                        Text(systems.find { it.first == selectedSystem }?.second ?: "All Consoles")
+                        Text(systems.find { it.first == selectedSystem }?.second ?: "All")
                     }
                     
                     DropdownMenu(
@@ -111,7 +112,7 @@ fun RomDiscoveryDialog(
                     ) {
                         systems.forEachIndexed { index, (systemId, displayName) ->
                             // Separator between "All" options and specific folders
-                            if (index == 2) {
+                            if (index == 3) {
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                             }
                             

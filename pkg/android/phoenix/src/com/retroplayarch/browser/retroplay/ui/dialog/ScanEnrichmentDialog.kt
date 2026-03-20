@@ -73,8 +73,12 @@ fun ScanEnrichmentDialog(
                             onClick = { expanded = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            val displayName = if (selectedSystem == null) "Tout (All Systems)" 
-                                            else uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
+                            val displayName = when (selectedSystem) {
+                                null -> "All"
+                                "ALL_CONSOLES" -> "All Consoles"
+                                "ALL_ARCADES" -> "All Arcade"
+                                else -> uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
+                            }
                             Text(displayName ?: "")
                         }
                         
@@ -94,11 +98,26 @@ fun ScanEnrichmentDialog(
                                 info?.isArcade == true
                             }
 
-                            // 1. All Systems Option
                             DropdownMenuItem(
-                                text = { Text("Tout (All Systems)") },
+                                text = { Text("All") },
                                 onClick = {
                                     selectedSystem = null
+                                    expanded = false
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("All Consoles") },
+                                onClick = {
+                                    selectedSystem = "ALL_CONSOLES"
+                                    expanded = false
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("All Arcade") },
+                                onClick = {
+                                    selectedSystem = "ALL_ARCADES"
                                     expanded = false
                                 }
                             )
