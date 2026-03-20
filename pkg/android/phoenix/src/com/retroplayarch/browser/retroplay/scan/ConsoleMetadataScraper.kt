@@ -67,18 +67,18 @@ object ConsoleMetadataScraper {
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
         // 1. Query games: DISCOVERED by default, ALL if forceRefresh
-        val games = if (systemFilter != null) {
-            if (forceRefresh) {
-                gameDao.getGamesBySystemList(systemFilter)
-            } else {
-                gameDao.getBySystemAndLocalStatus(systemFilter, com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name)
-            }
+        // 1. Query games: DISCOVERED by default, ALL if forceRefresh
+        val allGames = if (forceRefresh) {
+            gameDao.getAllGamesList()
         } else {
-            if (forceRefresh) {
-                gameDao.getAllGamesList()
-            } else {
-                gameDao.getByLocalStatus(com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name)
-            }
+            gameDao.getByLocalStatus(com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name)
+        }
+
+        val games = when (systemFilter) {
+            null, "ALL_SYSTEMS" -> allGames
+            "ALL_CONSOLES" -> allGames.filter { !isArcadeSystem(it.system) }
+            "ALL_ARCADES" -> allGames.filter { isArcadeSystem(it.system) }
+            else -> allGames.filter { it.system == systemFilter }
         }
         
         val totalGames = games.size
@@ -126,10 +126,7 @@ object ConsoleMetadataScraper {
                                 return@withPermit
                             }
 
-                            val isArcade = game.system.contains("MAME", ignoreCase = true) || 
-                                           game.system.contains("FBNeo", ignoreCase = true) ||
-                                           game.system.contains("FinalBurn", ignoreCase = true) ||
-                                           game.system.contains("Arcade", ignoreCase = true)
+                            val isArcade = isArcadeSystem(game.system)
 
                             // 2. MD5
                             var currentMd5 = game.md5
@@ -193,7 +190,7 @@ object ConsoleMetadataScraper {
                             
                             val finalMetadata = metadataToUse
                             if (finalMetadata != null) {
-                                enrichFromMetadata(gameDao, game, finalMetadata)
+                                enrichFromMetadata(context, gameDao, game, finalMetadata)
                                 
                                 // Enhanced Log Message with Type Identification
                                 val typeTag = when {
@@ -296,6 +293,7 @@ object ConsoleMetadataScraper {
     }
 
     private suspend fun enrichFromMetadata(
+        context: Context,
         gameDao: com.retroplayarch.browser.retroplay.db.GameDao,
         game: com.retroplayarch.browser.retroplay.db.GameEntity,
         metadata: Map<String, *>
@@ -318,24 +316,26 @@ object ConsoleMetadataScraper {
         var genre = getValue("Genre", "genre")
         val description = getValue("Description", "description")
 
+        val enrichedGame = game.copy(
+            developer = developer,
+            publisher = publisher,
+            genre = genre,
+            description = description,
+            releaseyear = releasedStr.toIntOrNull() ?: 0,
+            localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name,
+            enrichedAt = System.currentTimeMillis()
+        )
+
         // PHOENIX: Tag Extraction Fallback
         if (genre.isEmpty()) {
             genre = extractTagsFromName(game.label) ?: extractTagsFromName(game.path) ?: ""
         }
 
-        val enrichedGame = game.copy(
-            // We NO LONGER overwrite the label with metadata["name"] to preserve Libretro Thumbnail matching!
-            genre = genre.ifEmpty { game.genre },
-            users = playersCount.ifEmpty { game.users },
-            releaseyear = releasedStr.toIntOrNull() ?: game.releaseyear,
-            developer = developer.ifEmpty { game.developer },
-            publisher = publisher.ifEmpty { game.publisher },
-            description = description.ifEmpty { game.description },
-            localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name,
-            enrichedAt = System.currentTimeMillis()
-        )
+        // PHOENIX V16: Re-resolve media after enrichment (metadata might have changed identifying names)
+        val thumbnailsDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
+        val finalGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPathsForEntity(context, enrichedGame, thumbnailsDir)
         
-        gameDao.updateGame(enrichedGame)
+        gameDao.updateGame(finalGame)
     }
     
     /**
@@ -386,12 +386,17 @@ object ConsoleMetadataScraper {
         val errors = mutableListOf<String>()
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
-        val games = if (systemFilter != null) {
-            if (forceAll) gameDao.getGamesBySystemList(systemFilter)
-            else gameDao.getBySystemAndRemoteStatus(systemFilter, com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name)
+        val allGames = if (forceAll) {
+            gameDao.getAllGamesList()
         } else {
-            if (forceAll) gameDao.getAllGamesList()
-            else gameDao.getByRemoteStatus(com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name)
+            gameDao.getByRemoteStatus(com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name)
+        }
+
+        val games = when (systemFilter) {
+            null, "ALL_SYSTEMS" -> allGames
+            "ALL_CONSOLES" -> allGames.filter { !isArcadeSystem(it.system) }
+            "ALL_ARCADES" -> allGames.filter { isArcadeSystem(it.system) }
+            else -> allGames.filter { it.system == systemFilter }
         }
         
         val totalGames = games.size
@@ -464,5 +469,12 @@ object ConsoleMetadataScraper {
         }.forEach { it.await() }
 
         EnrichmentResult(enrichedCount.get(), failedCount.get(), errors, System.currentTimeMillis() - startTime)
+    }
+
+    private fun isArcadeSystem(system: String): Boolean {
+        return system.contains("MAME", ignoreCase = true) || 
+               system.contains("FBNeo", ignoreCase = true) ||
+               system.contains("FinalBurn", ignoreCase = true) ||
+               system.contains("Arcade", ignoreCase = true)
     }
 }
