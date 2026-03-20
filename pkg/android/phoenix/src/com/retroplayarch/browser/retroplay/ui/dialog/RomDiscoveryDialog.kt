@@ -43,15 +43,23 @@ fun RomDiscoveryDialog(
         }
     }
     
-    val systems = remember(folders) {
+    val allOptions = remember {
         listOf(
             null to "All",
             "ALL_CONSOLES" to "All Consoles", 
-            "ALL_ARCADES" to "All Arcade",
-            "FBNeo - Arcade Games" to "FBNeo - Arcade Games",
-            "MAME" to "MAME"
-        ) + folders.map { it to it }
+            "ALL_ARCADES" to "All Arcade"
+        )
     }
+
+    val consoleFolders = remember(folders) {
+        folders.filter { !isArcadeFolder(it) }
+    }
+
+    val arcadeFolders = remember(folders) {
+        folders.filter { isArcadeFolder(it) }
+    }
+
+    // Folders are automatically categorized by isArcadeFolder
     
     var isScanning by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
@@ -103,30 +111,80 @@ fun RomDiscoveryDialog(
                         modifier = Modifier.fillMaxWidth(),
                         enabled = !isScanning
                     ) {
-                        Text(systems.find { it.first == selectedSystem }?.second ?: "All")
+                        val currentDisplayName = when(selectedSystem) {
+                            null -> "All"
+                            "ALL_CONSOLES" -> "All Consoles"
+                            "ALL_ARCADES" -> "All Arcade"
+                            else -> selectedSystem ?: "All"
+                        }
+                        Text(currentDisplayName)
                     }
                     
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
-                        systems.forEachIndexed { index, (systemId, displayName) ->
-                            // Separator between "All" options and specific folders
-                            if (index == 3) {
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                            }
-                            
+                        // 1. All Options
+                        allOptions.forEach { (id, name) ->
                             DropdownMenuItem(
                                 text = { 
                                     Text(
-                                        text = displayName,
-                                        fontWeight = if (systemId == selectedSystem) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (systemId == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        text = name,
+                                        fontWeight = if (id == selectedSystem) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (id == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                     ) 
                                 },
                                 onClick = {
-                                    selectedSystem = systemId
-                                    result = null // Reset result when changing system
+                                    selectedSystem = id
+                                    result = null
+                                    expanded = false
+                                }
+                            )
+                        }
+
+                        // 2. Consoles Section
+                        if (consoleFolders.isNotEmpty()) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                            consoleFolders.forEach { folder ->
+                                DropdownMenuItem(
+                                    text = { 
+                                        Text(
+                                            text = folder,
+                                            fontWeight = if (folder == selectedSystem) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (folder == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        ) 
+                                    },
+                                    onClick = {
+                                        selectedSystem = folder
+                                        result = null
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+
+                        // 3. Arcade Section
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        Text(
+                            text = "ARCADE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                        
+                        // Arcade Folders
+                        arcadeFolders.forEach { folder ->
+                            DropdownMenuItem(
+                                text = { 
+                                    Text(
+                                        text = folder,
+                                        fontWeight = if (folder == selectedSystem) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (folder == selectedSystem) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                    ) 
+                                },
+                                onClick = {
+                                    selectedSystem = folder
+                                    result = null
                                     expanded = false
                                 }
                             )
@@ -259,4 +317,9 @@ fun RomDiscoveryDialog(
             }
         }
     )
+}
+
+private fun isArcadeFolder(name: String): Boolean {
+    val arcadeKeywords = listOf("MAME", "FBNeo", "FB Alpha", "FBA", "Arcade", "Neo Geo", "CP System", "CPS", "PlaySystem", "Atomiswave", "Naomi", "Model 2", "Model 3")
+    return arcadeKeywords.any { name.contains(it, ignoreCase = true) }
 }

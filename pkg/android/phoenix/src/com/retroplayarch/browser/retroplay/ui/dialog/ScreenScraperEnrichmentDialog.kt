@@ -70,8 +70,12 @@ fun ScreenScraperEnrichmentDialog(
                             onClick = { expanded = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            val displayName = if (selectedSystem == null) "Tout (All Systems)" 
-                                            else uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
+                            val displayName = when (selectedSystem) {
+                                null -> "All"
+                                "ALL_CONSOLES" -> "All Consoles"
+                                "ALL_ARCADES" -> "All Arcade"
+                                else -> uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
+                            }
                             Text(displayName ?: "")
                         }
                         
@@ -92,13 +96,30 @@ fun ScreenScraperEnrichmentDialog(
                             }
 
                             DropdownMenuItem(
-                                text = { Text("Tout (All Systems)") },
+                                text = { Text("All") },
                                 onClick = {
                                     selectedSystem = null
                                     expanded = false
                                 }
                             )
 
+                            DropdownMenuItem(
+                                text = { Text("All Consoles") },
+                                onClick = {
+                                    selectedSystem = "ALL_CONSOLES"
+                                    expanded = false
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("All Arcade") },
+                                onClick = {
+                                    selectedSystem = "ALL_ARCADES"
+                                    expanded = false
+                                }
+                            )
+
+                            // 2. Consoles Section
                             if (consoles.isNotEmpty()) {
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                                 Text(
@@ -109,7 +130,7 @@ fun ScreenScraperEnrichmentDialog(
                                 )
                                 consoles.forEach { (id, name) ->
                                     DropdownMenuItem(
-                                        text = { Text(name) },
+                                        text = { Text(name, fontWeight = if (id == selectedSystem) FontWeight.Bold else FontWeight.Normal) },
                                         onClick = {
                                             selectedSystem = id
                                             expanded = false
@@ -118,6 +139,7 @@ fun ScreenScraperEnrichmentDialog(
                                 }
                             }
 
+                            // 3. Arcade Section
                             if (arcades.isNotEmpty()) {
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                                 Text(
@@ -128,7 +150,7 @@ fun ScreenScraperEnrichmentDialog(
                                 )
                                 arcades.forEach { (id, name) ->
                                     DropdownMenuItem(
-                                        text = { Text(name) },
+                                        text = { Text(name, fontWeight = if (id == selectedSystem) FontWeight.Bold else FontWeight.Normal) },
                                         onClick = {
                                             selectedSystem = id
                                             expanded = false
