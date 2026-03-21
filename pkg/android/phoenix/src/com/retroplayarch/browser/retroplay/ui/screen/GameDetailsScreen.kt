@@ -889,6 +889,7 @@ fun GameDetailsScreen(
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
                 game = uiState.game ?: game,
                 mediaStatuses = uiState.mediaStatuses,
+                refreshTrigger = uiState.refreshTrigger,
                 onDismiss = { showMediaManager = false },
                 onDownloadSpecific = { types ->
                     viewModel.downloadSpecificMedia(context, types)

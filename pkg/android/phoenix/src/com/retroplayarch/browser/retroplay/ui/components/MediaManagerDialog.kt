@@ -27,6 +27,7 @@ import java.io.File
 fun MediaManagerDialog(
     game: GameItem,
     mediaStatuses: Map<ThumbnailType, String>,
+    refreshTrigger: Long = 0L,
     onDismiss: () -> Unit,
     onDownloadSpecific: (Set<ThumbnailType>) -> Unit,
     onSelectLocal: (ThumbnailType) -> Unit = {}
@@ -69,6 +70,7 @@ fun MediaManagerDialog(
                     path = game.imagePath,
                     candidates = game.thumbnailCandidates,
                     status = mediaStatuses[ThumbnailType.BOXART],
+                    refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) },
                     onSelectLocal = { onSelectLocal(ThumbnailType.BOXART) }
                 )
@@ -82,6 +84,7 @@ fun MediaManagerDialog(
                     path = game.screenshotPath,
                     candidates = game.screenshotCandidates,
                     status = mediaStatuses[ThumbnailType.SCREENSHOT],
+                    refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) },
                     onSelectLocal = { onSelectLocal(ThumbnailType.SCREENSHOT) }
                 )
@@ -94,6 +97,7 @@ fun MediaManagerDialog(
                     path = game.titleScreenPath,
                     candidates = game.titleScreenCandidates,
                     status = mediaStatuses[ThumbnailType.TITLE],
+                    refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) },
                     onSelectLocal = { onSelectLocal(ThumbnailType.TITLE) }
                 )
@@ -131,6 +135,7 @@ private fun MediaStatusRow(
     path: String,
     candidates: List<String>,
     status: String?,
+    refreshTrigger: Long = 0L,
     onDownload: () -> Unit,
     onSelectLocal: () -> Unit = {}
 ) {
@@ -162,7 +167,7 @@ private fun MediaStatusRow(
                 Box { // Box to allow overlaying 'Edit' icon
                     if (previewPath != null) {
                         AsyncImage(
-                            model = File(previewPath),
+                            model = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(previewPath, refreshTrigger),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
