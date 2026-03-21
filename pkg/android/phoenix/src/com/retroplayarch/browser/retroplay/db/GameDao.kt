@@ -45,6 +45,9 @@ interface GameDao {
     @Query("UPDATE games SET isFavorite = :isFavorite WHERE path = :path")
     suspend fun updateFavoriteStatus(path: String, isFavorite: Boolean)
 
+    @Query("UPDATE games SET runtimeTotalSeconds = runtimeTotalSeconds + :seconds, playCount = playCount + 1, lastPlayed = :timestamp WHERE path = :path")
+    suspend fun updateRuntime(path: String, seconds: Long, timestamp: String)
+
     @Update
     suspend fun updateGame(game: GameEntity)
 

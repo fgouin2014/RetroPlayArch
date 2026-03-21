@@ -63,7 +63,8 @@ object PhoenixScannerUtils {
         clean = clean.replace(tagRegex, "")
         
         // 3. Cleanup specific characters and whitespace
-        clean = clean.replace("_", " ")
+        // PHOENIX: Preserve underscores for Libretro naming (e.g. "Final Fantasy I _ II")
+        // clean = clean.replace("_", " ")
         clean = clean.replace("\\s+".toRegex(), " ")
         clean = clean.trim()
         
@@ -83,8 +84,8 @@ object PhoenixScannerUtils {
             }
         }
 
-        clean = clean.replace("_", " ")
-        clean = clean.replace("&", "and")
+        // clean = clean.replace("_", " ")
+        clean = clean.replace("&", "_")
         
         // PHOENIX: Modern Normalization (Numerals, Accents)
         val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
