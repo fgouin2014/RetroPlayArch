@@ -1,0 +1,403 @@
+commit d3ee04d5b8d2de2ad387dbe88760725d8ace045b
+Author: fgouin2014 <fgouin2014@gmail.com>
+Date:   Sat Mar 21 15:19:03 2026 -0400
+
+    Audit & Fix: Final Fantasy I & II ampersand normalization in download pipeline
+
+diff --git a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+index 6e6784d327..178040702a 100644
+--- a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
++++ b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+@@ -429,7 +429,8 @@ object ThumbnailDownloader {
+             return@withContext InternalDownloadStatus.SKIPPED 
+         }
+         
+-        val encodedName = URLEncoder.encode("$gameName.png", "UTF-8").replace("+", "%20")
++        val sanitizedName = sanitizeGameName(gameName)
++        val encodedName = URLEncoder.encode("$sanitizedName.png", "UTF-8").replace("+", "%20")
+         val encodedPlaylist = URLEncoder.encode(playlist, "UTF-8").replace("+", "%20")
+         
+         // Try primary URL first
+
+commit 1661e7a3a23c5be92df830eed48dc73bfcac2964
+Author: fgouin2014 <fgouin2014@gmail.com>
+Date:   Sat Mar 21 14:58:47 2026 -0400
+
+    Fix underscore & & naming bugs, finish Phase 30 thumbnail truncation
+
+diff --git a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+index e17d130fb9..6e6784d327 100644
+--- a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
++++ b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+@@ -325,6 +325,15 @@ object ThumbnailDownloader {
+             variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
+         }
+ 
++        // 1.8 PHOENIX: Aggressive Truncation (Find "Zelda" for "Zelda (USA) [Rev 1]")
++        // We try variants truncated at the first '(' or '[' to broaden matches
++        if (name.contains("(")) {
++            variants.add(name.substringBefore("(").trim())
++        }
++        if (name.contains("[")) {
++            variants.add(name.substringBefore("[").trim())
++        }
++
+ 
+         // 2. Regex-based Tag Stripping & Cleanup
+         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+
+commit b44baf1b964bf686ae9b359fc1407d142f9094d6
+Author: fgouin2014 <fgouin2014@gmail.com>
+Date:   Fri Mar 20 13:01:19 2026 -0400
+
+    feat(phoenix): major overhaul of media engine and UI discovery
+    
+    - Fix(Media): Ensure thumbnail downloads with regional tags apply immediately
+    - UX(Media): Prevent Media Manager dialog from closing during global downloads
+    - UI(Details): Corrected media layout priorities (Top: Screenshot, Card: Boxart)
+    - Fix(Discovery): Restored console media resolution for Snaps and Title Screens
+
+diff --git a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+index d61bf1aca4..e17d130fb9 100644
+--- a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
++++ b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+@@ -253,7 +253,7 @@ object ThumbnailDownloader {
+ 
+             // 5. If we're here, we really need to try the network
+             for (variant in variants) {
+-                val variantFile = File(destinationDir, "${type.folder}/$variant.png")
++                val variantFile = File(destinationDir, "${type.folder}/$gameName.png")
+                 
+                 progressCallback(type, "Recherche...")
+                 
+@@ -325,6 +325,7 @@ object ThumbnailDownloader {
+             variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
+         }
+ 
++
+         // 2. Regex-based Tag Stripping & Cleanup
+         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+         val betaRegex = "\\s*\\(Beta\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+@@ -462,14 +463,6 @@ object ThumbnailDownloader {
+             
+             Log.i(TAG, "Downloaded: ${destination.absolutePath}")
+             
+-            // PHOENIX V7.9.3: Notify GameDataManager to update its in-memory cache
+-            // This allows the UI to find the new file immediately.
+-            val fileName = destination.name
+-            val parentName = destination.parentFile?.name ?: "" // e.g. Named_Boxarts
+-            val systemName = destination.parentFile?.parentFile?.name ?: "" // e.g. Nintendo - Game Boy Color
+-            if (systemName.isNotEmpty() && parentName.isNotEmpty()) {
+-                com.retroplayarch.browser.retroplay.GameDataManager.addFileToMediaCache(systemName, parentName, fileName)
+-            }
+             
+             return true
+             
+
+commit b12bbb8328b923fca1cfb7cf15b0ccc3b329a196
+Author: fgouin2014 <fgouin2014@gmail.com>
+Date:   Wed Mar 18 08:18:28 2026 -0400
+
+    PHOENIX DB: Improved country code normalization and RDB name expansion (V7.9.6)
+
+diff --git a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+index c600ee9cd5..d61bf1aca4 100644
+--- a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
++++ b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+@@ -74,6 +74,12 @@ object ThumbnailDownloader {
+     ) {
+         val hasAnyDownload: Boolean
+             get() = boxartDownloaded || screenshotDownloaded || titleDownloaded
++
++        fun isTypeDownloaded(type: ThumbnailType): Boolean = when(type) {
++            ThumbnailType.BOXART -> boxartDownloaded
++            ThumbnailType.SCREENSHOT -> screenshotDownloaded
++            ThumbnailType.TITLE -> titleDownloaded
++        }
+     }
+     
+     /**
+@@ -186,36 +192,51 @@ object ThumbnailDownloader {
+         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
+         fallbackGameName: String? = null,
+         overwrite: Boolean = false,
+-        progressCallback: (String) -> Unit = {}
++        progressCallback: (ThumbnailType, String) -> Unit = { _, _ -> }
+     ): DownloadResult = withContext(Dispatchers.IO) {
+         
+         // Use resolveLibretroSystemName as the primary resolver
+         val playlist = resolveLibretroSystemName(consoleName)
+         Log.i(TAG, "Syncing for Libretro System: $playlist")
+         
+-        val primaryName = sanitizeGameName(gameName)
++        // 1. Generate basic variants from ROM name and Label
++        val variantsSet = mutableSetOf<String>()
++        variantsSet.add(gameName)
++        if (fallbackGameName != null) variantsSet.add(fallbackGameName)
+         
+-        // Generate variants for the fallback name (Label)
+-        val fallbackVariants = if (fallbackGameName != null) {
+-            generateNameVariants(fallbackGameName, consoleName).map { sanitizeGameName(it) }.distinct()
+-        } else {
+-            emptyList()
++        val expandedVariants = variantsSet.flatMap { generateNameVariants(it, consoleName) }.toMutableSet()
++        
++        // 2. PHOENIX V7.9: Look up all official names in RDB as extra candidates
++        // This solves the "Short Name -> Long Tagged Name" scraping issue by trying 
++        // every variant existing in the official Libretro set.
++        try {
++            // Ensure RDB is loaded before lookup
++            com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, consoleName)
++            
++            val officialCandidates = com.retroplayarch.browser.retroplay.db.RDBManager.getAllOfficialNames(consoleName, fallbackGameName ?: gameName)
++            if (officialCandidates.isNotEmpty()) {
++                Log.i(TAG, "Added ${officialCandidates.size} official RDB variants for $gameName: ${officialCandidates.joinToString(", ")}")
++                expandedVariants.addAll(officialCandidates)
++            }
++        } catch (e: Exception) {
++            Log.w(TAG, "RDB variant lookup failed: ${e.message}")
+         }
+         
++        val allVariants = expandedVariants.map { sanitizeGameName(it) }.distinct()
++        
+         var boxartDownloaded = false
+         var screenshotDownloaded = false
+         var titleDownloaded = false
+         var anyNewDownload = false
+         var lastError: String? = null
+         
+-        suspend fun downloadType(type: ThumbnailType, typeName: String, primary: String, variants: List<String>): Boolean {
++        suspend fun downloadType(type: ThumbnailType, typeName: String, variants: List<String>): Boolean {
+             // 1. Memory-check in Destination Folder (O(1) Speed - Phase 11.6)
+             if (!overwrite) {
+                 val cacheKey = "$playlist/${type.folder}"
+                 val cachedFiles = existingFilesCache[cacheKey]
+                 
+-                val candidates = (listOf(primary) + variants).distinct()
+-                for (name in candidates) {
++                for (name in variants) {
+                     val exists = if (cachedFiles != null) {
+                         cachedFiles.contains(name)
+                     } else {
+@@ -224,65 +245,30 @@ object ThumbnailDownloader {
+                     
+                     if (exists) {
+                         Log.i(TAG, "[SKIP] $playlist - Found local thumbnail: $name")
+-                        progressCallback("Passage de : $name")
++                        progressCallback(type, "Présent")
+                         return true
+                     }
+                 }
+-                if (cachedFiles != null) {
+-                    Log.d(TAG, "[MISS] $playlist - No local candidates found in cache for $primary")
+-                }
+-            }
+-
+-            // 3. HARD CHECK: Even if cache missed, check disk one last time for Primary
+-            val primaryFile = File(destinationDir, "${type.folder}/$primary.png")
+-            if (!overwrite && primaryFile.exists()) {
+-                Log.i(TAG, "[SKIP-HARD] Found local thumbnail via direct check: $primary")
+-                progressCallback("Passage de : $primary")
+-                return true
+-            }
+-
+-            // 4. NETWORK CHECK: If we are offline, abort immediately to avoid 15s timeout
+-            if (!isNetworkAvailable(context)) {
+-                Log.d(TAG, "[OFFLINE] Skipping network attempt for: $primary")
+-                return false // Treating as "Not Found" / "Failed" without waiting
+             }
+ 
+             // 5. If we're here, we really need to try the network
+-            progressCallback("Téléchargement : $primary ($typeName)")
+-            
+-            try {
+-                val status = downloadThumbnail(playlist, primary, type, File(destinationDir, "${type.folder}/$primary.png"), overwrite)
+-                if (status == InternalDownloadStatus.DOWNLOADED) {
+-                    Log.i(TAG, "Downloaded $typeName (Primary): $primary")
+-                    anyNewDownload = true
+-                    return true
+-                } else if (status == InternalDownloadStatus.SKIPPED) {
+-                    return true
+-                }
+-            } catch (e: Exception) {
+-                Log.w(TAG, "Primary download failed for $typeName: ${e.message}")
+-                lastError = e.message
+-            }
+-            
+             for (variant in variants) {
+-                if (variant == primary) continue 
+-                
+                 val variantFile = File(destinationDir, "${type.folder}/$variant.png")
+-                // (Already checked disk in step 2, so this variant definitely doesn't exist locally)
+-
+-                progressCallback("Essai : $variant...")
++                
++                progressCallback(type, "Recherche...")
+                 
+                 try {
+                     val status = downloadThumbnail(playlist, variant, type, variantFile, overwrite)
+                     if (status == InternalDownloadStatus.DOWNLOADED) {
+-                        Log.i(TAG, "Downloaded $typeName (Variant): $variant")
++                        Log.i(TAG, "Downloaded $typeName: $variant")
+                         anyNewDownload = true
+                         return true
+                     } else if (status == InternalDownloadStatus.SKIPPED) {
+                         return true
+                     }
+                 } catch (e: Exception) {
+-                    Log.w(TAG, "Variant download failed for $typeName ($variant): ${e.message}")
++                    Log.w(TAG, "Download failed for $typeName ($variant): ${e.message}")
++                    lastError = e.message
+                 }
+             }
+             
+@@ -291,15 +277,15 @@ object ThumbnailDownloader {
+         
+         // Download each requested type in parallel
+         val boxartJob = if (ThumbnailType.BOXART in types) {
+-            async { downloadType(ThumbnailType.BOXART, "boxart", primaryName, fallbackVariants) }
++            async { downloadType(ThumbnailType.BOXART, "boxart", allVariants) }
+         } else null
+         
+         val screenshotJob = if (ThumbnailType.SCREENSHOT in types) {
+-            async { downloadType(ThumbnailType.SCREENSHOT, "screenshot", primaryName, fallbackVariants) }
++            async { downloadType(ThumbnailType.SCREENSHOT, "screenshot", allVariants) }
+         } else null
+         
+         val titleJob = if (ThumbnailType.TITLE in types) {
+-             async { downloadType(ThumbnailType.TITLE, "title screen", primaryName, fallbackVariants) }
++             async { downloadType(ThumbnailType.TITLE, "title screen", allVariants) }
+         } else null
+         
+         boxartDownloaded = boxartJob?.await() ?: false
+@@ -316,43 +302,57 @@ object ThumbnailDownloader {
+     }
+ 
+     fun generateNameVariants(name: String, consoleName: String? = null): List<String> {
+-        val variants = mutableListOf<String>()
++        val variants = mutableSetOf<String>()
+         variants.add(name) // 1. Original
+         
+-        // Regex patterns
++        // 1.5 PHOENIX: Modern Normalization (Numerals, Ampersands, Accents, Regions)
++        val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
++        
++        variants.add(utils.replaceRomanWithArabic(name))
++        variants.add(utils.replaceArabicWithRoman(name))
++        variants.add(utils.swapAmpersand(name))
++        variants.add(utils.deAccent(name))
++
++        // PHOENIX V7.9.6: Region Shorthands ((J) -> (Japan), (U) -> (USA), (E) -> (Europe))
++        if (name.contains("(J)")) variants.add(name.replace("(J)", "(Japan)"))
++        if (name.contains("(U)")) variants.add(name.replace("(U)", "(USA)"))
++        if (name.contains("(E)")) variants.add(name.replace("(E)", "(Europe)"))
++        
++        // Vol. <-> Volume
++        if (name.contains("Vol.", ignoreCase = true)) {
++            variants.add(name.replace("Vol.", "Volume", ignoreCase = true))
++        } else if (name.contains("Volume ", ignoreCase = true)) {
++            variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
++        }
++
++        // 2. Regex-based Tag Stripping & Cleanup
+         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+         val betaRegex = "\\s*\\(Beta\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+         val discRegex = "\\s*\\(Disc\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
+         val versionRegex = "\\s*\\(v[\\d\\.]+\\)".toRegex(RegexOption.IGNORE_CASE)
+-        // Detect language lists e.g. (En,Fr,De) or (En, Fr)
+         val langRegex = "\\s*\\([^)]*,[^)]*\\)".toRegex()
+         
+-        // 2. Strip Revisions/Beta/Versions/Languages
+-        var cleanName = name.replace(revRegex, "")
+-            .replace(betaRegex, "")
+-            .replace(discRegex, "")
+-            .replace(versionRegex, "")
+-            .replace(langRegex, "")
+-            .trim()
++        val currentList = variants.toList()
++        currentList.forEach { v ->
++            val clean = v.replace(revRegex, "")
++                .replace(betaRegex, "")
++                .replace(discRegex, "")
++                .replace(versionRegex, "")
++                .replace(langRegex, "")
++                .trim()
++            if (clean != v) variants.add(clean)
+             
+-        if (cleanName != name) {
+-            variants.add(cleanName)
++            val spaced = v.replace("_", " ")
++            if (spaced != v) variants.add(spaced)
+         }
+ 
+-        // 3. Replace underscores with spaces (Common in manual scans)
+-        val spacedName = name.replace("_", " ")
+-        if (spacedName != name && spacedName != cleanName) {
+-            variants.add(spacedName)
+-        }
+-        
+-        // 4. PSP Specific: Try adding (Minis) suffix for clean names
+-        // e.g. "Pac-Man Championship Edition (USA)" -> "Pac-Man Championship Edition (USA) (Minis)"
++        // 4. PSP Specific: Try adding (Minis) suffix
+         if (consoleName != null && (consoleName.contains("PlayStation Portable") || consoleName == "PSP")) {
+-             val minisVariant = "$cleanName (Minis)"
+-             variants.add(minisVariant)
++             val cleanBase = name.replace(Regex("\\s*\\(.*?\\)"), "").trim()
++             variants.add("$cleanBase (Minis)")
+         }
+         
+-        return variants
++        return variants.toList()
+     }
+     
+     /**
+@@ -390,8 +390,9 @@ object ThumbnailDownloader {
+                 destinationDir = destinationDir,
+                 thumbnailsBaseDir = thumbnailsBaseDir,
+                 types = types,
+-                overwrite = overwrite
+-            ) { /* No individual progress for batch */ }
++                overwrite = overwrite,
++                progressCallback = { _, _ -> }
++            )
+             
+             results[gameName] = result
+         }
+@@ -460,6 +461,16 @@ object ThumbnailDownloader {
+             }
+             
+             Log.i(TAG, "Downloaded: ${destination.absolutePath}")
++            
++            // PHOENIX V7.9.3: Notify GameDataManager to update its in-memory cache
++            // This allows the UI to find the new file immediately.
++            val fileName = destination.name
++            val parentName = destination.parentFile?.name ?: "" // e.g. Named_Boxarts
++            val systemName = destination.parentFile?.parentFile?.name ?: "" // e.g. Nintendo - Game Boy Color
++            if (systemName.isNotEmpty() && parentName.isNotEmpty()) {
++                com.retroplayarch.browser.retroplay.GameDataManager.addFileToMediaCache(systemName, parentName, fileName)
++            }
++            
+             return true
+             
+         } catch (e: Exception) {
+
+commit 014ca9849ada4054271aa89a65ba59d753cf2584
+Author: fgouin2014 <fgouin2014@gmail.com>
+Date:   Fri Mar 13 20:08:31 2026 -0400
+
+    Avant retour en arriere majeure.
+    Demander une meilleur description de commit.
+
+diff --git a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+index 0e8ae71283..c600ee9cd5 100644
+--- a/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
++++ b/pkg/android/phoenix/src/com/retroplayarch/browser/retroplay/ThumbnailDownloader.kt
+@@ -145,7 +145,7 @@ object ThumbnailDownloader {
+             "cps", "capcom", "konami", "cave", "irem", "data east", "technos", 
+             "toaplan", "williams", "midway", "namco", "taito", 
+             "nintendo vs", "nintendo playchoice", "pce", "pgm", "sega arcade", "sammy",
+-            "snk", "fbneo", "finalburn", "arcade"
++            "snk", "fbneo", "finalburn", "arcade", "various", "neo"
+         )
+         if (fbneoKeywords.any { normalized.contains(it) }) {
+             return "FBNeo - Arcade Games"

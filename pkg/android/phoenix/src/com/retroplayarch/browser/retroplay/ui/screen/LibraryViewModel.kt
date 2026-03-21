@@ -237,38 +237,8 @@ class LibraryViewModel(
                     }
                 }
 
-                // 5. START OBSERVING TARGETED FLOW (PHOENIX V8.9 Optimized)
-                dataCollectionJob = launch {
-                    val context = getApplication<Application>().applicationContext
-                    val flow = when {
-                        playlistName == "Favorites" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isFavorite = true)
-                        playlistName == "Arcade Favorites" -> GameDataManager.getCategoryFlow(context, "ARCADE", isFavorite = true)
-                        playlistName == "History" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isHistory = true)
-                        playlistName == "Arcade History" -> GameDataManager.getCategoryFlow(context, "ARCADE", isHistory = true)
-                        
-                        targetPlaylist == "MAME Arcade" || targetPlaylist == "MAME" -> GameDataManager.getCategoryFlow(context, "ARCADE_MAME")
-                        targetPlaylist == "FBNeo Arcade" || targetPlaylist == "FBNeo - Arcade Games" -> GameDataManager.getCategoryFlow(context, "ARCADE_FBNEO")
-                        targetPlaylist == "Arcade Hacks" -> GameDataManager.getCategoryFlow(context, "ARCADE_HACKS")
-                        
-                        else -> GameDataManager.getPlaylistFlow(context, playlistName)
-                    }
-
-                    flow.collectLatest { playlistGames ->
-                        val collectionStartTime = System.currentTimeMillis()
-                        if (playlistGames.isEmpty() && allGames.isNotEmpty()) return@collectLatest
-                        
-                        withContext(Dispatchers.Default) {
-                             // PHOENIX V8.9: Performance Sort 
-                             val sortedGames = playlistGames.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-                             allGames = sortedGames
-                             
-                             // Global search still uses the full flow if needed, but we default to empty for speed
-                             // globalGames = GameDataManager.allGamesFlow.value // Only load if search is active
-                            
-                            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, collectionStartTime)
-                        }
-                    }
-                }
+                // 5. START OBSERVING FILTERED FLOW (PHOENIX V15: Database-First)
+                startDataCollection()
 
             } catch (e: Exception) {
                 android.util.Log.e("LibraryVM", "Error loading playlist", e)
@@ -636,166 +606,61 @@ class LibraryViewModel(
         }
     }
 
-    fun cycleGridColumns() {
-        val next = if (gridColumns >= 3) 1 else gridColumns + 1
-        gridColumns = next
-        viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, System.currentTimeMillis())
-        }
-    }
-
-    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean, startTime: Long = 0) = withContext(Dispatchers.Default) {
-        val currentState = _uiState.value as? LibraryUiState.Success ?: return@withContext
-        
-        // Update persistent state
-        searchQuery = search
-        currentLetter = letter
-        selectedGenre = genre
-        selectedYear = year
-        selectedManufacturer = manufacturer
-        globalSearchEnabled = global
-
-        val baseList = if (global) globalGames else allGames
-        
-        // PHOENIX V8.9: DEFERRED ROOM-BASED FILTER EXTRACTION
-        // Instead of 5 full map/toSet passes over 30,000 items,
-        // we use optimized DISTINCT Room queries.
-        val context = getApplication<Application>().applicationContext
-        val currentPlaylist = if (global) "GLOBAL_SEARCH" else currentPlaylistName
-
-        val availableGenres = if (!global && baseList.isNotEmpty()) {
-            GameDataManager.getDistinctGenres(context, currentPlaylist).toSet() 
-        } else if (baseList.size < 2000) baseList.mapNotNull { it.genre.takeIf { it.isNotBlank() } }.toSet() else emptySet()
-        
-        val availableYears = if (!global && baseList.isNotEmpty()) {
-            GameDataManager.getDistinctYears(context, currentPlaylist).map { it.toString() }.toSet()
-        } else if (baseList.size < 2000) baseList.mapNotNull { it.releaseyear.toString().takeIf { yr -> yr != "0" } }.toSet() else emptySet()
-
-        val availableManufacturers = if (baseList.size < 2000) baseList.mapNotNull { 
-            val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
-            raw.takeIf { it.isNotBlank() } 
-        }.toSet() else emptySet()
-        val availablePlayers = if (baseList.size < 2000) baseList.mapNotNull { it.users.takeIf { it.isNotBlank() } }.toSet() else emptySet()
-        val availableLetters = if (baseList.size < 2000) baseList.map { getGameLetter(it) }.toSet() else emptySet()
-
-        val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
-
-        android.util.Log.d("LibraryVM", "UpdateDisplay - Base: ${if(global) "Global" else "Local"}, Total: ${baseList.size}, Genres: ${availableGenres.size}, Years: ${availableYears.size}, ShowFailures: $showFailures")
-        val availableSystems = if (global) {
-             GameDataManager.extractSystems(getApplication(), globalGames)
-        } else currentState.availableSystems
-
-        var sourceList = baseList
-        
-        // APPLY GLOBAL PREFERENCE FILTER
-        if (!showFailures) {
-            sourceList = sourceList.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
-        }
-
-        if (search.isNotEmpty()) {
-            val prevSize = sourceList.size
-            sourceList = sourceList.filter { it.name.contains(search, ignoreCase = true) }
-            android.util.Log.d("LibrarySearch", "Query: '$search', results: ${sourceList.size} (from $prevSize)")
-            if (sourceList.size < 5) {
-                sourceList.forEach { android.util.Log.d("LibrarySearch", "Match: ${it.name} [${it.system}]") }
-            }
-        }
-        
-        if (letter.isNotEmpty()) {
-            sourceList = sourceList.filter { getGameLetter(it) == letter }
-        }
-
-        if (genre.isNotEmpty()) {
-            sourceList = sourceList.filter { it.genre.equals(genre, ignoreCase = true) }
-        }
-
-        if (year.isNotEmpty()) {
-            sourceList = sourceList.filter { it.releaseyear.toString() == year }
-        }
-
-        if (manufacturer.isNotEmpty()) {
-            when (manufacturer) {
-                "UNKNOWN_ORPHAN" -> {
-                    sourceList = sourceList.filter { it.publisher.isEmpty() && it.developer.isEmpty() }
-                }
-                "OTHERS_GROUPED" -> {
-                    // 1. Calculate counts for this playlist based on normalized names
-                    val counts = baseList.map { 
-                        val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
-                        if (raw.isEmpty()) "Unknown" else GameDataManager.getNormalizedManufacturer(raw)
-                    }.filter { it != "Unknown" }.groupingBy { it }.eachCount()
-                    
-                    // 2. Filter games that belong to 'Others'
-                    sourceList = sourceList.filter { 
-                        val raw = if (it.developer.isNotEmpty()) it.developer else it.publisher
-                        if (raw.isEmpty()) false
-                        else {
-                            val norm = GameDataManager.getNormalizedManufacturer(raw)
-                            norm !in GameDataManager.MAJOR_BRANDS && (counts[norm] ?: 0) < GameDataManager.ARCADE_THRESHOLD
-                        }
-                    }
-                }
-                else -> {
-                    sourceList = sourceList.filter { 
-                        GameDataManager.getNormalizedManufacturer(it.publisher).equals(manufacturer, ignoreCase = true) || 
-                        GameDataManager.getNormalizedManufacturer(it.developer).equals(manufacturer, ignoreCase = true)
-                    }
-                }
-            }
-        }
-
-        if (selectedPlayerCount.isNotEmpty()) {
-            sourceList = sourceList.filter { it.users.contains(selectedPlayerCount, ignoreCase = true) }
-        }
-        
-        val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
-        val safePage = page.coerceIn(0, maxOf(0, totalPages - 1))
-        currentPage = safePage
-        
-        _uiState.update { state ->
-            if (state is LibraryUiState.Success) {
-                state.copy(
-                    allGames = baseList,
-                    displayGames = getPageItems(sourceList, safePage),
-                    availableGenres = availableGenres,
-                    availableYears = availableYears,
-                    availableManufacturers = availableManufacturers,
-                    availablePlayers = availablePlayers,
-                    availableLetters = availableLetters,
-                    availableSystems = availableSystems,
-                    searchQuery = search,
-                    currentLetter = letter,
-                    selectedGenre = genre,
-                    selectedYear = year,
-                    selectedManufacturer = manufacturer,
-                    selectedPlayerCount = selectedPlayerCount,
-                    globalSearchEnabled = global,
-                    gridColumns = gridColumns,
-                    currentPage = safePage,
-                    totalPages = totalPages,
-                    showFailuresEnabled = showFailures,
-                    loadingTimeMs = if (startTime > 0) System.currentTimeMillis() - startTime else state.loadingTimeMs
+    private fun startDataCollection() {
+        dataCollectionJob?.cancel()
+        dataCollectionJob = viewModelScope.launch {
+            val context = getApplication<Application>().applicationContext
+            val startTime = System.currentTimeMillis()
+            
+            val flow = when {
+                currentPlaylistName == "Favorites" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isFavorite = true)
+                currentPlaylistName == "Arcade Favorites" -> GameDataManager.getCategoryFlow(context, "ARCADE", isFavorite = true)
+                currentPlaylistName == "History" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isHistory = true)
+                currentPlaylistName == "Arcade History" -> GameDataManager.getCategoryFlow(context, "ARCADE", isHistory = true)
+                
+                // Generic Filtered Flow for all other playlists (DB-First Search/Filter)
+                else -> GameDataManager.getFilteredGamesFlow(
+                    context = context,
+                    playlistName = if (globalSearchEnabled) "ALL" else currentPlaylistName,
+                    search = searchQuery,
+                    genre = selectedGenre,
+                    year = selectedYear.toIntOrNull() ?: 0,
+                    manufacturer = selectedManufacturer
                 )
-            } else state
-        }
-
-        // PHOENIX V10: Background Media Polish for current page
-        // Ensures images show up on first load without a full global scan.
-        viewModelScope.launch(Dispatchers.IO) {
-            val polisher = mutableListOf<GameItem>()
-            val pageItems = getPageItems(sourceList, safePage)
-            pageItems.forEach { item ->
-                if (item.imagePath.isEmpty()) {
-                    val resolved = GameDataManager.resolveMediaForItem(context, item, saveToDb = true)
-                    if (resolved.imagePath.isNotEmpty()) polisher.add(resolved)
-                }
             }
-            if (polisher.isNotEmpty()) {
-                withContext(Dispatchers.Main) {
+
+            flow.collectLatest { games ->
+                withContext(Dispatchers.Default) {
+                    val sortedGames = games.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                    allGames = sortedGames
+                    
+                    val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
+                    var sourceList = if (!showFailures) sortedGames.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED } else sortedGames
+                    
+                    // Letter filter is still in-memory for now (minor compared to search/genre)
+                    if (currentLetter.isNotEmpty()) {
+                        sourceList = sourceList.filter { getGameLetter(it) == currentLetter }
+                    }
+
+                    val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
+                    val safePage = currentPage.coerceIn(0, maxOf(0, totalPages - 1))
+                    
                     _uiState.update { state ->
                         if (state is LibraryUiState.Success) {
                             state.copy(
-                                displayGames = state.displayGames.map { g -> polisher.find { it.path == g.path } ?: g }
+                                allGames = sortedGames,
+                                displayGames = getPageItems(sourceList, safePage),
+                                searchQuery = searchQuery,
+                                currentLetter = currentLetter,
+                                selectedGenre = selectedGenre,
+                                selectedYear = selectedYear,
+                                selectedManufacturer = selectedManufacturer,
+                                selectedPlayerCount = selectedPlayerCount,
+                                globalSearchEnabled = globalSearchEnabled,
+                                gridColumns = gridColumns,
+                                currentPage = safePage,
+                                totalPages = totalPages,
+                                loadingTimeMs = System.currentTimeMillis() - startTime
                             )
                         } else state
                     }
@@ -804,12 +669,42 @@ class LibraryViewModel(
         }
     }
 
+    private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean, startTime: Long = 0) = withContext(Dispatchers.Default) {
+        val filterChanged = searchQuery != search || selectedGenre != genre || selectedYear != year || 
+                           selectedManufacturer != manufacturer || globalSearchEnabled != global
+        
+        // Update persistent state
+        searchQuery = search
+        currentLetter = letter
+        selectedGenre = genre
+        selectedYear = year
+        selectedManufacturer = manufacturer
+        globalSearchEnabled = global
+        currentPage = page
+
+        if (filterChanged) {
+            withContext(Dispatchers.Main) {
+                startDataCollection()
+            }
+        } else {
+            // Only page changed or letter changed
+            startDataCollection() 
+        }
+    }
+
     fun filterByPlayers(players: String) {
         android.util.Log.d("LibraryVM", "Filtering by Players: $players")
         val newState = if (selectedPlayerCount == players) "" else players
         selectedPlayerCount = newState
         viewModelScope.launch {
-            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled, System.currentTimeMillis())
+            updateDisplay(currentPage, searchQuery, currentLetter, selectedGenre, selectedYear, selectedManufacturer, globalSearchEnabled)
+        }
+    }
+
+    fun cycleGridColumns() {
+        gridColumns = if (gridColumns >= 3) 1 else gridColumns + 1
+        _uiState.update { 
+            if (it is LibraryUiState.Success) it.copy(gridColumns = gridColumns) else it
         }
     }
 

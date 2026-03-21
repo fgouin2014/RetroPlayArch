@@ -190,6 +190,22 @@ object GameDataManager {
             }.map { mapEntityToItem(context, it) }
         }
     }
+
+    fun getFilteredGamesFlow(
+        context: Context,
+        playlistName: String,
+        search: String = "",
+        genre: String = "",
+        year: Int = 0,
+        manufacturer: String = ""
+    ): Flow<List<GameItem>> {
+        val dao = GameDatabase.getDatabase(context).gameDao()
+        val effectivePlaylist = if (playlistName == "Any" || playlistName == "GLOBAL_SEARCH") "ALL" else playlistName
+        
+        return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, manufacturer).map { entities ->
+            entities.map { mapEntityToItem(context, it) }
+        }
+    }
     
     // addFileToMediaCache removed in favor of direct disk resolution
 
@@ -1240,12 +1256,8 @@ object GameDataManager {
             }
             return ""
         }
-        
         // PHOENIX V7.8: DB-First Short Circuit (Keep if path exists on disk)
-        if (!forceRefresh && game.imagePath.isNotEmpty()) {
-            if (File(game.imagePath).exists()) return game
-        }
-
+        // Moved down to allow candidate generation for diagnostics.
         val sysDirs = mutableListOf<String>()
         if (isArcade) {
             val alternates = if (resolvedSystem == "MAME") listOf("FBNeo - Arcade Games", "Arcade", "FinalBurn Neo")
@@ -1258,47 +1270,21 @@ object GameDataManager {
             if (game.system != resolvedSystem) sysDirs.add(game.system)
         }
 
-        val boxartCandidates = mutableListOf<String>()
-        val snapCandidates = mutableListOf<String>()
-        val titleCandidates = mutableListOf<String>()
+        val uniqueBoxarts = generateThumbnailCandidates(game)
+        val uniqueSnaps = generateThumbnailCandidates(game) // Technically snaps/titles had the same candidates in original code
+        val uniqueTitles = generateThumbnailCandidates(game)
 
-        if (isArcade) {
-            boxartCandidates.add(safeRomName)
-            if (game.label.isNotEmpty()) boxartCandidates.add(safeLabel)
-            
-            val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
-            mappingEntry?.name?.let { 
-                val safeMappingName = it.replace(ILLEGAL_CHAR_REGEX, "_")
-                boxartCandidates.add(safeMappingName)
-                snapCandidates.add(safeMappingName)
-                titleCandidates.add(safeMappingName)
-            }
-            
-            snapCandidates.add(safeRomName)
-            if (game.label.isNotEmpty()) snapCandidates.add(safeLabel)
-            titleCandidates.add(safeRomName)
-            if (game.label.isNotEmpty()) titleCandidates.add(safeLabel)
-        } else {
-            // Consoles: Label First, then ROM Name
-            val labels = listOfNotNull(game.label.ifEmpty { null }, game.name.ifEmpty { null }, romBaseName).distinct()
-            labels.forEach { label ->
-                val variants = ThumbnailDownloader.generateNameVariants(label, game.system)
-                variants.forEach { v ->
-                    val safeV = v.replace(ILLEGAL_CHAR_REGEX, "_")
-                    boxartCandidates.add(v)
-                    boxartCandidates.add(safeV)
-                    snapCandidates.add(v)
-                    snapCandidates.add(safeV)
-                    titleCandidates.add(v)
-                    titleCandidates.add(safeV)
-                }
-            }
+        
+        // PHOENIX V7.8: DB-First Short Circuit (Keep if path exists on disk)
+        // We do this here instead of at the top so that thumbnailCandidates are populated for diagnostics.
+        if (!forceRefresh && game.imagePath.isNotEmpty() && File(game.imagePath).exists()) {
+            return game.copy(
+                thumbnailCandidates = uniqueBoxarts,
+                screenshotCandidates = uniqueSnaps,
+                titleScreenCandidates = uniqueTitles
+            )
         }
 
-        val uniqueBoxarts = boxartCandidates.distinct().filter { it.isNotEmpty() }
-        val uniqueSnaps = snapCandidates.distinct().filter { it.isNotEmpty() }
-        val uniqueTitles = titleCandidates.distinct().filter { it.isNotEmpty() }
-        
         val finalBoxart = findBestCandidate(uniqueBoxarts, "Named_Boxarts", sysDirs)
         val finalSnap = findBestCandidate(uniqueSnaps, "Named_Snaps", sysDirs)
         val finalTitle = findBestCandidate(uniqueTitles, "Named_Titles", sysDirs)
@@ -1318,9 +1304,46 @@ object GameDataManager {
             mediaSystemRel = resolvedSystem,
             mediaBaseName = winnerBaseName
         )
+
+    }
+
+    /**
+     * PHOENIX: Extracted pure candidate generation for on-demand use (like Diagnostics).
+     */
+    fun generateThumbnailCandidates(game: GameItem): List<String> {
+        val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path, game.label)
+        val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
+        val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
+        val isArcade = game.systemCategory.startsWith("ARCADE")
+        
+        val candidates = mutableListOf<String>()
+
+        if (isArcade) {
+            candidates.add(safeRomName)
+            if (game.label.isNotEmpty()) candidates.add(safeLabel)
+            
+            val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
+            mappingEntry?.name?.let { 
+                val safeMappingName = it.replace(ILLEGAL_CHAR_REGEX, "_")
+                candidates.add(safeMappingName)
+            }
+        } else {
+            val labels = listOfNotNull(game.label.ifEmpty { null }, game.name.ifEmpty { null }, romBaseName).distinct()
+            labels.forEach { label ->
+                val variants = ThumbnailDownloader.generateNameVariants(label, game.system)
+                variants.forEach { v ->
+                    val safeV = v.replace(ILLEGAL_CHAR_REGEX, "_")
+                    candidates.add(v)
+                    candidates.add(safeV)
+                }
+            }
+        }
+        
+        return candidates.distinct().filter { it.isNotEmpty() }
     }
 
     private fun isTruePrefix(fileName: String, prefix: String, lenient: Boolean = false): Boolean {
+
         val nameWithoutExt = fileName.substringBeforeLast(".")
         if (nameWithoutExt.equals(prefix, ignoreCase = true)) return true
         

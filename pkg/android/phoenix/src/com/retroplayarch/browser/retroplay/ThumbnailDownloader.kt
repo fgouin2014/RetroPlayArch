@@ -252,8 +252,9 @@ object ThumbnailDownloader {
             }
 
             // 5. If we're here, we really need to try the network
+            val baseFileName = sanitizeGameName(gameName)
             for (variant in variants) {
-                val variantFile = File(destinationDir, "${type.folder}/$gameName.png")
+                val variantFile = File(destinationDir, "${type.folder}/$baseFileName.png")
                 
                 progressCallback(type, "Recherche...")
                 
@@ -305,12 +306,13 @@ object ThumbnailDownloader {
         val variants = mutableSetOf<String>()
         variants.add(name) // 1. Original
         
-        // 1.5 PHOENIX: Modern Normalization (Numerals, Ampersands, Accents, Regions)
+        // 1.5 PHOENIX: Modern Normalization (Accents, Regions)
         val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
         
-        variants.add(utils.replaceRomanWithArabic(name))
-        variants.add(utils.replaceArabicWithRoman(name))
-        variants.add(utils.swapAmpersand(name))
+        // PHOENIX: Removed Roman/Ampersand swaps to stick to canonical Libretro names
+        // variants.add(utils.replaceRomanWithArabic(name))
+        // variants.add(utils.replaceArabicWithRoman(name))
+        // variants.add(utils.swapAmpersand(name))
         variants.add(utils.deAccent(name))
 
         // PHOENIX V7.9.6: Region Shorthands ((J) -> (Japan), (U) -> (USA), (E) -> (Europe))
@@ -334,6 +336,20 @@ object ThumbnailDownloader {
             variants.add(name.substringBefore("[").trim())
         }
 
+        // 1.9 PHOENIX: Handle Multi-Region tags before they are stripped by langRegex
+        // e.g. "(USA, Australia)" -> "(USA)"
+        val currentMulti = variants.toList()
+        val regionRegex = Regex("\\((USA|Europe|Japan|World).*?,.*?\\)", RegexOption.IGNORE_CASE)
+        currentMulti.forEach { v ->
+            val match = regionRegex.find(v)
+            if (match != null) {
+                // Extract the first region, e.g., "USA"
+                val firstRegion = match.groups[1]?.value ?: ""
+                if (firstRegion.isNotEmpty()) {
+                    variants.add(v.replace(match.value, "($firstRegion)"))
+                }
+            }
+        }
 
         // 2. Regex-based Tag Stripping & Cleanup
         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
@@ -352,8 +368,9 @@ object ThumbnailDownloader {
                 .trim()
             if (clean != v) variants.add(clean)
             
-            val spaced = v.replace("_", " ")
-            if (spaced != v) variants.add(spaced)
+            // PHOENIX: Removed underscore-to-space transform (Libretro uses _ as primary delimiter)
+            // val spaced = v.replace("_", " ")
+            // if (spaced != v) variants.add(spaced)
         }
 
         // 4. PSP Specific: Try adding (Minis) suffix
