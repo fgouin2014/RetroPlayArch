@@ -42,8 +42,17 @@ class GameDetailsViewModel : ViewModel() {
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
 
     fun loadGame(context: Context, game: GameItem) {
-        _uiState.update { it.copy(game = game, isLoading = true) }
-        performFullInitialization(context, game)
+        val gameWithCandidates = if (game.thumbnailCandidates.isEmpty()) {
+            val candidates = com.retroplayarch.browser.retroplay.GameDataManager.generateThumbnailCandidates(game)
+            game.copy(
+                thumbnailCandidates = candidates,
+                screenshotCandidates = candidates,
+                titleScreenCandidates = candidates
+            )
+        } else game
+
+        _uiState.update { it.copy(game = gameWithCandidates, isLoading = true) }
+        performFullInitialization(context, gameWithCandidates)
     }
 
     fun loadGameByPath(context: Context, path: String) {
@@ -54,8 +63,17 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             val game = com.retroplayarch.browser.retroplay.GameDataManager.getGameItemByPath(context, path)
             if (game != null) {
-                _uiState.update { it.copy(game = game) }
-                performFullInitialization(context, game)
+                val gameWithCandidates = if (game.thumbnailCandidates.isEmpty()) {
+                    val candidates = com.retroplayarch.browser.retroplay.GameDataManager.generateThumbnailCandidates(game)
+                    game.copy(
+                        thumbnailCandidates = candidates,
+                        screenshotCandidates = candidates,
+                        titleScreenCandidates = candidates
+                    )
+                } else game
+
+                _uiState.update { it.copy(game = gameWithCandidates) }
+                performFullInitialization(context, gameWithCandidates)
             } else {
                 android.util.Log.e("PhoenixUI", "Game not found for path: $path")
                 _uiState.update { it.copy(isLoading = false) }

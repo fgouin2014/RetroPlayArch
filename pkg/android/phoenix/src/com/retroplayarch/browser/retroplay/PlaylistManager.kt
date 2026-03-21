@@ -363,13 +363,22 @@ object PlaylistManager {
 
     suspend fun loadPlaylistNames(context: Context): List<String> = withContext(Dispatchers.IO) {
         val names = mutableSetOf<String>()
-        val dirs = getAllPlaylistDirectories(context)
         
+        // 1. From Database (Source of Truth)
+        try {
+            val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+            names.addAll(db.gameDao().getDistinctPlaylists())
+        } catch (e: Exception) {
+            Log.e("PlaylistManager", "Failed to get playlist names from DB", e)
+        }
+        
+        // 2. From Disk (RetroArch compatibility)
+        val dirs = getAllPlaylistDirectories(context)
         dirs.forEach { dir ->
             if (dir.exists()) {
                 dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach { file ->
                     val name = file.nameWithoutExtension
-                    if (name != "content_favorites" && name != "content_history") {
+                    if (name != "content_favorites" && name != "content_history" && name != "History" && name != "Favorites") {
                         names.add(name)
                     }
                 }
@@ -630,28 +639,63 @@ object PlaylistManager {
     }
 
     suspend fun setPlaylistDefaultCore(context: Context, playlistName: String, corePath: String, coreName: String): Boolean = withContext(Dispatchers.IO) {
+        // 1. Update Database (Source of Truth)
+        try {
+            val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+            db.gameDao().insertPlaylist(com.retroplayarch.browser.retroplay.db.PlaylistEntity(
+                name = playlistName,
+                lastSyncTimestamp = System.currentTimeMillis(),
+                defaultCorePath = corePath,
+                defaultCoreName = coreName
+            ))
+            // Also update the specific playlist config entry if it exists
+            db.gameDao().updatePlaylistCore(playlistName, corePath, coreName)
+        } catch (e: Exception) {
+            Log.e("PlaylistManager", "Failed to update default core in DB for $playlistName", e)
+        }
+
+        // 2. Sync to Disk (.lpl) for RetroArch compatibility
         val allDirs = getAllPlaylistDirectories(context)
         var targetFile: File? = allDirs.map { File(it, "$playlistName.lpl") }.find { it.exists() }
-        if (targetFile == null) return@withContext false
         
-        try {
-            val playlist = parseLplFile(targetFile) ?: return@withContext false
-            val newPlaylist = playlist.copy(default_core_path = corePath, default_core_name = coreName)
-            val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
-            targetFile.writeText(json)
-            clearCache()
-            true
-        } catch(e: Exception) {
-            e.printStackTrace()
-            false
+        if (targetFile != null) {
+            try {
+                val playlist = parseLplFile(targetFile)
+                if (playlist != null) {
+                    val newPlaylist = playlist.copy(default_core_path = corePath, default_core_name = coreName)
+                    val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
+                    targetFile.writeText(json)
+                }
+            } catch(e: Exception) {
+                e.printStackTrace()
+            }
         }
+        
+        clearCache()
+        true
     }
 
     suspend fun getPlaylistDefaultCore(context: Context, playlistName: String): Pair<String, String>? = withContext(Dispatchers.IO) {
+        // 1. Check Database (Source of Truth)
+        try {
+            val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+            val entity = db.gameDao().getPlaylist(playlistName)
+            if (entity != null && entity.defaultCorePath != null && entity.defaultCoreName != null) {
+                return@withContext Pair(entity.defaultCorePath!!, entity.defaultCoreName!!)
+            }
+        } catch (e: Exception) {
+            Log.e("PlaylistManager", "Failed to get default core from DB for $playlistName", e)
+        }
+
+        // 2. Fallback to Disk (.lpl)
         getAllPlaylistDirectories(context).forEach { dir ->
             val f = File(dir, "$playlistName.lpl")
             if (f.exists()) {
-                parseLplFile(f)?.let { return@withContext Pair(it.default_core_path, it.default_core_name) }
+                parseLplFile(f)?.let { 
+                    if (it.default_core_path.isNotEmpty()) {
+                        return@withContext Pair(it.default_core_path, it.default_core_name)
+                    }
+                }
             }
         }
         null

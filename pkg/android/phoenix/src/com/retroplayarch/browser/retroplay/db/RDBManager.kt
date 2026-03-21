@@ -172,7 +172,7 @@ object RDBManager {
         if (cached != null) return cached
 
         // Broad search to find candidates for name expansion
-        val candidates = helper.searchGames(systemName, superSanitizeName(gameName))
+        val candidates = helper.searchGames(systemName, sanitizeName(gameName))
         if (candidates.isEmpty()) {
             officialNamesCache.put(cacheKey, emptyList())
             return emptyList()

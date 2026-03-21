@@ -60,6 +60,9 @@ interface GameDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlaylist(playlist: PlaylistEntity)
 
+    @Query("UPDATE playlists SET defaultCorePath = :corePath, defaultCoreName = :coreName WHERE name = :playlistName")
+    suspend fun updatePlaylistCore(playlistName: String, corePath: String, coreName: String)
+
     @Query("SELECT DISTINCT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer FROM games WHERE playlistName = :playlistName AND (developer != '' OR publisher != '') ORDER BY manufacturer ASC")
     suspend fun getManufacturersByPlaylist(playlistName: String): List<String>
 
@@ -132,6 +135,12 @@ interface GameDao {
     // Categorical Virtual Playlists (Favorites/History)
     @Query("SELECT * FROM games WHERE isFavorite = 1 AND systemCategory IN (:categories) GROUP BY path ORDER BY name ASC")
     suspend fun getFavoritesByCategories(categories: List<String>): List<GameEntity>
+
+    @Query("SELECT * FROM games WHERE isFavorite = 1 ORDER BY name ASC")
+    fun getFavoritesFlow(): Flow<List<GameEntity>>
+
+    @Query("SELECT * FROM games WHERE isFavorite = 1 ORDER BY name ASC")
+    suspend fun getFavoritesList(): List<GameEntity>
 
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE isFavorite = 1 AND systemCategory IN (:categories)")
     suspend fun countFavoritesByCategories(categories: List<String>): Int

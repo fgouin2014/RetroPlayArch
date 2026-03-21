@@ -91,7 +91,9 @@ data class SystemConfigEntity(
 data class PlaylistEntity(
     @PrimaryKey
     val name: String,
-    val lastSyncTimestamp: Long
+    val lastSyncTimestamp: Long,
+    val defaultCorePath: String? = null,
+    val defaultCoreName: String? = null
 )
 
 @Entity(tableName = "rom_metadata")
