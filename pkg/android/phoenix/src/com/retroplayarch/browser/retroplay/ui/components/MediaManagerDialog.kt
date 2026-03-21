@@ -30,7 +30,8 @@ fun MediaManagerDialog(
     refreshTrigger: Long = 0L,
     onDismiss: () -> Unit,
     onDownloadSpecific: (Set<ThumbnailType>) -> Unit,
-    onSelectLocal: (ThumbnailType) -> Unit = {}
+    onSelectLocal: (ThumbnailType) -> Unit = {},
+    onClearLocal: (ThumbnailType) -> Unit = {}
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -72,7 +73,8 @@ fun MediaManagerDialog(
                     status = mediaStatuses[ThumbnailType.BOXART],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) },
-                    onSelectLocal = { onSelectLocal(ThumbnailType.BOXART) }
+                    onSelectLocal = { onSelectLocal(ThumbnailType.BOXART) },
+                    onClear = { onClearLocal(ThumbnailType.BOXART) }
                 )
                 
                 // Divider
@@ -86,7 +88,8 @@ fun MediaManagerDialog(
                     status = mediaStatuses[ThumbnailType.SCREENSHOT],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) },
-                    onSelectLocal = { onSelectLocal(ThumbnailType.SCREENSHOT) }
+                    onSelectLocal = { onSelectLocal(ThumbnailType.SCREENSHOT) },
+                    onClear = { onClearLocal(ThumbnailType.SCREENSHOT) }
                 )
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -99,7 +102,8 @@ fun MediaManagerDialog(
                     status = mediaStatuses[ThumbnailType.TITLE],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) },
-                    onSelectLocal = { onSelectLocal(ThumbnailType.TITLE) }
+                    onSelectLocal = { onSelectLocal(ThumbnailType.TITLE) },
+                    onClear = { onClearLocal(ThumbnailType.TITLE) }
                 )
 
                 Spacer(Modifier.height(32.dp))
@@ -137,7 +141,8 @@ private fun MediaStatusRow(
     status: String?,
     refreshTrigger: Long = 0L,
     onDownload: () -> Unit,
-    onSelectLocal: () -> Unit = {}
+    onSelectLocal: () -> Unit = {},
+    onClear: (() -> Unit)? = null
 ) {
     // Determine existence based on candidates or direct path
     // If 'path' is populated in GameItem, it means we found one.
@@ -228,15 +233,30 @@ private fun MediaStatusRow(
             }
         }
 
-        // Right: Action Button
-        IconButton(
-            onClick = onDownload,
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        ) {
-            Icon(Icons.Default.Download, contentDescription = "Download $label")
+        // Right: Action Button(s)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (exists && onClear != null) {
+                IconButton(
+                    onClick = onClear,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = "Clear $label")
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+
+            IconButton(
+                onClick = onDownload,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Icon(Icons.Default.Download, contentDescription = "Download $label")
+            }
         }
     }
 }

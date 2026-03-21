@@ -896,6 +896,9 @@ fun GameDetailsScreen(
                 },
                 onSelectLocal = { type ->
                     viewModel.openMediaPicker(uiState.game ?: game, type)
+                },
+                onClearLocal = { type ->
+                    viewModel.clearMedia(context, uiState.game ?: game, type)
                 }
             )
         }

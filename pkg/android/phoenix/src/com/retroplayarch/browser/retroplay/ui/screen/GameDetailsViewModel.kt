@@ -549,4 +549,36 @@ class GameDetailsViewModel : ViewModel() {
             }
         }
     }
+
+    fun clearMedia(context: Context, game: GameItem, type: ThumbnailType) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val pathToDelete = when(type) {
+                ThumbnailType.BOXART -> game.imagePath
+                ThumbnailType.SCREENSHOT -> game.screenshotPath
+                ThumbnailType.TITLE -> game.titleScreenPath
+            }
+            
+            if (pathToDelete.isNotEmpty()) {
+                val f = File(pathToDelete)
+                if (f.exists()) f.delete()
+            }
+
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = "")
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = "")
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = "")
+            }
+            
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                _uiState.update { 
+                    it.copy(
+                        game = updatedGame, 
+                        refreshTrigger = System.currentTimeMillis()
+                    ) 
+                }
+            }
+        }
+    }
 }
