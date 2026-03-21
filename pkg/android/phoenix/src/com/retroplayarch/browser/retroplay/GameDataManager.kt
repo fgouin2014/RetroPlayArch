@@ -757,17 +757,17 @@ object GameDataManager {
         games.map { enrichmentMap[it.path] ?: it }
     }
 
-    suspend fun loadGamesByPlaylist(context: Context, playlistName: String, specificSystem: String? = null): List<GameItem> {
+    suspend fun loadGamesByPlaylist(context: Context, playlistName: String): List<GameItem> {
         val mutex = playlistMutexMap.getOrPut(playlistName) { Mutex() }
         return mutex.withLock {
             if (playlistCache.containsKey(playlistName)) {
                 return@withLock playlistCache[playlistName]!!
             }
-            loadGamesByPlaylistInternal(context, playlistName, specificSystem)
+            loadGamesByPlaylistInternal(context, playlistName)
         }
     }
 
-    private suspend fun loadGamesByPlaylistInternal(context: Context, playlistName: String, specificSystem: String?): List<GameItem> = withContext(Dispatchers.IO) {
+    private suspend fun loadGamesByPlaylistInternal(context: Context, playlistName: String): List<GameItem> = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
         initializeManagers(context)
         

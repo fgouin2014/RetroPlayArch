@@ -325,6 +325,15 @@ object ThumbnailDownloader {
             variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
         }
 
+        // 1.8 PHOENIX: Aggressive Truncation (Find "Zelda" for "Zelda (USA) [Rev 1]")
+        // We try variants truncated at the first '(' or '[' to broaden matches
+        if (name.contains("(")) {
+            variants.add(name.substringBefore("(").trim())
+        }
+        if (name.contains("[")) {
+            variants.add(name.substringBefore("[").trim())
+        }
+
 
         // 2. Regex-based Tag Stripping & Cleanup
         val revRegex = "\\s*\\(Rev\\s*\\d*\\)".toRegex(RegexOption.IGNORE_CASE)
