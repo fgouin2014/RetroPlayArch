@@ -429,7 +429,8 @@ object ThumbnailDownloader {
             return@withContext InternalDownloadStatus.SKIPPED 
         }
         
-        val encodedName = URLEncoder.encode("$gameName.png", "UTF-8").replace("+", "%20")
+        val sanitizedName = sanitizeGameName(gameName)
+        val encodedName = URLEncoder.encode("$sanitizedName.png", "UTF-8").replace("+", "%20")
         val encodedPlaylist = URLEncoder.encode(playlist, "UTF-8").replace("+", "%20")
         
         // Try primary URL first
