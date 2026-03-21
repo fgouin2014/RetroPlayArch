@@ -185,6 +185,27 @@ interface GameDao {
 
     @Query("DELETE FROM games WHERE path = :path")
     suspend fun deleteGameByPath(path: String)
+
+    /**
+     * Unified Database-First Search and Filter Query (Phase 28)
+     * Handles search, genre, year, and manufacturer filtering in a single SQL operation.
+     */
+    @Query("""
+        SELECT * FROM games 
+        WHERE (:playlistName = 'ALL' OR playlistName = :playlistName)
+        AND (:search = '' OR name LIKE '%' || :search || '%' OR label LIKE '%' || :search || '%')
+        AND (:genre = '' OR genre = :genre)
+        AND (:year = 0 OR releaseyear = :year)
+        AND (:manufacturer = '' OR developer = :manufacturer OR publisher = :manufacturer)
+        ORDER BY name ASC
+    """)
+    fun searchGamesFiltered(
+        playlistName: String,
+        search: String,
+        genre: String,
+        year: Int,
+        manufacturer: String
+    ): Flow<List<GameEntity>>
 }
 
 data class SystemSummary(
