@@ -9,6 +9,11 @@ import androidx.room.PrimaryKey
     indices = [
         androidx.room.Index("system"),
         androidx.room.Index("playlistName"),
+        androidx.room.Index("name"),
+        androidx.room.Index("genre"),
+        androidx.room.Index("releaseyear"),
+        androidx.room.Index("developer"),
+        androidx.room.Index("publisher"),
         androidx.room.Index("lastPlayed"),
         androidx.room.Index("localStatus"),
         androidx.room.Index("remoteStatus")
