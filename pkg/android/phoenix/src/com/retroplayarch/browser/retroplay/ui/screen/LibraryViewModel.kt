@@ -635,7 +635,13 @@ class LibraryViewModel(
                     allGames = sortedGames
                     
                     val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
-                    var sourceList = if (!showFailures) sortedGames.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED } else sortedGames
+                    var sourceList = sortedGames.filter { 
+                        it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.MISSING
+                    }
+                    
+                    if (!showFailures) {
+                        sourceList = sourceList.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+                    }
                     
                     // Letter filter is still in-memory for now (minor compared to search/genre)
                     if (currentLetter.isNotEmpty()) {

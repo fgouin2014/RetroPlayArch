@@ -584,18 +584,17 @@ class ScanService : Service() {
                     }
 
                     if (missingPaths.isNotEmpty()) {
-                        missingPaths.forEach { path ->
-                            gameDao.updateLocalStatus(path, com.retroplayarch.browser.retroplay.scan.LocalStatus.MISSING.name)
-                        }
+                        Log.i("ScanService", "Suppression de ${missingPaths.size} entrées orphelines")
+                        gameDao.deleteGamesByPaths(missingPaths)
                     }
                     
-                    // Final synchronization (Sync playlists to include MISSING badges if supported, or just refresh caches)
+                    // Final synchronization (Sync playlists to reflect deletions in .lpl)
                     com.retroplayarch.browser.retroplay.GameDataManager.syncAllPlaylistsToLpl(this@ScanService)
                     com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(this@ScanService)
                     
-                    val summary = "Audit terminé : $missingCount entrées marquées comme MANQUANTES"
+                    val summary = "Nettoyage terminé : $missingCount entrées supprimées"
                     ScanStatusProvider.finishTask(null, summary)
-                    showFinalNotification("Audit terminé", summary)
+                    showFinalNotification("Nettoyage de la bibliothèque", summary)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Audit task failed", e)
