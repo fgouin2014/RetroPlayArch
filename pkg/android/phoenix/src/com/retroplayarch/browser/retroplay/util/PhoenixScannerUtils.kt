@@ -74,11 +74,10 @@ object PhoenixScannerUtils {
             }
         }
 
-        clean = clean.replace("&", "_")
+        // PHOENIX V49: Keep '&' for API search (Pure)
         
-        // PHOENIX: Modern Normalization (Numerals, Accents)
+        // PHOENIX: Modern Normalization (Accents)
         val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
-        clean = utils.replaceRomanWithArabic(clean)
         clean = utils.deAccent(clean)
         
         clean = clean.replace("\\s+".toRegex(), " ")

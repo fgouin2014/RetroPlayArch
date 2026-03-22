@@ -147,7 +147,7 @@ fun GameCard(
                         }
                         .build()
                 },
-                contentDescription = game.name,
+                contentDescription = game.displayTitle,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
                     .padding(bottom = if (showTitle) 48.dp else 0.dp), // Space for text
@@ -266,7 +266,7 @@ fun GameCard(
                     // Title
                     if (showTitle) {
                         Text(
-                            text = titleOverride ?: game.name,
+                            text = titleOverride ?: game.displayTitle,
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 shadow = androidx.compose.ui.graphics.Shadow(

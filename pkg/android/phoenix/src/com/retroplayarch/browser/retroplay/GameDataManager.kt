@@ -331,7 +331,7 @@ object GameDataManager {
             val item = mapEntityToItem(entity)
             // PHOENIX V42: Force media resolution during path lookup, 
             // especially important after downloads to clear ASSET_FALLBACK.
-            val resolved = resolveMediaPaths(item, thumbnailsDir ?: "", forceRefresh = true)
+            val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
             return@withContext enrichGames(context, listOf(resolved)).firstOrNull()
         }
         return@withContext null
@@ -608,7 +608,6 @@ object GameDataManager {
             
             val playlists = PlaylistManager.loadPlaylists(context)
             val thumbnailsDir = getThumbnailsDirectory(context)
-            
             // Filter playlists based on ScanTarget AND specificPlaylist
             val playlistsToScan = playlists.filter { playlist ->
                 if (specificPlaylist != null) {
@@ -819,7 +818,7 @@ object GameDataManager {
         val dbGames = gameDao.getGamesByPlaylistList(playlistName)
 
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
-            val thumbnailsDir = getThumbnailsDirectory(context)
+    // PHOENIX V49: Removed unused thumbnailsDir
             val items = dbGames.map { mapEntityToItem(it) }
             playlistCache[playlistName] = items
             return@withContext items
@@ -1220,7 +1219,7 @@ object GameDataManager {
     /**
      * PHOENIX: Resolved media paths for a GameEntity (Persistence Layer)
      */
-    suspend fun resolveMediaPathsForEntity(context: Context, entity: GameEntity, thumbnailsDir: String, forceRefresh: Boolean = false): GameEntity {
+    suspend fun resolveMediaPathsForEntity(entity: GameEntity, thumbnailsDir: String, forceRefresh: Boolean = false): GameEntity {
         val gameItem = mapEntityToItem(entity)
         val resolvedItem = resolveMediaPaths(gameItem, thumbnailsDir, forceRefresh)
         
@@ -1249,15 +1248,26 @@ object GameDataManager {
                 val subDirPath = File(systemDirPath, subDir)
                 if (!subDirPath.exists() || !subDirPath.isDirectory) continue
                 
+                // 1. First Pass: Exact Match (Fast)
                 for (c in candidates) {
-                    // 1. Try exact match (in case it already has extension or is a full path)
                     val exactFile = File(subDirPath, c)
                     if (exactFile.exists() && exactFile.isFile) return exactFile.absolutePath
 
-                    // 2. Always try appending extensions (especially for titles with periods like "Dr. Mario")
                     for (ext in extensions) {
                         val file = File(subDirPath, c + ext)
                         if (file.exists()) return file.absolutePath
+                    }
+                }
+
+                // 2. Second Pass: Prefix Match (Heuristic)
+                // PHOENIX V49: If no exact match found, try matching by prefix to ignore region/SGB tags.
+                val files = subDirPath.listFiles() ?: continue
+                for (file in files) {
+                    if (!file.isFile) continue
+                    for (c in candidates) {
+                        if (isTruePrefix(file.name, c, lenient = true)) {
+                            return file.absolutePath
+                        }
                     }
                 }
             }
@@ -1329,30 +1339,35 @@ object GameDataManager {
      * PHOENIX: Extracted pure candidate generation for on-demand use (like Diagnostics).
      */
     fun generateThumbnailCandidates(game: GameItem): List<String> {
-        val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path)
-        val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
-        val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
-        val isArcade = game.systemCategory.startsWith("ARCADE")
-        
         val candidates = mutableListOf<String>()
+        
+        // 1. Get the raw base name from the path (before sanitization)
+        val rawRomBaseName = if (game.path.contains("#")) {
+            game.path.substringAfterLast("#").substringBeforeLast(".")
+        } else {
+            game.path.substringAfterLast("/").substringBeforeLast(".")
+        }
+        candidates.add(rawRomBaseName)
+        candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(rawRomBaseName))
 
-        if (isArcade) {
-            candidates.add(safeRomName)
-            if (game.label.isNotEmpty()) candidates.add(safeLabel)
-            
-            val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romBaseName)
+        if (game.systemCategory.startsWith("ARCADE")) {
+            if (game.label.isNotEmpty()) {
+                candidates.add(game.label)
+                candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(game.label))
+            }
+            val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(rawRomBaseName)
             mappingEntry?.name?.let { 
-                val safeMappingName = it.replace(ILLEGAL_CHAR_REGEX, "_")
-                candidates.add(safeMappingName)
+                candidates.add(it)
+                candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(it))
             }
         } else {
-            val labels = listOfNotNull(game.label.ifEmpty { null }, game.name.ifEmpty { null }, romBaseName).distinct()
-            labels.forEach { label ->
-                val variants = ThumbnailDownloader.generateNameVariants(label, game.system)
+            val sources = listOfNotNull(game.label.ifEmpty { null }, game.name.ifEmpty { null }, rawRomBaseName).distinct()
+            sources.forEach { source ->
+                // ThumbnailDownloader.generateNameVariants handles regional tags and truncation
+                val variants = ThumbnailDownloader.generateNameVariants(source, game.system)
                 variants.forEach { v ->
-                    val safeV = v.replace(ILLEGAL_CHAR_REGEX, "_")
                     candidates.add(v)
-                    candidates.add(safeV)
+                    candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(v))
                 }
             }
         }
@@ -1835,7 +1850,7 @@ object GameDataManager {
         val dao = database.gameDao()
         
         // 1. Resolve Thumbnails (PHOENIX V12: Lazy On-Demand resolution via mapEntityToItem)
-        val thumbnailsDir = getThumbnailsDirectory(context)
+// PHOENIX V49: Removed unused thumbnailsDir
         // No global buildMediaCache here anymore. It's too slow (16s+).
         
         // 2. Just reload the flow from DB
@@ -2018,7 +2033,7 @@ object GameDataManager {
     }
 
     suspend fun resolveMediaForItem(context: Context, item: GameItem, saveToDb: Boolean = true): GameItem {
-        val thumbnailsDir = getThumbnailsDirectory(context) ?: return item
+        val thumbnailsDir = getThumbnailsDirectory(context)
         val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
         if (saveToDb && (resolved.imagePath != item.imagePath || 
                          resolved.screenshotPath != item.screenshotPath || 

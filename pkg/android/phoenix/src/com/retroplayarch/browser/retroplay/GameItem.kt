@@ -65,4 +65,10 @@ data class GameItem(
     val mediaSystemRel: String? = null,
     val mediaBaseName: String? = null,
     val mediaRefreshTrigger: Long = 0L
-) : Parcelable
+) : Parcelable {
+    /**
+     * PHOENIX: The primary title to show in UI. 
+     * Favores the 'label' (short name from playlist) over 'name' (often long/scraped title).
+     */
+    val displayTitle: String get() = label.ifEmpty { name }
+}

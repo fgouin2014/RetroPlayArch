@@ -287,7 +287,7 @@ object RDBManager {
             if (s.endsWith(", $art")) s = s.removeSuffix(", $art").trim()
             if (s.startsWith("$art ")) s = s.removePrefix("$art ").trim()
         }
-        s = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils.replaceRomanWithArabic(s)
+        // PHOENIX: Removed Roman conversions
         s = s.replace("&", "and")
         s = s.replace(RE_NON_ALPHANUM, " ")
         return s.replace(RE_SPACES, " ").trim()

@@ -428,7 +428,7 @@ fun GamesTable(
                     columns.forEach { col ->
                         if (uiState.visibleColumns.contains(col)) {
                             val text = when (col) {
-                                "Title" -> game.name
+                                "Title" -> game.displayTitle
                                 "System" -> game.system
                                 "Playlist" -> game.playlistName
                                 "Type" -> game.systemCategory
@@ -725,7 +725,7 @@ fun GameDetailDialog(
             tonalElevation = 6.dp
         ) {
             Column(modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
-                Text(game.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(game.displayTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(game.system, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
                 
