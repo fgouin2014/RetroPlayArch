@@ -98,7 +98,19 @@ fun HeroGameBanner(
                 // 1. Background Artwork (Optimized: No blur for performance)
                 if (backgroundPath.isNotEmpty()) {
                     AsyncImage(
-                        model = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(backgroundPath, maxOf(refreshTrigger, game.mediaRefreshTrigger)),
+                        model = run {
+                            val finalTrigger = maxOf(refreshTrigger, game.mediaRefreshTrigger)
+                            val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(backgroundPath)
+                            coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                .data(coilModel)
+                                .apply {
+                                    if (finalTrigger > 0L) {
+                                        memoryCacheKey("${backgroundPath}_$finalTrigger")
+                                        diskCacheKey("${backgroundPath}_$finalTrigger")
+                                    }
+                                }
+                                .build()
+                        },
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
@@ -203,10 +215,17 @@ fun HeroGameBanner(
                                     // Unified fallback: Title -> Screenshot -> Image
                                     listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
                                 }
-                                com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(
-                                    base, 
-                                    maxOf(refreshTrigger, game.mediaRefreshTrigger)
-                                )
+                                val finalTrigger = maxOf(refreshTrigger, game.mediaRefreshTrigger)
+                                val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base)
+                                coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                    .data(coilModel)
+                                    .apply {
+                                        if (finalTrigger > 0L) {
+                                            memoryCacheKey("${base}_$finalTrigger")
+                                            diskCacheKey("${base}_$finalTrigger")
+                                        }
+                                    }
+                                    .build()
                             },
                             contentDescription = game.name,
                             contentScale = ContentScale.Crop,
