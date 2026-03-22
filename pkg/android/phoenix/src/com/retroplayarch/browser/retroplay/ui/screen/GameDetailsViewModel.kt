@@ -33,6 +33,7 @@ data class GameDetailsUiState(
     val refreshTrigger: Long = 0L,
     val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
     val isFileMissing: Boolean = false,
+    val thumbnailsDir: String = "",
     val pickerState: PickerState? = null
 )
 
@@ -47,7 +48,7 @@ class GameDetailsViewModel : ViewModel() {
             val thumbDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
             val resolvedGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPaths(game, thumbDir)
             
-            _uiState.update { it.copy(game = resolvedGame, isLoading = true) }
+            _uiState.update { it.copy(game = resolvedGame, isLoading = true, thumbnailsDir = thumbDir) }
             performFullInitialization(context, resolvedGame)
         }
     }

@@ -67,7 +67,6 @@ object PhoenixScannerUtils {
         
         // 3. Cleanup specific characters and whitespace
         // PHOENIX: Preserve underscores for Libretro naming (e.g. "Final Fantasy I _ II")
-        // clean = clean.replace("_", " ")
         clean = clean.replace("\\s+".toRegex(), " ")
         clean = clean.trim()
         
@@ -87,7 +86,6 @@ object PhoenixScannerUtils {
             }
         }
 
-        // clean = clean.replace("_", " ")
         clean = clean.replace("&", "_")
         
         // PHOENIX: Modern Normalization (Numerals, Accents)
