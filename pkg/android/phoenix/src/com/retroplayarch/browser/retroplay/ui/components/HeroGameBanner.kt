@@ -51,7 +51,6 @@ fun HeroGameBanner(
 ) {
     if (game == null) return
 
-    val context = LocalContext.current
     var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
 
     val backgroundPath = game.saveStateThumbnailPath ?: listOf(game.screenshotPath, game.imagePath, game.titleScreenPath).firstOrNull { it.isNotEmpty() } ?: ""
@@ -76,7 +75,7 @@ fun HeroGameBanner(
                 game = mediaManagerGame!!,
                 mediaStatuses = mediaStatuses,
                 onDismiss = { mediaManagerGame = null },
-                onDownloadSpecific = { types ->
+                onDownloadSpecific = { _ ->
                     onManageMedia(mediaManagerGame!!)
                 }
             )

@@ -1329,7 +1329,7 @@ object GameDataManager {
      * PHOENIX: Extracted pure candidate generation for on-demand use (like Diagnostics).
      */
     fun generateThumbnailCandidates(game: GameItem): List<String> {
-        val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path, game.label)
+        val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path)
         val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
         val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val isArcade = game.systemCategory.startsWith("ARCADE")

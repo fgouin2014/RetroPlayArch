@@ -71,7 +71,6 @@ fun GameDetailsScreen(
     var showCoreDialog by remember { mutableStateOf(false) }
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
-    var showEnrichmentDialog by remember { mutableStateOf(false) }
     var showEnrichmentSelectionDialog by remember { mutableStateOf(false) }
     var selectedEnrichmentCandidate by remember { mutableStateOf<Map<String, Any>?>(null) }
     var showMediaManager by remember { mutableStateOf(false) }
@@ -217,7 +216,16 @@ fun GameDetailsScreen(
                 ) {
                    AsyncImage(
                         model = if (currentScreenshot.isNotEmpty()) {
-                            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentScreenshot, uiState.refreshTrigger)
+                                                        val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentScreenshot)
+                            coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                .data(coilModel)
+                                .apply {
+                                    if (uiState.refreshTrigger > 0L) {
+                                        memoryCacheKey("${currentScreenshot}_${uiState.refreshTrigger}")
+                                        diskCacheKey("${currentScreenshot}_${uiState.refreshTrigger}")
+                                    }
+                                }
+                                .build()
                         } else currentScreenshot,
                         contentDescription = "Gamplay Screenshot",
                         modifier = Modifier
@@ -389,7 +397,16 @@ fun GameDetailsScreen(
                                         ) {
                                             AsyncImage(
                                                 model = if (currentBoxart.isNotEmpty()) {
-                                                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentBoxart, uiState.refreshTrigger)
+                                                    val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(currentBoxart)
+                                                    coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                                        .data(coilModel)
+                                                        .apply {
+                                                            if (uiState.refreshTrigger > 0L) {
+                                                                memoryCacheKey("${currentBoxart}_${uiState.refreshTrigger}")
+                                                                diskCacheKey("${currentBoxart}_${uiState.refreshTrigger}")
+                                                            }
+                                                        }
+                                                        .build()
                                                 } else currentBoxart,
                                                 contentDescription = "Boxart",
                                                 modifier = Modifier.fillMaxSize(),
