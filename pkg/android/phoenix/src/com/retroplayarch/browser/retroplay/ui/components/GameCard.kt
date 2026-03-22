@@ -134,9 +134,7 @@ fun GameCard(
             val context = androidx.compose.ui.platform.LocalContext.current
 
             AsyncImage(
-                model = if (model is String) {
-                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(model, maxOf(refreshTrigger, game.mediaRefreshTrigger))
-                } else model,
+                model = model?.let { com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(it.toString(), maxOf(refreshTrigger, game.mediaRefreshTrigger)) },
                 contentDescription = game.name,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
