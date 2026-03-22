@@ -42,17 +42,14 @@ class GameDetailsViewModel : ViewModel() {
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
 
     fun loadGame(context: Context, game: GameItem) {
-        val gameWithCandidates = if (game.thumbnailCandidates.isEmpty()) {
-            val candidates = com.retroplayarch.browser.retroplay.GameDataManager.generateThumbnailCandidates(game)
-            game.copy(
-                thumbnailCandidates = candidates,
-                screenshotCandidates = candidates,
-                titleScreenCandidates = candidates
-            )
-        } else game
-
-        _uiState.update { it.copy(game = gameWithCandidates, isLoading = true) }
-        performFullInitialization(context, gameWithCandidates)
+        viewModelScope.launch {
+            // PHOENIX: Full Media Resolution on load to ensure absolute paths for Details Page
+            val thumbDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
+            val resolvedGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPaths(game, thumbDir)
+            
+            _uiState.update { it.copy(game = resolvedGame, isLoading = true) }
+            performFullInitialization(context, resolvedGame)
+        }
     }
 
     fun loadGameByPath(context: Context, path: String) {
@@ -63,17 +60,7 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             val game = com.retroplayarch.browser.retroplay.GameDataManager.getGameItemByPath(context, path)
             if (game != null) {
-                val gameWithCandidates = if (game.thumbnailCandidates.isEmpty()) {
-                    val candidates = com.retroplayarch.browser.retroplay.GameDataManager.generateThumbnailCandidates(game)
-                    game.copy(
-                        thumbnailCandidates = candidates,
-                        screenshotCandidates = candidates,
-                        titleScreenCandidates = candidates
-                    )
-                } else game
-
-                _uiState.update { it.copy(game = gameWithCandidates) }
-                performFullInitialization(context, gameWithCandidates)
+                loadGame(context, game)
             } else {
                 android.util.Log.e("PhoenixUI", "Game not found for path: $path")
                 _uiState.update { it.copy(isLoading = false) }
@@ -161,6 +148,9 @@ class GameDetailsViewModel : ViewModel() {
                 val (compatibleResult, coreInfo) = compInfo
                 val (autoLoad, autoSave) = autoOptions
 
+                // PHOENIX: Check initial media existence for Media Manager
+                val initialMediaStatuses = checkMediaExistence(game)
+
                 // 2. Main Thread update
                 _uiState.update { 
                     it.copy(
@@ -173,6 +163,7 @@ class GameDetailsViewModel : ViewModel() {
                         isAutoLoadEnabled = autoLoad,
                         isAutoSaveEnabled = autoSave,
                         isFileMissing = sext.sixth,
+                        mediaStatuses = initialMediaStatuses,
                         isLoading = false
                     )
                 }
@@ -543,6 +534,7 @@ class GameDetailsViewModel : ViewModel() {
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
+                        mediaStatuses = it.mediaStatuses + (type to "Présent"),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
@@ -575,10 +567,22 @@ class GameDetailsViewModel : ViewModel() {
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
+                        mediaStatuses = it.mediaStatuses + (type to "Manquant"),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
             }
+        }
+    }
+
+    private fun checkMediaExistence(game: GameItem): Map<ThumbnailType, String> {
+        return ThumbnailType.values().associate { type ->
+            val path = when(type) {
+                ThumbnailType.BOXART -> game.imagePath
+                ThumbnailType.SCREENSHOT -> game.screenshotPath
+                ThumbnailType.TITLE -> game.titleScreenPath
+            }
+            type to (if (path.isNotEmpty() && File(path).exists()) "Présent" else "Manquant")
         }
     }
 }
