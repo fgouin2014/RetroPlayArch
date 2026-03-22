@@ -254,7 +254,7 @@ object PhoenixScannerUtils {
      * Get the base name used for thumbnail matching.
      * Following RetroArch conventions: Exact ROM name or Label.
      */
-    fun getThumbnailBaseName(path: String, label: String): String {
+    fun getThumbnailBaseName(path: String): String {
         // 1. Get exact filename from path (ignoring directory)
         val fullFilename = if (path.contains("#")) {
             path.substringAfterLast("#")

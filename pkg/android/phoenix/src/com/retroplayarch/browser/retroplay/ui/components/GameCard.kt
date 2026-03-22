@@ -131,7 +131,6 @@ fun GameCard(
             )
 
             // 2. Main Artwork
-            val context = androidx.compose.ui.platform.LocalContext.current
 
             AsyncImage(
                 model = model?.let { path ->
