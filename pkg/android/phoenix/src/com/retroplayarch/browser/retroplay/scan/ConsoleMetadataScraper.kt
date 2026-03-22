@@ -333,7 +333,7 @@ object ConsoleMetadataScraper {
 
         // PHOENIX V16: Re-resolve media after enrichment (metadata might have changed identifying names)
         val thumbnailsDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
-        val finalGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPathsForEntity(context, enrichedGame, thumbnailsDir)
+        val finalGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPathsForEntity(enrichedGame, thumbnailsDir)
         
         gameDao.updateGame(finalGame)
     }

@@ -716,7 +716,7 @@ class LibraryViewModel(
     }
 
     private fun getGameLetter(game: GameItem): String {
-        val firstChar = game.name.firstOrNull()?.uppercaseChar() ?: return "#"
+        val firstChar = game.displayTitle.firstOrNull()?.uppercaseChar() ?: return "#"
         return if (firstChar.isLetter()) firstChar.toString() else "#"
     }
 }

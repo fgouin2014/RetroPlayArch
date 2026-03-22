@@ -27,7 +27,7 @@ fun DbInspectorEditDialog(
     onConfirm: (GameItem) -> Unit,
     onScrap: (GameItem) -> Unit
 ) {
-    var title by remember { mutableStateOf(game.name) }
+    var title by remember { mutableStateOf(game.displayTitle) }
     // ... (rest of state)
     var developer by remember { mutableStateOf(game.developer) }
     var publisher by remember { mutableStateOf(game.publisher) }
@@ -41,7 +41,7 @@ fun DbInspectorEditDialog(
     var coreDropdownExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(game) {
-        title = game.name
+        title = game.displayTitle
         developer = game.developer
         publisher = game.publisher
         genre = game.genre

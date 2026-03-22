@@ -1017,7 +1017,7 @@ fun TopGameItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = game.name,
+                    text = game.displayTitle,
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

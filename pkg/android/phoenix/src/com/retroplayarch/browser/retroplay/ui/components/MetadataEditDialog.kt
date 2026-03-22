@@ -32,7 +32,7 @@ fun MetadataEditOverlay(
     onSearch: suspend (String, String) -> List<Map<String, String>>,
     onAuto: suspend () -> Map<String, String>?
 ) {
-    var title by remember(game) { mutableStateOf(game.name) }
+    var title by remember(game) { mutableStateOf(game.displayTitle) }
     var developer by remember(game) { mutableStateOf(game.developer) }
     var publisher by remember(game) { mutableStateOf(game.publisher) }
     var genre by remember(game) { mutableStateOf(game.genre) }

@@ -282,7 +282,7 @@ fun GameDetailsScreen(
                     }
             ) {
                 Text(
-                    text = game.name,
+                    text = game.displayTitle,
                     style = MaterialTheme.typography.headlineLarge.merge(
                         androidx.compose.ui.text.TextStyle(
                             fontWeight = FontWeight.Black,
@@ -699,7 +699,7 @@ fun GameDetailsScreen(
                                 if (showSaveDialog) {
                                      SaveBrowserDialog(
                                         gamePath = game.path,
-                                        gameTitle = game.name,
+                                        gameTitle = game.displayTitle,
                                         coreFileName = uiState.selectedCoreName,
                                         onDismiss = { showSaveDialog = false }
                                     )

@@ -209,7 +209,7 @@ object RomDiscoveryScanner {
                 )
 
                 // RESOLVE LOCAL MEDIA (PHOENIX V16)
-                entity = GameDataManager.resolveMediaPathsForEntity(context, entity, thumbnailsDir)
+                entity = GameDataManager.resolveMediaPathsForEntity(entity, thumbnailsDir)
 
                 gameDao.insertOrReplace(entity)
                 val status = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) "[OK/IDENTIFIED] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"

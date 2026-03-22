@@ -251,7 +251,7 @@ fun HeroGameBanner(
                         )
                         
                         Text(
-                            text = game.name,
+                            text = game.displayTitle,
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.ExtraBold
                             ),

@@ -308,11 +308,6 @@ object ThumbnailDownloader {
         
         // 1.5 PHOENIX: Modern Normalization (Accents, Regions)
         val utils = com.retroplayarch.browser.retroplay.util.RomanNumeralUtils
-        
-        // PHOENIX: Removed Roman/Ampersand swaps to stick to canonical Libretro names
-        // variants.add(utils.replaceRomanWithArabic(name))
-        // variants.add(utils.replaceArabicWithRoman(name))
-        // variants.add(utils.swapAmpersand(name))
         variants.add(utils.deAccent(name))
 
         // PHOENIX V7.9.6: Region Shorthands ((J) -> (Japan), (U) -> (USA), (E) -> (Europe))
@@ -327,13 +322,18 @@ object ThumbnailDownloader {
             variants.add(name.replace("Volume ", "Vol. ", ignoreCase = true))
         }
 
-        // 1.8 PHOENIX: Aggressive Truncation (Find "Zelda" for "Zelda (USA) [Rev 1]")
-        // We try variants truncated at the first '(' or '[' to broaden matches
+        // 1.8 PHOENIX: Aggressive Truncation (Short Name Matching)
+        // We try variants truncated at the first '(' or '[' to broaden matches (RetroArch style)
         if (name.contains("(")) {
             variants.add(name.substringBefore("(").trim())
         }
         if (name.contains("[")) {
             variants.add(name.substringBefore("[").trim())
+        }
+        
+        // PHOENIX V8.4: Combined Truncation for "Game (USA) [h]" -> "Game"
+        if (name.contains("(") && name.contains("[")) {
+            variants.add(name.substringBefore("(").substringBefore("[").trim())
         }
 
         // 1.9 PHOENIX: Handle Multi-Region tags before they are stripped by langRegex
@@ -520,6 +520,7 @@ object ThumbnailDownloader {
 
     /**
      * Finds if any of the candidate paths actually exist on disk across custom and official folders.
+     * PHOENIX V8.4: Improved with short-name matching (RetroArch style)
      */
     fun findExistingThumbnail(
         thumbnailsBaseDir: String,
@@ -528,18 +529,18 @@ object ThumbnailDownloader {
         label: String,
         type: ThumbnailType
     ): String? {
-        val safeRomName = sanitizeGameName(gameName)
-        val safeLabel = sanitizeGameName(label)
-        
-        // Check ONLY the official Libretro System folder
         val resolvedName = resolveLibretroSystemName(playlistName)
         val sysDir = "$thumbnailsBaseDir/$resolvedName"
         
-        val path1 = "$sysDir/${type.folder}/$safeRomName.png"
-        if (File(path1).exists()) return path1
-        
-        val path2 = "$sysDir/${type.folder}/$safeLabel.png"
-        if (File(path2).exists()) return path2
+        // Generate all variants (short name, de-accented, etc.)
+        val sources = listOfNotNull(gameName.ifEmpty { null }, label.ifEmpty { null }).distinct()
+        val allVariants = sources.flatMap { generateNameVariants(it, resolvedName) }.distinct()
+
+        for (variant in allVariants) {
+            val safeVariant = sanitizeGameName(variant)
+            val path = "$sysDir/${type.folder}/$safeVariant.png"
+            if (File(path).exists()) return path
+        }
         
         return null
     }

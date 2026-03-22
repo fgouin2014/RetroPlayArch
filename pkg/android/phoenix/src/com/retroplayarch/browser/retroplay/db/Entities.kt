@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.db
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.Ignore
 
 @Entity(
     tableName = "games", 
@@ -79,7 +80,10 @@ data class GameEntity(
     val screenshotPath: String = "",
     val titleScreenPath: String = "",
     val mediaRefreshTrigger: Long = 0L
-)
+) {
+    @get:Ignore
+    val displayTitle: String get() = label.ifEmpty { name }
+}
 
 @Entity(tableName = "system_configs")
 data class SystemConfigEntity(
