@@ -71,6 +71,7 @@ object RomDiscoveryScanner {
         // Ensure Managers are loaded
         ArcadeMappingManager.ensureLoaded(context)
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        com.retroplayarch.browser.retroplay.util.RegionTagManager.ensureLoaded(context)
         
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
@@ -173,6 +174,7 @@ object RomDiscoveryScanner {
                 }
                 
 
+                val regionsExtracted = com.retroplayarch.browser.retroplay.util.RegionTagManager.extractRegions(file.nameWithoutExtension)
                 val thumbnailsDir = GameDataManager.getThumbnailsDirectory(context)
                 
                 // 5. Insert into DB (with Media Resolution)
@@ -195,6 +197,7 @@ object RomDiscoveryScanner {
                     releaseyear = year.toIntOrNull() ?: 0,
                     arcadeButtons = buttons,
                     orientation = orientation,
+                    regions = regionsExtracted,
                     discoveredAt = System.currentTimeMillis(),
                     enrichedAt = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) System.currentTimeMillis() else 0,
                     systemCategory = if (isArcade) {

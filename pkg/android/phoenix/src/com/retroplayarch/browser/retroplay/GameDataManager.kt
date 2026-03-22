@@ -1341,6 +1341,12 @@ object GameDataManager {
     fun generateThumbnailCandidates(game: GameItem): List<String> {
         val candidates = mutableListOf<String>()
         
+        // PHOENIX V34: Highest Priority - Explicit User Override
+        game.mediaBaseName?.let { 
+            candidates.add(it)
+            candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(it))
+        }
+
         // 1. Get the raw base name from the path (before sanitization)
         val rawRomBaseName = if (game.path.contains("#")) {
             game.path.substringAfterLast("#").substringBeforeLast(".")
@@ -1900,6 +1906,7 @@ object GameDataManager {
         developer = i.developer, publisher = i.publisher, genre = i.genre, releaseyear = i.releaseyear, releasemonth = i.releasemonth, users = i.users, description = i.description,
         playCount = i.playCount, runtimeTotalSeconds = i.runtimeTotalSeconds, lastPlayed = i.lastPlayed,
         serial = i.serial, md5 = i.md5, sha1 = i.sha1, franchise = i.franchise, origin = i.origin,
+        region = i.region, rating = i.rating,
         arcadeButtons = i.arcadeButtons, orientation = i.orientation, resolution = i.resolution, preferredOverlay = i.preferredOverlay,
         isUserModified = i.isUserModified, systemCategory = i.systemCategory,
         localStatus = i.localStatus.name,
@@ -1912,7 +1919,8 @@ object GameDataManager {
         imagePath = i.imagePath,
         screenshotPath = i.screenshotPath,
         titleScreenPath = i.titleScreenPath,
-        mediaRefreshTrigger = i.mediaRefreshTrigger
+        mediaRefreshTrigger = i.mediaRefreshTrigger,
+        regions = i.regions
     )
 
     fun mapEntityToItem(e: GameEntity): GameItem {
@@ -1921,6 +1929,7 @@ object GameDataManager {
             playlistName = e.playlistName, 
             developer = e.developer, publisher = e.publisher, genre = e.genre, releaseyear = e.releaseyear, releasemonth = e.releasemonth, users = e.users,
             serial = e.serial, md5 = e.md5, sha1 = e.sha1, franchise = e.franchise, origin = e.origin,
+            region = e.region, rating = e.rating,
             playCount = e.playCount, runtimeTotalSeconds = e.runtimeTotalSeconds, lastPlayed = e.lastPlayed,
             arcadeButtons = e.arcadeButtons, orientation = e.orientation, resolution = e.resolution, preferredOverlay = e.preferredOverlay,
             isUserModified = e.isUserModified, systemCategory = e.systemCategory,
@@ -1934,7 +1943,8 @@ object GameDataManager {
             imagePath = e.imagePath,
             screenshotPath = e.screenshotPath,
             titleScreenPath = e.titleScreenPath,
-            mediaRefreshTrigger = e.mediaRefreshTrigger
+            mediaRefreshTrigger = e.mediaRefreshTrigger,
+            regions = e.regions
         )
                 // PHOENIX V8.7: Deferred Media Resolution
         // We skip resolveMediaPaths here to make playlist loading instant (<100ms for 30k games).
