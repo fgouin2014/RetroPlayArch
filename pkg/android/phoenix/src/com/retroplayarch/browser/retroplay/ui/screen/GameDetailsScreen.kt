@@ -717,18 +717,27 @@ fun GameDetailsScreen(
                                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
-                                        Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
-                                        Text("DB SOURCE: ${game.dbName}", style = MaterialTheme.typography.labelSmall)
+                                        Text("DIAGNOSTICS DU JEU", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
+                                        Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall)
                                         Text("CHEMIN: ${game.path}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
                                         Spacer(Modifier.height(8.dp))
                                         Text("CANDIDATS THUMBNAILS:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                        game.thumbnailCandidates.forEach {
-                                            val exists = java.io.File(it).exists()
+                                        game.thumbnailCandidates.forEach { candidate ->
+                                            val exists = if (uiState.thumbnailsDir.isEmpty()) false else {
+                                                val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
+                                                sysDirs.any { sys ->
+                                                    listOf("Named_Boxarts", "Named_Snaps", "Named_Titles").any { sub ->
+                                                        listOf(".png", ".webp", ".jpg", ".jpeg").any { ext ->
+                                                            java.io.File(uiState.thumbnailsDir, "$sys/$sub/$candidate$ext").exists()
+                                                        }
+                                                    }
+                                                }
+                                            }
                                             Text(
-                                                text = (if (exists) "[OK] " else "[KO] ") + it.substringAfterLast("/"), 
+                                                text = (if (exists) "[OK] " else "[KO] ") + candidate, 
                                                 style = MaterialTheme.typography.bodySmall, 
                                                 fontSize = 10.sp,
-                                                color = if (exists) Color.Green else MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = if (exists) Color.Green else Color.Red
                                             )
                                         }
                                     }
