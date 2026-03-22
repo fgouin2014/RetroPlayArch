@@ -74,18 +74,22 @@ object SystemProvider {
         val sectionItems = mutableListOf<SystemItem>()
         val groupedGames = games.groupBy { GameDataManager.getNormalizedManufacturer(it.developer.ifEmpty { it.publisher }) }
         
+        val manufacturerCounts = games.groupingBy { 
+            GameDataManager.getNormalizedManufacturer(it.developer.ifEmpty { it.publisher })
+        }.eachCount()
+
         groupedGames.forEach { (manufacturer, gamesInGroup) ->
             if (manufacturer.isEmpty()) return@forEach
-            if (manufacturer in GameDataManager.MAJOR_BRANDS || gamesInGroup.size >= GameDataManager.ARCADE_THRESHOLD) {
+            if (manufacturer in GameDataManager.MAJOR_BRANDS || (manufacturerCounts[manufacturer] ?: 0) >= GameDataManager.ARCADE_THRESHOLD) {
                 val config = configs[manufacturer]
                 sectionItems.add(SystemItem(manufacturer, logo = GameDataManager.resolveConsoleLogo(context, config?.customLogoPath, manufacturer), parentSystem = headerName, filterValue = manufacturer, gameCount = gamesInGroup.size, isArcade = true))
             }
         }
         
-        val orphanCount = games.filter { 
+        val orphanCount = games.count { 
             val man = GameDataManager.getNormalizedManufacturer(it.developer.ifEmpty { it.publisher })
-            man.isEmpty() || (man !in GameDataManager.MAJOR_BRANDS && games.count { g -> GameDataManager.getNormalizedManufacturer(g.developer.ifEmpty { g.publisher }) == man } < GameDataManager.ARCADE_THRESHOLD)
-        }.size
+            man.isEmpty() || (man !in GameDataManager.MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < GameDataManager.ARCADE_THRESHOLD)
+        }
         
         if (orphanCount > 0) {
             sectionItems.add(SystemItem("Autres / Divers", logo = GameDataManager.resolveConsoleLogo(context, null, "autre"), parentSystem = headerName, filterValue = "OTHERS_GROUPED", gameCount = orphanCount, isArcade = true))

@@ -18,6 +18,11 @@ import kotlinx.coroutines.withContext
 object CoreDownloader {
     
     private const val TAG = "CoreDownloader"
+    
+    // Performance Cache
+    private var cachedDetailedCores: List<CoreInfo>? = null
+    private var lastCoresCheckTime: Long = 0
+    private const val CACHE_TTL = 30000 // 30 seconds
 
     
     private val BUILDBOT_BASE: String
@@ -939,10 +944,15 @@ object CoreDownloader {
      * Suitable for UI Spinners (Offline safe).
      */
     suspend fun getLocalDetailedCores(context: Context): List<CoreInfo> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        if (cachedDetailedCores != null && (now - lastCoresCheckTime) < CACHE_TTL) {
+            return@withContext cachedDetailedCores!!
+        }
+
         val installedIds = getInstalledCoreIds(context)
         val coresPath = getCoresPath(context)
         
-        installedIds.map { id ->
+        val result = installedIds.map { id ->
             // Fix: Pass the expected .so name to CoreInfoHelper
             val simSoName = "${id}_libretro_android.so"
             val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
@@ -1005,6 +1015,10 @@ object CoreDownloader {
                 type = coreType
             )
         }.sortedBy { it.displayName }
+        
+        cachedDetailedCores = result
+        lastCoresCheckTime = now
+        result
     }
 
     /**

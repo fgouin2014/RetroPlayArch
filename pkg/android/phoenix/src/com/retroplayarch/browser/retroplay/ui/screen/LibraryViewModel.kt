@@ -108,7 +108,6 @@ class LibraryViewModel(
             if (!cleaned) {
                 com.retroplayarch.browser.retroplay.GameDataManager.cleanExistingSynopses(context)
                 prefs.edit().putBoolean("synopsis_cleaned_v2", true).apply()
-                android.util.Log.i("Maintenance", "One-time synopsis cleanup completed.")
             }
         }
     }
