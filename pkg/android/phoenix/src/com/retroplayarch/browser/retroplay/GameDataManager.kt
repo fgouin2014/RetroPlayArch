@@ -711,8 +711,6 @@ object GameDataManager {
     }
 
     private suspend fun enrichGames(context: Context, games: List<GameItem>): List<GameItem> = withContext(Dispatchers.Default) {
-        val startTime = System.currentTimeMillis()
-        
         // 1. Resolve effective systems for each game
         val pathToSystemMap = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>() 
         val subPlaylistGames = games.filter { game ->
@@ -1221,12 +1219,10 @@ object GameDataManager {
             mediaBaseName = resolvedItem.mediaBaseName
         )
     }
-    private suspend fun resolveMediaPaths(game: GameItem, thumbnailsDir: String, forceRefresh: Boolean = false): GameItem {
+    internal suspend fun resolveMediaPaths(game: GameItem, thumbnailsDir: String, forceRefresh: Boolean = false): GameItem {
         // PHOENIX V16: Use centralized thumbnail naming logic (handles # compressed ROMs)
         val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path, game.label)
         
-        val safeRomName = romBaseName.replace(ILLEGAL_CHAR_REGEX, "_")
-        val safeLabel = game.label.replace(ILLEGAL_CHAR_REGEX, "_")
         val isArcade = game.systemCategory.startsWith("ARCADE")
         val resolvedSystem = game.mediaSystemRel ?: ThumbnailDownloader.resolveLibretroSystemName(game.system)
 
@@ -1882,7 +1878,6 @@ object GameDataManager {
     )
 
     suspend fun mapEntityToItem(context: Context, e: GameEntity, overrideThumbnailsDir: String? = null): GameItem {
-        val thumbnailsDir = overrideThumbnailsDir ?: getThumbnailsDirectory(context)
         val item = GameItem(
             name = e.name, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc = e.crc, dbName = e.dbName,
             playlistName = e.playlistName, 

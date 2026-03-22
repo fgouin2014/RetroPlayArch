@@ -21,14 +21,17 @@ object PhoenixScannerUtils {
      */
     fun toCoilModel(path: String, refreshTrigger: Long = 0L): Any {
         if (path.isEmpty()) return ""
+        
+        val file = File(path)
         if (!path.startsWith("/")) return path // Already a URI or resource
 
-        val file = File(path)
         try {
             // Priority: Always use android.net.Uri for local files to ensure proper encoding
             val uri = Uri.fromFile(file)
             return if (refreshTrigger > 0) {
-                uri.buildUpon().appendQueryParameter("t", refreshTrigger.toString()).build().toString()
+                // PHOENIX: Return the Uri object itself. Coil handles Uri objects better than Strings 
+                // when query parameters are used for local files, avoiding HWUI 'unimplemented' errors.
+                uri.buildUpon().appendQueryParameter("t", refreshTrigger.toString()).build()
             } else {
                 // If no trigger, we can return the File object which is more efficient for Coil
                 file

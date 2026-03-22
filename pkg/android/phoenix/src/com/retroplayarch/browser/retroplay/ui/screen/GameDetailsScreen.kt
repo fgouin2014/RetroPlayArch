@@ -226,7 +226,7 @@ fun GameDetailsScreen(
                         contentScale = ContentScale.Crop, // Full Bleed
                         error = painterResource(id = R.drawable.ic_image_24),
                         onError = {
-                            if (screenshotIndex < screenshotCandidates.size - 1) {
+                            if (screenshotIndex < screenshotCandidates.size) {
                                 screenshotIndex++
                             }
                         }
@@ -396,7 +396,7 @@ fun GameDetailsScreen(
                                                 contentScale = ContentScale.FillBounds,
                                                 error = painterResource(id = R.drawable.ic_gamepad_24),
                                                 onError = {
-                                                    if (boxartIndex < boxartCandidates.size - 1) {
+                                                    if (boxartIndex < boxartCandidates.size) {
                                                         boxartIndex++
                                                     }
                                                 }
