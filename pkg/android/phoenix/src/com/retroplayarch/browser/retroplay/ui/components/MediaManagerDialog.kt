@@ -210,6 +210,10 @@ private fun MediaStatusRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val isProgress = status != null && status != "Présent" && status != "Manquant" && status != "Échec" && status != "Fallback"
                     
+                    val successColor = Color(0xFF00C853)
+                    val warningColor = Color(0xFFFF9100)
+                    val errorColor = Color(0xFFFF1744)
+
                     if (isProgress) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(12.dp),
@@ -219,21 +223,21 @@ private fun MediaStatusRow(
                         Spacer(Modifier.width(4.dp))
                         Text(status!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     } else if (exists) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = successColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Présent", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00C853))
+                        Text("Présent", style = MaterialTheme.typography.labelSmall, color = successColor)
                     } else if (previewPath != null && !isNative) {
-                        Icon(Icons.Default.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.Cancel, contentDescription = null, tint = warningColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Fallback", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text("Fallback", style = MaterialTheme.typography.labelSmall, color = warningColor)
                     } else if (status == "Échec") {
-                        Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.Error, contentDescription = null, tint = errorColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Échec", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text("Échec", style = MaterialTheme.typography.labelSmall, color = errorColor)
                     } else {
-                        Icon(Icons.Default.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.Cancel, contentDescription = null, tint = errorColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Manquant", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                        Text("Manquant", style = MaterialTheme.typography.labelSmall, color = errorColor)
                     }
                 }
             }
