@@ -69,7 +69,7 @@ fun MediaManagerDialog(
                     label = "Boxart",
                     icon = Icons.Default.Image,
                     path = game.imagePath,
-                    candidates = game.thumbnailCandidates,
+                    folderName = "Named_Boxarts",
                     status = mediaStatuses[ThumbnailType.BOXART],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.BOXART)) },
@@ -84,7 +84,7 @@ fun MediaManagerDialog(
                     label = "Screenshot",
                     icon = Icons.Default.Wallpaper,
                     path = game.screenshotPath,
-                    candidates = game.screenshotCandidates,
+                    folderName = "Named_Snaps",
                     status = mediaStatuses[ThumbnailType.SCREENSHOT],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.SCREENSHOT)) },
@@ -98,7 +98,7 @@ fun MediaManagerDialog(
                     label = "Title Screen",
                     icon = Icons.Default.Title,
                     path = game.titleScreenPath,
-                    candidates = game.titleScreenCandidates,
+                    folderName = "Named_Titles",
                     status = mediaStatuses[ThumbnailType.TITLE],
                     refreshTrigger = refreshTrigger,
                     onDownload = { onDownloadSpecific(setOf(ThumbnailType.TITLE)) },
@@ -137,20 +137,20 @@ private fun MediaStatusRow(
     label: String,
     icon: ImageVector,
     path: String,
-    candidates: List<String>,
+    folderName: String,
     status: String?,
     refreshTrigger: Long = 0L,
     onDownload: () -> Unit,
     onSelectLocal: () -> Unit = {},
     onClear: (() -> Unit)? = null
 ) {
-    // Determine existence based on candidates or direct path
-    // If 'path' is populated in GameItem, it means we found one.
-    // However, let's verify file existence to be sure for the "Live" status.
-    val exists = path.isNotEmpty() && File(path).exists()
+    // PHOENIX V43: Determine existence based on NATIVE folder only.
+    // If we are showing a screenshot in a boxart slot, 'isNative' will be false.
+    val isNative = path.contains(folderName, ignoreCase = true)
+    val exists = path.isNotEmpty() && isNative && File(path).exists()
     
-    // Find a valid preview to show
-    val previewPath = if (exists) path else null
+    // Find a valid preview to show (Fallback or Native)
+    val previewPath = if (path.isNotEmpty() && File(path).exists()) path else null
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -208,18 +208,24 @@ private fun MediaStatusRow(
             Column {
                 Text(label, style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (status != null && status != "Présent" && status != "Manquant") {
+                    val isProgress = status != null && status != "Présent" && status != "Manquant" && status != "Échec" && status != "Fallback"
+                    
+                    if (isProgress) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(12.dp),
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    } else if (exists || status == "Présent") {
+                        Text(status!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    } else if (exists) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF00C853), modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Présent", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00C853))
+                    } else if (previewPath != null && !isNative) {
+                        Icon(Icons.Default.Cancel, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Fallback", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                     } else if (status == "Échec") {
                         Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))

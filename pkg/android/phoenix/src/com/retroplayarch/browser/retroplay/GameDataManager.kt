@@ -44,6 +44,8 @@ data class MissingGame(
 
 object GameDataManager {
 
+    const val ASSET_FALLBACK = "file:///android_asset/img/fallback.png"
+
     private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
     val allGamesFlow: StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
 
@@ -174,7 +176,7 @@ object GameDataManager {
     fun getPlaylistFlow(context: Context, playlistName: String): Flow<List<GameItem>> {
         val dao = GameDatabase.getDatabase(context).gameDao()
         return dao.getGamesByPlaylist(playlistName).map { entities ->
-            entities.map { mapEntityToItem(context, it) }
+            entities.map { mapEntityToItem(it) }
         }
     }
 
@@ -187,7 +189,7 @@ object GameDataManager {
                     isHistory -> it.lastPlayed.isNotEmpty() && (if (category == "CONSOLE") it.systemCategory == "CONSOLE" else it.systemCategory.startsWith("ARCADE"))
                     else -> it.systemCategory == category
                 }
-            }.map { mapEntityToItem(context, it) }
+            }.map { mapEntityToItem(it) }
         }
     }
 
@@ -203,7 +205,7 @@ object GameDataManager {
         val effectivePlaylist = if (playlistName == "Any" || playlistName == "GLOBAL_SEARCH") "ALL" else playlistName
         
         return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, manufacturer).map { entities ->
-            entities.map { mapEntityToItem(context, it) }
+            entities.map { mapEntityToItem(it) }
         }
     }
     
@@ -326,9 +328,11 @@ object GameDataManager {
         val entity = dao.getGameByPath(lookupPath)
         
         if (entity != null) {
-            val item = mapEntityToItem(context, entity, thumbnailsDir)
-            // Re-enrich if needed (metadata might be missing but image is forced)
-            return@withContext enrichGames(context, listOf(item)).firstOrNull()
+            val item = mapEntityToItem(entity)
+            // PHOENIX V42: Force media resolution during path lookup, 
+            // especially important after downloads to clear ASSET_FALLBACK.
+            val resolved = resolveMediaPaths(item, thumbnailsDir ?: "", forceRefresh = true)
+            return@withContext enrichGames(context, listOf(resolved)).firstOrNull()
         }
         return@withContext null
     }
@@ -346,6 +350,9 @@ object GameDataManager {
         if (index != -1) {
             currentList[index] = freshGame
             _allGamesFlow.value = currentList
+            
+            // Sync to internal cache as well
+            cachedAllGames = currentList
         }
         
         return@withContext freshGame
@@ -354,10 +361,17 @@ object GameDataManager {
     suspend fun updateGameMetadata(context: Context, game: GameItem) = withContext(Dispatchers.IO) {
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
-        dao.updateGame(mapItemToEntity(game.copy(isUserModified = true)))
+        
+        // PHOENIX V40: Increment trigger for cache busting in UI
+        val updatedGame = game.copy(
+            isUserModified = true,
+            mediaRefreshTrigger = System.currentTimeMillis()
+        )
+        
+        dao.updateGame(mapItemToEntity(updatedGame))
         
         // PHOENIX V11: Update in-memory flow immediately for instant UI feedback
-        updateGameInFlow(game)
+        updateGameInFlow(updatedGame)
     }
 
     /**
@@ -641,7 +655,7 @@ object GameDataManager {
                                     val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
                                     val existing = existingGames[cleanPath]
                                     if (existing != null && existing.isUserModified) {
-                                        mapEntityToItem(context, existing)
+                                        mapEntityToItem(existing)
                                     } else {
                                         createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
                                     }
@@ -793,8 +807,7 @@ object GameDataManager {
         
         if (playlist == null) {
             val directDbGames = gameDao.getGamesByPlaylistList(playlistName)
-            val thumbnailsDir = getThumbnailsDirectory(context)
-            val items = directDbGames.map { mapEntityToItem(context, it, thumbnailsDir) }
+            val items = directDbGames.map { mapEntityToItem(it) }
             val finalItems = enrichGames(context, items)
             playlistCache[playlistName] = finalItems
             return@withContext finalItems
@@ -807,7 +820,7 @@ object GameDataManager {
 
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
             val thumbnailsDir = getThumbnailsDirectory(context)
-            val items = dbGames.map { mapEntityToItem(context, it, thumbnailsDir) }
+            val items = dbGames.map { mapEntityToItem(it) }
             playlistCache[playlistName] = items
             return@withContext items
         }
@@ -882,7 +895,7 @@ object GameDataManager {
         // PHOENIX V14: SQL-Direct lookup. NO MORE 30k list filters.
         recentHistory.firstOrNull()?.let { return@withContext it }
         val database = GameDatabase.getDatabase(context)
-        database.gameDao().getLastPlayedGame()?.let { mapEntityToItem(context, it) }
+        database.gameDao().getLastPlayedGame()?.let { mapEntityToItem(it) }
     }
 
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
@@ -1208,7 +1221,7 @@ object GameDataManager {
      * PHOENIX: Resolved media paths for a GameEntity (Persistence Layer)
      */
     suspend fun resolveMediaPathsForEntity(context: Context, entity: GameEntity, thumbnailsDir: String, forceRefresh: Boolean = false): GameEntity {
-        val gameItem = mapEntityToItem(context, entity, thumbnailsDir)
+        val gameItem = mapEntityToItem(entity)
         val resolvedItem = resolveMediaPaths(gameItem, thumbnailsDir, forceRefresh)
         
         return entity.copy(
@@ -1220,9 +1233,7 @@ object GameDataManager {
         )
     }
     internal suspend fun resolveMediaPaths(game: GameItem, thumbnailsDir: String, forceRefresh: Boolean = false): GameItem {
-        // PHOENIX V16: Use centralized thumbnail naming logic (handles # compressed ROMs)
-        val romBaseName = PhoenixScannerUtils.getThumbnailBaseName(game.path, game.label)
-        
+        // PHOENIX V16.3: Strict Canonical Libretro Resolution (No Aliases, No Case-Fuzzy)
         val isArcade = game.systemCategory.startsWith("ARCADE")
         val resolvedSystem = game.mediaSystemRel ?: ThumbnailDownloader.resolveLibretroSystemName(game.system)
 
@@ -1271,9 +1282,15 @@ object GameDataManager {
         val uniqueTitles = generateThumbnailCandidates(game)
 
         
-        // PHOENIX V7.8: DB-First Short Circuit (Keep if path exists on disk)
-        // We do this here instead of at the top so that thumbnailCandidates are populated for diagnostics.
-        if (!forceRefresh && game.imagePath.isNotEmpty() && File(game.imagePath).exists()) {
+        // PHOENIX V7.8 & V41: DB-First Short Circuit
+        // Only skip if ALL primary media paths exist on disk.
+        // If any part is missing, we fall back to cyclical resolution.
+        if (!forceRefresh && 
+            game.imagePath.isNotEmpty() && File(game.imagePath).exists() &&
+            game.screenshotPath.isNotEmpty() && File(game.screenshotPath).exists() &&
+            game.titleScreenPath.isNotEmpty() && File(game.titleScreenPath).exists() &&
+            game.imagePath != ASSET_FALLBACK // Don't skip if we are already on fallback (force re-check)
+        ) {
             return game.copy(
                 thumbnailCandidates = uniqueBoxarts,
                 screenshotCandidates = uniqueSnaps,
@@ -1285,15 +1302,20 @@ object GameDataManager {
         val finalSnap = findBestCandidate(uniqueSnaps, "Named_Snaps", sysDirs)
         val finalTitle = findBestCandidate(uniqueTitles, "Named_Titles", sysDirs)
 
-        val winnerPath = finalBoxart.ifEmpty { finalSnap }.ifEmpty { finalTitle }
-        val winnerBaseName = if (winnerPath.isNotEmpty()) {
+        // PHOENIX V7.8: Cyclical Fallback Logic (Boxart -> Snap -> Title -> Global Fallback)
+        val resolvedBoxart = finalBoxart.ifEmpty { finalSnap }.ifEmpty { finalTitle }.ifEmpty { ASSET_FALLBACK }
+        val resolvedSnap = finalSnap.ifEmpty { finalTitle }.ifEmpty { finalBoxart }.ifEmpty { ASSET_FALLBACK }
+        val resolvedTitle = finalTitle.ifEmpty { finalBoxart }.ifEmpty { finalSnap }.ifEmpty { ASSET_FALLBACK }
+
+        val winnerPath = resolvedBoxart
+        val winnerBaseName = if (winnerPath.isNotEmpty() && winnerPath != ASSET_FALLBACK) {
             winnerPath.substringAfterLast("/").substringBeforeLast(".")
         } else null
 
         return game.copy(
-            imagePath = finalBoxart,
-            screenshotPath = finalSnap,
-            titleScreenPath = finalTitle,
+            imagePath = resolvedBoxart,
+            screenshotPath = resolvedSnap,
+            titleScreenPath = resolvedTitle,
             thumbnailCandidates = uniqueBoxarts,
             screenshotCandidates = uniqueSnaps,
             titleScreenCandidates = uniqueTitles,
@@ -1391,7 +1413,7 @@ object GameDataManager {
                 
                 if (isComplete && !labelIsCorrupted) {
                     // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
-                    val itemFromDb = mapEntityToItem(context, cached)
+                    val itemFromDb = mapEntityToItem(cached)
                     return@withContext itemFromDb.copy(
                         lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
                         playCount = item.play_count ?: itemFromDb.playCount,
@@ -1563,7 +1585,7 @@ object GameDataManager {
             enrichedAt = if (hasDbTitle) System.currentTimeMillis() else 0,
             isFavorite = cached?.isFavorite == true || playlistName == "content_favorites" || playlistName == "Favorites"
         )
-        return resolveMediaPaths( game, thumbnailsDir)
+        return resolveMediaPaths(game, thumbnailsDir)
     }
 
     private suspend fun resolveConsoleGame(
@@ -1696,7 +1718,7 @@ object GameDataManager {
             enrichedAt = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) System.currentTimeMillis() else 0,
             isFavorite = cached?.isFavorite == true || playlistName == "content_favorites" || playlistName == "Favorites"
         )
-        return resolveMediaPaths( game, thumbnailsDir)
+        return resolveMediaPaths(game, thumbnailsDir)
     }
 
     suspend fun reclassifyGames(context: Context) = withContext(Dispatchers.IO) {
@@ -1738,7 +1760,7 @@ object GameDataManager {
             var updatedMediaBaseName = game.mediaBaseName
             
             if (updatedMediaSystem == null || updatedMediaBaseName == null) {
-                val tempItem = mapEntityToItem(context, game)
+                val tempItem = mapEntityToItem(game)
                 updatedMediaSystem = tempItem.mediaSystemRel
                 updatedMediaBaseName = tempItem.mediaBaseName
             }
@@ -1823,7 +1845,7 @@ object GameDataManager {
             // PHOENIX V7.7: Use smaller chunks and more parallel workers
             allEntities.chunked(250).map { chunk ->
                 async { 
-                    chunk.map { entity -> mapEntityToItem(context, entity, thumbnailsDir) } 
+                    chunk.map { entity -> mapEntityToItem(entity) } 
                 }
             }.awaitAll().flatten()
         }
@@ -1874,10 +1896,11 @@ object GameDataManager {
         mediaBaseName = i.mediaBaseName,
         imagePath = i.imagePath,
         screenshotPath = i.screenshotPath,
-        titleScreenPath = i.titleScreenPath
+        titleScreenPath = i.titleScreenPath,
+        mediaRefreshTrigger = i.mediaRefreshTrigger
     )
 
-    suspend fun mapEntityToItem(context: Context, e: GameEntity, overrideThumbnailsDir: String? = null): GameItem {
+    fun mapEntityToItem(e: GameEntity): GameItem {
         val item = GameItem(
             name = e.name, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc = e.crc, dbName = e.dbName,
             playlistName = e.playlistName, 
@@ -1895,7 +1918,8 @@ object GameDataManager {
             mediaBaseName = e.mediaBaseName,
             imagePath = e.imagePath,
             screenshotPath = e.screenshotPath,
-            titleScreenPath = e.titleScreenPath
+            titleScreenPath = e.titleScreenPath,
+            mediaRefreshTrigger = e.mediaRefreshTrigger
         )
                 // PHOENIX V8.7: Deferred Media Resolution
         // We skip resolveMediaPaths here to make playlist loading instant (<100ms for 30k games).
@@ -1910,8 +1934,7 @@ object GameDataManager {
             it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name ||
             it.remoteStatus == com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name
         }
-        val thumbnailsDir = getThumbnailsDirectory(context)
-        entities.map { mapEntityToItem(context, it, thumbnailsDir) }
+        entities.map { mapEntityToItem(it) }
     }
 
     /**
@@ -1964,11 +1987,11 @@ object GameDataManager {
         
         val updatedBatch = mutableListOf<GameEntity>()
         allGames.forEachIndexed { index, entity ->
-            val item = mapEntityToItem(context, entity, thumbnailsDir)
+            val item = mapEntityToItem(entity)
             val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
             
             if (index < 10) {
-                android.util.Log.d("Phoenix", "Reconcile [${entity.name}]: Boxart=${resolved.imagePath ?: "NONE"}")
+                android.util.Log.d("Phoenix", "Reconcile [${entity.name}]: Boxart=${resolved.imagePath}")
             }
 
             if (resolved.imagePath != entity.imagePath || 

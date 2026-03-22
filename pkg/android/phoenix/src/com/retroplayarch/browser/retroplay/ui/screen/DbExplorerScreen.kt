@@ -693,7 +693,7 @@ fun GameDetailDialog(
     if (showEditDialog) {
         var item by remember { mutableStateOf<GameItem?>(null) }
         androidx.compose.runtime.LaunchedEffect(game) {
-            item = GameDataManager.mapEntityToItem(context, game)
+            item = GameDataManager.mapEntityToItem(game)
         }
 
         if (item != null) {

@@ -99,7 +99,7 @@ fun HeroGameBanner(
                 if (backgroundPath.isNotEmpty()) {
                     AsyncImage(
                         model = if (backgroundPath.isNotEmpty()) {
-                            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(backgroundPath, refreshTrigger)
+                            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(backgroundPath, maxOf(refreshTrigger, game.mediaRefreshTrigger))
                         } else backgroundPath,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
@@ -206,7 +206,7 @@ fun HeroGameBanner(
                                     listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
                                 }
                                 if (base.isNotEmpty()) {
-                                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base, refreshTrigger)
+                                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base, maxOf(refreshTrigger, game.mediaRefreshTrigger))
                                 } else base
                             },
                             contentDescription = game.name,
