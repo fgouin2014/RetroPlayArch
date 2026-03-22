@@ -16,31 +16,18 @@ import kotlinx.coroutines.withContext
 object PhoenixScannerUtils {
 
     /**
-     * PHOENIX V47: Custom model for Coil to handle refresh triggers without 
-     * using URL query parameters (which cause HWUI 'unimplemented' crashes).
-     */
-    data class MediaModel(val path: String, val refreshTrigger: Long)
-
-    /**
      * Convert a local file path to a safe Coil model object.
-     * Essential for handling filenames with spaces/periods and forcing refreshes safely.
+     * PHOENIX V48: Returns a clean File object to avoid HWUI 'unimplemented' crashes.
+     * Refreshing must be handled via memoryCacheKey/diskCacheKey in the ImageRequest.
      */
-    fun toCoilModel(path: String, refreshTrigger: Long = 0L): Any {
+    fun toCoilModel(path: String): Any {
         if (path.isEmpty()) return ""
-        if (!path.startsWith("/")) {
-            // If it's an asset or resource, we still wrap it if refresh is needed,
-            // but usually assets/resources don't change at runtime.
-            return path 
-        }
+        if (!path.startsWith("/")) return path
 
         val file = File(path)
         if (!file.exists()) return ""
 
-        // PHOENIX V47: Using a custom data class as the model.
-        // Coil will use the data class's equals() and hashCode() for its memory cache key.
-        // Since MediaModel includes refreshTrigger, changing the trigger will naturally
-        // bypass the cache WITHOUT needing a URI query parameter.
-        return MediaModel(path, refreshTrigger)
+        return file
     }
 
 

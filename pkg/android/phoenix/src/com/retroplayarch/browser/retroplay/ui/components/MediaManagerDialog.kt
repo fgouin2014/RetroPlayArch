@@ -172,7 +172,18 @@ private fun MediaStatusRow(
                 Box { // Box to allow overlaying 'Edit' icon
                     if (previewPath != null) {
                         AsyncImage(
-                            model = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(previewPath, refreshTrigger),
+                            model = run {
+                                val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(previewPath)
+                                coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                    .data(coilModel)
+                                    .apply {
+                                        if (refreshTrigger > 0L) {
+                                            memoryCacheKey("${previewPath}_$refreshTrigger")
+                                            diskCacheKey("${previewPath}_$refreshTrigger")
+                                        }
+                                    }
+                                    .build()
+                            },
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop

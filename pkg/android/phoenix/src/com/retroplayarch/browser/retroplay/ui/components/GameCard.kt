@@ -134,7 +134,20 @@ fun GameCard(
             val context = androidx.compose.ui.platform.LocalContext.current
 
             AsyncImage(
-                model = model?.let { com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(it.toString(), maxOf(refreshTrigger, game.mediaRefreshTrigger)) },
+                model = model?.let { path ->
+                    val finalTrigger = maxOf(refreshTrigger, game.mediaRefreshTrigger)
+                    val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(path.toString())
+                    
+                    coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                        .data(coilModel)
+                        .apply {
+                            if (finalTrigger > 0L) {
+                                memoryCacheKey("${path}_$finalTrigger")
+                                diskCacheKey("${path}_$finalTrigger")
+                            }
+                        }
+                        .build()
+                },
                 contentDescription = game.name,
                 modifier = Modifier
                     .then(if (variant == GameCardVariant.Unlocked) Modifier.fillMaxWidth().wrapContentHeight() else Modifier.fillMaxHeight()) // Unlocked = Waterfall
