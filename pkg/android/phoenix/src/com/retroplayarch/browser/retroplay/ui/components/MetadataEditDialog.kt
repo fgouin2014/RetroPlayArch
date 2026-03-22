@@ -41,6 +41,15 @@ fun MetadataEditOverlay(
     var description by remember(game) { mutableStateOf(game.description) }
     var arcadeButtons by remember(game) { mutableStateOf(if (game.arcadeButtons > 0) game.arcadeButtons.toString() else "") }
     var type by remember(game) { mutableStateOf(game.systemCategory) }
+    
+    // NEW FIELDS (PHOENIX V34-35)
+    var region by remember(game) { mutableStateOf(game.region) }
+    var regions by remember(game) { mutableStateOf(game.regions) }
+    var franchise by remember(game) { mutableStateOf(game.franchise) }
+    var mediaBaseName by remember(game) { mutableStateOf(game.mediaBaseName ?: "") }
+    var mediaSystemRel by remember(game) { mutableStateOf(game.mediaSystemRel ?: "") }
+    var rating by remember(game) { mutableStateOf(game.rating?.toString() ?: "") }
+    var orientation by remember(game) { mutableStateOf(game.orientation) }
 
     val scope = rememberCoroutineScope()
     var isAutoLoading by remember { mutableStateOf(false) }
@@ -97,13 +106,52 @@ fun MetadataEditOverlay(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // --- SECTION: IDENTITÉ ---
+                Text("IDENTITÉ & AFFICHAGE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titre") },
+                    label = { Text("Titre (Affichage)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("Sera utilisé comme label et nom de recherche par défaut") }
+                )
+
+                OutlinedTextField(
+                    value = franchise,
+                    onValueChange = { franchise = it },
+                    label = { Text("Franchise / Série") },
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                OutlinedTextField(
+                    value = regions,
+                    onValueChange = { regions = it },
+                    label = { Text("Régions (Tags Multi)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("Ex: USA, Europe (Extraits du nom du fichier)") }
+                )
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = region,
+                        onValueChange = { region = it },
+                        label = { Text("Région (Simple)") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = rating,
+                        onValueChange = { if (it.isEmpty() || it.toDoubleOrNull() != null) rating = it },
+                        label = { Text("Note (0-10)") },
+                        modifier = Modifier.weight(0.6f),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal)
+                    )
+                }
+
+                // --- SECTION: CRÉDITS ---
+                Spacer(Modifier.height(8.dp))
+                Text("CRÉDITS & ÉPOQUE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                
                 OutlinedTextField(
                     value = developer,
                     onValueChange = { developer = it },
@@ -133,28 +181,67 @@ fun MetadataEditOverlay(
                     )
                 }
 
-                OutlinedTextField(
-                    value = players,
-                    onValueChange = { players = it },
-                    label = { Text("Joueurs") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // --- SECTION: TECHNIQUE ---
+                Spacer(Modifier.height(8.dp))
+                Text("TECHNIQUE & CONFIGURATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
 
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = players,
+                        onValueChange = { players = it },
+                        label = { Text("Joueurs") },
+                        modifier = Modifier.weight(1f)
+                    )
+                     OutlinedTextField(
+                        value = orientation,
+                        onValueChange = { orientation = it },
+                        label = { Text("Orientation") },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Horizontal / Vertical") }
+                    )
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = arcadeButtons,
+                        onValueChange = { if (it.all { char -> char.isDigit() }) arcadeButtons = it },
+                        label = { Text("Boutons Arcade") },
+                        modifier = Modifier.weight(1f),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                    )
+                    OutlinedTextField(
+                        value = type,
+                        onValueChange = { type = it },
+                        label = { Text("Type Système") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                // --- SECTION: MÉDIAS (PHOENIX SPECIAL) ---
+                Spacer(Modifier.height(8.dp))
+                Text("RÉGLAGES MÉDIAS (AVANCÉ)", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE91E63))
+                
                 OutlinedTextField(
-                    value = arcadeButtons,
-                    onValueChange = { if (it.all { char -> char.isDigit() }) arcadeButtons = it },
-                    label = { Text("Boutons Arcade (Nombre)") },
+                    value = mediaBaseName,
+                    onValueChange = { mediaBaseName = it },
+                    label = { Text("Nom personnalisé pour les Images") },
                     modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)
+                    supportingText = { Text("Laissez vide pour utiliser le Titre d'affichage") },
+                    placeholder = { Text("Ex: Super Mario World (USA)") }
                 )
 
                 OutlinedTextField(
-                    value = type,
-                    onValueChange = { type = it },
-                    label = { Text("Type (CONSOLE, ARCADE_MAME, ...)") },
-                    modifier = Modifier.fillMaxWidth()
+                    value = mediaSystemRel,
+                    onValueChange = { mediaSystemRel = it },
+                    label = { Text("Dossier Système Médias (Libretro)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = { Text("Ex: Nintendo - Game Boy Color") }
                 )
 
+                // --- SECTION: DESCRIPTION ---
+                Spacer(Modifier.height(8.dp))
+                Text("SYNOPSIS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -162,6 +249,8 @@ fun MetadataEditOverlay(
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 5
                 )
+                
+                Spacer(Modifier.height(24.dp))
             }
 
             // Bottom Action Bar
@@ -189,6 +278,7 @@ fun MetadataEditOverlay(
                                     released = result["releaseDate"] ?: released
                                     players = result["players"] ?: players
                                     description = result["description"] ?: description
+                                    region = result["region"] ?: region
                                 }
                                 isAutoLoading = false
                             }
@@ -217,8 +307,10 @@ fun MetadataEditOverlay(
                     // SAVE BUTTON
                     Button(
                         onClick = {
+                            // PHOENIX FIX (Phase 34): Update BOTH label and name to persist display title correctly
                             onConfirm(game.copy(
-                                name = title,
+                                name = title, // Internal name
+                                label = title, // Display label
                                 developer = developer,
                                 publisher = publisher,
                                 genre = genre,
@@ -227,6 +319,13 @@ fun MetadataEditOverlay(
                                 description = description,
                                 arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
                                 systemCategory = type,
+                                region = region,
+                                regions = regions,
+                                franchise = franchise,
+                                mediaBaseName = mediaBaseName.ifEmpty { null },
+                                mediaSystemRel = mediaSystemRel.ifEmpty { null },
+                                rating = rating.toDoubleOrNull(),
+                                orientation = orientation,
                                 isUserModified = true
                             ))
                         },
@@ -252,6 +351,7 @@ fun MetadataEditOverlay(
                 released = result["releaseDate"] ?: released
                 players = result["players"] ?: players
                 description = result["description"] ?: description
+                region = result["region"] ?: region
                 showSearchDialog = false
             },
             onDismiss = { showSearchDialog = false }

@@ -38,6 +38,8 @@ data class GameItem(
     val sha1: String = "",
     val franchise: String = "",
     val origin: String = "",
+    val region: String = "", // PHOENIX V34
+    val rating: Double? = null, // PHOENIX V34
     
     // Scan Status
     val localStatus: com.retroplayarch.browser.retroplay.scan.LocalStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED,
@@ -53,6 +55,7 @@ data class GameItem(
     val hasSaveState: Boolean = false,
     val arcadeButtons: Int = 0,
     val orientation: String = "",
+    val regions: String = "",
     val resolution: String = "",
     val preferredOverlay: String = "",
     val isUserModified: Boolean = false,

@@ -47,6 +47,8 @@ data class GameEntity(
     val sha1: String = "",
     val franchise: String = "",
     val origin: String = "",
+    val region: String = "", // PHOENIX V34
+    val rating: Double? = null, // PHOENIX V34
 
     // Play Stats (RetroPlayArch Specific)
     val playCount: Int = 0,
@@ -76,6 +78,7 @@ data class GameEntity(
     // Media Cache (PHOENIX V7)
     val mediaSystemRel: String? = null,
     val mediaBaseName: String? = null,
+    val regions: String = "",
     val imagePath: String = "",
     val screenshotPath: String = "",
     val titleScreenPath: String = "",

@@ -191,6 +191,7 @@ object ThumbnailDownloader {
         thumbnailsBaseDir: String, 
         types: Set<ThumbnailType> = setOf(ThumbnailType.BOXART, ThumbnailType.SCREENSHOT),
         fallbackGameName: String? = null,
+        overrideName: String? = null, // PHOENIX V34
         overwrite: Boolean = false,
         progressCallback: (ThumbnailType, String) -> Unit = { _, _ -> }
     ): DownloadResult = withContext(Dispatchers.IO) {
@@ -201,6 +202,12 @@ object ThumbnailDownloader {
         
         // 1. Generate basic variants from ROM name and Label
         val variantsSet = mutableSetOf<String>()
+        
+        // HIGHEST PRIORITY: Explicit User Override (V34)
+        if (!overrideName.isNullOrEmpty()) {
+            variantsSet.add(overrideName)
+        }
+
         variantsSet.add(gameName)
         if (fallbackGameName != null) variantsSet.add(fallbackGameName)
         
