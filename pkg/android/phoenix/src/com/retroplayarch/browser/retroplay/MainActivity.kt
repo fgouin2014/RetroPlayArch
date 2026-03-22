@@ -307,9 +307,18 @@ class MainActivity : ComponentActivity() {
                             onNavigateToFileManager = { navController.navigate("file_manager") },
                             onNavigateToUpdater = { navController.navigate("online_updater") },
                             onNavigateToDbExplorer = { navController.navigate("db_explorer") },
+                            onNavigateToMaintenance = { navController.navigate("maintenance_center") },
                             onNavigate = { clazz ->
                                 startActivity(Intent(this@MainActivity, clazz))
                             }
+                        )
+                    }
+
+                    composable("maintenance_center") {
+                        val settingsViewModel: SettingsViewModel = viewModel()
+                        com.retroplayarch.browser.retroplay.ui.screen.MaintenanceCenterScreen(
+                            viewModel = settingsViewModel,
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
 

@@ -218,7 +218,18 @@ interface GameDao {
         year: Int,
         manufacturer: String
     ): Flow<List<GameEntity>>
+
+    @Query("SELECT md5, COUNT(*) as count FROM games WHERE md5 != '' GROUP BY md5 HAVING COUNT(*) > 1")
+    suspend fun getDuplicateMd5s(): List<Md5Count>
+
+    @Query("SELECT * FROM games WHERE md5 = :md5")
+    suspend fun getGamesByMd5(md5: String): List<GameEntity>
 }
+
+data class Md5Count(
+    val md5: String,
+    val count: Int
+)
 
 data class SystemSummary(
     val system: String,

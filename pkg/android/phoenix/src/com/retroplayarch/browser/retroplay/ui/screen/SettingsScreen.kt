@@ -30,6 +30,9 @@ import com.retroplayarch.browser.retroplay.ui.dialog.ReconcileDialog
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Language
+import android.os.Build
 import android.os.Environment
 import android.widget.Toast
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ fun SettingsScreen(
     onNavigateToFileManager: () -> Unit = {},
     onNavigateToUpdater: () -> Unit = {},
     onNavigateToDbExplorer: () -> Unit = {},
+    onNavigateToMaintenance: () -> Unit = {},
     onNavigate: (Class<*>) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -83,11 +87,13 @@ fun SettingsScreen(
 
     // React to background task completion
     LaunchedEffect(uiState.completionMessage) {
-        uiState.completionMessage?.let { message ->
+        val message = uiState.completionMessage
+        if (message != null) {
             snackbarHostState.showSnackbar(
                 message = message,
                 duration = SnackbarDuration.Short
             )
+            viewModel.clearCompletionMessage()
         }
     }
 
@@ -255,92 +261,58 @@ fun SettingsScreen(
             item { SettingsHeader("Bibliothèque (Scanner Phoenix)") }
             item {
                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Row 1: Discovery & Local Meta
+                    // Row 1: The 3 Main Buttons (Découvrir, Enrichir, Scrapper)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Découvrir
                         Surface(
                             onClick = { viewModel.showDialog(SettingsDialog.ROM_DISCOVERY) },
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.height(8.dp))
-                                Text("Découvrir", style = MaterialTheme.typography.titleSmall)
-                            }
-                        }
-                        Surface(
-                            onClick = { viewModel.showDialog(SettingsDialog.METADATA_ENRICHMENT) },
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-                                Spacer(Modifier.height(8.dp))
-                                Text("Enrichir", style = MaterialTheme.typography.titleSmall)
-                            }
-                        }
-                    }
-                    
-                    // Row 2: Online Scrape
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Surface(
-                            onClick = { viewModel.showDialog(SettingsDialog.SCREEN_SCRAPER) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(painterResource(id = R.drawable.ic_cloud_download_24), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Column(modifier = Modifier.padding(vertical = 16.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.height(8.dp))
-                                Text("Scrapper", style = MaterialTheme.typography.titleSmall)
+                                Text("Découvrir", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             }
                         }
-                        // Spacer for symmetry
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-
-                    // Row 3: Maintenance (Sync & Clean)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        
+                        // Enrichir
                         Surface(
-                            onClick = { 
-                                scope.launch { snackbarHostState.showSnackbar("Synchronisation lancée...") }
-                                viewModel.forceSyncDatabase() 
-                            },
+                            onClick = { viewModel.showDialog(SettingsDialog.METADATA_ENRICHMENT) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(modifier = Modifier.padding(vertical = 16.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                // Use Language for local discovery/enrichment feel
+                                Icon(Icons.Filled.Language, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                                Spacer(Modifier.height(8.dp))
+                                Text("Enrichir", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        }
+
+                        // Scrapper
+                        Surface(
+                            onClick = { viewModel.showDialog(SettingsDialog.SCREEN_SCRAPER) },
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.2f),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                            Column(modifier = Modifier.padding(vertical = 16.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(painterResource(id = R.drawable.ic_cloud_download_24), contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
                                 Spacer(Modifier.height(8.dp))
-                                Text("Synchroniser", style = MaterialTheme.typography.titleSmall)
-                            }
-                        }
-                        Surface(
-                            onClick = { 
-                                scope.launch { snackbarHostState.showSnackbar("Audit d'intégrité lancé...") }
-                                viewModel.removeOrphans() 
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                                Spacer(Modifier.height(8.dp))
-                                Text("Audit", style = MaterialTheme.typography.titleSmall)
+                                Text("Scrapper", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                             }
                         }
                     }
 
-                    // Row 4: Recovery (Media Reconcile)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Row 2: Maintenance Center (Same style as Découvrir)
+                    Row(modifier = Modifier.fillMaxWidth()) {
                         Surface(
-                            onClick = { viewModel.showDialog(SettingsDialog.RECONCILE) },
+                            onClick = onNavigateToMaintenance,
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -348,9 +320,14 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
-                                Icon(Icons.Filled.Sync, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Icon(Icons.Filled.Build, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Spacer(Modifier.width(12.dp))
-                                Text("Réconcilier les Médias (Local)", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Text(
+                                    "Accéder au Centre de Maintenance", 
+                                    style = MaterialTheme.typography.titleSmall, 
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -689,16 +666,27 @@ fun SettingsScreen(
         )
     }
 
-    // Scanning Progress Overlay
-    if (uiState.isScanning) {
+    // Scanning/Processing Progress Overlay
+    if (uiState.isScanning || uiState.isProcessing) {
+        val title = if (uiState.isScanning) "Scan en cours..." else "Maintenance en cours..."
+        val message = if (uiState.isScanning) uiState.scanProgressMessage else uiState.processingMessage
+        val progress = if (uiState.isScanning) -1f else uiState.processingProgress
+
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Scan en cours...") },
+            title = { Text(title) },
             text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator()
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    if (progress < 0f) {
+                        CircularProgressIndicator()
+                    } else {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(uiState.scanProgressMessage, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text(message, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             },
             confirmButton = {}
@@ -891,7 +879,7 @@ fun SettingsScreen(
             onDismiss = { viewModel.dismissDialog() },
             onReconcile = { systemFilter ->
                 viewModel.dismissDialog()
-                viewModel.reconcileMedia(systemFilter)
+                viewModel.reconcileAllMedia(systemFilter = systemFilter)
             }
         )
     }

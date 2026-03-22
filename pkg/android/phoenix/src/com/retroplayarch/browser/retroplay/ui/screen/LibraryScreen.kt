@@ -3,6 +3,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -59,10 +60,12 @@ fun LibraryScreen(
     onSystemSelected: (String) -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onGameClick: (GameItem) -> Unit = {},
-    onCoresClick: (String) -> Unit = {}
+    onCoresClick: (String) -> Unit = {},
+    settingsViewModel: SettingsViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val settingsUiState by settingsViewModel.uiState.collectAsState()
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
@@ -207,6 +210,18 @@ fun LibraryScreen(
                                         onClick = {
                                             showSettingsMenu = false
                                             viewModel.enrichPageWithScreenScraper(context)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Réparer les Régions (Page)") },
+                                        leadingIcon = { Icon(Icons.Default.Public, contentDescription = null) },
+                                        onClick = {
+                                            showSettingsMenu = false
+                                            if (uiState is LibraryUiState.Success) {
+                                                val state = uiState as LibraryUiState.Success
+                                                val gamePaths = state.displayGames.map { it.path }
+                                                settingsViewModel.repairRegionsPage(context, gamePaths)
+                                            }
                                         }
                                     )
                                     Divider()
@@ -451,6 +466,40 @@ fun LibraryScreen(
                     viewModel.updateMediaFromPicker(context, path)
                 }
             )
+        }
+
+        // --- MAINTENANCE PROGRESS OVERLAY (PHOENIX V36) ---
+        if (settingsUiState.isProcessing) {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Maintenance en cours...") },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        if (settingsUiState.processingProgress < 0f) {
+                            CircularProgressIndicator()
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { settingsUiState.processingProgress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(settingsUiState.processingMessage, textAlign = TextAlign.Center)
+                    }
+                },
+                confirmButton = {}
+            )
+        }
+        
+        // React to background task completion
+        LaunchedEffect(settingsUiState.completionMessage) {
+            val message = settingsUiState.completionMessage
+            if (message != null) {
+                Toast.makeText(context, message as CharSequence, Toast.LENGTH_LONG).show()
+                settingsViewModel.clearCompletionMessage()
+                // Refresh Library to reflect changes (e.g. Regions repaired)
+                viewModel.refreshLibrary(context)
+            }
         }
     } // End root Box (95)
 } // End RetroPlayTheme (94)
