@@ -77,7 +77,8 @@ data class GameEntity(
     val mediaBaseName: String? = null,
     val imagePath: String = "",
     val screenshotPath: String = "",
-    val titleScreenPath: String = ""
+    val titleScreenPath: String = "",
+    val mediaRefreshTrigger: Long = 0L
 )
 
 @Entity(tableName = "system_configs")

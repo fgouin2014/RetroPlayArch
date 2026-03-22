@@ -48,7 +48,8 @@ fun GameCard(
         (listOfNotNull(game.saveStateThumbnailPath, game.imagePath, game.screenshotPath, game.titleScreenPath) + 
          game.thumbnailCandidates + 
          game.screenshotCandidates +
-         game.titleScreenCandidates).distinct().filter { it.isNotEmpty() }
+         game.titleScreenCandidates +
+         listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK)).distinct().filter { it.isNotEmpty() }
     }
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 
@@ -134,7 +135,7 @@ fun GameCard(
 
             AsyncImage(
                 model = if (model is String) {
-                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(model, refreshTrigger)
+                    com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(model, maxOf(refreshTrigger, game.mediaRefreshTrigger))
                 } else model,
                 contentDescription = game.name,
                 modifier = Modifier

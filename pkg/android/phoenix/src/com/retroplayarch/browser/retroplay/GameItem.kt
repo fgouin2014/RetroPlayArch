@@ -63,5 +63,6 @@ data class GameItem(
 
     // Media Cache (PHOENIX V7)
     val mediaSystemRel: String? = null,
-    val mediaBaseName: String? = null
+    val mediaBaseName: String? = null,
+    val mediaRefreshTrigger: Long = 0L
 ) : Parcelable
