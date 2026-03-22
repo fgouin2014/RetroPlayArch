@@ -16,29 +16,31 @@ import kotlinx.coroutines.withContext
 object PhoenixScannerUtils {
 
     /**
-     * Convert a local file path to a safe Coil model string (properly URI-encoded).
-     * Essential for handling filenames with spaces/periods when using refresh triggers.
+     * PHOENIX V47: Custom model for Coil to handle refresh triggers without 
+     * using URL query parameters (which cause HWUI 'unimplemented' crashes).
+     */
+    data class MediaModel(val path: String, val refreshTrigger: Long)
+
+    /**
+     * Convert a local file path to a safe Coil model object.
+     * Essential for handling filenames with spaces/periods and forcing refreshes safely.
      */
     fun toCoilModel(path: String, refreshTrigger: Long = 0L): Any {
         if (path.isEmpty()) return ""
-        if (!path.startsWith("/")) return path // Already a URI (asset, http, etc) or resource ID
+        if (!path.startsWith("/")) {
+            // If it's an asset or resource, we still wrap it if refresh is needed,
+            // but usually assets/resources don't change at runtime.
+            return path 
+        }
 
         val file = File(path)
         if (!file.exists()) return ""
 
-        try {
-            // PHOENIX: To avoid HWUI 'unimplemented' decoder errors on some Android versions 
-            // when using query parameters on file:// URIs, we use the File object directly 
-            // if no refresh is needed.
-            if (refreshTrigger == 0L) return file
-            
-            // If refresh is needed, we MUST use a Uri to append the trigger
-            return Uri.fromFile(file).buildUpon()
-                .appendQueryParameter("t", refreshTrigger.toString())
-                .build()
-        } catch (e: Exception) {
-            return file
-        }
+        // PHOENIX V47: Using a custom data class as the model.
+        // Coil will use the data class's equals() and hashCode() for its memory cache key.
+        // Since MediaModel includes refreshTrigger, changing the trigger will naturally
+        // bypass the cache WITHOUT needing a URI query parameter.
+        return MediaModel(path, refreshTrigger)
     }
 
 
