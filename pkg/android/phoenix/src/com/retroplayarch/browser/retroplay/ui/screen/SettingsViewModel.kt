@@ -10,6 +10,14 @@ import android.os.Environment
 import android.util.Log
 import android.os.Build
 import android.content.Intent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.retroplayarch.browser.retroplay.CoreDownloader
@@ -19,9 +27,9 @@ import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ScanStatusProvider
 import com.retroplayarch.browser.preferences.util.ConfigFile
 import com.retroplayarch.browser.preferences.util.UserPreferences
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
 import java.io.File
+import com.retroplayarch.browser.retroplay.util.RegionTagManager
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 
 /**
  * Scan Result for modern Phoenix Scanner
@@ -134,6 +142,22 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 isWebServerEnabled = prefs.getBoolean(KEY_WEB_SERVER, false)
             )
         }
+    }
+
+    private fun startProcessing(message: String) {
+        _uiState.update { it.copy(isProcessing = true, processingMessage = message, processingProgress = 0f) }
+    }
+
+    private fun updateProgress(message: String, progress: Float) {
+        _uiState.update { it.copy(processingMessage = message, processingProgress = progress) }
+    }
+
+    private fun endProcessing(message: String) {
+        _uiState.update { it.copy(isProcessing = false, processingMessage = "", processingProgress = 0f, completionMessage = message) }
+    }
+
+    fun clearCompletionMessage() {
+        _uiState.update { it.copy(completionMessage = null) }
     }
 
     /**
@@ -729,27 +753,283 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * PHOENIX V10: Triggers bulk local media reconciliation.
      * Searches for local image files matching database entries without re-scraping.
      */
-    fun reconcileMedia(systemFilter: String? = null) {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Réconciliation des médias locaux...") }
+    fun reconcileAllMedia(context: Context? = null, systemFilter: String? = null) {
+        startProcessing("Réconciliation des médias locaux...")
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 GameDataManager.reconcileAllMedia(getApplication(), systemFilter = systemFilter) { current, total ->
-                    _uiState.update { it.copy(scanProgressMessage = "Réconciliation ($current/$total)...") }
+                    updateProgress("Réconciliation ($current/$total)...", if (total > 0) current.toFloat() / total else 0f)
                 }
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        dumpMessage = "Réconciliation terminée ! Vos images locales ont été liées aux fiches de jeux."
-                    ) }
+                    endProcessing("Réconciliation terminée ! Vos images locales ont été liées aux fiches de jeux.")
                     refreshStatus()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(
-                        isScanning = false,
-                        dumpMessage = "Erreur pendant la réconciliation: ${e.message}"
-                    ) }
+                    endProcessing("Erreur pendant la réconciliation: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Global Region Repair
+     */
+    fun repairRegionsGlobal(context: Context) {
+        startProcessing("Analyse des régions (Global)...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                RegionTagManager.ensureLoaded(context)
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val dao = db.gameDao()
+                val allGames = dao.getAllGamesList()
+                val total = allGames.size
+                var changes = 0
+                
+                val updatedBatch = mutableListOf<com.retroplayarch.browser.retroplay.db.GameEntity>()
+                allGames.forEachIndexed { index, game ->
+                    val regions = RegionTagManager.extractRegions(File(game.path).name)
+                    if (regions != game.regions) {
+                        updatedBatch.add(game.copy(regions = regions))
+                        changes++
+                    }
+                    
+                    if (index % 100 == 0) {
+                        updateProgress("Traitement ($index/$total)... $changes modifications", index.toFloat() / total)
+                        if (updatedBatch.isNotEmpty()) {
+                            dao.insertGames(updatedBatch)
+                            updatedBatch.clear()
+                        }
+                    }
+                }
+                
+                if (updatedBatch.isNotEmpty()) dao.insertGames(updatedBatch)
+                
+                withContext(Dispatchers.Main) {
+                    endProcessing("Réparation des régions terminée ($changes modifications sur $total jeux).")
+                    GameDataManager.refreshUiData(context)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to repair regions", e)
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Page-specific Region Repair
+     */
+    fun repairRegionsPage(context: Context, gamePaths: List<String>) {
+        startProcessing("Réparation des régions (Page)...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                RegionTagManager.ensureLoaded(context)
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val dao = db.gameDao()
+                val games = dao.getGamesByPaths(gamePaths)
+                val total = games.size
+                var changes = 0
+                
+                val updatedBatch = mutableListOf<com.retroplayarch.browser.retroplay.db.GameEntity>()
+                games.forEachIndexed { index, game ->
+                    val regions = RegionTagManager.extractRegions(File(game.path).name)
+                    if (regions != game.regions) {
+                        updatedBatch.add(game.copy(regions = regions))
+                        changes++
+                    }
+                    
+                    if (index % 50 == 0) {
+                        updateProgress("Traitement ($index/$total)...", index.toFloat() / total)
+                    }
+                }
+                
+                if (updatedBatch.isNotEmpty()) dao.insertGames(updatedBatch)
+                
+                withContext(Dispatchers.Main) {
+                    endProcessing("Réparation de la page terminée ($changes modifications).")
+                    GameDataManager.refreshUiData(context)
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Identify duplicates via MD5
+     */
+    fun findDuplicates(context: Context) {
+        startProcessing("Recherche de doublons (MD5)...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val duplicates = db.gameDao().getDuplicateMd5s() // Need to add this to DAO
+                val sb = StringBuilder()
+                sb.append("--- Rapport de Doublons (MD5) ---\n")
+                
+                if (duplicates.isEmpty()) {
+                    sb.append("Aucun doublon trouvé.")
+                } else {
+                    duplicates.forEach { (md5, count) ->
+                        sb.append("\n[$md5] : $count copies\n")
+                        val games = db.gameDao().getGamesByMd5(md5)
+                        games.forEach { game ->
+                            sb.append("  - ${File(game.path).name}\n")
+                        }
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    endProcessing("Recherche terminée. Consultez le rapport ci-dessous.")
+                    _uiState.update { it.copy(dumpMessage = sb.toString()) }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Calculate missing MD5s
+     */
+    fun calculateMissingMd5s(context: Context) {
+        startProcessing("Calcul des MD5 manquants...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val dao = db.gameDao()
+                val missing = dao.getAllGamesList().filter { it.md5.isEmpty() }
+                val total = missing.size
+                var count = 0
+                
+                val updatedBatch = mutableListOf<com.retroplayarch.browser.retroplay.db.GameEntity>()
+                missing.forEachIndexed { index, game ->
+                    val file = File(game.path)
+                    if (file.exists()) {
+                        val md5 = PhoenixScannerUtils.calculateMd5(file)
+                        if (md5.isNotEmpty()) {
+                            updatedBatch.add(game.copy(md5 = md5))
+                            count++
+                        }
+                    }
+                    
+                    if (index % 10 == 0) {
+                        updateProgress("Calcul ($index/$total)...", index.toFloat() / total)
+                        if (updatedBatch.isNotEmpty()) {
+                            dao.insertGames(updatedBatch)
+                            updatedBatch.clear()
+                        }
+                    }
+                }
+                
+                if (updatedBatch.isNotEmpty()) dao.insertGames(updatedBatch)
+                
+                withContext(Dispatchers.Main) {
+                    endProcessing("Calcul terminé : $count MD5 générés.")
+                    GameDataManager.refreshUiData(context)
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Optimize database (VACUUM)
+     */
+    fun optimizeDatabase(context: Context) {
+        startProcessing("Optimisation de la base (VACUUM)...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                db.openHelper.writableDatabase.execSQL("VACUUM")
+                withContext(Dispatchers.Main) {
+                    endProcessing("Optimisation terminée. La base de données a été compactée.")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * PHOENIX V36: Clean orphaned media
+     */
+    fun cleanOrphanedMedia(context: Context) {
+        startProcessing("Nettoyage des médias orphelins...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
+                val dao = db.gameDao()
+                
+                // 1. Get ALL referenced media names from DB
+                val allGames = dao.getAllGamesList()
+                val activeMediaNames = allGames.flatMap { 
+                    listOfNotNull(it.mediaBaseName, it.imagePath?.substringAfterLast("/"), it.screenshotPath?.substringAfterLast("/"), it.titleScreenPath?.substringAfterLast("/"))
+                }.map { it.lowercase() }.toSet()
+                
+                // 2. Identify thumbnails directory
+                val thumbnailsDir = File(GameDataManager.getThumbnailsDirectory(context))
+                if (!thumbnailsDir.exists()) {
+                    withContext(Dispatchers.Main) { endProcessing("Dossier thumbnails introuvable.") }
+                    return@launch
+                }
+                
+                var deletedCount = 0
+                var totalScanned = 0
+                
+                // 3. Scan All Folders (Named_Snaps, Named_Titles, Named_Boxarts)
+                thumbnailsDir.listFiles()?.filter { it.isDirectory }?.forEach { systemDir ->
+                    systemDir.listFiles()?.filter { it.isDirectory }?.forEach { folderDir ->
+                        val files = folderDir.listFiles() ?: return@forEach
+                        files.forEach { file ->
+                            if (file.isFile) {
+                                totalScanned++
+                                val fileName = file.name.lowercase()
+                                // Check if this file (or its base name) is in active set
+                                if (!activeMediaNames.contains(fileName) && !activeMediaNames.contains(file.nameWithoutExtension.lowercase())) {
+                                    file.delete()
+                                    deletedCount++
+                                }
+                            }
+                        }
+                    }
+                    updateProgress("Analyse de ${systemDir.name}...", 0.5f)
+                }
+                
+                withContext(Dispatchers.Main) {
+                    endProcessing("Nettoyage terminé : $deletedCount images orphelines supprimées sur $totalScanned analysées.")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun syncAllPlaylists(context: Context) {
+        startProcessing("Exportation vers RetroArch (.lpl)...")
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                GameDataManager.syncAllPlaylistsToLpl(context)
+                withContext(Dispatchers.Main) {
+                    endProcessing("Exportation terminée ! Vos playlists sont maintenant visibles dans RetroArch.")
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    endProcessing("Erreur: ${e.message}")
                 }
             }
         }
@@ -778,5 +1058,8 @@ data class SettingsUiState(
     val isKioskModeEnabled: Boolean = true,
     val showFailuresEnabled: Boolean = true,
     val isWebServerEnabled: Boolean = false,
-    val completionMessage: String? = null
+    val completionMessage: String? = null,
+    val isProcessing: Boolean = false,
+    val processingMessage: String = "",
+    val processingProgress: Float = 0f
 )

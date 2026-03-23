@@ -92,6 +92,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE systemCategory = :category")
     suspend fun getBySystemCategory(category: String): List<GameEntity>
     
+    @Query("SELECT * FROM games WHERE systemCategory LIKE :prefix || '%'")
+    suspend fun getGamesByCategoryPrefix(prefix: String): List<GameEntity>
+    
     @Query("SELECT * FROM games WHERE system = :system AND localStatus = :status")
     suspend fun getBySystemAndLocalStatus(system: String, status: String): List<GameEntity>
 
@@ -204,7 +207,7 @@ interface GameDao {
      */
     @Query("""
         SELECT * FROM games 
-        WHERE (:playlistName = 'ALL' OR playlistName = :playlistName)
+        WHERE (:playlistName = 'ALL' OR playlistName = :playlistName OR systemCategory LIKE :playlistName || '%')
         AND (:search = '' OR name LIKE '%' || :search || '%' OR label LIKE '%' || :search || '%')
         AND (:genre = '' OR genre = :genre)
         AND (:year = 0 OR releaseyear = :year)

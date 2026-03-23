@@ -234,8 +234,13 @@ class MainActivity : ComponentActivity() {
                             onBackClick = { 
                                 navController.popBackStack("dashboard", inclusive = false) 
                             },
-                            onSystemSelected = { newSystem -> 
-                                navController.navigate("library/$newSystem") {
+                            onSystemSelected = { systemItem -> 
+                                val route = if (systemItem.parentSystem != null) {
+                                    "library/${systemItem.parentSystem}?manufacturer=${android.net.Uri.encode(systemItem.filterValue ?: "")}"
+                                } else {
+                                    "library/${systemItem.name}"
+                                }
+                                navController.navigate(route) {
                                     popUpTo("dashboard")
                                 }
                             },

@@ -180,9 +180,12 @@ object GameDataManager {
         }
     }
 
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
     fun getCategoryFlow(context: Context, category: String, isFavorite: Boolean = false, isHistory: Boolean = false): Flow<List<GameItem>> {
         val dao = GameDatabase.getDatabase(context).gameDao()
-        return dao.getAllGames().map { all ->
+        return dao.getAllGames()
+            .debounce(500L) // PHOENIX: Throttle updates during scans
+            .map { all ->
             all.filter { 
                 when {
                     isFavorite -> it.isFavorite && (if (category == "CONSOLE") it.systemCategory == "CONSOLE" else it.systemCategory.startsWith("ARCADE"))
@@ -202,10 +205,44 @@ object GameDataManager {
         manufacturer: String = ""
     ): Flow<List<GameItem>> {
         val dao = GameDatabase.getDatabase(context).gameDao()
-        val effectivePlaylist = if (playlistName == "Any" || playlistName == "GLOBAL_SEARCH") "ALL" else playlistName
         
-        return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, manufacturer).map { entities ->
-            entities.map { mapEntityToItem(it) }
+        // Translate Display Names to Unified Prefixes for Database Query
+        val effectivePlaylist = when (playlistName) {
+            "MAME Arcade" -> "ARCADE_MAME"
+            "FBNeo Arcade" -> "ARCADE_FBNEO"
+            "Arcade Hacks" -> "ARCADE_HACKS"
+            "Arcade Hacks & Prototypes" -> "ARCADE_HACKS"
+            "Any", "GLOBAL_SEARCH" -> "ALL"
+            else -> playlistName
+        }
+        
+        // Handle Special Arcade Manufacturer Filtering (Consistency between Counts and Results)
+        if (effectivePlaylist.startsWith("ARCADE") && manufacturer.isNotEmpty()) {
+            return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, "")
+                .debounce(500L)
+                .map { entities ->
+                if (manufacturer == "OTHERS_GROUPED") {
+                    val manufacturerCounts = entities.groupingBy { 
+                        getNormalizedManufacturer(it.developer.ifEmpty { it.publisher })
+                    }.eachCount()
+                    
+                    entities.filter { entity ->
+                        val man = getNormalizedManufacturer(entity.developer.ifEmpty { entity.publisher })
+                        man.isEmpty() || (man !in MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < ARCADE_THRESHOLD)
+                    }.map { filteredEntity -> mapEntityToItem(filteredEntity) }
+                } else {
+                    // Regular Brand (Normalize raw developer/publisher to match the UI label)
+                    entities.filter { entity ->
+                        getNormalizedManufacturer(entity.developer.ifEmpty { entity.publisher }) == manufacturer
+                    }.map { filteredEntity -> mapEntityToItem(filteredEntity) }
+                }
+            }
+        }
+        
+        return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, manufacturer)
+            .debounce(500L)
+            .map { entities ->
+            entities.map { entity -> mapEntityToItem(entity) }
         }
     }
     

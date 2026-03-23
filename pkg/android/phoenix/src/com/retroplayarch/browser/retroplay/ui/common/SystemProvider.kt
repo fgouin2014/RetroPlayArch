@@ -42,13 +42,13 @@ object SystemProvider {
         // We'll only fetch the arcade games to reduce memory footprint.
         val arcadeSummaries = summaries.filter { it.systemCategory.startsWith("ARCADE") }
         
-        if (arcadeSummaries.any { it.systemCategory == "ARCADE_MAME" }) {
-            val mameGames = gameDao.getBySystemCategory("ARCADE_MAME")
+        if (arcadeSummaries.any { it.systemCategory.startsWith("ARCADE_MAME") }) {
+            val mameGames = gameDao.getGamesByCategoryPrefix("ARCADE_MAME")
             processArcadeCategory(context, "MAME Arcade", "MAME", mameGames, configs, result)
         }
         
-        if (arcadeSummaries.any { it.systemCategory == "ARCADE_FBNEO" }) {
-            val fbneoGames = gameDao.getBySystemCategory("ARCADE_FBNEO")
+        if (arcadeSummaries.any { it.systemCategory.startsWith("ARCADE_FBNEO") }) {
+            val fbneoGames = gameDao.getGamesByCategoryPrefix("ARCADE_FBNEO")
             processArcadeCategory(context, "FBNeo Arcade", "Final Burn Neo", fbneoGames, configs, result)
         }
 
