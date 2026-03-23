@@ -130,12 +130,14 @@ class LibraryViewModel(
                 // Ensure context is valid, though Application context is safe
                 if (playlistName.isEmpty()) throw IllegalArgumentException("Playlist name cannot be empty")
 
-                // 2. Map clean names to internal file names
+                // 2. Map clean names to internal file names OR Unified Category Prefixes
                 val targetPlaylist = when(playlistName) {
                     "Favorites" -> "content_favorites"
                     "History" -> "content_history"
-                    "FBNeo Arcade" -> "FBNeo Arcade"
-                    "MAME Arcade" -> "MAME Arcade" 
+                    "FBNeo Arcade" -> "ARCADE_FBNEO"
+                    "MAME Arcade" -> "ARCADE_MAME"
+                    "Arcade Hacks" -> "ARCADE_HACKS"
+                    "Arcade Hacks & Prototypes" -> "ARCADE_HACKS"
                     else -> playlistName
                 }
 
@@ -631,7 +633,6 @@ class LibraryViewModel(
             flow.collectLatest { games ->
                 withContext(Dispatchers.Default) {
                     val sortedGames = games.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-                    allGames = sortedGames
                     
                     val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
                     var sourceList = sortedGames.filter { 
@@ -650,24 +651,27 @@ class LibraryViewModel(
                     val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
                     val safePage = currentPage.coerceIn(0, maxOf(0, totalPages - 1))
                     
-                    _uiState.update { state ->
-                        if (state is LibraryUiState.Success) {
-                            state.copy(
-                                allGames = sortedGames,
-                                displayGames = getPageItems(sourceList, safePage),
-                                searchQuery = searchQuery,
-                                currentLetter = currentLetter,
-                                selectedGenre = selectedGenre,
-                                selectedYear = selectedYear,
-                                selectedManufacturer = selectedManufacturer,
-                                selectedPlayerCount = selectedPlayerCount,
-                                globalSearchEnabled = globalSearchEnabled,
-                                gridColumns = gridColumns,
-                                currentPage = safePage,
-                                totalPages = totalPages,
-                                loadingTimeMs = System.currentTimeMillis() - startTime
-                            )
-                        } else state
+                    withContext(Dispatchers.Main) {
+                        allGames = sortedGames
+                        _uiState.update { state ->
+                            if (state is LibraryUiState.Success) {
+                                state.copy(
+                                    allGames = sortedGames,
+                                    displayGames = getPageItems(sourceList, safePage),
+                                    searchQuery = searchQuery,
+                                    currentLetter = currentLetter,
+                                    selectedGenre = selectedGenre,
+                                    selectedYear = selectedYear,
+                                    selectedManufacturer = selectedManufacturer,
+                                    selectedPlayerCount = selectedPlayerCount,
+                                    globalSearchEnabled = globalSearchEnabled,
+                                    gridColumns = gridColumns,
+                                    currentPage = safePage,
+                                    totalPages = totalPages,
+                                    loadingTimeMs = System.currentTimeMillis() - startTime
+                                )
+                            } else state
+                        }
                     }
                 }
             }
