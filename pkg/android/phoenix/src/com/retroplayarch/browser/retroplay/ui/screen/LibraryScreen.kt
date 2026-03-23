@@ -56,9 +56,9 @@ fun LibraryScreen(
     systemName: String,
     initialManufacturer: String? = null,
     viewModel: LibraryViewModel = viewModel(),
-    onBackClick: () -> Unit = {},
-    onSystemSelected: (String) -> Unit = {},
-    onSettingsClick: () -> Unit = {},
+    onBackClick: () -> Unit,
+    onSystemSelected: (com.retroplayarch.browser.retroplay.ui.common.SystemItem) -> Unit,
+    onSettingsClick: () -> Unit,
     onGameClick: (GameItem) -> Unit = {},
     onCoresClick: (String) -> Unit = {},
     settingsViewModel: SettingsViewModel = viewModel()
@@ -150,7 +150,7 @@ fun LibraryScreen(
                                             },
                                             onClick = {
                                                 expanded = false
-                                                onSystemSelected(system.name)
+                                                onSystemSelected(system)
                                             }
                                         )
                                     }

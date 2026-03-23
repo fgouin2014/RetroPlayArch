@@ -122,7 +122,37 @@ class DashboardViewModel(
         // 1. Trigger initial data load
         loadDashboardData()
 
+        // 2. Observe database changes for real-time refresh (Systems, Counts, Hero)
+        observeDatabaseChanges()
+
         // PHOENIX V15: COMPLETELY REMOVED allGamesFlow. 30k items = startup death.
+    }
+
+    private fun observeDatabaseChanges() {
+        val context = getApplication<Application>().applicationContext
+        
+        // Observe Systems Flow (includes Arcade Manufacturers)
+        viewModelScope.launch {
+            SystemProvider.getSystemsFlow(context)
+                .debounce(1000L) // Higher debounce during intensive Discovery scans
+                .collectLatest { updatedSystems ->
+                    _uiState.update { it.copy(systems = updatedSystems) }
+                    // Also trigger stats update when systems change
+                    updateDashboardStats()
+                }
+        }
+        
+        // Observe Hero and Stats triggers
+        viewModelScope.launch {
+            val dao = GameDatabase.getDatabase(context).gameDao()
+            dao.getLastPlayedGame()
+                .debounce(1000L)
+                .collectLatest { lastHero ->
+                    if (lastHero?.path != _uiState.value.heroGame?.path) {
+                        loadDashboardDataInternal()
+                    }
+                }
+        }
     }
 
     fun manualSync() {

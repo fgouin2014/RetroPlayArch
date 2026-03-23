@@ -74,7 +74,7 @@ interface GameDao {
 
     // System Configs (V12)
     @Query("SELECT * FROM system_configs")
-    suspend fun getAllSystemConfigs(): List<SystemConfigEntity>
+    fun getAllSystemConfigs(): Flow<List<SystemConfigEntity>>
 
     @Query("SELECT * FROM system_configs WHERE systemName = :name LIMIT 1")
     suspend fun getSystemConfig(name: String): SystemConfigEntity?
@@ -155,21 +155,21 @@ interface GameDao {
     suspend fun countRecentByCategories(categories: List<String>): Int
 
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE isFavorite = 1")
-    suspend fun countFavorites(): Int
+    fun countFavorites(): Flow<Int>
 
     @Query("SELECT * FROM games WHERE path IN (:paths)")
     suspend fun getGamesByPaths(paths: List<String>): List<GameEntity>
 
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != ''")
-    suspend fun countRecent(): Int
+    fun countRecent(): Flow<Int>
 
     @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
-    suspend fun getSystemSummary(): List<SystemSummary>
+    fun getSystemSummary(): Flow<List<SystemSummary>>
 
     // --- OPTIMIZED PHOENIX V8.9 QUERIES ---
 
     @Query("SELECT * FROM games WHERE lastPlayed != '' ORDER BY lastPlayed DESC LIMIT 1")
-    suspend fun getLastPlayedGame(): GameEntity?
+    fun getLastPlayedGame(): Flow<GameEntity?>
 
     @Query("SELECT * FROM games ORDER BY RANDOM() LIMIT 1")
     suspend fun getRandomGame(): GameEntity?
