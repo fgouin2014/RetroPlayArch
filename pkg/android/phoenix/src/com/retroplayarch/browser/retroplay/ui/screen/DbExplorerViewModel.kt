@@ -10,6 +10,7 @@ import com.retroplayarch.browser.retroplay.db.SystemConfigEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -69,7 +70,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val allGames = gameDao.getAllGamesList()
                 val allPlaylists = gameDao.getAllPlaylists()
-                val allSystems = gameDao.getAllSystemConfigs()
+                val allSystems = gameDao.getAllSystemConfigs().first()
                 _uiState.update { 
                     it.copy(
                         games = allGames,

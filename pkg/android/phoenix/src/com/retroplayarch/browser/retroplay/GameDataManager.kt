@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.withPermit
 import android.widget.Toast
 import android.util.Log
 import android.os.Environment
+import kotlinx.coroutines.FlowPreview
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -87,7 +88,7 @@ object GameDataManager {
         // Case-insensitive search for major brands
         MAJOR_BRANDS.find { brand -> 
             normName.equals(brand, ignoreCase = true) || normName.startsWith(brand, ignoreCase = true) 
-        }?.let { normName = it }
+        }?.let { foundBrand -> normName = foundBrand }
         
         return normName
     }
@@ -176,23 +177,23 @@ object GameDataManager {
     fun getPlaylistFlow(context: Context, playlistName: String): Flow<List<GameItem>> {
         val dao = GameDatabase.getDatabase(context).gameDao()
         return dao.getGamesByPlaylist(playlistName).map { entities ->
-            entities.map { mapEntityToItem(it) }
+            entities.map { entity -> convertToGameItem(entity) }
         }
     }
 
-    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    @OptIn(FlowPreview::class)
     fun getCategoryFlow(context: Context, category: String, isFavorite: Boolean = false, isHistory: Boolean = false): Flow<List<GameItem>> {
         val dao = GameDatabase.getDatabase(context).gameDao()
         return dao.getAllGames()
             .debounce(500L) // PHOENIX: Throttle updates during scans
-            .map { all ->
-            all.filter { 
+            .map { allEntries ->
+            allEntries.filter { game -> 
                 when {
-                    isFavorite -> it.isFavorite && (if (category == "CONSOLE") it.systemCategory == "CONSOLE" else it.systemCategory.startsWith("ARCADE"))
-                    isHistory -> it.lastPlayed.isNotEmpty() && (if (category == "CONSOLE") it.systemCategory == "CONSOLE" else it.systemCategory.startsWith("ARCADE"))
-                    else -> it.systemCategory == category
+                    isFavorite -> game.isFavorite && (if (category == "CONSOLE") game.systemCategory == "CONSOLE" else game.systemCategory.startsWith("ARCADE"))
+                    isHistory -> game.lastPlayed.isNotEmpty() && (if (category == "CONSOLE") game.systemCategory == "CONSOLE" else game.systemCategory.startsWith("ARCADE"))
+                    else -> game.systemCategory == category
                 }
-            }.map { mapEntityToItem(it) }
+            }.map { filteredGame -> convertToGameItem(filteredGame) }
         }
     }
 
@@ -204,46 +205,47 @@ object GameDataManager {
         year: Int = 0,
         manufacturer: String = ""
     ): Flow<List<GameItem>> {
-        val dao = GameDatabase.getDatabase(context).gameDao()
+        val database = GameDatabase.getDatabase(context)
+        val dao = database.gameDao()
         
-        // Translate Display Names to Unified Prefixes for Database Query
         val effectivePlaylist = when (playlistName) {
             "MAME Arcade" -> "ARCADE_MAME"
             "FBNeo Arcade" -> "ARCADE_FBNEO"
             "Arcade Hacks" -> "ARCADE_HACKS"
             "Arcade Hacks & Prototypes" -> "ARCADE_HACKS"
-            "Any", "GLOBAL_SEARCH" -> "ALL"
+            "Any" -> "ALL"
+            "GLOBAL_SEARCH" -> "ALL"
             else -> playlistName
         }
+
+        val baseFlow = dao.searchGamesFiltered(effectivePlaylist, search, genre, year, if (effectivePlaylist.startsWith("ARCADE")) "" else manufacturer)
         
-        // Handle Special Arcade Manufacturer Filtering (Consistency between Counts and Results)
-        if (effectivePlaylist.startsWith("ARCADE") && manufacturer.isNotEmpty()) {
-            return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, "")
-                .debounce(500L)
-                .map { entities ->
-                if (manufacturer == "OTHERS_GROUPED") {
-                    val manufacturerCounts = entities.groupingBy { 
-                        getNormalizedManufacturer(it.developer.ifEmpty { it.publisher })
-                    }.eachCount()
-                    
-                    entities.filter { entity ->
-                        val man = getNormalizedManufacturer(entity.developer.ifEmpty { entity.publisher })
-                        man.isEmpty() || (man !in MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < ARCADE_THRESHOLD)
-                    }.map { filteredEntity -> mapEntityToItem(filteredEntity) }
+        return baseFlow
+            .debounce(1000L)
+            .map { entities: List<GameEntity> ->
+                if (effectivePlaylist.startsWith("ARCADE") && manufacturer.isNotEmpty()) {
+                    if (manufacturer == "OTHERS_GROUPED") {
+                        val manufacturerCounts = entities.groupingBy { e: GameEntity ->
+                            val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
+                            getNormalizedManufacturer(raw)
+                        }.eachCount()
+                        
+                        entities.filter { e: GameEntity ->
+                            val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
+                            val man = getNormalizedManufacturer(raw)
+                            man.isEmpty() || (man !in MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < ARCADE_THRESHOLD)
+                        }.map { e: GameEntity -> convertToGameItem(e) }
+                    } else {
+                        entities.filter { e: GameEntity ->
+                            val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
+                            val man = getNormalizedManufacturer(raw)
+                            man == manufacturer
+                        }.map { e: GameEntity -> convertToGameItem(e) }
+                    }
                 } else {
-                    // Regular Brand (Normalize raw developer/publisher to match the UI label)
-                    entities.filter { entity ->
-                        getNormalizedManufacturer(entity.developer.ifEmpty { entity.publisher }) == manufacturer
-                    }.map { filteredEntity -> mapEntityToItem(filteredEntity) }
+                    entities.map { e: GameEntity -> convertToGameItem(e) }
                 }
             }
-        }
-        
-        return dao.searchGamesFiltered(effectivePlaylist, search, genre, year, manufacturer)
-            .debounce(500L)
-            .map { entities ->
-            entities.map { entity -> mapEntityToItem(entity) }
-        }
     }
     
     // addFileToMediaCache removed in favor of direct disk resolution
@@ -275,8 +277,9 @@ object GameDataManager {
                 // PHOENIX V7.8: Also pick up IDENTIFIED games that are missing their persisted media paths
                 val discovered = dao.getByLocalStatus(com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name).take(100).toMutableList()
                 if (discovered.size < 100) {
-                    val missingMedia = dao.getAllGamesList()
-                        .filter { it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name && it.imagePath.isEmpty() }
+                    val allGamesList = dao.getAllGamesList()
+                    val missingMedia = allGamesList
+                        .filter { e: GameEntity -> e.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name && e.imagePath.isEmpty() }
                         .take(100 - discovered.size)
                     discovered.addAll(missingMedia)
                 }
@@ -286,8 +289,8 @@ object GameDataManager {
                 android.util.Log.i("Enrichment", "Starting background enrichment for ${discovered.size} games")
                 
                 // Identify systems needed
-                val distinctDbs = discovered.map { it.dbName }.filter { it.isNotEmpty() }.toSet()
-                distinctDbs.forEach { com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, it) }
+                val distinctDbs = discovered.map { e: GameEntity -> e.dbName }.filter { db: String -> db.isNotEmpty() }.toSet()
+                distinctDbs.forEach { dbName: String -> com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName) }
                 
                 val thumbnailsDir = getThumbnailsDirectory(context)
                 // Build media cache removed. Direct disk checks are now used.
@@ -365,7 +368,7 @@ object GameDataManager {
         val entity = dao.getGameByPath(lookupPath)
         
         if (entity != null) {
-            val item = mapEntityToItem(entity)
+            val item = convertToGameItem(entity)
             // PHOENIX V42: Force media resolution during path lookup, 
             // especially important after downloads to clear ASSET_FALLBACK.
             val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
@@ -691,7 +694,7 @@ object GameDataManager {
                                     val cleanPath = (if (item.path.contains("#")) item.path.substringBefore("#") else item.path).trim().replace("\r", "").replace("\n", "")
                                     val existing = existingGames[cleanPath]
                                     if (existing != null && existing.isUserModified) {
-                                        mapEntityToItem(existing)
+                                        convertToGameItem(existing)
                                     } else {
                                         createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name, existing?.preferredOverlay)
                                     }
@@ -843,7 +846,7 @@ object GameDataManager {
         
         if (playlist == null) {
             val directDbGames = gameDao.getGamesByPlaylistList(playlistName)
-            val items = directDbGames.map { mapEntityToItem(it) }
+            val items = directDbGames.map { convertToGameItem(it) }
             val finalItems = enrichGames(context, items)
             playlistCache[playlistName] = finalItems
             return@withContext finalItems
@@ -856,7 +859,7 @@ object GameDataManager {
 
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
     // PHOENIX V49: Removed unused thumbnailsDir
-            val items = dbGames.map { mapEntityToItem(it) }
+            val items = dbGames.map { convertToGameItem(it) }
             playlistCache[playlistName] = items
             return@withContext items
         }
@@ -927,11 +930,11 @@ object GameDataManager {
         }
     }
 
-    private suspend fun findAbsoluteLastPlayedGame(context: Context, recentHistory: List<GameItem>): GameItem? = withContext(Dispatchers.IO) {
-        // PHOENIX V14: SQL-Direct lookup. NO MORE 30k list filters.
-        recentHistory.firstOrNull()?.let { return@withContext it }
+    fun getLastPlayedHeroGame(context: Context): Flow<GameItem?> {
         val database = GameDatabase.getDatabase(context)
-        database.gameDao().getLastPlayedGame()?.let { mapEntityToItem(it) }
+        return database.gameDao().getLastPlayedGame().map { entity: com.retroplayarch.browser.retroplay.db.GameEntity? ->
+            entity?.let { convertToGameItem(it) }
+        }
     }
 
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
@@ -1257,7 +1260,7 @@ object GameDataManager {
      * PHOENIX: Resolved media paths for a GameEntity (Persistence Layer)
      */
     suspend fun resolveMediaPathsForEntity(entity: GameEntity, thumbnailsDir: String, forceRefresh: Boolean = false): GameEntity {
-        val gameItem = mapEntityToItem(entity)
+        val gameItem = convertToGameItem(entity)
         val resolvedItem = resolveMediaPaths(gameItem, thumbnailsDir, forceRefresh)
         
         return entity.copy(
@@ -1471,7 +1474,7 @@ object GameDataManager {
                 
                 if (isComplete && !labelIsCorrupted) {
                     // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
-                    val itemFromDb = mapEntityToItem(cached)
+                    val itemFromDb = convertToGameItem(cached)
                     return@withContext itemFromDb.copy(
                         lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
                         playCount = item.play_count ?: itemFromDb.playCount,
@@ -1818,7 +1821,7 @@ object GameDataManager {
             var updatedMediaBaseName = game.mediaBaseName
             
             if (updatedMediaSystem == null || updatedMediaBaseName == null) {
-                val tempItem = mapEntityToItem(game)
+                val tempItem = convertToGameItem(game)
                 updatedMediaSystem = tempItem.mediaSystemRel
                 updatedMediaBaseName = tempItem.mediaBaseName
             }
@@ -1892,7 +1895,7 @@ object GameDataManager {
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
         
-        // 1. Resolve Thumbnails (PHOENIX V12: Lazy On-Demand resolution via mapEntityToItem)
+        // 1. Resolve Thumbnails (PHOENIX V12: Lazy On-Demand resolution via convertToGameItem)
 // PHOENIX V49: Removed unused thumbnailsDir
         // No global buildMediaCache here anymore. It's too slow (16s+).
         
@@ -1903,7 +1906,7 @@ object GameDataManager {
             // PHOENIX V7.7: Use smaller chunks and more parallel workers
             allEntities.chunked(250).map { chunk ->
                 async { 
-                    chunk.map { entity -> mapEntityToItem(entity) } 
+                    chunk.map { entity -> convertToGameItem(entity) } 
                 }
             }.awaitAll().flatten()
         }
@@ -1960,7 +1963,7 @@ object GameDataManager {
         regions = i.regions
     )
 
-    fun mapEntityToItem(e: GameEntity): GameItem {
+    fun convertToGameItem(e: GameEntity): GameItem {
         val item = GameItem(
             name = e.name, label = e.label, description = e.description, path = e.path, system = e.system, corePath = e.corePath, coreName = e.coreName, crc = e.crc, dbName = e.dbName,
             playlistName = e.playlistName, 
@@ -1996,7 +1999,7 @@ object GameDataManager {
             it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED.name ||
             it.remoteStatus == com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE.name
         }
-        entities.map { mapEntityToItem(it) }
+        entities.map { convertToGameItem(it) }
     }
 
     /**
@@ -2049,7 +2052,7 @@ object GameDataManager {
         
         val updatedBatch = mutableListOf<GameEntity>()
         allGames.forEachIndexed { index, entity ->
-            val item = mapEntityToItem(entity)
+            val item = convertToGameItem(entity)
             val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
             
             if (index < 10) {
