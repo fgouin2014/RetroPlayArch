@@ -1,18 +1,22 @@
+import groovy.xml.XmlParser
+
 buildscript {
   repositories {
     google()
-    jcenter()
+    mavenCentral()
   }
 
   dependencies {
-    classpath 'com.android.tools.build:gradle:4.2.0'
+    classpath 'com.android.tools.build:gradle:8.5.1'
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"
   }
 }
 
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
     }
 
     Properties props = new Properties()
@@ -23,16 +27,40 @@ allprojects {
 }
 
 apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'kotlin-kapt'
 
 android {
-  compileSdkVersion 30
-  buildToolsVersion "30.0.3"
-  ndkVersion "22.0.7026061"
+  namespace "com.retroplayarch"
+  compileSdkVersion 34
+  // buildToolsVersion "30.0.3" 
+  ndkVersion "21.4.7075529"
+
+  compileOptions {
+      sourceCompatibility JavaVersion.VERSION_17
+      targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+      jvmTarget = '17'
+  }
+
+  buildFeatures {
+      buildConfig true
+      viewBinding true
+      compose true
+  }
+
+  composeOptions {
+      kotlinCompilerExtensionVersion = "1.5.8"
+  }
 
   flavorDimensions "variant"
 
   defaultConfig {
-    minSdkVersion 16
+    applicationId "com.retroplayarch"
+    minSdkVersion 24
     externalNativeBuild {
       ndkBuild {
         arguments "-j${Runtime.runtime.availableProcessors()}"
@@ -41,6 +69,7 @@ android {
     targetSdkVersion 28
     versionCode System.currentTimeSeconds().toInteger()
     versionName "${getManifestAttribute("versionName")}_GIT"
+    multiDexEnabled true
   }
 
   productFlavors {
@@ -49,42 +78,31 @@ android {
       buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
 
       dimension "variant"
-    }
-    aarch64 {
-      applicationIdSuffix '.aarch64'
-      resValue "string", "app_name", "RetroArch (AArch64)"
-      buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
-
-      dimension "variant"
       ndk {
-        abiFilters 'arm64-v8a', 'x86_64'
-      }
-    }
-    ra32 {
-      applicationIdSuffix '.ra32'
-      resValue "string", "app_name", "RetroArch (32-bit)"
-      buildConfigField "boolean", "PLAY_STORE_BUILD", "false"
-
-      dimension "variant"
-      ndk {
-        abiFilters 'armeabi-v7a', 'x86'
+        // Unified 32/64-bit support (standard distribution)
+        abiFilters 'armeabi-v7a', 'arm64-v8a'
       }
     }
     playStoreNormal {
       minSdkVersion 21
       targetSdkVersion 35
-      versionCode getPlayStoreVersionCode()
+      // PHOENIX: Use timestamp for debug to avoid version downgrade errors vs 'normal' flavor
+      versionCode project.hasProperty('release') ? getPlayStoreVersionCode() : System.currentTimeSeconds().toInteger()
       versionName getPlayStoreVersionName()
 
       resValue "string", "app_name", "RetroArch"
       buildConfigField "boolean", "PLAY_STORE_BUILD", "true"
 
       dimension "variant"
+      ndk {
+        abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+      }
     }
     playStorePlus {
       minSdkVersion 26
       targetSdkVersion 35
-      versionCode getPlayStoreVersionCode()
+      // PHOENIX: Use timestamp for debug
+      versionCode project.hasProperty('release') ? getPlayStoreVersionCode() : System.currentTimeSeconds().toInteger()
       versionName getPlayStoreVersionName()
 
       applicationIdSuffix '.aarch64'
@@ -92,6 +110,9 @@ android {
       buildConfigField "boolean", "PLAY_STORE_BUILD", "true"
 
       dimension "variant"
+      ndk {
+        abiFilters 'arm64-v8a', 'x86_64'
+      }
     }
   }
 
@@ -105,13 +126,6 @@ android {
       res.srcDirs = ['res', '../phoenix-common/res']
     }
     normal {
-      java.srcDirs += ['../play-core-stub']
-    }
-    aarch64 {
-      java.srcDirs += ['../play-core-stub']
-      res.srcDirs = ['res', 'res64']
-    }
-    ra32 {
       java.srcDirs += ['../play-core-stub']
     }
     playStoreNormal {
@@ -158,6 +172,53 @@ def playCore = 'com.google.android.play:core:1.10.3'
 dependencies {
   playStoreNormalImplementation playCore
   playStorePlusImplementation playCore
+  
+  // RetroPlay Migration Dependencies
+  implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+  implementation 'androidx.core:core-ktx:1.12.0'
+  implementation 'androidx.appcompat:appcompat:1.6.1'
+  implementation 'com.google.android.material:material:1.11.0'
+  implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+  implementation 'androidx.recyclerview:recyclerview:1.3.2'
+  implementation 'androidx.cardview:cardview:1.0.0'
+  implementation 'com.github.bumptech.glide:glide:4.16.0'
+  kapt 'com.github.bumptech.glide:compiler:4.16.0'
+  
+  // Gson
+  implementation 'com.google.code.gson:gson:2.10.1'
+  
+  // Coroutines & Lifecycle
+  implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.7.0'
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+  
+  // Material You - Palette API for Dynamic Theming
+  implementation 'androidx.palette:palette-ktx:1.0.0'
+
+  // Jetpack Compose Dependencies
+  implementation platform('androidx.compose:compose-bom:2024.05.00')
+  implementation 'androidx.compose.ui:ui'
+  implementation 'androidx.compose.material3:material3'
+  implementation 'androidx.compose.ui:ui-tooling-preview'
+  implementation 'androidx.activity:activity-compose:1.9.0'
+  implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.7.0'
+  
+  // Coil for images
+  implementation "io.coil-kt:coil-compose:2.6.0"
+  implementation "io.coil-kt:coil-svg:2.6.0"
+  
+  // Navigation
+  implementation "androidx.navigation:navigation-compose:2.7.7"
+  
+  // ViewModel
+  implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0"
+  
+  // Material Icons Extended
+  implementation "androidx.compose.material:material-icons-extended"
+
+  // Room Persistence
+  implementation "androidx.room:room-runtime:2.6.1"
+  implementation "androidx.room:room-ktx:2.6.1"
+  kapt "androidx.room:room-compiler:2.6.1"
 }
 
 def dynamicFeatures = file("dynamic_features.gradle")
@@ -191,3 +252,45 @@ tasks.register("outputVersionCode") {
     println getPlayStoreVersionCode()
   }
 }
+
+// Custom Task: Bundle compiled RDBs from libretro-database
+tasks.register("copyCustomRdbs", Copy) {
+    description = "Copies custom compiled RDB files into app assets"
+    // Source: libretro-database/rdb (relative to pkg/android/phoenix)
+    from "../../../libretro-database/rdb"
+    include "*.rdb"
+    
+    // Destination: assets/rdb (matches sourceSets config)
+    into "assets/rdb"
+    
+    doLast {
+        println "Bundled custom RDBs from libretro-database into assets/rdb"
+    }
+}
+
+// Ensure RDBs are copied before build starts
+preBuild.dependsOn copyCustomRdbs
+
+// Custom Task: Bundle Phoenix Web Player framework
+tasks.register("copyWebPlayerAssets", Copy) {
+    description = "Copies Web Player framework files into app assets"
+    
+    // Main framework
+    from("../../emscripten/libretro") {
+        include "*.js", "*.wasm", "*.css", "*.html"
+        into "webplayer"
+    }
+    
+    // Media assets (Legacy & Phoenix)
+    from("../../../media") {
+        include "canvas.png", "retroarch.ico"
+        into "webplayer/media"
+    }
+
+    into "assets"
+    
+    doLast {
+        println "Bundled Phoenix Web Player assets and media into assets/webplayer"
+    }
+}
+preBuild.dependsOn copyWebPlayerAssets

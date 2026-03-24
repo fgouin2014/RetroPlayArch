@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="?attr/colorSurface">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="CHOISIR UN CORE"
+        android:textSize="18sp"
+        android:fontFamily="monospace"
+        android:textStyle="bold"
+        android:textColor="?attr/colorPrimary"
+        android:layout_marginBottom="12dp"
+        android:gravity="center" />
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/core_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:queryHint="Rechercher un core..."
+        android:background="?attr/colorSecondaryContainer"
+        app:queryBackground="@android:color/transparent"
+        app:iconifiedByDefault="false" />
+
+    <!-- Fixed Height container for list to prevent layout jumps -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="300dp">
+        
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/core_list_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp" />
+            
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorPrimary"
+        android:alpha="0.3"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/checkbox_apply_to_playlist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Appliquer à toute la playlist"
+        android:textSize="14sp"
+        android:fontFamily="monospace"
+        android:textColor="?attr/colorPrimary"
+        app:buttonTint="?attr/colorPrimary" />
+
+</LinearLayout>

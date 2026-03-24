@@ -1,0 +1,589 @@
+package com.retroplayarch.browser.retroplay.ui.screen
+
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.SaveStateItem
+import com.retroplayarch.browser.retroplay.save.SaveHelper
+import com.retroplayarch.browser.retroplay.util.ThemeManager
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
+
+data class GameDetailsUiState(
+    val game: GameItem? = null,
+    val saveStates: List<SaveStateItem> = emptyList(),
+    val dynamicTheme: ThemeManager.DynamicColorScheme? = null,
+    val isFavorite: Boolean = false,
+    val selectedCoreName: String = "",
+    val selectedCorePath: String = "",
+    val compatibleCores: List<String> = emptyList(),
+    val isAutoLoadEnabled: Boolean = false,
+    val isAutoSaveEnabled: Boolean = false,
+    val isLoading: Boolean = true,
+    val enrichmentResults: List<Map<String, Any>> = emptyList(),
+    val refreshTrigger: Long = 0L,
+    val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
+    val isFileMissing: Boolean = false,
+    val thumbnailsDir: String = "",
+    val pickerState: PickerState? = null
+)
+
+class GameDetailsViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow(GameDetailsUiState())
+    val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
+
+    fun loadGame(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            // PHOENIX: Full Media Resolution on load to ensure absolute paths for Details Page
+            val thumbDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
+            val resolvedGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPaths(game, thumbDir)
+            
+            _uiState.update { it.copy(game = resolvedGame, isLoading = true, thumbnailsDir = thumbDir) }
+            performFullInitialization(context, resolvedGame)
+        }
+    }
+
+    fun loadGameByPath(context: Context, path: String) {
+        // Optimization: Skip if already loaded
+        if (_uiState.value.game?.path == path && !_uiState.value.isLoading) return
+
+        _uiState.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            val game = com.retroplayarch.browser.retroplay.GameDataManager.getGameItemByPath(context, path)
+            if (game != null) {
+                loadGame(context, game)
+            } else {
+                android.util.Log.e("PhoenixUI", "Game not found for path: $path")
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun performFullInitialization(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            try {
+                // 1. Background Work (IO)
+                val sext = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    // Extract Dynamic Theme
+                    val themeResult = if (game.screenshotPath.isNotEmpty()) {
+                        ThemeManager.extractPaletteFromArtwork(game.screenshotPath)
+                    } else null
+                    
+                    // Load Core Preference
+                    val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+                    val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+                    val effectiveCoreFile = if (defaultCorePath != null && File(defaultCorePath).exists()) {
+                        File(defaultCorePath).name 
+                    } else {
+                        game.coreName
+                    }
+                    
+                    // Load Save States
+                    val savesResult = loadSaveStates(context, game.path, effectiveCoreFile)
+                    
+                    // Check Favorite Status
+                    val isFavResult = com.retroplayarch.browser.retroplay.PlaylistManager.isFavorite(context, game.path)
+
+                    // Load Compatible Cores
+                    val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                    val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system).toSet()
+                    
+                    val recommended = allLocalCores
+                        .filter { suggestedByMapping.contains(it.id) }
+                        .map { it.id }
+                    
+                    val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", game.system, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+
+                    val metadataCompatible = allLocalCores
+                        .filter { core -> 
+                            !recommended.contains(core.id) && (
+                                core.systems.any { sys ->
+                                    sys.contains(game.system, ignoreCase = true) || 
+                                    game.system.contains(sys, ignoreCase = true) ||
+                                    com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == game.system
+                                } || (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
+                            )
+                        }
+                        .map { it.id }
+
+                    val compatibleResult = recommended + metadataCompatible
+
+                    // Determine final path to use
+                    val currentDcp = defaultCorePath
+                    // FIXED: Respect User-Modified Games (Database Override) over System Defaults
+                    val usePref = currentDcp != null && java.io.File(currentDcp).exists() && !game.isUserModified
+                    var finalPath = if (usePref) currentDcp!! else game.corePath
+                    var finalName = if (usePref) java.io.File(currentDcp!!).name else game.coreName
+
+                    // Fallback: If current core is missing but we have compatibles installed, use the first compatible
+                    if (!java.io.File(finalPath).exists() && compatibleResult.isNotEmpty()) {
+                        val firstCompatibleId = compatibleResult.first()
+                        val firstInstalled = allLocalCores.find { it.id == firstCompatibleId }
+                        if (firstInstalled != null) {
+                            val coresPath = com.retroplayarch.browser.retroplay.CoreDownloader.getCoresPath(context)
+                            finalPath = java.io.File(coresPath, "${firstInstalled.id}_libretro_android.so").absolutePath
+                            finalName = firstInstalled.coreName
+                        }
+                    }
+
+                    val coreInfo = Pair(finalName, finalPath)
+                    
+                    val autoLoad = checkConfigValue(context, game, finalName, "savestate_auto_load")
+                    val autoSave = checkConfigValue(context, game, finalName, "savestate_auto_save")
+                    
+                    val isMissing = !java.io.File(game.path).exists()
+                    
+                    Sext(themeResult, savesResult, isFavResult, compatibleResult to coreInfo, autoLoad to autoSave, isMissing)
+                }
+                val (theme, saves, isFav, compInfo, autoOptions, _) = sext
+                val (compatibleResult, coreInfo) = compInfo
+                val (autoLoad, autoSave) = autoOptions
+
+                // PHOENIX: Check initial media existence for Media Manager
+                val initialMediaStatuses = checkMediaExistence(game)
+
+                // 2. Main Thread update
+                _uiState.update { 
+                    it.copy(
+                        dynamicTheme = theme,
+                        saveStates = saves,
+                        isFavorite = isFav,
+                        selectedCoreName = coreInfo.first,
+                        selectedCorePath = coreInfo.second,
+                        compatibleCores = compatibleResult,
+                        isAutoLoadEnabled = autoLoad,
+                        isAutoSaveEnabled = autoSave,
+                        isFileMissing = sext.sixth,
+                        mediaStatuses = initialMediaStatuses,
+                        isLoading = false
+                    )
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Error initializing GameDetails for ${game.name}", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    // Helper for tuple-like return in initialize
+    private data class Sext<A, B, C, D, E, F>(val first: A, val second: B, val third: C, val fourth: D, val fifth: E, val sixth: F)
+
+    fun applyCore(context: Context, corePath: String, coreName: String) {
+        val game = uiState.value.game ?: return
+        
+        viewModelScope.launch {
+            // Reload states for the new core
+            val saves = loadSaveStates(context, game.path, coreName)
+            
+            _uiState.update { 
+                it.copy(
+                    selectedCoreName = coreName,
+                    selectedCorePath = corePath,
+                    saveStates = saves
+                )
+            }
+        }
+    }
+
+    fun setCore(context: Context, corePath: String, coreName: String, applyToPlaylist: Boolean) {
+        val game = uiState.value.game ?: return
+        
+        viewModelScope.launch {
+            // 1. App Preference
+            val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("DEFAULT_CORE_${game.system}", corePath).apply()
+            
+            // 2. Persistence to LPL
+            val plName = game.playlistName.ifEmpty { game.system }
+            
+            // Always update for this specific game (Remember)
+            com.retroplayarch.browser.retroplay.PlaylistManager.updateCoreForGame(
+                context, plName, game.path, corePath, coreName
+            )
+
+            // Optionally update for entire playlist
+            if (applyToPlaylist) {
+                com.retroplayarch.browser.retroplay.PlaylistManager.setPlaylistDefaultCore(
+                    context, plName, corePath, coreName
+                )
+            }
+
+            // Persistence to Database (CRITICAL FIX)
+            // Ensure the DB entity is updated so that UI reflects the change on next load
+            val updatedGame = game.copy(
+                 corePath = corePath, 
+                 coreName = coreName,
+                 isUserModified = true
+            )
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+
+            // Update UI
+            applyCore(context, corePath, coreName)
+            
+            // Refresh Auto-Load/Save status for new core
+            _uiState.update { 
+                it.copy(
+                    game = updatedGame, // Update local game object too
+                    isAutoLoadEnabled = checkConfigValue(context, game, coreName, "savestate_auto_load"),
+                    isAutoSaveEnabled = checkConfigValue(context, game, coreName, "savestate_auto_save")
+                ) 
+            }
+        }
+    }
+
+    private fun checkConfigValue(context: Context, game: GameItem, coreName: String, key: String): Boolean {
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
+        val overrideFile = File("$externalRoot/retroplayarch/config/$coreKey/$romName.cfg")
+        
+        if (overrideFile.exists()) {
+            val content = overrideFile.readText()
+            return content.contains("$key = \"true\"")
+        }
+        return false
+    }
+
+    fun toggleAutoLoad(context: Context) {
+        val game = uiState.value.game ?: return
+        val coreName = uiState.value.selectedCoreName
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val newState = !uiState.value.isAutoLoadEnabled
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.setGameAutoLoad(context, coreKey, romName, newState)
+            _uiState.update { it.copy(isAutoLoadEnabled = newState) }
+        }
+    }
+
+    fun toggleAutoSave(context: Context) {
+        val game = uiState.value.game ?: return
+        val coreName = uiState.value.selectedCoreName
+        val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
+        val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)
+        val newState = !uiState.value.isAutoSaveEnabled
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.ConfigFileHelper.setGameAutoSave(context, coreKey, romName, newState)
+            _uiState.update { it.copy(isAutoSaveEnabled = newState) }
+        }
+    }
+
+    private suspend fun loadSaveStates(context: Context, gamePath: String, coreFileName: String): List<SaveStateItem> {
+        val scanRes = SaveHelper.scanGameSaves(context, gamePath, coreFileName)
+        val dateFormat = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
+        
+        return scanRes.first.states.map { state ->
+            SaveStateItem(
+                slot = try { state.slotString.filter { it.isDigit() }.toInt() } catch (e: Exception) { -1 },
+                title = state.slotString,
+                date = dateFormat.format(Date(state.date)),
+                path = state.file.absolutePath,
+                thumbnailPath = state.screenshotPath ?: "",
+                coreName = state.directoryLabel,
+                isAuto = state.slotString == "Auto"
+            )
+        }
+    }
+
+    fun toggleFavorite(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            val newStatus = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
+                context,
+                game.path,
+                game.name,
+                game.corePath,
+                game.coreName,
+                game.crc,
+                "${game.system}.lpl"
+            )
+            _uiState.update { it.copy(isFavorite = newStatus) }
+        }
+    }
+
+    fun downloadThumbnails(context: Context) {
+        // Legacy wrapper for "Download All" behavior
+        downloadSpecificMedia(context, setOf(
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.BOXART,
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.SCREENSHOT,
+            com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.TITLE
+        ))
+    }
+
+    fun downloadSpecificMedia(
+        context: Context, 
+        types: Set<ThumbnailType>
+    ) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Démarrage..." }) }
+                val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
+                // 1. Get destination directory
+                val thumbDir = LibraryUiState.getThumbnailsDir(context)
+                val destinationDir = thumbDir // Base dir
+                
+                // 2. Resolve System Name
+                val resolvedSystem = ThumbnailDownloader.resolveLibretroSystemName(game.system)
+                val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
+
+                val result = ThumbnailDownloader.downloadForGame(
+                    context = context,
+                    consoleName = resolvedSystem,
+                    gameName = File(game.path).nameWithoutExtension,
+                    destinationDir = destinationDirWithSystem,
+                    thumbnailsBaseDir = thumbDir,
+                    fallbackGameName = game.name,
+                    types = types,
+                    progressCallback = { type, status ->
+                        _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + (type to status)) }
+                    }
+                )
+                
+                if (result.newlyDownloaded) {
+                    // Fetch the visually updated GameItem from cache resolving the new local files
+                    val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path) ?: game
+                    loadGame(context, updatedGame)
+                 // Update trigger to refresh UI
+                _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
+                android.util.Log.d("GameDetailsVM", "Media download triggered refresh: ${_uiState.value.refreshTrigger}")
+                }
+                
+                // Clear statuses after a short delay or set to final
+                _uiState.update { 
+                    it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> 
+                        t to (if (result.isTypeDownloaded(t)) "Présent" else "Manquant")
+                    })
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Granular download failed", e)
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Échec" }) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun refreshMetadata(context: Context, game: GameItem) {
+        // Optimization: Only refresh if description is empty or generic path
+        if (game.description.isNotEmpty() && game.description != game.path) return
+
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val romFile = File(game.path)
+            
+            // 1. Try Local/Global XML
+            val localMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, romFile, game.system)
+            
+            // 2. Try RDB
+            val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
+            val rdbMeta = if (dbName.isNotEmpty()) {
+                 com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.name, md5 = game.md5)
+            } else null
+
+            // 3. Extract New Description
+            val newDesc = localMeta?.description.takeIf { !it.isNullOrEmpty() } 
+                ?: (rdbMeta?.get("description") as? String) 
+                ?: ""
+
+            if (newDesc.isNotEmpty() && newDesc != game.description) {
+                val updatedGame = game.copy(description = newDesc)
+                _uiState.update { it.copy(game = updatedGame) }
+            }
+        }
+    }
+
+    fun updateMetadata(context: Context, updatedGame: GameItem) {
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            _uiState.update { it.copy(game = updatedGame) }
+        }
+    }
+
+    fun deleteGameEntry(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            com.retroplayarch.browser.retroplay.GameDataManager.deleteGame(context, game.path)
+            // The UI will likely close this activity or screen once the game is deleted
+        }
+    }
+
+    suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
+        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+        return withContext(Dispatchers.IO) {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+        }
+    }
+
+    fun scrapeGame(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                // 1. Download Thumbnails (Images)
+                downloadThumbnails(context)
+                
+                // 2. Refresh Text Metadata (XML/RDB)
+                refreshMetadata(context, game)
+                
+                // 3. Notify user (Toast or similar would be good, but for now state update is enough)
+                // The isLoading = false will happen in downloadThumbnails/refreshMetadata implicitly via flow updates or we explicitly unset it here?
+                // Actually downloadThumbnails calls loadGame which sets isLoading=true then false.
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Scrape failed", e)
+            } finally {
+                 _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+    fun searchMetadata(context: Context, query: String) {
+        val game = uiState.value.game ?: return
+        if (query.length < 2) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                // Use the RDB system name from the game item
+                // Remove ".lpl" or ".rdb" suffix if present in dbName, or use system property
+                val systemName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb").ifEmpty { game.system }
+                
+                val results = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    // Ensure the system RDB is loaded before searching
+                    com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, systemName)
+                    com.retroplayarch.browser.retroplay.db.RDBManager.findCandidates(systemName, query)
+                }
+                
+                _uiState.update { it.copy(enrichmentResults = results) }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Enrichment search failed for ${game.name}", e)
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun applyEnrichment(context: Context, metadata: Map<String, Any>, selectedFields: Set<String>) {
+        val game = uiState.value.game ?: return
+        
+        val newName = if(selectedFields.contains("name")) metadata["name"] as? String ?: game.name else game.name
+        val newDesc = if(selectedFields.contains("description")) metadata["description"] as? String ?: game.description else game.description
+        val newDev = if(selectedFields.contains("developer")) metadata["developer"] as? String ?: game.developer else game.developer
+        val newPub = if(selectedFields.contains("publisher")) metadata["publisher"] as? String ?: game.publisher else game.publisher
+        
+        val newYear = if(selectedFields.contains("releaseyear")) metadata["releaseyear"] as? Int ?: game.releaseyear else game.releaseyear
+        val newUsers = if(selectedFields.contains("users")) metadata["users"] as? String ?: game.users else game.users
+        
+        val newGenre = if(selectedFields.contains("genre")) metadata["genre"] as? String ?: game.genre else game.genre
+
+        val updatedGame = game.copy(
+            name = newName,
+            description = newDesc,
+            developer = newDev,
+            publisher = newPub,
+            genre = newGenre,
+            releaseyear = newYear,
+            users = newUsers,
+            isUserModified = true
+        )
+
+        updateMetadata(context, updatedGame)
+        
+        // Clear results after application
+        _uiState.update { it.copy(enrichmentResults = emptyList()) }
+    }
+
+    suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
+        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
+    }
+
+    fun openMediaPicker(game: GameItem, type: ThumbnailType) {
+        _uiState.update { it.copy(pickerState = PickerState(game, type)) }
+    }
+
+    fun closeMediaPicker() {
+        _uiState.update { it.copy(pickerState = null) }
+    }
+
+    fun updateMediaFromPicker(context: Context, path: String) {
+        val state = _uiState.value.pickerState ?: return
+        val game = state.game
+        val type = state.type
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = path)
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = path)
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = path)
+            }
+            
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                closeMediaPicker()
+                // Update local game state
+                _uiState.update { 
+                    it.copy(
+                        game = updatedGame, 
+                        mediaStatuses = it.mediaStatuses + (type to "Présent"),
+                        refreshTrigger = System.currentTimeMillis()
+                    ) 
+                }
+            }
+        }
+    }
+
+    fun clearMedia(context: Context, game: GameItem, type: ThumbnailType) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val pathToDelete = when(type) {
+                ThumbnailType.BOXART -> game.imagePath
+                ThumbnailType.SCREENSHOT -> game.screenshotPath
+                ThumbnailType.TITLE -> game.titleScreenPath
+            }
+            
+            if (pathToDelete.isNotEmpty()) {
+                val f = File(pathToDelete)
+                if (f.exists()) f.delete()
+            }
+
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = "")
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = "")
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = "")
+            }
+            
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+            
+            withContext(Dispatchers.Main) {
+                _uiState.update { 
+                    it.copy(
+                        game = updatedGame, 
+                        mediaStatuses = it.mediaStatuses + (type to "Manquant"),
+                        refreshTrigger = System.currentTimeMillis()
+                    ) 
+                }
+            }
+        }
+    }
+
+    private fun checkMediaExistence(game: GameItem): Map<ThumbnailType, String> {
+        return ThumbnailType.values().associate { type ->
+            val path = when(type) {
+                ThumbnailType.BOXART -> game.imagePath
+                ThumbnailType.SCREENSHOT -> game.screenshotPath
+                ThumbnailType.TITLE -> game.titleScreenPath
+            }
+            type to (if (path.isNotEmpty() && File(path).exists()) "Présent" else "Manquant")
+        }
+    }
+}

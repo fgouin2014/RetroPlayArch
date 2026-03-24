@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dummy arrays to satisfy RetroActivityCommon.getAvailableCores() lookup -->
+    <!-- This prevents "Invalid resource ID" warnings and potential null dereferences in native code -->
+    
+    <string-array name="module_names_armeabi_v7a">
+        <item>dummy</item>
+    </string-array>
+
+    <string-array name="module_names_arm64_v8a">
+        <item>dummy</item>
+    </string-array>
+
+    <string-array name="module_names_x86">
+        <item>dummy</item>
+    </string-array>
+
+    <string-array name="module_names_x86_64">
+        <item>dummy</item>
+    </string-array>
+</resources>
