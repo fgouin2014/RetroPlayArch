@@ -338,7 +338,11 @@ fun LibraryScreen(
                     // Modular Search & Filter Zones
                     LibraryFilterShade(state, viewModel)
                     
-                    if (state.displayGames.isEmpty()) {
+                    if (state.isInitialLoading) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = primaryColor)
+                        }
+                    } else if (state.displayGames.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text("Aucun jeu trouvé", style = MaterialTheme.typography.bodyLarge)
                         }

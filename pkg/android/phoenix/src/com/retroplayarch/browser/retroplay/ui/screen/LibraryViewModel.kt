@@ -212,6 +212,7 @@ class LibraryViewModel(
                     _uiState.value = LibraryUiState.Success(
                         allGames = emptyList(), 
                         displayGames = emptyList(),
+                        isInitialLoading = true, // PHOENIX: Set loading flag to avoid "0 results" flicker
                         availableSystems = systems,
                         selectedSystem = playlistName,
                         currentDefaultCorePath = finalDefaultPath,
@@ -658,6 +659,7 @@ class LibraryViewModel(
                                 state.copy(
                                     allGames = sortedGames,
                                     displayGames = getPageItems(sourceList, safePage),
+                                    isInitialLoading = false, // PHOENIX: Data received, clear loading flag
                                     searchQuery = searchQuery,
                                     currentLetter = currentLetter,
                                     selectedGenre = selectedGenre,
@@ -738,6 +740,7 @@ sealed class LibraryUiState {
     data class Success(
         val allGames: List<GameItem>,
         val displayGames: List<GameItem>,
+        val isInitialLoading: Boolean = false,
         val availableLetters: Set<String> = emptySet(),
         val currentLetter: String = "",
         val searchQuery: String = "",

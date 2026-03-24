@@ -30,7 +30,7 @@ data class DbExplorerUiState(
     // Phase 53: Column Management
     val visibleColumns: Set<String> = setOf(
         "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
-        "Played", "Runtime", "Last Played", "Genre", "Btns", 
+        "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
         "Players", "Orient", "Res", "Dev", "Pub", "Released", 
         "Serial", "MD5", "SHA1", "Franchise", "Origin",
         "Overlay", "LocalStat", "RemStat", "DiscAt", "EnrAt", "Description"
@@ -149,6 +149,8 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                         "Path" -> game.path
                         "Played" -> game.playCount.toString()
                         "Genre" -> game.genre
+                        "Region" -> game.region
+                        "Regions" -> game.regions
                         "Serial" -> game.serial
                         "MD5" -> game.md5
                         "SHA1" -> game.sha1
@@ -183,6 +185,8 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                 "Runtime" -> game.runtimeTotalSeconds.toString()
                 "Last Played" -> game.lastPlayed
                 "Genre" -> game.genre
+                "Region" -> game.region
+                "Regions" -> game.regions
                 "Players" -> game.users
                 "Dev" -> game.developer
                 "Pub" -> game.publisher
@@ -236,7 +240,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                 columnFilters = emptyMap(),
                 visibleColumns = setOf(
                     "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
-                    "Played", "Runtime", "Last Played", "Genre", "Btns", 
+                    "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
                     "Players", "Orient", "Res", "Dev", "Pub", "Released", 
                     "Serial", "MD5", "SHA1", "Franchise", "Origin",
                     "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"

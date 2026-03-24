@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import kotlinx.coroutines.launch
 import java.io.File
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -147,10 +148,45 @@ fun GameDetailsScreen(
         var initialViewerIndex by remember { mutableStateOf(0) }
         
         // Build Image List for Viewer & Display
-        val viewerImages = remember(game, uiState.refreshTrigger) {
-            (game.thumbnailCandidates + game.screenshotCandidates + game.titleScreenCandidates)
-                .filter { it.isNotEmpty() }
-                .distinct()
+        val viewerImages = remember(game, uiState.refreshTrigger, uiState.thumbnailsDir) {
+            val thumbDir = uiState.thumbnailsDir
+            if (thumbDir.isEmpty()) return@remember emptyList<String>()
+
+            val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
+            val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")
+            
+            // 1. Resolve Screenshots (Prioritized for Gallery)
+            val screenshots = game.screenshotCandidates.mapNotNull { candidate ->
+                sysDirs.firstNotNullOfOrNull { sys ->
+                    extensions.firstNotNullOfOrNull { ext ->
+                        val f = File(thumbDir, "$sys/Named_Snaps/$candidate$ext")
+                        if (f.exists()) f.absolutePath else null
+                    }
+                }
+            }
+
+            // 2. Resolve Title Screens
+            val titles = game.titleScreenCandidates.mapNotNull { candidate ->
+                sysDirs.firstNotNullOfOrNull { sys ->
+                    extensions.firstNotNullOfOrNull { ext ->
+                        val f = File(thumbDir, "$sys/Named_Titles/$candidate$ext")
+                        if (f.exists()) f.absolutePath else null
+                    }
+                }
+            }
+
+            // 3. Resolve Boxarts
+            val boxarts = game.thumbnailCandidates.mapNotNull { candidate ->
+                sysDirs.firstNotNullOfOrNull { sys ->
+                    extensions.firstNotNullOfOrNull { ext ->
+                        val f = File(thumbDir, "$sys/Named_Boxarts/$candidate$ext")
+                        if (f.exists()) f.absolutePath else null
+                    }
+                }
+            }
+
+            // Combine and Dedup (Screenshots -> Titles -> Boxarts layout order)
+            (screenshots + titles + boxarts).distinct()
         }
 
         // Display State for Header (Screenshots)
@@ -183,6 +219,7 @@ fun GameDetailsScreen(
 
         // PARALLAX IMPLEMENTATION
         val scrollState = rememberLazyListState()
+        val scope = rememberCoroutineScope()
         val headerHeight = 420.dp
 
         Box(
@@ -207,7 +244,21 @@ fun GameDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clickable {
-                                    val idx = viewerImages.indexOf(currentScreenshot)
+                                    // PHOENIX: Directly resolve current path for viewer lookup
+                                    val thumbDir = uiState.thumbnailsDir
+                                    val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
+                                    val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")
+                                    
+                                    val resolvedScreenshot = if (currentScreenshot.startsWith("/")) currentScreenshot else {
+                                        sysDirs.firstNotNullOfOrNull { sys ->
+                                            extensions.firstNotNullOfOrNull { ext ->
+                                                val f = File(thumbDir, "$sys/Named_Snaps/$currentScreenshot$ext")
+                                                if (f.exists()) f.absolutePath else null
+                                            }
+                                        } ?: ""
+                                    }
+
+                                    val idx = if (resolvedScreenshot.isNotEmpty()) viewerImages.indexOf(resolvedScreenshot) else -1
                                     if (idx >= 0) {
                                         initialViewerIndex = idx
                                         showMediaViewer = true
@@ -386,7 +437,21 @@ fun GameDetailsScreen(
                                                 .width(100.dp)
                                                 .aspectRatio(0.7f)
                                                 .clickable {
-                                                    val idx = viewerImages.indexOf(currentBoxart)
+                                                    // PHOENIX: Directly resolve current path for viewer lookup
+                                                    val thumbDir = uiState.thumbnailsDir
+                                                    val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
+                                                    val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")
+                                                    
+                                                    val resolvedBoxart = if (currentBoxart.startsWith("/")) currentBoxart else {
+                                                        sysDirs.firstNotNullOfOrNull { sys ->
+                                                            extensions.firstNotNullOfOrNull { ext ->
+                                                                val f = File(thumbDir, "$sys/Named_Boxarts/$currentBoxart$ext")
+                                                                if (f.exists()) f.absolutePath else null
+                                                            }
+                                                        } ?: ""
+                                                    }
+
+                                                    val idx = if (resolvedBoxart.isNotEmpty()) viewerImages.indexOf(resolvedBoxart) else -1
                                                     if (idx >= 0) {
                                                         initialViewerIndex = idx
                                                         showMediaViewer = true
@@ -656,7 +721,13 @@ fun GameDetailsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                      FilledTonalButton(
-                                        onClick = { showGallery = true },
+                                        onClick = { 
+                                            // PHOENIX: Scroll to the inline gallery instead of just a dialog
+                                            scope.launch {
+                                                // Find the index of the "GALLERY" key
+                                                scrollState.animateScrollToItem(index = 2) // Rough fallback for "8.5" item
+                                            }
+                                        },
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
@@ -707,6 +778,20 @@ fun GameDetailsScreen(
                             } // End Column (306)
                         } // End Surface (300)
                     } // End item (299)
+                    
+                    // 8.5 INLINE GALLERY (Restored)
+                    if (viewerImages.size > 1) {
+                        item(key = "GALLERY_SECTION") {
+                            GalleryRow(
+                                images = viewerImages,
+                                onImageClick = { idx ->
+                                    initialViewerIndex = idx
+                                    showMediaViewer = true
+                                },
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
                             
                     // 9. DIAGNOSTICS
                     item {
@@ -1007,6 +1092,45 @@ private fun DetailBadge(
                 color = MaterialTheme.colorScheme.onPrimary, // Force readable text
                 maxLines = 1
             )
+        }
+    }
+}
+
+@Composable
+private fun GalleryRow(
+    images: List<String>,
+    onImageClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "📸 CAPTURES & MÉDIAS (${images.size})",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+        )
+        androidx.compose.foundation.lazy.LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            items(images.size) { index ->
+                Card(
+                    modifier = Modifier
+                        .width(200.dp)
+                        .aspectRatio(1.33f) // 4:3 default
+                        .clickable { onImageClick(index) },
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = CardDefaults.cardElevation(2.dp)
+                ) {
+                    AsyncImage(
+                        model = images[index], // Already absolute paths now
+                        contentDescription = "Screenshot $index",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
         }
     }
 }

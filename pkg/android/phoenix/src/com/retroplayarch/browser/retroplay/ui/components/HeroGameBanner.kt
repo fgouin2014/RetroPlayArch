@@ -51,9 +51,32 @@ fun HeroGameBanner(
 ) {
     if (game == null) return
 
-    var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val thumbDir = remember(context) { com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context) }
+    val sysDirs = remember(game.system) { listOfNotNull(game.mediaSystemRel, game.system).distinct() }
+    val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")
 
-    val backgroundPath = game.saveStateThumbnailPath ?: listOf(game.screenshotPath, game.imagePath, game.titleScreenPath).firstOrNull { it.isNotEmpty() } ?: ""
+    val backgroundPath = remember(game.path, refreshTrigger) {
+        val initial = game.saveStateThumbnailPath ?: listOf(game.screenshotPath, game.imagePath, game.titleScreenPath).firstOrNull { it.isNotEmpty() }
+        if (initial != null && initial.isNotEmpty() && initial != com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK) {
+            initial
+        } else {
+            // Try to find a screenshot as background if nothing resolved
+            var found: String? = null
+            game.screenshotCandidates.forEach { name ->
+                sysDirs.forEach { sys ->
+                    extensions.forEach { ext ->
+                        val f = java.io.File(thumbDir, "$sys/Named_Snaps/$name$ext")
+                        if (f.exists()) {
+                            found = f.absolutePath
+                            return@forEach
+                        }
+                    }
+                }
+            }
+            found ?: com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK
+        }
+    }
     
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -208,15 +231,29 @@ fun HeroGameBanner(
                     ) {
                         AsyncImage(
                             model = run {
-                                val base = if (game.thumbnailCandidates.isNotEmpty() && boxartIndex < game.thumbnailCandidates.size) {
-                                    game.thumbnailCandidates[boxartIndex] 
-                                } else {
-                                    // Unified fallback: Title -> Screenshot -> Image
-                                    listOf(game.titleScreenPath, game.screenshotPath, game.imagePath).firstOrNull { it.isNotEmpty() } ?: ""
+                                val resolvedCandidates = mutableListOf<String>()
+                                val initial = listOfNotNull(game.imagePath, game.screenshotPath, game.titleScreenPath)
+                                    .filter { it.isNotEmpty() && it != com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK }
+                                
+                                // Named Boxarts
+                                game.thumbnailCandidates.forEach { name ->
+                                    sysDirs.forEach { sys ->
+                                        extensions.forEach { ext ->
+                                            val f = java.io.File(thumbDir, "$sys/Named_Boxarts/$name$ext")
+                                            if (f.exists()) resolvedCandidates.add(f.absolutePath)
+                                        }
+                                    }
                                 }
+
+                                val candidates = (initial + resolvedCandidates + listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK))
+                                    .distinct()
+                                    .filter { it.isNotEmpty() }
+
+                                val base = if (boxartIndex < candidates.size) candidates[boxartIndex] else com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK
+                                
                                 val finalTrigger = maxOf(refreshTrigger, game.mediaRefreshTrigger)
                                 val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base)
-                                coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                                coil.request.ImageRequest.Builder(context)
                                     .data(coilModel)
                                     .apply {
                                         if (finalTrigger > 0L) {
@@ -230,9 +267,9 @@ fun HeroGameBanner(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                             onError = {
-                                if (boxartIndex < game.thumbnailCandidates.size - 1) {
-                                    boxartIndex++
-                                }
+                                // We don't have an easy way to know the candidates size here without re-calculating, 
+                                // but we can safely increment if it's not fallback yet.
+                                boxartIndex++
                             }
                         )
                     }
