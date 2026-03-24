@@ -39,6 +39,10 @@ fun DbInspectorEditDialog(
     var selectedCoreName by remember { mutableStateOf(game.coreName) }
     var selectedCorePath by remember { mutableStateOf(game.corePath) }
     var coreDropdownExpanded by remember { mutableStateOf(false) }
+    
+    // REGION FIELDS (PHOENIX V36)
+    var region by remember { mutableStateOf(game.region) }
+    var regions by remember { mutableStateOf(game.regions) }
 
     LaunchedEffect(game) {
         title = game.displayTitle
@@ -51,6 +55,8 @@ fun DbInspectorEditDialog(
         arcadeButtons = game.arcadeButtons.toString()
         selectedCoreName = game.coreName
         selectedCorePath = game.corePath
+        region = game.region
+        regions = game.regions
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -137,6 +143,21 @@ fun DbInspectorEditDialog(
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
+                        value = region,
+                        onValueChange = { region = it },
+                        label = { Text("Région (Simple)") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = regions,
+                        onValueChange = { regions = it },
+                        label = { Text("Régions (Tags Multi)") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
                         value = genre,
                         onValueChange = { genre = it },
                         label = { Text("Genre") },
@@ -195,6 +216,8 @@ fun DbInspectorEditDialog(
                                 arcadeButtons = arcadeButtons.toIntOrNull() ?: 0,
                                 coreName = selectedCoreName,
                                 corePath = selectedCorePath,
+                                region = region,
+                                regions = regions,
                                 isUserModified = true
                             ))
                         },

@@ -356,7 +356,7 @@ fun GamesTable(
         ) {
             val columns = listOf(
                 "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
-                "Played", "Runtime", "Last Played", "Genre", "Btns", 
+                "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
                 "Players", "Orient", "Res", "Dev", "Pub", "Released", 
                 "Serial", "MD5", "SHA1", "Franchise", "Origin",
                 "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
@@ -365,7 +365,7 @@ fun GamesTable(
                 "Title" to 200.dp, "Fav" to 60.dp, "System" to 150.dp, "Playlist" to 150.dp,
                 "Type" to 120.dp, "Core" to 150.dp, "CRC32" to 100.dp, "Path" to 400.dp,
                 "Played" to 80.dp, "Runtime" to 100.dp, "Last Played" to 150.dp,
-                "Genre" to 120.dp, "Btns" to 60.dp, "Players" to 60.dp,
+                "Genre" to 120.dp, "Region" to 100.dp, "Regions" to 150.dp, "Btns" to 60.dp, "Players" to 60.dp,
                 "Orient" to 80.dp, "Res" to 100.dp, "Dev" to 120.dp,
                 "Pub" to 120.dp, "Released" to 100.dp,
                 "Serial" to 120.dp, "MD5" to 260.dp, "SHA1" to 320.dp, "Franchise" to 150.dp, "Origin" to 150.dp, 
@@ -441,8 +441,10 @@ fun GamesTable(
                                     val minutes = (game.runtimeTotalSeconds % 3600) / 60
                                     "${hours}h ${minutes}m"
                                 }
-                                "Last Played" -> game.lastPlayed
+                                 "Last Played" -> game.lastPlayed
                                 "Genre" -> game.genre
+                                "Region" -> game.region
+                                "Regions" -> game.regions
                                 "Btns" -> game.arcadeButtons.toString()
                                 "Players" -> game.users
                                 "Orient" -> game.orientation
@@ -693,7 +695,7 @@ fun GameDetailDialog(
     if (showEditDialog) {
         var item by remember { mutableStateOf<GameItem?>(null) }
         androidx.compose.runtime.LaunchedEffect(game) {
-            item = GameDataManager.mapEntityToItem(game)
+            item = GameDataManager.convertToGameItem(game)
         }
 
         if (item != null) {
@@ -735,6 +737,8 @@ fun GameDetailDialog(
                 DetailItem("CRC", game.crc)
                 DetailItem("Playlist", game.playlistName)
                 DetailItem("Genre", game.genre)
+                DetailItem("Region", game.region)
+                DetailItem("Regions", game.regions)
                 DetailItem("Developer", game.developer)
                 DetailItem("Publisher", game.publisher)
                 DetailItem("Released", game.releaseyear.toString())

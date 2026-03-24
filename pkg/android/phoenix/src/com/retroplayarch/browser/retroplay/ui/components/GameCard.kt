@@ -44,12 +44,52 @@ fun GameCard(
 ) {
     // State to track which candidate we are currently trying
     var candidateIndex by remember(game.path) { mutableIntStateOf(0) }
-    val candidates = remember(game.path) {
-        (listOfNotNull(game.saveStateThumbnailPath, game.imagePath, game.screenshotPath, game.titleScreenPath) + 
-         game.thumbnailCandidates + 
-         game.screenshotCandidates +
-         game.titleScreenCandidates +
-         listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK)).distinct().filter { it.isNotEmpty() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val candidates = remember(game.path, refreshTrigger) {
+        val thumbDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
+        val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
+        val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")
+
+        // 1. Start with already resolved paths
+        val initial = listOfNotNull(game.saveStateThumbnailPath, game.imagePath, game.screenshotPath, game.titleScreenPath)
+            .filter { it.isNotEmpty() && it != com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK }
+
+        // 2. Resolve candidates (filenames -> absolute paths)
+        val resolvedCandidates = mutableListOf<String>()
+        
+        // Named Boxarts (Priority)
+        game.thumbnailCandidates.forEach { name ->
+            sysDirs.forEach { sys ->
+                extensions.forEach { ext ->
+                    val f = java.io.File(thumbDir, "$sys/Named_Boxarts/$name$ext")
+                    if (f.exists()) resolvedCandidates.add(f.absolutePath)
+                }
+            }
+        }
+
+        // Named Snaps
+        game.screenshotCandidates.forEach { name ->
+            sysDirs.forEach { sys ->
+                extensions.forEach { ext ->
+                    val f = java.io.File(thumbDir, "$sys/Named_Snaps/$name$ext")
+                    if (f.exists()) resolvedCandidates.add(f.absolutePath)
+                }
+            }
+        }
+
+        // Named Titles
+        game.titleScreenCandidates.forEach { name ->
+            sysDirs.forEach { sys ->
+                extensions.forEach { ext ->
+                    val f = java.io.File(thumbDir, "$sys/Named_Titles/$name$ext")
+                    if (f.exists()) resolvedCandidates.add(f.absolutePath)
+                }
+            }
+        }
+
+        (initial + resolvedCandidates + listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK))
+            .distinct()
+            .filter { it.isNotEmpty() }
     }
     val model = if (candidateIndex < candidates.size) candidates[candidateIndex] else null
 
