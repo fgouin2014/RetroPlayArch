@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -137,7 +138,7 @@ fun GameDetailsScreen(
                     ) {
                         Icon(Icons.Default.PlayArrow, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("PLAY", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.btn_play), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -278,7 +279,7 @@ fun GameDetailsScreen(
                                 }
                                 .build()
                         } else currentScreenshot,
-                        contentDescription = "Gamplay Screenshot",
+                        contentDescription = stringResource(R.string.label_diag_thumbnails),
                         modifier = Modifier
                             .fillMaxSize()
                             .background(Color.Transparent),
@@ -381,7 +382,7 @@ fun GameDetailsScreen(
                                 maxItemsInEachRow = 3
                             ) {
                                 // Genre
-                                val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else "N/A"
+                                val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else stringResource(R.string.btn_none) // Using none for N/A for now, or just leave "N/A" if preferred. Actually "N/A" is fine too but let's use a resource if we want full i18n.
                                 DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
 
                                 // Players
@@ -733,7 +734,7 @@ fun GameDetailsScreen(
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                                            Text("GALLERY", style = MaterialTheme.typography.labelSmall)
+                                            Text(stringResource(R.string.btn_gallery), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                     
@@ -744,7 +745,7 @@ fun GameDetailsScreen(
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Default.Build, contentDescription = null)
-                                            Text("CHEATS", style = MaterialTheme.typography.labelSmall)
+                                            Text(stringResource(R.string.btn_cheats), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                     
@@ -755,11 +756,10 @@ fun GameDetailsScreen(
                                     ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Default.FolderOpen, contentDescription = null)
-                                            Text("SAVES", style = MaterialTheme.typography.labelSmall)
+                                            Text(stringResource(R.string.btn_saves), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                             }
-
                                 if (showGallery) {
                                     GalleryDialog(
                                         screenshots = viewerImages,
@@ -865,14 +865,14 @@ fun GameDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.shadow(8.dp))
+                    Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White, modifier = Modifier.shadow(8.dp))
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { viewModel.toggleFavorite(context) }) {
                         Icon(
                             if (uiState.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Favorite",
+                            contentDescription = stringResource(R.string.favorites),
                             tint = if (uiState.isFavorite) Color.Red else Color.White,
                             modifier = Modifier.shadow(8.dp)
                         )
@@ -882,7 +882,7 @@ fun GameDetailsScreen(
                     
                     Box {
                         IconButton(onClick = { showSettingsMenu = true }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Settings", tint = Color.White, modifier = Modifier.shadow(8.dp))
+                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings), tint = Color.White, modifier = Modifier.shadow(8.dp))
                         }
                         DropdownMenu(
                             expanded = showSettingsMenu,
@@ -1029,9 +1029,9 @@ fun GameDetailsScreen(
             AlertDialog(
                 onDismissRequest = { showMissingDialog = false },
                 icon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-                title = { Text("Fichier non trouvé") },
+                title = { Text(stringResource(R.string.dialog_missing_title)) },
                 text = { 
-                    Text("Le fichier ROM est introuvable sur votre stockage.\n\nSouhaitez-vous retirer ce jeu de votre bibliothèque ?\n(Cela ne supprimera pas vos sauvegardes si elles existent encore)") 
+                    Text(stringResource(R.string.dialog_missing_message)) 
                 },
                 confirmButton = {
                     Button(
@@ -1042,12 +1042,12 @@ fun GameDetailsScreen(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                     ) {
-                        Text("Supprimer du Phoenix")
+                        Text(stringResource(R.string.btn_delete_phoenix))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showMissingDialog = false }) {
-                        Text("Garder l'entrée")
+                        Text(stringResource(R.string.btn_keep_entry))
                     }
                 }
             )
@@ -1104,7 +1104,7 @@ private fun GalleryRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "📸 CAPTURES & MÉDIAS (${images.size})",
+            text = stringResource(R.string.label_gallery_title, images.size),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)

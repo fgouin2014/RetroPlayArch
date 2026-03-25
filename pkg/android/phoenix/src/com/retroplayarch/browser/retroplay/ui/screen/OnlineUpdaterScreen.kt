@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+import com.retroplayarch.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,12 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.retroplayarch.R
-import com.retroplayarch.browser.retroplay.PlaylistManager
+import com.retroplayarch.browser.retroplay.ui.components.SettingsCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,10 +65,10 @@ fun OnlineUpdaterScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mise à Jour en Ligne", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.updater_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -80,9 +81,9 @@ fun OnlineUpdaterScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
-                    UpdaterCard(
-                        title = "Liste des Cœurs",
-                        description = "Récupérer l'index le plus récent du buildbot",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_core_list),
+                        description = stringResource(R.string.updater_core_list_desc),
                         iconRes = R.drawable.ic_cloud_download_24,
                         onClick = { viewModel.updateCoreList() }
                     )
@@ -91,36 +92,36 @@ fun OnlineUpdaterScreen(
                 item { Divider(modifier = Modifier.padding(vertical = 8.dp)) }
 
                 item {
-                    UpdaterCard(
-                        title = "Fichiers Info des Cœurs",
-                        description = "Mettre à jour les métadonnées Libretro",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_core_info),
+                        description = stringResource(R.string.updater_core_info_desc),
                         iconRes = R.drawable.ic_info_24,
                         onClick = { viewModel.downloadInfoFiles() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Bases de données (En Ligne)",
-                        description = "Télécharger les officiels (Sans metadata custom)",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_databases_online),
+                        description = stringResource(R.string.updater_databases_online_desc),
                         iconRes = R.drawable.ic_cloud_download_24,
                         onClick = { viewModel.downloadDatabases() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Bases de données (Locales)",
-                        description = "Installer vos RDBs compilés (MaxUsers, etc.)",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_databases_local),
+                        description = stringResource(R.string.updater_databases_local_desc),
                         iconRes = R.drawable.ic_save_24,
                         onClick = { viewModel.installBundledDatabases() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Miniatures (Thumbnails)",
-                        description = "Télécharger les jaquettes et captures d'écran",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_thumbnails),
+                        description = stringResource(R.string.updater_thumbnails_desc),
                         iconRes = R.drawable.ic_image_24,
                         onClick = { 
                             viewModel.loadPlaylistsForThumbnails()
@@ -130,72 +131,72 @@ fun OnlineUpdaterScreen(
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Assets",
-                        description = "Icônes et polices de l'interface",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_assets),
+                        description = stringResource(R.string.updater_assets_desc),
                         iconRes = R.drawable.ic_palette_24,
                         onClick = { viewModel.downloadAssets() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Cheats",
-                        description = "Télécharger la base de codes de triche",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_cheats),
+                        description = stringResource(R.string.updater_cheats_desc),
                         iconRes = R.drawable.ic_build_24,
                         onClick = { viewModel.downloadCheats() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Overlays",
-                        description = "Surveils d'écran et cadres",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_overlays),
+                        description = stringResource(R.string.updater_overlays_desc),
                         iconRes = R.drawable.ic_gallery,
                         onClick = { viewModel.downloadOverlays() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Shaders (GLSL)",
-                        description = "Filtres vidéo pour OpenGL",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_shaders_glsl),
+                        description = stringResource(R.string.updater_shaders_glsl_desc),
                         iconRes = R.drawable.ic_movie_24,
                         onClick = { viewModel.downloadShaders() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Shaders (Slang)",
-                        description = "Filtres vidéo modernes (Vulkan/Vulkan)",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_shaders_slang),
+                        description = stringResource(R.string.updater_shaders_slang_desc),
                         iconRes = R.drawable.ic_movie_24,
                         onClick = { viewModel.downloadSlangShaders() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Filtres Audio",
-                        description = "Améliorations sonores",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_audio_filters),
+                        description = stringResource(R.string.updater_audio_filters_desc),
                         iconRes = R.drawable.ic_volume_up_24,
                         onClick = { viewModel.downloadAudioFilters() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Filtres Vidéo",
-                        description = "Améliorations visuelles CPU",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_video_filters),
+                        description = stringResource(R.string.updater_video_filters_desc),
                         iconRes = R.drawable.ic_movie_24,
                         onClick = { viewModel.downloadVideoFilters() }
                     )
                 }
 
                 item {
-                    UpdaterCard(
-                        title = "Configuration Manettes",
-                        description = "Profils Autoconfig Libretro",
+                    SettingsCard(
+                        title = stringResource(R.string.updater_autoconfig),
+                        description = stringResource(R.string.updater_autoconfig_desc),
                         iconRes = R.drawable.ic_gamepad_24,
                         onClick = { viewModel.downloadAutoconfig() }
                     )
@@ -221,7 +222,7 @@ fun OnlineUpdaterScreen(
                                 modifier = Modifier.padding(24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(uiState.activeTask ?: "Mise à jour...", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                Text(uiState.activeTask ?: stringResource(R.string.updater_updating), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                                 Spacer(modifier = Modifier.height(16.dp))
                                 LinearProgressIndicator(
                                     progress = uiState.progress / 100f,
@@ -241,25 +242,25 @@ fun OnlineUpdaterScreen(
     if (showThumbnailDialog) {
         AlertDialog(
             onDismissRequest = { showThumbnailDialog = false },
-            title = { Text("Mise à jour des Miniatures") },
+            title = { Text(stringResource(R.string.dialog_thumbnails_title)) },
             text = {
                 if (uiState.isLoadingPlaylists) {
                     Box(modifier = Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 } else if (uiState.playlists.isEmpty()) {
-                    Text("Aucune playlist trouvée. Scannez vos jeux d'abord.")
+                    Text(stringResource(R.string.msg_no_playlists))
                 } else {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         // 1. Surgical Selection (Phase 96/98)
-                        Text("Options Chirurgicales", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                        Text(stringResource(R.string.label_surgical_options), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                         ) {
                             Checkbox(checked = uiState.skipExisting, onCheckedChange = { viewModel.setSkipExisting(it) })
                             Text(
-                                "Uniquement les manquants", 
+                                stringResource(R.string.label_only_missing), 
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -270,16 +271,16 @@ fun OnlineUpdaterScreen(
                         Divider(Modifier.padding(vertical = 4.dp))
 
                         // 2. Media Types
-                        Text("Types de Médias", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.label_media_types), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                             Checkbox(checked = downloadBoxarts, onCheckedChange = { downloadBoxarts = it })
-                            Text("Boxarts", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.label_boxarts), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(4.dp))
                             Checkbox(checked = downloadScreenshots, onCheckedChange = { downloadScreenshots = it })
-                            Text("Snaps", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.label_snaps), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(4.dp))
                             Checkbox(checked = downloadTitles, onCheckedChange = { downloadTitles = it })
-                            Text("Titres", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.label_titles), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         }
 
                         // 3. Arcade Section (Phase 98)
@@ -290,7 +291,7 @@ fun OnlineUpdaterScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Arcades", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.label_arcades), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                                 TextButton(onClick = {
                                     val arcadeNames = uiState.arcadePlaylists.map { it.name }.toSet()
                                     selectedPlaylists = if (arcadeNames.all { selectedPlaylists.contains(it) }) {
@@ -300,7 +301,7 @@ fun OnlineUpdaterScreen(
                                     }
                                 }) {
                                     val arcadeNames = uiState.arcadePlaylists.map { it.name }.toSet()
-                                    Text(if (arcadeNames.all { selectedPlaylists.contains(it) }) "Aucun" else "Tous", style = MaterialTheme.typography.bodySmall)
+                                    Text(if (arcadeNames.all { selectedPlaylists.contains(it) }) stringResource(R.string.btn_none) else stringResource(R.string.btn_all), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
 
@@ -325,7 +326,7 @@ fun OnlineUpdaterScreen(
                             val hasArcadeSelected = uiState.arcadePlaylists.any { selectedPlaylists.contains(it.name) }
                             if (hasArcadeSelected) {
                                 Column(modifier = Modifier.padding(start = 32.dp, top = 4.dp, bottom = 8.dp)) {
-                                    Text("Filtrer par Hardware", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                    Text(stringResource(R.string.label_filter_hardware), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                                     Box(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                                         Surface(
                                             modifier = Modifier.fillMaxWidth().clickable { manufacturerExpanded = true },
@@ -333,7 +334,7 @@ fun OnlineUpdaterScreen(
                                             shape = MaterialTheme.shapes.small
                                         ) {
                                             Text(
-                                                text = uiState.selectedManufacturer ?: "Tous les Manufacturers",
+                                                text = uiState.selectedManufacturer ?: stringResource(R.string.label_all_manufacturers),
                                                 modifier = Modifier.padding(8.dp),
                                                 style = MaterialTheme.typography.bodyMedium
                                             )
@@ -343,7 +344,7 @@ fun OnlineUpdaterScreen(
                                             onDismissRequest = { manufacturerExpanded = false }
                                         ) {
                                             DropdownMenuItem(
-                                                text = { Text("Tous les Manufacturers") },
+                                                text = { Text(stringResource(R.string.label_all_manufacturers)) },
                                                 onClick = {
                                                     viewModel.setSelectedManufacturer(null)
                                                     manufacturerExpanded = false
@@ -372,7 +373,7 @@ fun OnlineUpdaterScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Consoles", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.label_consoles), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                                 TextButton(onClick = {
                                     val consoleNames = uiState.consolePlaylists.map { it.name }.toSet()
                                     selectedPlaylists = if (consoleNames.all { selectedPlaylists.contains(it) }) {
@@ -382,7 +383,7 @@ fun OnlineUpdaterScreen(
                                     }
                                 }) {
                                     val consoleNames = uiState.consolePlaylists.map { it.name }.toSet()
-                                    Text(if (consoleNames.all { selectedPlaylists.contains(it) }) "Aucun" else "Tous", style = MaterialTheme.typography.bodySmall)
+                                    Text(if (consoleNames.all { selectedPlaylists.contains(it) }) stringResource(R.string.btn_none) else stringResource(R.string.btn_all), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
 
@@ -482,35 +483,3 @@ fun OnlineUpdaterScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun UpdaterCard(
-    title: String,
-    description: String,
-    iconRes: Int,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(id = iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}

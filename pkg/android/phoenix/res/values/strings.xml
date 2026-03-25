@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <string name="language">Language</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes">YES</string>
+    <string name="no">NO</string>
+    
+    <!-- Settings Sections -->
+    <string name="section_interface">Interface</string>
+    <string name="section_paths">Paths &amp; Storage</string>
+    <string name="section_system">System &amp; Updates</string>
+    <string name="section_maintenance">Maintenance &amp; Diagnostic</string>
+    
+    <!-- Settings Items -->
+    <string name="item_language_desc">Select your preferred language</string>
+    <string name="item_theme">Interface Theme</string>
+    <string name="item_cores">Emulation Cores</string>
+    <string name="item_online_updater">Online Updater</string>
+    <!-- Navigation Tabs -->
+    <string name="nav_home">HOME</string>
+    <string name="nav_consoles">CONSOLES</string>
+    <string name="nav_arcades">ARCADES</string>
+    
+    <!-- System Context Menu -->
+    <string name="menu_scan_system">Scan this system</string>
+    <string name="menu_scan_system_desc">Search for new games</string>
+    <string name="menu_change_image">Change system image</string>
+    <string name="menu_set_core">Set Default Core</string>
+    <string name="menu_set_core_desc">Applies to games without manual override</string>
+    <string name="menu_force_override">Force Override (Overwrite manual)</string>
+    
+    <!-- Dialogs & Warnings -->
+    <string name="dialog_enrichment_title">Global Enrichment</string>
+    <string name="dialog_enrichment_desc">Phoenix will analyze your entire library to complete missing metadata (Titles, Genres, Players).\n\nThis process can be long depending on your collection size. Do you want to continue?</string>
+    <string name="btn_continue">Continue</string>
+    <string name="loading_optimization">Phoenix Optimization...</string>
+    <string name="search">Search</string>
+    <string name="close_search">Close Search</string>
+    
+    <!-- Library Page Actions -->
+    <string name="menu_core_selector">Core Selector</string>
+    <string name="menu_page_thumbnails">Page Thumbnails</string>
+    <string name="menu_page_info">Page Info (SS)</string>
+    <string name="menu_repair_regions">Repair Regions (Page)</string>
+    <string name="menu_overlay_selector">Overlay Selector</string>
+    <string name="menu_phoenix_settings">Phoenix Settings</string>
+    
+    <!-- Library FABs & UI -->
+    <string name="btn_random_game">Random Game</string>
+    <string name="btn_category_explorer">Category Explorer</string>
+    <string name="btn_change_view">Change View</string>
+    <string name="msg_no_games">No games found</string>
+    <string name="msg_refreshing_library">Refreshing Library...</string>
+    
+    <!-- Online Updater -->
+    <string name="updater_title">Online Updater</string>
+    <string name="updater_core_list">Core List</string>
+    <string name="updater_core_list_desc">Fetch latest index from buildbot</string>
+    <string name="updater_core_info">Core Info Files</string>
+    <string name="updater_core_info_desc">Update Libretro metadata</string>
+    <string name="updater_databases_online">Databases (Online)</string>
+    <string name="updater_databases_online_desc">Download official ones (No custom metadata)</string>
+    <string name="updater_databases_local">Databases (Local)</string>
+    <string name="updater_databases_local_desc">Install your compiled RDBs (MaxUsers, etc.)</string>
+    <string name="updater_thumbnails">Thumbnails</string>
+    <string name="updater_thumbnails_desc">Download boxarts and screenshots</string>
+    <string name="updater_assets">Assets</string>
+    <string name="updater_assets_desc">Interface icons and fonts</string>
+    <string name="updater_cheats">Cheats</string>
+    <string name="updater_cheats_desc">Download cheat code database</string>
+    <string name="updater_overlays">Overlays</string>
+    <string name="updater_overlays_desc">Screen overlays and borders</string>
+    <string name="updater_shaders_glsl">Shaders (GLSL)</string>
+    <string name="updater_shaders_glsl_desc">Video filters for OpenGL</string>
+    <string name="updater_shaders_slang">Shaders (Slang)</string>
+    <string name="updater_shaders_slang_desc">Modern video filters (Vulkan/Vulkan)</string>
+    <string name="updater_audio_filters">Audio Filters</string>
+    <string name="updater_audio_filters_desc">Sound enhancements</string>
+    <string name="updater_video_filters">Video Filters</string>
+    <string name="updater_video_filters_desc">CPU visual enhancements</string>
+    <string name="updater_autoconfig">Controller Configuration</string>
+    <string name="updater_autoconfig_desc">Libretro Autoconfig profiles</string>
+    <string name="updater_updating">Updating...</string>
+    
+    <!-- Updater Dialogs -->
+    <string name="dialog_thumbnails_title">Update Thumbnails</string>
+    <string name="msg_no_playlists">No playlists found. Scan your games first.</string>
+    <string name="label_surgical_options">Surgical Options</string>
+    <string name="label_only_missing">Only missing</string>
+    <string name="label_media_types">Media Types</string>
+    <string name="label_boxarts">Boxarts</string>
+    <string name="label_snaps">Snaps</string>
+    <string name="label_titles">Titles</string>
+    <string name="label_arcades">Arcades</string>
+    <string name="label_consoles">Consoles</string>
+    <string name="btn_all">All</string>
+    <string name="btn_none">None</string>
+    <string name="label_filter_hardware">Filter by Hardware</string>
+    <string name="label_all_manufacturers">All Manufacturers</string>
+    <string name="dialog_update_results">Download Details</string>
+
+    <!-- Game Details -->
+    <string name="btn_play">PLAY</string>
+    <string name="btn_media">MEDIA</string>
+    <string name="label_synopsis">SYNOPSIS</string>
+    <string name="msg_no_description">No description available.</string>
+    <string name="label_emulation_core">EMULATION CORE</string>
+    <string name="label_default_auto">DEFAULT (Auto)</string>
+    <string name="btn_install">INSTALL</string>
+    <string name="label_game_overrides">GAME OVERRIDES</string>
+    <string name="label_auto_save">Auto-save on Exit</string>
+    <string name="desc_auto_save">Automatically save state when closing</string>
+    <string name="label_auto_load">Auto-load Save State</string>
+    <string name="desc_auto_load">Always resume from last session</string>
+    <string name="label_quick_load">QUICK LOAD</string>
+    <string name="btn_gallery">GALLERY</string>
+    <string name="btn_cheats">CHEATS</string>
+    <string name="btn_saves">SAVES</string>
+    <string name="label_diagnostics_show">[+] SHOW DIAGNOSTICS</string>
+    <string name="label_diagnostics_hide">[-] HIDE DIAGNOSTICS</string>
+    <string name="label_diagnostics_title">GAME DIAGNOSTICS</string>
+    <string name="label_diag_system">SYSTEM</string>
+    <string name="label_diag_path">PATH</string>
+    <string name="label_diag_thumbnails">THUMBNAIL CANDIDATES</string>
+    <string name="menu_edit_metadata">Edit Metadata</string>
+    <string name="menu_manage_media">Manage Media</string>
+    <string name="menu_config_editor">Config Editor</string>
+    <string name="dialog_missing_title">File Not Found</string>
+    <string name="dialog_missing_message">The ROM file was not found on your storage.\n\nWould you like to remove this game from your library?\n(This will not delete your saves if they still exist)</string>
+    <string name="btn_delete_phoenix">Delete from Phoenix</string>
+    <string name="btn_keep_entry">Keep Entry</string>
+    <string name="label_gallery_title">📸 SCREENSHOTS &amp; MEDIA (%1$d)</string>
+    <string name="favorites">Favorites</string>
+</resources>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <string name="language">Langue</string>
+    <string name="settings">Paramètres</string>
+    <string name="back">Retour</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annuler</string>
+    <string name="yes">OUI</string>
+    <string name="no">NON</string>
+    
+    <!-- Settings Sections -->
+    <string name="section_interface">Interface</string>
+    <string name="section_paths">Chemins &amp; Stockage</string>
+    <string name="section_system">Système &amp; Mises à Jour</string>
+    <string name="section_maintenance">Maintenance &amp; Diagnostic</string>
+    
+    <!-- Settings Items -->
+    <string name="item_language_desc">Choisir votre langue préférée</string>
+    <string name="item_theme">Thème de l\'Interface</string>
+    <string name="item_cores">Cœurs d\'Émulation</string>
+    <string name="item_online_updater">Mise à Jour en Ligne</string>
+    <!-- Navigation Tabs -->
+    <string name="nav_home">ACCUEIL</string>
+    <string name="nav_consoles">CONSOLES</string>
+    <string name="nav_arcades">ARCADES</string>
+    
+    <!-- System Context Menu -->
+    <string name="menu_scan_system">Scanner ce système</string>
+    <string name="menu_scan_system_desc">Rechercher les nouveaux jeux</string>
+    <string name="menu_change_image">Changer l\'image du système</string>
+    <string name="menu_set_core">Définir le Cœur par Défaut</string>
+    <string name="menu_set_core_desc">S\'applique aux jeux sans override manuel</string>
+    <string name="menu_force_override">Force Override (Écraser manuels)</string>
+    
+    <!-- Dialogs & Warnings -->
+    <string name="dialog_enrichment_title">Enrichissement Global</string>
+    <string name="dialog_enrichment_desc">Phoenix va analyser l\'intégralité de votre bibliothèque pour compléter les métadonnées manquantes (Titres, Genres, Joueurs).\n\nCe processus peut être long selon la taille de votre collection. Voulez-vous continuer ?</string>
+    <string name="btn_continue">Continuer</string>
+    <string name="loading_optimization">Optimisation Phoenix...</string>
+    <string name="search">Recherche</string>
+    <string name="close_search">Fermer la recherche</string>
+    
+    <!-- Library Page Actions -->
+    <string name="menu_core_selector">Sélecteur de Cœurs</string>
+    <string name="menu_page_thumbnails">Images de cette page</string>
+    <string name="menu_page_info">Infos de cette page (SS)</string>
+    <string name="menu_repair_regions">Réparer les Régions (Page)</string>
+    <string name="menu_overlay_selector">Sélecteur d\'Overlay</string>
+    <string name="menu_phoenix_settings">Paramètres Phoenix</string>
+    
+    <!-- Library FABs & UI -->
+    <string name="btn_random_game">Jeu Aléatoire</string>
+    <string name="btn_category_explorer">Explorer par Catégories</string>
+    <string name="btn_change_view">Changer l\'affichage</string>
+    <string name="msg_no_games">Aucun jeu trouvé</string>
+    <string name="msg_refreshing_library">Rafraîchissement de la bibliothèque...</string>
+    
+    <!-- Online Updater -->
+    <string name="updater_title">Mise à Jour en Ligne</string>
+    <string name="updater_core_list">Liste des Cœurs</string>
+    <string name="updater_core_list_desc">Récupérer l\'index le plus récent du buildbot</string>
+    <string name="updater_core_info">Fichiers Info des Cœurs</string>
+    <string name="updater_core_info_desc">Mettre à jour les métadonnées Libretro</string>
+    <string name="updater_databases_online">Bases de données (En Ligne)</string>
+    <string name="updater_databases_online_desc">Télécharger les officiels (Sans metadata custom)</string>
+    <string name="updater_databases_local">Bases de données (Locales)</string>
+    <string name="updater_databases_local_desc">Installer vos RDBs compilés (MaxUsers, etc.)</string>
+    <string name="updater_thumbnails">Miniatures (Thumbnails)</string>
+    <string name="updater_thumbnails_desc">Télécharger les jaquettes et captures d\'écran</string>
+    <string name="updater_assets">Assets</string>
+    <string name="updater_assets_desc">Icônes et polices de l\'interface</string>
+    <string name="updater_cheats">Cheats</string>
+    <string name="updater_cheats_desc">Télécharger la base de codes de triche</string>
+    <string name="updater_overlays">Overlays</string>
+    <string name="updater_overlays_desc">Surveils d\'écran et cadres</string>
+    <string name="updater_shaders_glsl">Shaders (GLSL)</string>
+    <string name="updater_shaders_glsl_desc">Filtres vidéo pour OpenGL</string>
+    <string name="updater_shaders_slang">Shaders (Slang)</string>
+    <string name="updater_shaders_slang_desc">Filtres vidéo modernes (Vulkan/Vulkan)</string>
+    <string name="updater_audio_filters">Filtres Audio</string>
+    <string name="updater_audio_filters_desc">Améliorations sonores</string>
+    <string name="updater_video_filters">Filtres Vidéo</string>
+    <string name="updater_video_filters_desc">Améliorations visuelles CPU</string>
+    <string name="updater_autoconfig">Configuration Manettes</string>
+    <string name="updater_autoconfig_desc">Profils Autoconfig Libretro</string>
+    <string name="updater_updating">Mise à jour...</string>
+    
+    <!-- Updater Dialogs -->
+    <string name="dialog_thumbnails_title">Mise à jour des Miniatures</string>
+    <string name="msg_no_playlists">Aucune playlist trouvée. Scannez vos jeux d\'abord.</string>
+    <string name="label_surgical_options">Options Chirurgicales</string>
+    <string name="label_only_missing">Uniquement les manquants</string>
+    <string name="label_media_types">Types de Médias</string>
+    <string name="label_boxarts">Boxarts</string>
+    <string name="label_snaps">Snaps</string>
+    <string name="label_titles">Titres</string>
+    <string name="label_arcades">Arcades</string>
+    <string name="label_consoles">Consoles</string>
+    <string name="btn_all">Tous</string>
+    <string name="btn_none">Aucun</string>
+    <string name="label_filter_hardware">Filtrer par Hardware</string>
+    <string name="label_all_manufacturers">Tous les Manufacturers</string>
+    <string name="dialog_update_results">Détails du Téléchargement</string>
+
+    <!-- Game Details -->
+    <string name="btn_play">JOUER</string>
+    <string name="btn_media">MÉDIAS</string>
+    <string name="label_synopsis">SYNOPSIS</string>
+    <string name="msg_no_description">Aucune description disponible.</string>
+    <string name="label_emulation_core">CŒUR D\'ÉMULATION</string>
+    <string name="label_default_auto">PAR DÉFAUT (Auto)</string>
+    <string name="btn_install">INSTALLER</string>
+    <string name="label_game_overrides">OPTIONS DU JEU</string>
+    <string name="label_auto_save">Sauvegarde Auto (Sortie)</string>
+    <string name="desc_auto_save">Sauvegarde l\'état lors de la fermeture</string>
+    <string name="label_auto_load">Chargement Auto (Start)</string>
+    <string name="desc_auto_load">Reprendre depuis la dernière session</string>
+    <string name="label_quick_load">CHARGE RAPIDE</string>
+    <string name="btn_gallery">GALERIE</string>
+    <string name="btn_cheats">TRICHE</string>
+    <string name="btn_saves">SAVES</string>
+    <string name="label_diagnostics_show">[+] AFFICHER LES DIAGNOSTICS</string>
+    <string name="label_diagnostics_hide">[-] MASQUER LES DIAGNOSTICS</string>
+    <string name="label_diagnostics_title">DIAGNOSTICS DU JEU</string>
+    <string name="label_diag_system">SYSTÈME</string>
+    <string name="label_diag_path">CHEMIN</string>
+    <string name="label_diag_thumbnails">CANDIDATS MINIATURES</string>
+    <string name="menu_edit_metadata">Éditer les Métadonnées</string>
+    <string name="menu_manage_media">Gérer les Médias</string>
+    <string name="menu_config_editor">Éditeur de Configuration</string>
+    <string name="dialog_missing_title">Fichier non trouvé</string>
+    <string name="dialog_missing_message">Le fichier ROM est introuvable sur votre stockage.\n\nSouhaitez-vous retirer ce jeu de votre bibliothèque ?\n(Cela ne supprimera pas vos sauvegardes si elles existent encore)</string>
+    <string name="btn_delete_phoenix">Supprimer du Phoenix</string>
+    <string name="btn_keep_entry">Garder l\'entrée</string>
+    <string name="label_gallery_title">📸 CAPTURES &amp; MÉDIAS (%1$d)</string>
+    <string name="favorites">Favoris</string>
+</resources>

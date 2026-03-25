@@ -67,6 +67,10 @@ object GameDataManager {
     }
 
     private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
+    val allGamesFlow: kotlinx.coroutines.flow.StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
+    
+    private val _missingGamesFlow = MutableStateFlow<List<MissingGame>>(emptyList())
+    val missingGamesFlow: kotlinx.coroutines.flow.StateFlow<List<MissingGame>> = _missingGamesFlow.asStateFlow()
     internal val MANUFACTURER_NORM = mapOf(
         "Taito Corporation" to "Taito",
         "Taito Corporation Japan" to "Taito",
@@ -97,7 +101,11 @@ object GameDataManager {
 
     private val syncMutex = Mutex()
     private val playlistMutexMap = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+    private val missingGamesQueue = java.util.concurrent.ConcurrentLinkedQueue<MissingGame>()
     private var cachedAllGames: List<GameItem>? = null
+
+    private val MAJOR_BRANDS = com.retroplayarch.browser.retroplay.repository.GameRepository.MAJOR_BRANDS
+    private val ARCADE_THRESHOLD = com.retroplayarch.browser.retroplay.repository.GameRepository.ARCADE_THRESHOLD
     private val playlistCache = java.util.concurrent.ConcurrentHashMap<String, List<GameItem>>()
     private val pathToSystemMap = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>() 
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
@@ -605,6 +613,7 @@ object GameDataManager {
             // Clear previous report for a fresh start scan (only if full scan or if specifically requested)
             if (forceRefresh && specificPlaylist == null && target == ScanTarget.ALL) {
                 missingGamesQueue.clear()
+                _missingGamesFlow.value = emptyList()
             }
             
             val database = GameDatabase.getDatabase(context)
@@ -1876,9 +1885,9 @@ object GameDataManager {
         }
         
         withContext(Dispatchers.Main) {
-            // PHOENIX V14: REMOVED allGamesFlow collection. 30k items = startup death.
-            // _allGamesFlow.value = deduplicated
-            // cachedAllGames = deduplicated
+            // PHOENIX V14: RESTORED for ViewModel compatibility, but be aware of 30k items memory impact.
+            _allGamesFlow.value = deduplicated
+            cachedAllGames = deduplicated
             val duration = System.currentTimeMillis() - startTime
             android.util.Log.i("Performance", "refreshUiDataInternal (Total Games: ${deduplicated.size}) took ${duration}ms")
             

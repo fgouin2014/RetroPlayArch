@@ -21,6 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.R
+import com.retroplayarch.browser.retroplay.ui.components.SettingsHeader
+import com.retroplayarch.browser.retroplay.ui.components.SettingsCard
+import com.retroplayarch.browser.retroplay.util.AppLanguage
+import androidx.compose.ui.res.stringResource
 import com.retroplayarch.browser.retroplay.DirectoryPicker
 import com.retroplayarch.browser.retroplay.PlaylistManager
 import com.retroplayarch.browser.retroplay.ui.dialog.RomDiscoveryDialog
@@ -53,8 +57,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val activeDialog by viewModel.activeDialog.collectAsState()
     
-    // UI Helpers (Booleans for individual dialog visibility based on activeDialog)
+    // UI Helpers
     val showReconcileDialog = activeDialog == SettingsDialog.RECONCILE
+    val showLanguageDialog = activeDialog == SettingsDialog.LANGUAGE_SELECTOR
     val showRomDiscoveryDialog = activeDialog == SettingsDialog.ROM_DISCOVERY
     val showMetadataEnrichmentDialog = activeDialog == SettingsDialog.METADATA_ENRICHMENT
     val showScreenScraperEnrichmentDialog = activeDialog == SettingsDialog.SCREEN_SCRAPER
@@ -132,18 +137,26 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Cœurs d'Émulation",
-                    status = uiState.installedCoresLabel,
+                    description = uiState.installedCoresLabel,
                     iconRes = R.drawable.ic_cpu_24,
                     onClick = onNavigateToCores
                 )
             }
 
             // --- INTERFACE ---
-            item { SettingsHeader("Interface") }
+            item { SettingsHeader(stringResource(R.string.section_interface)) }
             item {
                 SettingsCard(
-                    title = "Thème de l'Interface",
-                    status = uiState.currentThemeLabel,
+                    title = stringResource(R.string.language),
+                    description = uiState.currentLanguage.displayName,
+                    iconRes = R.drawable.ic_settings_24, 
+                    onClick = { viewModel.showDialog(SettingsDialog.LANGUAGE_SELECTOR) }
+                )
+            }
+            item {
+                SettingsCard(
+                    title = stringResource(R.string.item_theme),
+                    description = uiState.currentThemeLabel,
                     iconRes = R.drawable.ic_palette_24,
                     onClick = { viewModel.showDialog(SettingsDialog.THEME) }
                 )
@@ -338,7 +351,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Générateur de Playlists (.lpl)",
-                    status = "Scan classique (Console, Arcade, Réparation)",
+                    description = "Scan classique (Console, Arcade, Réparation)",
                     iconRes = R.drawable.ic_build_24,
                     onClick = { viewModel.showDialog(SettingsDialog.LEGACY_SCAN_OPTIONS) }
                 )
@@ -421,7 +434,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Répertoire des Playlists",
-                    status = uiState.playlistDir,
+                    description = uiState.playlistDir,
                     iconRes = R.drawable.ic_list_24,
                     onClick = {
                         pickerInitialPath = uiState.playlistDir
@@ -435,7 +448,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Répertoire des Miniatures",
-                    status = uiState.thumbnailsDir,
+                    description = uiState.thumbnailsDir,
                     iconRes = R.drawable.ic_image_24,
                     onClick = {
                         pickerInitialPath = uiState.thumbnailsDir
@@ -449,7 +462,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Répertoire des ROMs",
-                    status = uiState.romsDir,
+                    description = uiState.romsDir,
                     iconRes = R.drawable.ic_games_24,
                     onClick = {
                         pickerInitialPath = uiState.romsDir
@@ -466,7 +479,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Mise à Jour en Ligne",
-                    status = "Cœurs, Assets, Triche, Bases de données",
+                    description = "Cœurs, Assets, Triche, Bases de données",
                     iconRes = R.drawable.ic_cloud_download_24,
                     onClick = onNavigateToUpdater
                 )
@@ -474,7 +487,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Paramètres Avancés",
-                    status = "Menu RetroArch natif",
+                    description = "Menu RetroArch natif",
                     iconRes = R.drawable.ic_settings_24,
                     onClick = { navigateTo("com.retroplayarch.browser.mainmenu.MainMenuActivity") }
                 )
@@ -482,7 +495,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Gestionnaire de Fichiers",
-                    status = "Explorer le stockage interne",
+                    description = "Explorer le stockage interne",
                     iconRes = R.drawable.ic_folder_open_24,
                     onClick = onNavigateToFileManager
                 )
@@ -493,7 +506,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Explorateur de Données (SQLite)",
-                    status = "Vue technique et filtres avancés (Room)",
+                    description = "Vue technique et filtres avancés (Room)",
                     iconRes = R.drawable.ic_storage_24,
                     onClick = onNavigateToDbExplorer
                 )
@@ -501,7 +514,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Audit de la Base (Debug)",
-                    status = "Identifier les chemins des 3324 jeux",
+                    description = "Identifier les chemins des 3324 jeux",
                     iconRes = R.drawable.ic_search_24,
                     onClick = { 
                         viewModel.debugDbPaths()
@@ -512,7 +525,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Régénérer Index Web",
-                    status = "Recrée les fichiers statiques (OpenVGDB)",
+                    description = "Recrée les fichiers statiques (OpenVGDB)",
                     iconRes = R.drawable.ic_sync_24,
                     onClick = { viewModel.rebuildWebIndex() }
                 )
@@ -520,7 +533,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Réinitialiser la Bibliothèque",
-                    status = "Wipe DB, Cache ou Reset Total (Nuclear)",
+                    description = "Wipe DB, Cache ou Reset Total (Nuclear)",
                     iconRes = R.drawable.ic_delete_24,
                     onClick = { viewModel.showDialog(SettingsDialog.RESET_OPTIONS) }
                 )
@@ -568,7 +581,7 @@ fun SettingsScreen(
             item {
                 SettingsCard(
                     title = "Outils de Diagnostic",
-                    status = "Sauvegarde de config, DB et logs système",
+                    description = "Sauvegarde de config, DB et logs système",
                     iconRes = R.drawable.ic_build_24,
                     onClick = { viewModel.showDialog(SettingsDialog.DEBUG_MENU) }
                 )
@@ -882,47 +895,39 @@ fun SettingsScreen(
             }
         )
     }
-}
 
-@Composable
-fun SettingsHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-    )
-}
-
-@Composable
-fun SettingsCard(
-    title: String,
-    status: String,
-    iconRes: Int,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(id = iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (showLanguageDialog) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissDialog() },
+            title = { Text(stringResource(R.string.language)) },
+            text = {
+                Column {
+                    AppLanguage.values().forEach { language ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { 
+                                    viewModel.selectLanguage(language)
+                                    viewModel.dismissDialog()
+                                    // Trigger activity recreation to apply locale
+                                    (context as? android.app.Activity)?.recreate()
+                                }
+                                .padding(vertical = 12.dp)
+                        ) {
+                            RadioButton(
+                                selected = uiState.currentLanguage == language,
+                                onClick = null // Managed by Row click
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(language.displayName)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.ok)) }
             }
-        }
+        )
     }
 }

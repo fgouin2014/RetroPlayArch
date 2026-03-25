@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import com.retroplayarch.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.*
@@ -37,6 +39,10 @@ import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 import com.retroplayarch.browser.retroplay.ui.components.LogoPicker
 import com.retroplayarch.browser.retroplay.ui.components.CategoryHeroBanner
 import com.retroplayarch.browser.retroplay.ui.components.SectionHeader
+import com.retroplayarch.browser.retroplay.ui.components.StatItem
+import com.retroplayarch.browser.retroplay.ui.components.ModernActionCard
+import com.retroplayarch.browser.retroplay.ui.components.GenreCard
+import com.retroplayarch.browser.retroplay.ui.components.AlphabetBanner
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -91,9 +97,9 @@ fun DashboardScreen(
             topBar = {
                 var expanded by remember { mutableStateOf(false) }
                 val pageName = when(pagerState.currentPage) {
-                    0 -> "ACCUEIL"
-                    1 -> "CONSOLES"
-                    2 -> "ARCADES"
+                    0 -> stringResource(R.string.nav_home)
+                    1 -> stringResource(R.string.nav_consoles)
+                    2 -> stringResource(R.string.nav_arcades)
                     else -> "PHOENIX"
                 }
                 
@@ -128,7 +134,7 @@ fun DashboardScreen(
                                 onDismissRequest = { expanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("ACCUEIL") },
+                                    text = { Text(stringResource(R.string.nav_home)) },
                                     leadingIcon = { Icon(Icons.Default.Home, null) },
                                     onClick = {
                                         scope.launch { pagerState.animateScrollToPage(0) }
@@ -136,7 +142,7 @@ fun DashboardScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("CONSOLES") },
+                                    text = { Text(stringResource(R.string.nav_consoles)) },
                                     leadingIcon = { Icon(Icons.Default.VideogameAsset, null) },
                                     onClick = {
                                         scope.launch { pagerState.animateScrollToPage(1) }
@@ -144,7 +150,7 @@ fun DashboardScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("ARCADES") },
+                                    text = { Text(stringResource(R.string.nav_arcades)) },
                                     leadingIcon = { Icon(Icons.Default.SportsEsports, null) },
                                     onClick = {
                                         scope.launch { pagerState.animateScrollToPage(2) }
@@ -159,7 +165,7 @@ fun DashboardScreen(
                     ),
                     actions = {
                         IconButton(onClick = onSettingsClick) {
-                            Icon(Icons.Default.Settings, contentDescription = "Paramètres")
+                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                         }
                     }
                 )
@@ -167,7 +173,7 @@ fun DashboardScreen(
         ) { padding ->
             if (uiState.isLoading) {
                 com.retroplayarch.browser.retroplay.ui.components.PhoenixLoadingScreen(
-                    message = "Optimisation Phoenix..."
+                    message = stringResource(R.string.loading_optimization)
                 )
             } else {
                 HorizontalPager(
@@ -264,8 +270,8 @@ fun DashboardScreen(
 
                     // Option: Scan System
                     ListItem(
-                        headlineContent = { Text("Scanner ce système") },
-                        supportingContent = { Text("Rechercher les nouveaux jeux") },
+                        headlineContent = { Text(stringResource(R.string.menu_scan_system)) },
+                        supportingContent = { Text(stringResource(R.string.menu_scan_system_desc)) },
                         leadingContent = { Icon(Icons.Default.Sync, null) },
                         modifier = Modifier.clickable {
                             showSystemMenu = false
@@ -275,7 +281,7 @@ fun DashboardScreen(
 
                     // Option 1: Change Image
                     ListItem(
-                        headlineContent = { Text("Changer l'image du système") },
+                        headlineContent = { Text(stringResource(R.string.menu_change_image)) },
                         leadingContent = { Icon(Icons.Default.Image, null) },
                         modifier = Modifier.clickable {
                             showSystemMenu = false
@@ -333,7 +339,7 @@ fun DashboardScreen(
                 },
                 onDismiss = { showCoreSelector = false },
                 showApplyToPlaylist = true, // SHOW checkbox
-                checkboxLabel = "Force Override (Écraser manuels)" // Custom Label
+                checkboxLabel = stringResource(R.string.menu_force_override) // Custom Label
             )
         }
 
@@ -378,9 +384,9 @@ fun DashboardScreen(
         if (showEnrichmentWarning) {
             AlertDialog(
                 onDismissRequest = { showEnrichmentWarning = false },
-                title = { Text("Enrichissement Global") },
+                title = { Text(stringResource(R.string.dialog_enrichment_title)) },
                 text = { 
-                    Text("Phoenix va analyser l'intégralité de votre bibliothèque pour compléter les métadonnées manquantes (Titres, Genres, Joueurs).\n\nCe processus peut être long selon la taille de votre collection. Voulez-vous continuer ?")
+                    Text(stringResource(R.string.dialog_enrichment_desc))
                 },
                 confirmButton = {
                     Button(
@@ -389,12 +395,12 @@ fun DashboardScreen(
                             onManualSync()
                         }
                     ) {
-                        Text("Continuer")
+                        Text(stringResource(R.string.btn_continue))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showEnrichmentWarning = false }) {
-                        Text("Annuler")
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             )
@@ -687,17 +693,25 @@ fun ActionHeroGallery(
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            QuickSearchCard(
+            ModernActionCard(
+                text = "RECHERCHE\nGLOBALE",
+                icon = Icons.Default.Search,
                 onClick = onSearchClick,
                 modifier = Modifier.weight(1f)
             )
-            ShuffleCard(
+            ModernActionCard(
+                text = "SURPRISE\nME",
+                icon = Icons.Default.Casino,
                 onClick = onShuffleClick,
                 modifier = Modifier.weight(1f)
             )
-            MaintenanceCard(
+            ModernActionCard(
+                text = "MAINTENANCE\nMETADATA",
+                icon = Icons.Default.Build,
                 onClick = onOrphanGamesClick,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                primaryColor = MaterialTheme.colorScheme.tertiary,
+                secondaryColor = MaterialTheme.colorScheme.surfaceVariant
             )
         }
 
@@ -727,374 +741,4 @@ fun ActionHeroGallery(
     }
 }
 
-@Composable
-fun QuickSearchCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
-    
-    Card(
-        onClick = onClick,
-        modifier = modifier.height(100.dp),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f)),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.8f),
-                            secondaryColor.copy(alpha = 0.6f)
-                        )
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.White
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "RECHERCHE\nGLOBALE",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = Color.White
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ShuffleCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
-    
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "ShuffleScale"
-    )
-
-    Card(
-        onClick = onClick,
-        interactionSource = interactionSource,
-        modifier = modifier
-            .height(100.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f)),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.8f),
-                            secondaryColor.copy(alpha = 0.6f)
-                        )
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Casino,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.White
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "SURPRISE\nME",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = Color.White
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun GenreCard(
-    genre: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = genre,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
-}
-
-@Composable
-fun StatItem(
-    label: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.height(72.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                modifier = Modifier.size(40.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.width(12.dp))
-            
-            Column(verticalArrangement = Arrangement.Center) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-@Composable
-fun TopPlayedSection(
-    games: List<com.retroplayarch.browser.retroplay.GameItem>,
-    onGameClick: (com.retroplayarch.browser.retroplay.GameItem) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val maxTime = games.firstOrNull()?.runtimeTotalSeconds ?: 1L
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = "🏆 Top 5 Temps de Jeu",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                games.forEachIndexed { index, game ->
-                    TopGameItem(
-                        game = game,
-                        rank = index + 1,
-                        progress = game.runtimeTotalSeconds.toFloat() / maxTime.toFloat(),
-                        onClick = { onGameClick(game) }
-                    )
-                    if (index < games.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun TopGameItem(
-    game: com.retroplayarch.browser.retroplay.GameItem,
-    rank: Int,
-    progress: Float,
-    onClick: () -> Unit
-) {
-    val hours = game.runtimeTotalSeconds / 3600
-    val minutes = (game.runtimeTotalSeconds % 3600) / 60
-    val timeStr = if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            modifier = Modifier.size(32.dp),
-            shape = RoundedCornerShape(8.dp),
-            color = if (rank == 1) Color(0xFFFFD700) else MaterialTheme.colorScheme.secondaryContainer
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    rank.toString(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (rank == 1) Color.Black else MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
-
-        Spacer(Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = game.displayTitle,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = timeStr,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            
-            Spacer(Modifier.height(8.dp))
-            
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-            )
-        }
-    }
-}
-
-@Composable
-fun MaintenanceCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val primaryColor = MaterialTheme.colorScheme.tertiary
-    val secondaryColor = MaterialTheme.colorScheme.surfaceVariant
-    
-    Card(
-        onClick = onClick,
-        modifier = modifier.height(100.dp),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, primaryColor.copy(alpha = 0.5f)),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            primaryColor.copy(alpha = 0.8f),
-                            secondaryColor.copy(alpha = 0.6f)
-                        )
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Build,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.White
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "MAINTENANCE\nMETADATA",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = Color.White
-                )
-            }
-        }
-    }
-}
+// PHOENIX: Removed local StatItem, GenreCard, and Action Cards as they are now in ui.components

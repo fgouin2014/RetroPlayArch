@@ -30,6 +30,8 @@ import com.retroplayarch.browser.preferences.util.UserPreferences
 import java.io.File
 import com.retroplayarch.browser.retroplay.util.RegionTagManager
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
+import com.retroplayarch.browser.retroplay.util.LanguageManager
+import com.retroplayarch.browser.retroplay.util.AppLanguage
 
 /**
  * Scan Result for modern Phoenix Scanner
@@ -57,7 +59,8 @@ enum class SettingsDialog {
     DIRECTORY_PICKER,
     CONFIG_DUMP,
     LEGACY_SCAN_OPTIONS,
-    DEBUG_MENU
+    DEBUG_MENU,
+    LANGUAGE_SELECTOR
 }
 
 /**
@@ -75,6 +78,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         private const val TAG = "SettingsVM"
     }
     private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val languageManager = LanguageManager(application)
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -139,7 +143,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 romsDir = romsDir,
                 isKioskModeEnabled = prefs.getBoolean(KEY_KIOSK_MODE, true),
                 showFailuresEnabled = prefs.getBoolean(KEY_SHOW_FAILURES, true),
-                isWebServerEnabled = prefs.getBoolean(KEY_WEB_SERVER, false)
+                isWebServerEnabled = prefs.getBoolean(KEY_WEB_SERVER, false),
+                currentLanguage = languageManager.currentLanguage
             )
         }
     }
@@ -213,6 +218,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         prefs.edit().putString(KEY_THEME, themeValue).apply()
         syncRetroArchTheme(themeValue)
         refreshStatus()
+    }
+
+    /**
+     * Updates the app language and triggers a refresh.
+     */
+    fun selectLanguage(language: AppLanguage) {
+        languageManager.currentLanguage = language
+        _uiState.update { it.copy(currentLanguage = language) }
+        // Note: Actual locale application happens at Activity level via attachBaseContext
+        // To apply immediately, we'll need to trigger an activity recreation
     }
 
     /**
@@ -1061,5 +1076,6 @@ data class SettingsUiState(
     val completionMessage: String? = null,
     val isProcessing: Boolean = false,
     val processingMessage: String = "",
-    val processingProgress: Float = 0f
+    val processingProgress: Float = 0f,
+    val currentLanguage: AppLanguage = AppLanguage.DEFAULT
 )

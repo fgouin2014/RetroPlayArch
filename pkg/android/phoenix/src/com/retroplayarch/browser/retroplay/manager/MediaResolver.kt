@@ -6,7 +6,7 @@ import android.util.Log
 import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.db.GameEntity
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
-import com.retroplayarch.browser.retroplay.metadata.ThumbnailDownloader
+import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

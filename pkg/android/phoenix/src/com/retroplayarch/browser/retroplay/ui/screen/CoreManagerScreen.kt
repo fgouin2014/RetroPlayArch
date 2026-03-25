@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.R
+import com.retroplayarch.browser.retroplay.ui.components.CoreItemCard
 import com.retroplayarch.browser.retroplay.CoreInfo
 
 @OptIn(ExperimentalMaterial3Api::class)

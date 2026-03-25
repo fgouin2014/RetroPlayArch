@@ -11,8 +11,11 @@ import android.net.Uri
 import android.widget.Toast
 import java.io.File
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import com.retroplayarch.browser.retroplay.util.LanguageManager
+import com.retroplayarch.browser.retroplay.util.LocaleHelper
+import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,6 +64,12 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: DashboardViewModel by viewModels()
     private var isPermissionRequestUserInitiated: Boolean = false
+
+    override fun attachBaseContext(newBase: Context) {
+        val languageManager = LanguageManager(newBase)
+        val context = LocaleHelper.wrap(newBase, languageManager.getLocaleCode())
+        super.attachBaseContext(context)
+    }
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
