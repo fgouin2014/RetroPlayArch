@@ -938,28 +938,29 @@ object GameDataManager {
     }
 
     suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
-        // LPL Decoupling: Load playlist names from BOTH files and Database
-        val filePlaylists = PlaylistManager.loadPlaylistNames(context)
         val database = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
         
-        // Fetch all distinct playlist names from DB (Direct-DB support)
-        val dbPlaylists = gameDao.getDistinctPlaylists()
+        // 0. Load Dynamic Configurations (Logos, visibility, etc.)
+        val configs = gameDao.getAllSystemConfigs().first().associateBy { it.systemName }
         
-        // Merge and deduplicate
+        // LPL Decoupling: Load playlist names from BOTH files and Database
+        val filePlaylists = PlaylistManager.loadPlaylistNames(context)
+        val dbPlaylists = gameDao.getDistinctPlaylists()
         val playlistNames = (filePlaylists + dbPlaylists).distinct()
+        
         val result = mutableListOf<SystemItem>()
 
         // 1. CONSOLES HEADER
         result.add(SystemItem(
             name = "Consoles", 
             type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
-            logo = resolveConsoleLogo(context, null, "console")
+            logo = resolveConsoleLogo(context, configs["Consoles"]?.customLogoPath, "console")
         ))
 
         // Navigation / Specials
-        result.add(SystemItem("Favorites", "favorites", resolveConsoleLogo(context, "favorites", "Favorites")))
-        result.add(SystemItem("History", "history", resolveConsoleLogo(context, "history", "History")))
+        result.add(SystemItem("Favorites", "favorites", resolveConsoleLogo(context, configs["Favorites"]?.customLogoPath, "Favorites")))
+        result.add(SystemItem("History", "history", resolveConsoleLogo(context, configs["History"]?.customLogoPath, "History")))
 
         // Console Playlists
         val consolePlaylists = playlistNames.filter { 
@@ -975,7 +976,11 @@ object GameDataManager {
         
         consolePlaylists.forEach { name ->
             val count = gameDao.countGamesByPlaylist(name)
-            result.add(SystemItem(name = name, logo = resolveConsoleLogo(context, null, name), gameCount = count))
+            result.add(SystemItem(
+                name = name, 
+                logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name), 
+                gameCount = count
+            ))
         }
 
         // Helper for Arcade Grouping
@@ -983,7 +988,8 @@ object GameDataManager {
             result.add(SystemItem(
                 name = headerName, 
                 type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
-                logo = resolveConsoleLogo(context, null, logoName)
+                logo = resolveConsoleLogo(context, configs[headerName]?.customLogoPath, logoName),
+                isArcade = true
             ))
             
             val sectionItems = mutableListOf<SystemItem>()
@@ -998,9 +1004,10 @@ object GameDataManager {
                     
                     sectionItems.add(SystemItem(
                         name = cleanName,
-                        logo = resolveConsoleLogo(context, null, cleanName),
+                        logo = resolveConsoleLogo(context, configs[playlist]?.customLogoPath, cleanName),
                         parentSystem = playlist,
-                        gameCount = count
+                        gameCount = count,
+                        isArcade = true
                     ))
                 }
             }
@@ -1012,10 +1019,7 @@ object GameDataManager {
             
             rawCounts.forEach { item ->
                 val rawName = item.manufacturer
-                var normName = MANUFACTURER_NORM[rawName] ?: rawName
-                
-                // Fuzzy merge for major brands
-                MAJOR_BRANDS.find { normName.startsWith(it) }?.let { normName = it }
+                var normName = getNormalizedManufacturer(rawName)
                 
                 if (normName in MAJOR_BRANDS || item.count >= ARCADE_THRESHOLD) {
                     groupedCounts[normName] = (groupedCounts[normName] ?: 0) + item.count
@@ -1027,10 +1031,11 @@ object GameDataManager {
             groupedCounts.forEach { (name, count) ->
                 sectionItems.add(SystemItem(
                     name = name,
-                    logo = resolveConsoleLogo(context, null, name),
+                    logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name),
                     parentSystem = primaryPlaylist,
-                    filterValue = name, // We might need to handle normalization in LibraryViewModel filter too?
-                    gameCount = count
+                    filterValue = name, 
+                    gameCount = count,
+                    isArcade = true
                 ))
             }
             
@@ -1038,10 +1043,11 @@ object GameDataManager {
                 sectionItems.add(SystemItem(
                     name = "Autres Manufacturers",
                     logoHint = "unknown",
-                    logo = resolveConsoleLogo(context, null, "unknown"),
+                    logo = resolveConsoleLogo(context, configs["Autres Manufacturers"]?.customLogoPath, "unknown"),
                     parentSystem = primaryPlaylist,
-                    filterValue = "OTHERS_GROUPED", // Special filter for LibraryViewModel
-                    gameCount = othersCount
+                    filterValue = "OTHERS_GROUPED", 
+                    gameCount = othersCount,
+                    isArcade = true
                 ))
             }
             
@@ -1051,19 +1057,21 @@ object GameDataManager {
                 sectionItems.add(SystemItem(
                     name = "Autres Arcade",
                     logoHint = "unknown",
-                    logo = resolveConsoleLogo(context, null, "unknown"),
+                    logo = resolveConsoleLogo(context, configs["Autres Arcade"]?.customLogoPath, "unknown"),
                     parentSystem = primaryPlaylist,
                     filterValue = "UNKNOWN_ORPHAN",
-                    gameCount = unknownCount
+                    gameCount = unknownCount,
+                    isArcade = true
                 ))
             }
             
-            // Sort Alphabetically (excluding headers which are handled)
+            // Sort Alphabetically
             result.addAll(sectionItems.sortedBy { it.name.lowercase() })
         }
 
         // 2. MAME SECTION
         val mamePrimary = playlistNames.find { it == "MAME" } ?: 
+                        playlistNames.find { it.equals("MAME Arcade", ignoreCase = true) } ?:
                         playlistNames.find { it.contains("MAME", ignoreCase = true) }
         
         if (mamePrimary != null) {
@@ -1075,13 +1083,34 @@ object GameDataManager {
 
         // 3. FBNEO SECTION
         val fbneoPrimary = playlistNames.find { it == "FBNeo - Arcade Games" } ?: 
+                         playlistNames.find { it.equals("FBNeo Arcade", ignoreCase = true) } ?:
                          playlistNames.find { it.contains("FBNeo", ignoreCase = true) || it.contains("FinalBurn", ignoreCase = true) }
         
         if (fbneoPrimary != null) {
             val fbneoSubs = playlistNames.filter { 
                 it != fbneoPrimary && (it.contains("CPS") || it.equals("PGM", ignoreCase = true) || it.equals("Psikyo", ignoreCase = true)) 
             }
-            processArcadeSection("FBNeo Arcade", fbneoPrimary, fbneoSubs, "fbneo")
+            processArcadeSection("FBNeo Arcade", fbneoPrimary, fbneoSubs, "FBNeo")
+        }
+
+        // 4. HACKS & PROTOS SECTION
+        val summaries = gameDao.getSystemSummary().first()
+        val hackSummaries = summaries.filter { it.systemCategory == "ARCADE_HACKS" }
+        if (hackSummaries.isNotEmpty()) {
+            val hackCount = hackSummaries.sumOf { it.count }
+            result.add(SystemItem(
+                name = "Arcade Hacks & Prototypes", 
+                type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
+                logo = resolveConsoleLogo(context, configs["Arcade Hacks & Prototypes"]?.customLogoPath, "hacks"),
+                isArcade = true
+            ))
+            result.add(SystemItem(
+                name = "Arcade Hacks",
+                logo = resolveConsoleLogo(context, configs["Arcade Hacks"]?.customLogoPath, "hacks"),
+                parentSystem = "Arcade Hacks & Prototypes",
+                gameCount = hackCount,
+                isArcade = true
+            ))
         }
 
         result

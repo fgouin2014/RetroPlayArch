@@ -224,7 +224,7 @@ fun DashboardScreen(
                             },
                             showSectionTitle = true,
                             showSectionHeaders = true,
-                            showExploreBadge = false // USER REQUEST: Remove "EXPLORER" badge from Arcade headers
+                            showExploreBadge = false 
                         )
                     }
                 }
@@ -306,6 +306,7 @@ fun DashboardScreen(
         // PHOENIX: Overlays outside Scaffold to cover Bars
         if (showLogoPicker) {
             LogoPicker(
+                systemName = logoPickerSystemName,
                 onDismiss = { showLogoPicker = false },
                 onLogoSelected = { path ->
                     dashboardViewModel.updateSystemLogo(logoPickerSystemName, path)

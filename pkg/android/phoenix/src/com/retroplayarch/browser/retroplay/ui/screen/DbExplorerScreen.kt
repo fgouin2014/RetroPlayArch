@@ -625,9 +625,10 @@ fun SystemsTable(
     if (showLogoPickerForSystem != null) {
         val systemName = showLogoPickerForSystem!!
         LogoPicker(
+            systemName = systemName,
             onDismiss = { showLogoPickerForSystem = null },
             onLogoSelected = { path ->
-                val current = systems.find { it.systemName == systemName } ?: com.retroplayarch.browser.retroplay.db.SystemConfigEntity(systemName)
+                val current = (systems.find { it.systemName == systemName } ?: com.retroplayarch.browser.retroplay.db.SystemConfigEntity(systemName))
                 onUpdateConfig(current.copy(customLogoPath = path))
                 showLogoPickerForSystem = null
             }

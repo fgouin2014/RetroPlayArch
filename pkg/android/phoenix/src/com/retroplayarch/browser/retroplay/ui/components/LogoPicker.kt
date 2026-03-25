@@ -25,6 +25,7 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogoPicker(
+    systemName: String,
     onDismiss: () -> Unit,
     onLogoSelected: (String) -> Unit
 ) {
@@ -70,7 +71,18 @@ fun LogoPicker(
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 }
-                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = systemName,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
                 Spacer(Modifier.height(16.dp))
                 
                 OutlinedTextField(
@@ -90,11 +102,11 @@ fun LogoPicker(
                     }
                 } else {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 100.dp),
+                        columns = GridCells.Adaptive(minSize = 120.dp), // Increased size for better text room
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(filteredLogos) { logoPath ->
                             LogoCard(
@@ -138,9 +150,12 @@ fun LogoCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = name,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                style = MaterialTheme.typography.bodySmall, // Larger than labelSmall
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
