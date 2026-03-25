@@ -311,3 +311,7 @@ pkg/android/phoenix/*.txt
 
 # Emscripten bundle parts (large binaries, should not be in git)
 pkg/emscripten/libretro/frontend/bundle.zip.*
+
+# Backups & APKs
+backups/
+*.apk
