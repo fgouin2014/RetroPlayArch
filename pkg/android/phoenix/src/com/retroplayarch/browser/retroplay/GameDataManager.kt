@@ -47,24 +47,26 @@ object GameDataManager {
 
     const val ASSET_FALLBACK = "file:///android_asset/img/fallback.png"
 
-    private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
-    val allGamesFlow: StateFlow<List<GameItem>> = _allGamesFlow.asStateFlow()
-
-    private val _missingGamesFlow = MutableStateFlow<List<MissingGame>>(emptyList())
-    val missingGamesFlow: StateFlow<List<MissingGame>> = _missingGamesFlow.asStateFlow()
-    private val missingGamesQueue = java.util.concurrent.ConcurrentLinkedQueue<MissingGame>()
+    // PHOENIX V100: Repositories and Managers for Phase 1 Refactor
+    private lateinit var _repository: com.retroplayarch.browser.retroplay.repository.GameRepository
+    private lateinit var _syncManager: com.retroplayarch.browser.retroplay.manager.PlaylistSyncManager
     
-    // ARCADE GROUPING CONSTANTS
-    const val ARCADE_THRESHOLD = 14
-    val MAJOR_BRANDS = setOf(
-        "Capcom", "Sega", "Konami", "Namco", "SNK", "Taito", "Data East", "Irem", 
-        "Technos", "Atari", "Midway", "Cave", "Psikyo", "Banpresto", "Jaleco", "Visco",
-        "Nintendo", "Sony", "Microsoft", "NEC", "Panasonic", "Bandai", "Williams",
-        "Bally", "Gottlieb", "Exidy", "Universal", "Nichibutsu", "Toaplan", "Seibu",
-        "Raizing", "Eighting", "Mitchell", "Tecmo", "Kaneko", "Sammy", "IGS", "Seta",
-        "Epyx", "Nihon Bussan", "NMK", "UPL", "Valadon", "Stern", "Zaccaria", "Gaelco",
-        "Comad", "Afega", "Aruze", "Video System", "Alpha Denshi"
-    )
+    // Lazy holders to avoid premature initialization before Context is ready
+    private fun getRepo(context: Context): com.retroplayarch.browser.retroplay.repository.GameRepository {
+        if (!::_repository.isInitialized) {
+            _repository = com.retroplayarch.browser.retroplay.repository.GameRepository(context)
+        }
+        return _repository
+    }
+    
+    private fun getSyncManager(context: Context): com.retroplayarch.browser.retroplay.manager.PlaylistSyncManager {
+        if (!::_syncManager.isInitialized) {
+            _syncManager = com.retroplayarch.browser.retroplay.manager.PlaylistSyncManager(context, getRepo(context))
+        }
+        return _syncManager
+    }
+
+    private val _allGamesFlow = MutableStateFlow<List<GameItem>>(emptyList())
     internal val MANUFACTURER_NORM = mapOf(
         "Taito Corporation" to "Taito",
         "Taito Corporation Japan" to "Taito",
@@ -81,16 +83,9 @@ object GameDataManager {
         "Video System Co." to "Video System"
     )
 
+    @Deprecated("Use GameRepository.getNormalizedManufacturer", ReplaceWith("com.retroplayarch.browser.retroplay.repository.GameRepository.getNormalizedManufacturer(rawName)"))
     fun getNormalizedManufacturer(rawName: String): String {
-        if (rawName.isEmpty()) return ""
-        var normName = MANUFACTURER_NORM[rawName] ?: rawName
-        
-        // Case-insensitive search for major brands
-        MAJOR_BRANDS.find { brand -> 
-            normName.equals(brand, ignoreCase = true) || normName.startsWith(brand, ignoreCase = true) 
-        }?.let { foundBrand -> normName = foundBrand }
-        
-        return normName
+        return com.retroplayarch.browser.retroplay.repository.GameRepository.getNormalizedManufacturer(rawName)
     }
 
     private suspend fun calculateFileHash(file: File): String {
@@ -150,20 +145,24 @@ object GameDataManager {
     // --- PHOENIX V8.9: DAO WRAPPERS FOR LAZY LOADING ---
 
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).getRandomGame()"))
     suspend fun getRandomGame(context: Context): GameEntity? {
-        return GameDatabase.getDatabase(context).gameDao().getRandomGame()
+        return getRepo(context).getRandomGame()
     }
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).getTotalGamesCount()"))
     suspend fun getTotalGamesCount(context: Context): Int {
-        return GameDatabase.getDatabase(context).gameDao().getTotalGamesCount()
+        return getRepo(context).getTotalGamesCount()
     }
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).getTotalRuntimeSeconds()"))
     suspend fun getTotalRuntimeSeconds(context: Context): Long {
-        return GameDatabase.getDatabase(context).gameDao().getTotalRuntimeSeconds() ?: 0L
+        return getRepo(context).getTotalRuntimeSeconds()
     }
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).getTotalPlayCount()"))
     suspend fun getTotalPlayCount(context: Context): Int {
-        return GameDatabase.getDatabase(context).gameDao().getTotalPlayCount() ?: 0
+        return getRepo(context).getTotalPlayCount()
     }
     
     suspend fun getDistinctGenres(context: Context, playlist: String): List<String> {
@@ -398,43 +397,29 @@ object GameDataManager {
         return@withContext freshGame
     }
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).updateGame(mapItemToEntity(game))"))
     suspend fun updateGameMetadata(context: Context, game: GameItem) = withContext(Dispatchers.IO) {
-        val database = GameDatabase.getDatabase(context)
-        val dao = database.gameDao()
-        
-        // PHOENIX V40: Increment trigger for cache busting in UI
         val updatedGame = game.copy(
             isUserModified = true,
             mediaRefreshTrigger = System.currentTimeMillis()
         )
-        
-        dao.updateGame(mapItemToEntity(updatedGame))
-        
-        // PHOENIX V11: Update in-memory flow immediately for instant UI feedback
+        getRepo(context).updateGame(mapItemToEntity(updatedGame))
         updateGameInFlow(updatedGame)
     }
 
-    /**
-     * PHOENIX V11: Efficiently updates a single item in the global flow.
-     */
     private fun updateGameInFlow(game: GameItem) {
         val currentList = _allGamesFlow.value.toMutableList()
         val index = currentList.indexOfFirst { it.path == game.path }
         if (index != -1) {
             currentList[index] = game
             _allGamesFlow.value = currentList
-            
-            // Also update any internal lists if needed
             cachedAllGames = currentList
         }
     }
 
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).deleteGameByPath(path)"))
     suspend fun deleteGame(context: Context, path: String) = withContext(Dispatchers.IO) {
-        val database = GameDatabase.getDatabase(context)
-        val dao = database.gameDao()
-        dao.deleteGameByPath(path)
-        
-        // Remove from memory flow
+        getRepo(context).deleteGameByPath(path)
         val currentList = _allGamesFlow.value.toMutableList()
         currentList.removeAll { it.path == path }
         _allGamesFlow.value = currentList
@@ -445,42 +430,21 @@ object GameDataManager {
     /**
      * Track game launch in Phoenix's own history (independent of content_history.lpl)
      */
+    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).trackGameLaunch(gamePath)"))
     suspend fun trackGameLaunch(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
-        val database = GameDatabase.getDatabase(context)
-        val dao = database.gameDao()
-        val game = dao.getGameByPath(gamePath) ?: return@withContext
-        
-        val updatedGame = game.copy(
-            lastPlayed = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
-                .format(java.util.Date()),
-            playCount = game.playCount + 1
-        )
-        
-        dao.updateGame(updatedGame)
+        getRepo(context).trackGameLaunch(gamePath)
     }
     
     /**
      * Toggle favorite status for a game
      * Updates DB and delegates .lpl sync to PlaylistManager
      */
+    @Deprecated("Use PlaylistSyncManager", ReplaceWith("getSyncManager(context).toggleFavorite(game)"))
     suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
-        val database = GameDatabase.getDatabase(context)
-        val dao = database.gameDao()
-        
-        // 1. Get current status from DB
-        val game = dao.getGameByPath(gamePath) ?: return@withContext false
-        val newStatus = !game.isFavorite
-        
-        // 2. Update DB for ALL variants of this game path
-        dao.updateFavoriteStatus(gamePath, newStatus)
-        
-        // 3. Update LPL file for RetroArch compatibility
-        PlaylistManager.toggleFavorite(context, gamePath, game.label, game.corePath, game.coreName, game.crc, game.dbName)
-        
-        // 4. Force a UI refresh to reflect changes immediately
+        val gameItem = getGameItemByPath(context, gamePath) ?: return@withContext false
+        val result = getSyncManager(context).toggleFavorite(gameItem)
         refreshUiData(context)
-        
-        newStatus
+        result
     }
     
     /**
@@ -1404,55 +1368,15 @@ object GameDataManager {
     /**
      * PHOENIX: Extracted pure candidate generation for on-demand use (like Diagnostics).
      */
+    @Deprecated("Use MediaResolver", ReplaceWith("com.retroplayarch.browser.retroplay.manager.MediaResolver.generateThumbnailCandidates(game)"))
     fun generateThumbnailCandidates(game: GameItem): List<String> {
-        val candidates = mutableListOf<String>()
-        
-        // PHOENIX V34: Highest Priority - Explicit User Override
-        game.mediaBaseName?.let { 
-            candidates.add(it)
-            candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(it))
-        }
-
-        // 1. Get the raw base name from the path (before sanitization)
-        val rawRomBaseName = if (game.path.contains("#")) {
-            game.path.substringAfterLast("#").substringBeforeLast(".")
-        } else {
-            game.path.substringAfterLast("/").substringBeforeLast(".")
-        }
-        candidates.add(rawRomBaseName)
-        candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(rawRomBaseName))
-
-        if (game.systemCategory.startsWith("ARCADE")) {
-            if (game.label.isNotEmpty()) {
-                candidates.add(game.label)
-                candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(game.label))
-            }
-            val mappingEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(rawRomBaseName)
-            mappingEntry?.name?.let { 
-                candidates.add(it)
-                candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(it))
-            }
-        } else {
-            val sources = listOfNotNull(game.label.ifEmpty { null }, game.name.ifEmpty { null }, rawRomBaseName).distinct()
-            sources.forEach { source ->
-                // ThumbnailDownloader.generateNameVariants handles regional tags and truncation
-                val variants = ThumbnailDownloader.generateNameVariants(source, game.system)
-                variants.forEach { v ->
-                    candidates.add(v)
-                    candidates.add(PhoenixScannerUtils.sanitizeThumbnailName(v))
-                }
-            }
-        }
-        
-        return candidates.distinct().filter { it.isNotEmpty() }
+        return com.retroplayarch.browser.retroplay.manager.MediaResolver.generateThumbnailCandidates(game)
     }
 
     private fun isTruePrefix(fileName: String, prefix: String, lenient: Boolean = false): Boolean {
-
+        // Implementation kept here for internal createGameItem check, but marked for eventual removal
         val nameWithoutExt = fileName.substringBeforeLast(".")
         if (nameWithoutExt.equals(prefix, ignoreCase = true)) return true
-        
-        // Lenient mode: treat common replacements like _ as equivalents to non-word chars
         val p = if (lenient) prefix.replace("_", "[\\s_&]") else java.util.regex.Pattern.quote(prefix)
         val regex = Regex("^$p(?:\\s|_|\\()", RegexOption.IGNORE_CASE)
         return regex.containsMatchIn(nameWithoutExt)
