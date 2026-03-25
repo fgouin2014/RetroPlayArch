@@ -984,7 +984,7 @@ object GameDataManager {
         }
 
         // Helper for Arcade Grouping
-        suspend fun processArcadeSection(headerName: String, primaryPlaylist: String, subPlaylists: List<String>, logoName: String) {
+        suspend fun processArcadeSection(headerName: String, primaryPlaylist: String, subPlaylists: List<String>, logoName: String, categoryPrefix: String) {
             result.add(SystemItem(
                 name = headerName, 
                 type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
@@ -1012,19 +1012,24 @@ object GameDataManager {
                 }
             }
             
-            // B. Dynamic Manufacturers for Primary Playlist
-            val rawCounts = gameDao.getManufacturersWithCounts(primaryPlaylist)
+            // B. Dynamic Manufacturers for Entire Category (PHOENIX V37: Fix FBNeo Parity)
+            val rawCounts = gameDao.getManufacturersWithCountsByCategory(primaryPlaylist, categoryPrefix)
+            val normalizedCounts = mutableMapOf<String, Int>()
+            
+            // Group first, then apply threshold
+            rawCounts.forEach { item ->
+                val normName = getNormalizedManufacturer(item.manufacturer)
+                normalizedCounts[normName] = (normalizedCounts[normName] ?: 0) + item.count
+            }
+            
             val groupedCounts = mutableMapOf<String, Int>()
             var othersCount = 0
             
-            rawCounts.forEach { item ->
-                val rawName = item.manufacturer
-                var normName = getNormalizedManufacturer(rawName)
-                
-                if (normName in MAJOR_BRANDS || item.count >= ARCADE_THRESHOLD) {
-                    groupedCounts[normName] = (groupedCounts[normName] ?: 0) + item.count
+            normalizedCounts.forEach { (name, count) ->
+                if (name in MAJOR_BRANDS || count >= ARCADE_THRESHOLD) {
+                    groupedCounts[name] = count
                 } else {
-                    othersCount += item.count
+                    othersCount += count
                 }
             }
             
@@ -1032,11 +1037,17 @@ object GameDataManager {
                 sectionItems.add(SystemItem(
                     name = name,
                     logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name),
-                    parentSystem = primaryPlaylist,
+                    parentSystem = headerName, // Navigate to the virtual header playlist
                     filterValue = name, 
                     gameCount = count,
                     isArcade = true
                 ))
+            }
+            
+            // C. Unknown / Orphans (Merged into Others)
+            val unknownCount = gameDao.countGamesWithoutManufacturerByCategory(primaryPlaylist, categoryPrefix)
+            if (unknownCount > 0) {
+                othersCount += unknownCount
             }
             
             if (othersCount > 0) {
@@ -1044,23 +1055,9 @@ object GameDataManager {
                     name = "Autres Manufacturers",
                     logoHint = "unknown",
                     logo = resolveConsoleLogo(context, configs["Autres Manufacturers"]?.customLogoPath, "unknown"),
-                    parentSystem = primaryPlaylist,
+                    parentSystem = headerName, 
                     filterValue = "OTHERS_GROUPED", 
                     gameCount = othersCount,
-                    isArcade = true
-                ))
-            }
-            
-            // C. Unknown / Orphans
-            val unknownCount = gameDao.countGamesWithoutManufacturer(primaryPlaylist)
-            if (unknownCount > 0) {
-                sectionItems.add(SystemItem(
-                    name = "Autres Arcade",
-                    logoHint = "unknown",
-                    logo = resolveConsoleLogo(context, configs["Autres Arcade"]?.customLogoPath, "unknown"),
-                    parentSystem = primaryPlaylist,
-                    filterValue = "UNKNOWN_ORPHAN",
-                    gameCount = unknownCount,
                     isArcade = true
                 ))
             }
@@ -1078,7 +1075,7 @@ object GameDataManager {
             val mameSubs = playlistNames.filter { 
                 it != mamePrimary && it.contains("MAME", ignoreCase = true) && !it.equals("MAME", ignoreCase = true)
             }
-            processArcadeSection("MAME Arcade", mamePrimary, mameSubs, "MAME")
+            processArcadeSection("MAME Arcade", mamePrimary, mameSubs, "MAME", "ARCADE_MAME")
         }
 
         // 3. FBNEO SECTION
@@ -1090,7 +1087,7 @@ object GameDataManager {
             val fbneoSubs = playlistNames.filter { 
                 it != fbneoPrimary && (it.contains("CPS") || it.equals("PGM", ignoreCase = true) || it.equals("Psikyo", ignoreCase = true)) 
             }
-            processArcadeSection("FBNeo Arcade", fbneoPrimary, fbneoSubs, "FBNeo")
+            processArcadeSection("FBNeo Arcade", fbneoPrimary, fbneoSubs, "FBNeo", "ARCADE_FBNEO")
         }
 
         // 4. HACKS & PROTOS SECTION

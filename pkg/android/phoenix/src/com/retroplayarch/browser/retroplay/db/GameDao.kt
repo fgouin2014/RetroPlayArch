@@ -69,8 +69,11 @@ interface GameDao {
     @Query("SELECT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer, COUNT(*) as count FROM games WHERE playlistName = :playlistName AND (developer != '' OR publisher != '') GROUP BY manufacturer ORDER BY manufacturer ASC")
     suspend fun getManufacturersWithCounts(playlistName: String): List<ManufacturerCount>
 
-    @Query("SELECT COUNT(*) FROM games WHERE playlistName = :playlistName AND developer = '' AND publisher = ''")
-    suspend fun countGamesWithoutManufacturer(playlistName: String): Int
+    @Query("SELECT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer, COUNT(*) as count FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer != '' OR publisher != '') GROUP BY manufacturer ORDER BY manufacturer ASC")
+    suspend fun getManufacturersWithCountsByCategory(playlistName: String, categoryPrefix: String): List<ManufacturerCount>
+
+    @Query("SELECT COUNT(*) FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND developer = '' AND publisher = ''")
+    suspend fun countGamesWithoutManufacturerByCategory(playlistName: String, categoryPrefix: String): Int
 
     // System Configs (V12)
     @Query("SELECT * FROM system_configs")

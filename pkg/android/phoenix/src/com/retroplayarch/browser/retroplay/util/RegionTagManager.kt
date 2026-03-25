@@ -63,21 +63,26 @@ object RegionTagManager {
         val matches = parenRegex.findAll(filename)
         
         for (match in matches) {
-            val tagWithParens = match.value // e.g., (USA)
-            val tagContent = match.groupValues[1] // e.g., USA
+            val tagContent = match.groupValues[1] // e.g., USA or USA, Europe
             
-            // 1. Check regions_principales
-            if (data.tags_parentheses.regions_principales.contains(tagWithParens)) {
-                // Principales are already clean (e.g., "USA", "Europe")
-                regionsFound.add(tagContent)
-            }
+            // PHOENIX V36: Handle comma-separated tags within parentheses
+            val subTags = tagContent.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             
-            // 2. Check regions_abregees
-            data.tags_parentheses.regions_abregees[tagWithParens]?.let { resolved ->
-                // Abregees might be comma-separated strings (e.g., "USA, Europe")
-                resolved.split(",").forEach { 
-                    val trimmed = it.trim()
-                    if (trimmed.isNotEmpty()) regionsFound.add(trimmed)
+            for (subTag in subTags) {
+                val tagWithParens = "($subTag)"
+                
+                // 1. Check regions_principales
+                if (data.tags_parentheses.regions_principales.contains(tagWithParens)) {
+                    regionsFound.add(subTag)
+                    continue
+                }
+                
+                // 2. Check regions_abregees
+                data.tags_parentheses.regions_abregees[tagWithParens]?.let { resolved ->
+                    resolved.split(",").forEach { 
+                        val trimmed = it.trim()
+                        if (trimmed.isNotEmpty()) regionsFound.add(trimmed)
+                    }
                 }
             }
         }
