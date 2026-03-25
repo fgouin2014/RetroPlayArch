@@ -79,6 +79,7 @@ fun HeroGameBanner(
     }
     
     var menuExpanded by remember { mutableStateOf(false) }
+    var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
 
     Box {
         com.retroplayarch.browser.retroplay.ui.components.GameContextMenu(
