@@ -135,4 +135,114 @@
     <string name="btn_keep_entry">Garder l\'entrée</string>
     <string name="label_gallery_title">📸 CAPTURES &amp; MÉDIAS (%1$d)</string>
     <string name="favorites">Favoris</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_phoenix">Paramètres Phoenix</string>
+    <string name="section_general">Général</string>
+    <string name="section_network_services">Réseau &amp; Services</string>
+    <string name="section_library_phoenix">Bibliothèque (Scanner Phoenix)</string>
+    <string name="section_compatibility_paths">Compatibilité &amp; Chemins</string>
+    
+    <string name="item_kiosk_mode">Mode Kiosk (Interface Restreinte)</string>
+    <string name="item_kiosk_on">Activé (Menus RetroArch verrouillés)</string>
+    <string name="item_kiosk_off">Désactivé (Menus RetroArch complets)</string>
+    
+    <string name="item_show_failures">Afficher les échecs d\'enrichissement</string>
+    <string name="item_show_failures_on">Activé (Clones et ROMs inconnues visibles)</string>
+    <string name="item_show_failures_off">Désactivé (Nettoie votre bibliothèque)</string>
+    
+    <string name="item_web_server">Serveur Web Phoenix</string>
+    <string name="item_web_server_on">Activé (http://localhost:8080)</string>
+    <string name="item_web_server_off">Désactivé (Économies de batterie)</string>
+    
+    <string name="btn_discover">Découvrir</string>
+    <string name="btn_enrich">Enrichir</string>
+    <string name="btn_scrape">Scrapper</string>
+    <string name="btn_maintenance_center">Accéder au Centre de Maintenance</string>
+    
+    <string name="item_playlist_gen">Générateur de Playlists (.lpl)</string>
+    <string name="item_playlist_gen_desc">Scan classique (Console, Arcade, Réparation)</string>
+    
+    <string name="dialog_legacy_scan">Playlists Rétro (Legacy)</string>
+    <string name="btn_scan_consoles">Scan Consoles</string>
+    <string name="desc_scan_consoles">SNES, Genesis, NES, etc.</string>
+    <string name="btn_scan_arcades">Scan Arcades</string>
+    <string name="desc_scan_arcades">MAME, FBNeo, CPS</string>
+    <string name="btn_scan_full">Scan Complet</string>
+    <string name="desc_scan_full">Toute la bibliothèque</string>
+    <string name="btn_repair_paths">Réparer les Chemins</string>
+    <string name="desc_repair_paths">Vérifier entrées invalides</string>
+    
+    <string name="item_playlist_dir">Répertoire des Playlists</string>
+    <string name="item_thumbnails_dir">Répertoire des Miniatures</string>
+    <string name="item_roms_dir">Répertoire des ROMs</string>
+    
+    <string name="item_advanced_settings">Paramètres Avancés</string>
+    <string name="item_advanced_settings_desc">Menu RetroArch natif</string>
+    <string name="item_file_manager">Gestionnaire de Fichiers</string>
+    <string name="item_file_manager_desc">Explorer le stockage interne</string>
+    
+    <string name="item_db_explorer">Explorateur de Données (SQLite)</string>
+    <string name="item_db_explorer_desc">Vue technique et filtres avancés (Room)</string>
+    <string name="item_db_audit">Audit de la Base (Debug)</string>
+    <string name="item_db_audit_desc">Identifier les chemins des jeux</string>
+    <string name="item_rebuild_web">Régénérer Index Web</string>
+    <string name="item_rebuild_web_desc">Recrée les fichiers statiques (OpenVGDB)</string>
+    
+    <string name="item_reset_library">Réinitialiser la Bibliothèque</string>
+    <string name="item_reset_library_desc">Wipe DB, Cache ou Reset Total (Nuclear)</string>
+    
+    <string name="dialog_reset_options">Options de Réinitialisation</string>
+    <string name="btn_clear_db_simple">Vider la Base (Simple)</string>
+    <string name="desc_clear_db_simple">Efface jeux et cache. Nécessite un re-scan.</string>
+    <string name="btn_integrity_audit">Audit d\'intégrité (Vérifier fichiers)</string>
+    <string name="desc_integrity_audit">Marque les jeux manquants sans les supprimer.</string>
+    <string name="btn_master_reset">Master Reset (Nuclear)</string>
+    <string name="desc_master_reset">Efface TOUT (Playlists + DB) et reconstruit.</string>
+    
+    <string name="item_diag_tools">Outils de Diagnostic</string>
+    <string name="item_diag_tools_desc">Sauvegarde de config, DB et logs système</string>
+    <string name="dialog_diag_tools">Outils Diagnostic</string>
+    <string name="btn_export_cfg">Exporter RetroArch.cfg</string>
+    <string name="desc_export_cfg">Dump du fichier de configuration</string>
+    <string name="btn_export_db">Exporter Base Room (Dump)</string>
+    <string name="desc_export_db">Vers /backups pour inspection externe</string>
+    <string name="btn_last_session_logs">Logs de dernière session</string>
+    <string name="desc_last_session_logs">Consulter les logs de scan/enrichissement</string>
+
+    <string name="status_scanning">Scan en cours...</string>
+    <string name="status_maintenance">Maintenance en cours...</string>
+    <string name="status_repairing">Réparation en cours...</string>
+    <string name="status_audit_paths">Audit des chemins en base...</string>
+    <string name="status_web_index">Régénération de l\'index Web...</string>
+    <string name="status_db_purge">Purge de la base de données...</string>
+    <string name="status_master_reset">Master Reset : Purge totale...</string>
+    <string name="status_reconcile_media">Réconciliation des médias locaux...</string>
+    <string name="status_analyze_regions">Analyse des régions (Global)...</string>
+
+    <string name="msg_scan_complete">Scan terminé : %1$d jeux ajoutés.</string>
+    <string name="msg_web_index_success">Index Web régénéré avec succès.</string>
+    <string name="msg_reconcile_success">Réconciliation terminée ! Images locales liées.</string>
+    <string name="msg_region_repair_success">Réparation des régions terminée (%1$d modifications sur %2$d jeux).</string>
+    <string name="msg_master_reset_success">Master Reset terminé. Tout a été effacé.</string>
+    <string name="msg_db_cleared">Base de données vidée avec succès.</string>
+    <string name="msg_no_logs">Aucun log trouvé.</string>
+
+    <string name="dialog_reset_title">Master Reset Phoenix</string>
+    <string name="dialog_reset_message">Voulez-vous réinitialiser complètement votre base de données et reconstruire vos index Phoenix ?</string>
+    <string name="dialog_confirm_rebuild_title">Confirmation de Reconstruction</string>
+    <string name="dialog_confirm_rebuild_message">Cela va vider la base interne et relancer une détection complète. Êtes-vous sûr ?</string>
+    <string name="btn_rebuild_all">TOUT RECONSTRUIRE</string>
+    
+    <string name="dialog_reconstruction_complete">Reconstruction terminée</string>
+    <string name="dialog_reconstruction_message">Le Master Reset est terminé. L\'application va se fermer pour finaliser les changements.</string>
+    <string name="btn_ok_please">OK (S\'IL VOUS PLAÎT)</string>
+    <string name="label_theme_selector">Sélectionner le thème</string>
+    <string name="label_scan_result">Résultat du Scan</string>
+    <string name="label_discovered_games">Jeux découverts : %1$d</string>
+    <string name="label_issues">Problèmes : %1$d</string>
+    <string name="btn_details">DÉTAILS</string>
+    <string name="label_repair_report">Bilan de la Réparation</string>
+    <string name="msg_repair_complete">Terminé ! %1$d entrées corrigées sur %2$d analysées.</string>
+    <string name="label_diag_journal">Journal / Diagnostic</string>
 </resources>

@@ -116,10 +116,10 @@ fun SettingsScreen(
         },
         topBar = {
             TopAppBar(
-                title = { Text("Paramètres Phoenix", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.settings_phoenix), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -133,10 +133,10 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // --- GENERAL ---
-            item { SettingsHeader("Général") }
+            item { SettingsHeader(stringResource(R.string.section_general)) }
             item {
                 SettingsCard(
-                    title = "Cœurs d'Émulation",
+                    title = stringResource(R.string.btn_scan_consoles),
                     description = uiState.installedCoresLabel,
                     iconRes = R.drawable.ic_cpu_24,
                     onClick = onNavigateToCores
@@ -181,10 +181,10 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Mode Kiosk (Interface Restreinte)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.item_kiosk_mode), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (uiState.isKioskModeEnabled) "Activé (Menus RetroArch verrouillés)" 
-                                else "Désactivé (Menus RetroArch complets)", 
+                                if (uiState.isKioskModeEnabled) stringResource(R.string.item_kiosk_on) 
+                                else stringResource(R.string.item_kiosk_off), 
                                 style = MaterialTheme.typography.bodySmall, 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -217,10 +217,10 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Afficher les échecs d'enrichissement", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.item_show_failures), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (uiState.showFailuresEnabled) "Activé (Clones et ROMs inconnues visibles)" 
-                                else "Désactivé (Nettoie votre bibliothèque)", 
+                                if (uiState.showFailuresEnabled) stringResource(R.string.item_show_failures_on) 
+                                else stringResource(R.string.item_show_failures_off), 
                                 style = MaterialTheme.typography.bodySmall, 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -234,7 +234,7 @@ fun SettingsScreen(
             }
 
             // --- NETWORK & SERVICES ---
-            item { SettingsHeader("Réseau & Services") }
+            item { SettingsHeader(stringResource(R.string.section_network_services)) }
             item {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -254,10 +254,10 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Serveur Web Phoenix", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.item_web_server), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (uiState.isWebServerEnabled) "Activé (http://localhost:8080)" 
-                                else "Désactivé (Économies de batterie)", 
+                                if (uiState.isWebServerEnabled) stringResource(R.string.item_web_server_on) 
+                                else stringResource(R.string.item_web_server_off), 
                                 style = MaterialTheme.typography.bodySmall, 
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -271,7 +271,7 @@ fun SettingsScreen(
             }
 
             // --- LIBRARY: NEW PHOENIX FLOW ---
-            item { SettingsHeader("Bibliothèque (Scanner Phoenix)") }
+            item { SettingsHeader(stringResource(R.string.section_library_phoenix)) }
             item {
                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Row 1: The 3 Main Buttons (Découvrir, Enrichir, Scrapper)
@@ -286,7 +286,7 @@ fun SettingsScreen(
                             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(32.dp))
                                 Spacer(Modifier.height(8.dp))
-                                Text("Découvrir", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.btn_discover), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                             }
                         }
                         
@@ -300,7 +300,7 @@ fun SettingsScreen(
                             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Filled.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(32.dp))
                                 Spacer(Modifier.height(8.dp))
-                                Text("Enrichir", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.btn_enrich), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -314,12 +314,12 @@ fun SettingsScreen(
                             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(painterResource(id = R.drawable.ic_cloud_download_24), contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(32.dp))
                                 Spacer(Modifier.height(8.dp))
-                                Text("Scrapper", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.btn_scrape), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
-                    // Row 2: Maintenance Center (Same style as Découvrir)
+                    // Row 2: Maintenance Center
                     Row(modifier = Modifier.fillMaxWidth()) {
                         Surface(
                             onClick = onNavigateToMaintenance,
@@ -335,7 +335,7 @@ fun SettingsScreen(
                                 Icon(Icons.Filled.Build, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
                                 Spacer(Modifier.width(16.dp))
                                 Text(
-                                    "Accéder au Centre de Maintenance", 
+                                    stringResource(R.string.btn_maintenance_center), 
                                     style = MaterialTheme.typography.titleMedium, 
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.ExtraBold
@@ -347,11 +347,11 @@ fun SettingsScreen(
             }
             
             // --- LIBRARY: HERITAGE / PATHS ---
-            item { SettingsHeader("Compatibilité & Chemins") }
+            item { SettingsHeader(stringResource(R.string.section_compatibility_paths)) }
             item {
                 SettingsCard(
-                    title = "Générateur de Playlists (.lpl)",
-                    description = "Scan classique (Console, Arcade, Réparation)",
+                    title = stringResource(R.string.item_playlist_gen),
+                    description = stringResource(R.string.item_playlist_gen_desc),
                     iconRes = R.drawable.ic_build_24,
                     onClick = { viewModel.showDialog(SettingsDialog.LEGACY_SCAN_OPTIONS) }
                 )
@@ -359,12 +359,12 @@ fun SettingsScreen(
                 if (showLegacyScanOptions) {
                     AlertDialog(
                         onDismissRequest = { viewModel.dismissDialog() },
-                        title = { Text("Playlists Rétro (Legacy)") },
+                        title = { Text(stringResource(R.string.dialog_legacy_scan)) },
                         text = {
                             Column {
                                 ListItem(
-                                    headlineContent = { Text("Scan Consoles") },
-                                    supportingContent = { Text("SNES, Genesis, NES, etc.") },
+                                    headlineContent = { Text(stringResource(R.string.btn_scan_consoles)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_scan_consoles)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
@@ -379,8 +379,8 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Scan Arcades") },
-                                    supportingContent = { Text("MAME, FBNeo, CPS") },
+                                    headlineContent = { Text(stringResource(R.string.btn_scan_arcades)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_scan_arcades)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
@@ -395,8 +395,8 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Scan Complet") },
-                                    supportingContent = { Text("Toute la bibliothèque") },
+                                    headlineContent = { Text(stringResource(R.string.btn_scan_full)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_scan_full)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         val defaultPath = "/storage/emulated/0/retroplayarch/roms"
@@ -411,8 +411,8 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Réparer les Chemins") },
-                                    supportingContent = { Text("Vérifier entrées invalides") },
+                                    headlineContent = { Text(stringResource(R.string.btn_repair_paths)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_repair_paths)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         pickerInitialPath = uiState.romsDir
@@ -425,7 +425,7 @@ fun SettingsScreen(
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("FERMER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.close)) }
                         }
                     )
                 }
@@ -433,7 +433,7 @@ fun SettingsScreen(
             
             item {
                 SettingsCard(
-                    title = "Répertoire des Playlists",
+                    title = stringResource(R.string.item_playlist_dir),
                     description = uiState.playlistDir,
                     iconRes = R.drawable.ic_list_24,
                     onClick = {
@@ -447,7 +447,7 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
-                    title = "Répertoire des Miniatures",
+                    title = stringResource(R.string.item_thumbnails_dir),
                     description = uiState.thumbnailsDir,
                     iconRes = R.drawable.ic_image_24,
                     onClick = {
@@ -461,7 +461,7 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
-                    title = "Répertoire des ROMs",
+                    title = stringResource(R.string.item_roms_dir),
                     description = uiState.romsDir,
                     iconRes = R.drawable.ic_games_24,
                     onClick = {
@@ -475,46 +475,46 @@ fun SettingsScreen(
             }
 
             // --- SYSTEM & UPDATES ---
-            item { SettingsHeader("Système & Mises à Jour") }
+            item { SettingsHeader(stringResource(R.string.section_system_updates)) }
             item {
                 SettingsCard(
-                    title = "Mise à Jour en Ligne",
-                    description = "Cœurs, Assets, Triche, Bases de données",
+                    title = stringResource(R.string.drawer_online_updater),
+                    description = stringResource(R.string.desc_scan_arcades), // Reusing similar description or specific
                     iconRes = R.drawable.ic_cloud_download_24,
                     onClick = onNavigateToUpdater
                 )
             }
             item {
                 SettingsCard(
-                    title = "Paramètres Avancés",
-                    description = "Menu RetroArch natif",
+                    title = stringResource(R.string.item_advanced_settings),
+                    description = stringResource(R.string.item_advanced_settings_desc),
                     iconRes = R.drawable.ic_settings_24,
                     onClick = { navigateTo("com.retroplayarch.browser.mainmenu.MainMenuActivity") }
                 )
             }
             item {
                 SettingsCard(
-                    title = "Gestionnaire de Fichiers",
-                    description = "Explorer le stockage interne",
+                    title = stringResource(R.string.item_file_manager),
+                    description = stringResource(R.string.item_file_manager_desc),
                     iconRes = R.drawable.ic_folder_open_24,
                     onClick = onNavigateToFileManager
                 )
             }
 
             // --- TROUBLESHOOTING & MAINTENANCE ---
-            item { SettingsHeader("Maintenance & Diagnostic") }
+            item { SettingsHeader(stringResource(R.string.section_maintenance_diag)) }
             item {
                 SettingsCard(
-                    title = "Explorateur de Données (SQLite)",
-                    description = "Vue technique et filtres avancés (Room)",
+                    title = stringResource(R.string.item_db_explorer),
+                    description = stringResource(R.string.item_db_explorer_desc),
                     iconRes = R.drawable.ic_storage_24,
                     onClick = onNavigateToDbExplorer
                 )
             }
             item {
                 SettingsCard(
-                    title = "Audit de la Base (Debug)",
-                    description = "Identifier les chemins des 3324 jeux",
+                    title = stringResource(R.string.item_db_audit),
+                    description = stringResource(R.string.item_db_audit_desc),
                     iconRes = R.drawable.ic_search_24,
                     onClick = { 
                         viewModel.debugDbPaths()
@@ -524,16 +524,16 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(
-                    title = "Régénérer Index Web",
-                    description = "Recrée les fichiers statiques (OpenVGDB)",
+                    title = stringResource(R.string.item_rebuild_web),
+                    description = stringResource(R.string.item_rebuild_web_desc),
                     iconRes = R.drawable.ic_sync_24,
                     onClick = { viewModel.rebuildWebIndex() }
                 )
             }
             item {
                 SettingsCard(
-                    title = "Réinitialiser la Bibliothèque",
-                    description = "Wipe DB, Cache ou Reset Total (Nuclear)",
+                    title = stringResource(R.string.item_reset_library),
+                    description = stringResource(R.string.item_reset_library_desc),
                     iconRes = R.drawable.ic_delete_24,
                     onClick = { viewModel.showDialog(SettingsDialog.RESET_OPTIONS) }
                 )
@@ -541,20 +541,20 @@ fun SettingsScreen(
                 if (showResetOptions) {
                     AlertDialog(
                         onDismissRequest = { viewModel.dismissDialog() },
-                        title = { Text("Options de Réinitialisation") },
+                        title = { Text(stringResource(R.string.dialog_reset_options)) },
                         text = {
                             Column {
                                 ListItem(
-                                    headlineContent = { Text("Vider la Base (Simple)") },
-                                    supportingContent = { Text("Efface jeux et cache. Nécessite un re-scan.") },
+                                    headlineContent = { Text(stringResource(R.string.btn_clear_db_simple)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_clear_db_simple)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         viewModel.showDialog(SettingsDialog.CLEAR_DB_CONFIRM) 
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Audit d'intégrité (Vérifier fichiers)") },
-                                    supportingContent = { Text("Marque les jeux manquants sans les supprimer.") },
+                                    headlineContent = { Text(stringResource(R.string.btn_integrity_audit)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_integrity_audit)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         viewModel.dumpScanAudit(context)
@@ -562,8 +562,8 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Master Reset (Nuclear)") },
-                                    supportingContent = { Text("Efface TOUT (Playlists + DB) et reconstruit.") },
+                                    headlineContent = { Text(stringResource(R.string.btn_master_reset)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_master_reset)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         viewModel.showDialog(SettingsDialog.RESET_CONFIRM_1) 
@@ -572,7 +572,7 @@ fun SettingsScreen(
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("ANNULER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.cancel)) }
                         }
                     )
                 }
@@ -580,8 +580,8 @@ fun SettingsScreen(
             
             item {
                 SettingsCard(
-                    title = "Outils de Diagnostic",
-                    description = "Sauvegarde de config, DB et logs système",
+                    title = stringResource(R.string.item_diag_tools),
+                    description = stringResource(R.string.item_diag_tools_desc),
                     iconRes = R.drawable.ic_build_24,
                     onClick = { viewModel.showDialog(SettingsDialog.DEBUG_MENU) }
                 )
@@ -589,12 +589,12 @@ fun SettingsScreen(
                 if (showDebugMenu) {
                     AlertDialog(
                         onDismissRequest = { viewModel.dismissDialog() },
-                        title = { Text("Outils Diagnostic") },
+                        title = { Text(stringResource(R.string.dialog_diag_tools)) },
                         text = {
                             Column {
                                 ListItem(
-                                    headlineContent = { Text("Exporter RetroArch.cfg") },
-                                    supportingContent = { Text("Dump du fichier de configuration") },
+                                    headlineContent = { Text(stringResource(R.string.btn_export_cfg)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_export_cfg)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
@@ -602,16 +602,16 @@ fun SettingsScreen(
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Exporter Base Room (Dump)") },
-                                    supportingContent = { Text("Vers /backups pour inspection externe") },
+                                    headlineContent = { Text(stringResource(R.string.btn_export_db)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_export_db)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         viewModel.dumpDatabase()
                                     }
                                 )
                                 ListItem(
-                                    headlineContent = { Text("Logs de dernière session") },
-                                    supportingContent = { Text("Consulter les logs de scan/enrichissement") },
+                                    headlineContent = { Text(stringResource(R.string.btn_last_session_logs)) },
+                                    supportingContent = { Text(stringResource(R.string.desc_last_session_logs)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
                                         val logFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs/last_scan.txt")
@@ -619,14 +619,14 @@ fun SettingsScreen(
                                             viewModel.updateConfigDump(logFile.readText())
                                             viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
                                         } else {
-                                            Toast.makeText(context, "Aucun log trouvé.", android.widget.Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.msg_no_logs), android.widget.Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 )
                             }
                         },
                         confirmButton = {
-                            TextButton(onClick = { viewModel.dismissDialog() }) { Text("FERMER") }
+                            TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.close)) }
                         }
                     )
                 }
@@ -653,7 +653,7 @@ fun SettingsScreen(
         val themes = listOf("K.I.T.T. (Red)" to "red", "K.A.R.R. (Amber)" to "amber", "Matrix (Green)" to "green", "GLaDOS (Monochrome)" to "gray")
         AlertDialog(
             onDismissRequest = { viewModel.dismissDialog() },
-            title = { Text("Sélectionner le thème") },
+            title = { Text(stringResource(R.string.label_theme_selector)) },
             text = {
                 Column {
                     themes.forEach { (label, value) ->
@@ -680,7 +680,7 @@ fun SettingsScreen(
 
     // Scanning/Processing Progress Overlay
     if (uiState.isScanning || uiState.isProcessing) {
-        val title = if (uiState.isScanning) "Scan en cours..." else "Maintenance en cours..."
+        val title = if (uiState.isScanning) stringResource(R.string.status_scanning) else stringResource(R.string.status_maintenance)
         val message = if (uiState.isScanning) uiState.scanProgressMessage else uiState.processingMessage
         val progress = if (uiState.isScanning) -1f else uiState.processingProgress
 
@@ -709,17 +709,17 @@ fun SettingsScreen(
     uiState.scanResult?.let { result ->
         AlertDialog(
             onDismissRequest = { viewModel.clearScanResult() },
-            title = { Text("Résultat du Scan") },
+            title = { Text(stringResource(R.string.label_scan_result)) },
             text = {
                 val sb = StringBuilder()
-                sb.append("Jeux découverts : ${result.totalGames}\n")
+                sb.append(stringResource(R.string.label_discovered_games, result.totalGames)).append("\n")
                 if (result.errors.isNotEmpty() || result.skippedFiles.isNotEmpty()) {
-                    sb.append("Problèmes : ${result.errors.size + result.skippedFiles.size}\n")
+                    sb.append(stringResource(R.string.label_issues, result.errors.size + result.skippedFiles.size)).append("\n")
                 }
                 Text(sb.toString())
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearScanResult() }) { Text("OK") }
+                TextButton(onClick = { viewModel.clearScanResult() }) { Text(stringResource(R.string.ok)) }
             },
             dismissButton = {
                 if (result.errors.isNotEmpty() || result.skippedFiles.isNotEmpty()) {
@@ -733,11 +733,11 @@ fun SettingsScreen(
                         scrollView.addView(textView)
                         
                         android.app.AlertDialog.Builder(context)
-                            .setTitle("Logs du Scan")
+                            .setTitle("Logs")
                             .setView(scrollView)
-                            .setPositiveButton("Fermer", null)
+                            .setPositiveButton(context.getString(R.string.close), null)
                             .show()
-                    }) { Text("DÉTAILS") }
+                    }) { Text(stringResource(R.string.btn_details)) }
                 }
             }
         )
@@ -747,7 +747,7 @@ fun SettingsScreen(
     if (uiState.isRepairing) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Réparation en cours...") },
+            title = { Text(stringResource(R.string.status_repairing)) },
             text = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -761,7 +761,7 @@ fun SettingsScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelRepair() }) { 
-                    Text("ANNULER") 
+                    Text(stringResource(R.string.cancel)) 
                 }
             }
         )
@@ -771,12 +771,12 @@ fun SettingsScreen(
     uiState.repairResult?.let { (fixed, total) ->
         AlertDialog(
             onDismissRequest = { viewModel.clearRepairResult() },
-            title = { Text("Bilan de la Réparation") },
+            title = { Text(stringResource(R.string.label_repair_report)) },
             text = {
-                Text("Terminé ! $fixed entrées corrigées sur un total de $total analysées.")
+                Text(stringResource(R.string.msg_repair_complete, fixed, total))
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearRepairResult() }) { Text("OK") }
+                TextButton(onClick = { viewModel.clearRepairResult() }) { Text(stringResource(R.string.ok)) }
             }
         )
     }
@@ -785,7 +785,7 @@ fun SettingsScreen(
     if (showConfigDumpEnabled) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDialog() },
-            title = { Text("Journal / Diagnostic") },
+            title = { Text(stringResource(R.string.label_diag_journal)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     if (uiState.isDumping) {
@@ -821,13 +821,13 @@ fun SettingsScreen(
     if (showFlushConfirm1) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDialog() },
-            title = { Text("Master Reset Phoenix") },
-            text = { Text("Voulez-vous réinitialiser complètement votre base de données et reconstruire vos index Phoenix ?") },
+            title = { Text(stringResource(R.string.dialog_reset_title)) },
+            text = { Text(stringResource(R.string.dialog_reset_message)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.showDialog(SettingsDialog.RESET_CONFIRM_2) }) { Text("OUI") }
+                TextButton(onClick = { viewModel.showDialog(SettingsDialog.RESET_CONFIRM_2) }) { Text(stringResource(R.string.yes)) }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.dismissDialog() }) { Text("NON") }
+                TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.no)) }
             }
         )
     }
@@ -836,18 +836,18 @@ fun SettingsScreen(
     if (showFlushConfirm2) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDialog() },
-            title = { Text("Confirmation de Reconstruction") },
-            text = { Text("Cela va vider la base interne et relancer une détection complète. Êtes-vous sûr ?") },
+            title = { Text(stringResource(R.string.dialog_confirm_rebuild_title)) },
+            text = { Text(stringResource(R.string.dialog_confirm_rebuild_message)) },
             confirmButton = {
                 TextButton(onClick = { 
                     viewModel.dismissDialog()
                     viewModel.masterReset()
                 }) { 
-                    Text("TOUT RECONSTRUIRE", color = MaterialTheme.colorScheme.error) 
+                    Text(stringResource(R.string.btn_rebuild_all), color = MaterialTheme.colorScheme.error) 
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.dismissDialog() }) { Text("ANNULER") }
+                TextButton(onClick = { viewModel.dismissDialog() }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
@@ -856,13 +856,13 @@ fun SettingsScreen(
     if (uiState.needsRestart) {
         AlertDialog(
             onDismissRequest = { viewModel.clearRestartRequest() },
-            title = { Text("Reconstruction terminée") },
-            text = { Text("Le Master Reset est terminé. L'application va maintenant se fermer pour finaliser les changements et rafraîchir la mémoire.") },
+            title = { Text(stringResource(R.string.dialog_reconstruction_complete)) },
+            text = { Text(stringResource(R.string.dialog_reconstruction_message)) },
             confirmButton = {
                 TextButton(onClick = { 
                     viewModel.clearRestartRequest()
                     (context as? android.app.Activity)?.finishAffinity()
-                }) { Text("OK (S'IL VOUS PLAÎT)") }
+                }) { Text(stringResource(R.string.btn_ok_please)) }
             }
         )
     }

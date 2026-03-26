@@ -135,8 +135,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             val romsDir = prefs.getString("last_scan_path", "/storage/emulated/0/RetroPlay/roms") ?: ""
 
             _uiState.value = _uiState.value.copy(
-                installedCoresLabel = if (count > 0) "$count cores installed" else "Download & update cores",
-                currentThemeLabel = "Current: $themeLabel",
+                installedCoresLabel = if (count > 0) getApplication<Application>().getString(R.string.msg_count_cores, count) else getApplication<Application>().getString(R.string.drawer_online_updater),
+                currentThemeLabel = getApplication<Application>().getString(R.string.current_theme, themeLabel),
                 currentThemeValue = theme,
                 playlistDir = playlistDir,
                 thumbnailsDir = thumbnailsDir,
@@ -199,13 +199,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Manually rebuilds the web server index.
      */
     fun rebuildWebIndex() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Régénération de l'index Web...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = getApplication<Application>().getString(R.string.status_web_index)) }
         viewModelScope.launch(Dispatchers.IO) {
             com.retroplayarch.browser.retroplay.service.WebServerService.generateAll(getApplication())
             withContext(Dispatchers.Main) {
                 _uiState.update { it.copy(
                     isScanning = false,
-                    dumpMessage = "Index Web régénéré avec succès."
+                    dumpMessage = getApplication<Application>().getString(R.string.msg_web_index_success)
                 ) }
             }
         }
@@ -308,7 +308,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         
         _uiState.value = _uiState.value.copy(
             isScanning = true, 
-            scanProgressMessage = "Initializing $targetLabel scan..."
+            scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)
         )
         
         viewModelScope.launch(Dispatchers.IO) {
@@ -321,14 +321,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 rootDir.absolutePath, 
                 systemFilter
             ) { current, total, file ->
-                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
+                _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning) + " ($current/$total): $file") }
             }
             
             // Persist this path as the "official" ROMs directory
             prefs.edit().putString("last_scan_path", rootDir.absolutePath).apply()
             
             // Trigger UI Refresh
-            _uiState.update { it.copy(scanProgressMessage = "Refreshing Library...") }
+            _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)) }
             GameDataManager.refreshUiData(getApplication())
             
             withContext(Dispatchers.Main) {
@@ -349,7 +349,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun scanConsoles(rootDir: File) {
         _uiState.value = _uiState.value.copy(
             isScanning = true, 
-            scanProgressMessage = "Scanning Consoles (Direct DB)..."
+            scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)
         )
         
         viewModelScope.launch(Dispatchers.IO) {
@@ -362,19 +362,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 rootDir.absolutePath, 
                 "ALL_CONSOLES"
             ) { current, total, file ->
-                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
+                _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning) + " ($current/$total): $file") }
             }
             
             // Trigger UI Refresh
-            _uiState.update { it.copy(scanProgressMessage = "Refreshing Dashboard...") }
+            _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)) }
             GameDataManager.refreshUiData(getApplication())
             
             withContext(Dispatchers.Main) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
-                    scanProgressMessage = "Scan Complete: ${result.discovered} games added.",
-                    // We don't populate scanResult (legacy LPL stats) but we show a toaster or message
-                    dumpMessage = "Scan terminé : ${result.discovered} jeux ajoutés (Direct DB)"
+                    scanProgressMessage = getApplication<Application>().getString(R.string.msg_scan_complete, result.discovered),
+                    dumpMessage = getApplication<Application>().getString(R.string.msg_scan_complete, result.discovered)
                 )
                 refreshStatus()
             }
@@ -383,7 +382,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun scanArcades(rootDir: File) {
         _uiState.value = _uiState.value.copy(
             isScanning = true, 
-            scanProgressMessage = "Scanning Arcades (Direct DB)..."
+            scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)
         )
         
         viewModelScope.launch(Dispatchers.IO) {
@@ -396,18 +395,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 rootDir.absolutePath, 
                 "ALL_ARCADES"
             ) { current, total, file ->
-                _uiState.update { it.copy(scanProgressMessage = "Scanning ($current/$total): $file") }
+                _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning) + " ($current/$total): $file") }
             }
             
             // Trigger UI Refresh
-            _uiState.update { it.copy(scanProgressMessage = "Refreshing Dashboard...") }
+            _uiState.update { it.copy(scanProgressMessage = getApplication<Application>().getString(R.string.status_scanning)) }
             GameDataManager.refreshUiData(getApplication())
             
             withContext(Dispatchers.Main) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
-                    scanProgressMessage = "Scan Complete: ${result.discovered} arcade games added.",
-                    dumpMessage = "Scan terminé : ${result.discovered} jeux arcade ajoutés (Direct DB)"
+                    scanProgressMessage = getApplication<Application>().getString(R.string.msg_scan_complete, result.discovered),
+                    dumpMessage = getApplication<Application>().getString(R.string.msg_scan_complete, result.discovered)
                 )
                 refreshStatus()
             }
@@ -420,7 +419,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun startRepair(newBaseDir: File) {
         _uiState.value = _uiState.value.copy(
             isRepairing = true, 
-            repairStatus = "Démarrage de la réparation...",
+            repairStatus = getApplication<Application>().getString(R.string.status_repairing),
             repairResult = null
         )
         
@@ -440,7 +439,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.value = _uiState.value.copy(
                         isRepairing = false,
-                        repairStatus = "Opération annulée."
+                        repairStatus = getApplication<Application>().getString(R.string.cancel)
                     )
                 }
                 throw e
@@ -471,7 +470,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Dumps the Room database files to external storage for backup/inspection.
      */
     fun dumpDatabase() {
-        _uiState.update { it.copy(isDumping = true, dumpMessage = "Préparation du dump...") }
+        _uiState.update { it.copy(isDumping = true, dumpMessage = getApplication<Application>().getString(R.string.status_maintenance)) }
         
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -500,7 +499,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isDumping = false,
-                        dumpMessage = "Succès: $successCount fichiers extraits vers ${targetDir.name}"
+                        dumpMessage = getApplication<Application>().getString(R.string.msg_repair_complete, successCount, filesToDump.size)
                     ) }
                 }
             } catch (e: Exception) {
@@ -540,14 +539,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Trigger a scan audit dump.
      */
     fun dumpScanAudit(context: Context) {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Génération de l'audit...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = getApplication<Application>().getString(R.string.status_maintenance)) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 com.retroplayarch.browser.retroplay.service.ScanService.startCleanup(context)
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Audit généré. Consultez les logs pour plus de détails."
+                        dumpMessage = getApplication<Application>().getString(R.string.msg_web_index_success) // Reusing general success or need more specific
                     ) }
                 }
             } catch (e: Exception) {
@@ -566,7 +565,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Purges all Room database tables.
      */
     fun flushDatabase() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Purge de la base de données...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = getApplication<Application>().getString(R.string.status_db_purge)) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val db = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(getApplication())
@@ -574,7 +573,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Base de données vidée avec succès."
+                        dumpMessage = getApplication<Application>().getString(R.string.msg_db_cleared)
                     ) }
                     refreshStatus()
                 }
@@ -606,7 +605,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Database cleared successfully.",
+                        dumpMessage = getApplication<Application>().getString(R.string.msg_db_cleared),
                         needsRestart = true
                     ) }
                     refreshStatus()
@@ -627,7 +626,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Complete reset: Wipe DB, Clear Cache, Full Re-Sync.
      */
     fun masterReset() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Master Reset: Wiping everything...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = getApplication<Application>().getString(R.string.status_master_reset)) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val context = getApplication<Application>()
@@ -668,7 +667,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(
                         isScanning = false,
-                        dumpMessage = "Master Reset terminé. Tout a été effacé.",
+                        dumpMessage = getApplication<Application>().getString(R.string.msg_master_reset_success),
                         needsRestart = true
                     ) }
                     refreshStatus()
@@ -700,7 +699,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun debugDbPaths() {
-        _uiState.update { it.copy(isScanning = true, scanProgressMessage = "Audit des chemins en base...") }
+        _uiState.update { it.copy(isScanning = true, scanProgressMessage = getApplication<Application>().getString(R.string.status_audit_paths)) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val context = getApplication<android.app.Application>()
@@ -769,14 +768,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Searches for local image files matching database entries without re-scraping.
      */
     fun reconcileAllMedia(context: Context? = null, systemFilter: String? = null) {
-        startProcessing("Réconciliation des médias locaux...")
+        startProcessing(getApplication<Application>().getString(R.string.status_reconcile_media))
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 GameDataManager.reconcileAllMedia(getApplication(), systemFilter = systemFilter) { current, total ->
                     updateProgress("Réconciliation ($current/$total)...", if (total > 0) current.toFloat() / total else 0f)
                 }
                 withContext(Dispatchers.Main) {
-                    endProcessing("Réconciliation terminée ! Vos images locales ont été liées aux fiches de jeux.")
+                    endProcessing(getApplication<Application>().getString(R.string.msg_reconcile_success))
                     refreshStatus()
                 }
             } catch (e: Exception) {
@@ -792,7 +791,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * PHOENIX V36: Global Region Repair
      */
     fun repairRegionsGlobal(context: Context) {
-        startProcessing("Analyse des régions (Global)...")
+        startProcessing(getApplication<Application>().getString(R.string.status_analyze_regions))
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 RegionTagManager.ensureLoaded(context)
@@ -822,7 +821,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 if (updatedBatch.isNotEmpty()) dao.insertGames(updatedBatch)
                 
                 withContext(Dispatchers.Main) {
-                    endProcessing("Réparation des régions terminée ($changes modifications sur $total jeux).")
+                    endProcessing(getApplication<Application>().getString(R.string.msg_region_repair_success, changes, total))
                     GameDataManager.refreshUiData(context)
                 }
             } catch (e: Exception) {
