@@ -8,22 +8,32 @@
     <string name="cancel">Annuler</string>
     <string name="yes">OUI</string>
     <string name="no">NON</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_ok">OK</string>
+    <string name="error_title">Erreur</string>
+    <string name="clear">Effacer</string>
     
     <!-- Settings Sections -->
     <string name="section_interface">Interface</string>
     <string name="section_paths">Chemins &amp; Stockage</string>
     <string name="section_system">Système &amp; Mises à Jour</string>
+    <string name="section_system_updates">Système &amp; Mises à Jour</string>
     <string name="section_maintenance">Maintenance &amp; Diagnostic</string>
+    <string name="section_maintenance_diag">Maintenance et Diagnostic</string>
     
     <!-- Settings Items -->
     <string name="item_language_desc">Choisir votre langue préférée</string>
     <string name="item_theme">Thème de l\'Interface</string>
     <string name="item_cores">Cœurs d\'Émulation</string>
     <string name="item_online_updater">Mise à Jour en Ligne</string>
+    <string name="drawer_online_updater">Mise à Jour en Ligne</string>
     <!-- Navigation Tabs -->
     <string name="nav_home">ACCUEIL</string>
     <string name="nav_consoles">CONSOLES</string>
     <string name="nav_arcades">ARCADES</string>
+    <string name="nav_favorites">FAVORIS</string>
+    <string name="nav_history">HISTORIQUE</string>
     
     <!-- System Context Menu -->
     <string name="menu_scan_system">Scanner ce système</string>
@@ -40,6 +50,7 @@
     <string name="loading_optimization">Optimisation Phoenix...</string>
     <string name="search">Recherche</string>
     <string name="close_search">Fermer la recherche</string>
+    <string name="abc">ABC</string>
     
     <!-- Library Page Actions -->
     <string name="menu_core_selector">Sélecteur de Cœurs</string>
@@ -102,6 +113,24 @@
     <string name="label_filter_hardware">Filtrer par Hardware</string>
     <string name="label_all_manufacturers">Tous les Manufacturers</string>
     <string name="dialog_update_results">Détails du Téléchargement</string>
+
+    <!-- Dashboard & Stats -->
+    <string name="label_continue_playing">🕒 Continuer de jouer</string>
+    <string name="label_collection">Collection</string>
+    <string name="label_games_suffix">Jeux</string>
+    <string name="label_playtime">Temps de Jeu</string>
+    <string name="label_sessions">Sessions</string>
+    <string name="label_launches_suffix">Lancements</string>
+    <string name="label_favorite">Préféré</string>
+    <string name="label_global_search_action">RECHERCHE\nGLOBALE</string>
+    <string name="label_surprise_me">SURPRISE\nME</string>
+    <string name="label_maintenance_metadata">MAINTENANCE\nMETADATA</string>
+    <string name="label_browse_by_genre">📂 Parcourir par Genre</string>
+    <string name="label_platform">Plateforme</string>
+    <string name="label_publisher">Éditeur</string>
+    <string name="label_players">Joueurs</string>
+    <string name="label_released">Sortie</string>
+    <string name="label_btns_suffix">BTNS</string>
 
     <!-- Game Details -->
     <string name="btn_play">JOUER</string>
@@ -227,6 +256,16 @@
     <string name="msg_master_reset_success">Master Reset terminé. Tout a été effacé.</string>
     <string name="msg_db_cleared">Base de données vidée avec succès.</string>
     <string name="msg_no_logs">Aucun log trouvé.</string>
+    <string name="msg_count_cores">%1$d cœurs installés</string>
+    <string name="current_theme">Thème actuel : %1$s</string>
+    <string name="clear_filter">Effacer le filtre</string>
+    <string name="filter">Filtrer</string>
+    <string name="check">Vérifier</string>
+    <string name="label_install">Installer</string>
+    <string name="label_update">Mettre à jour</string>
+    <string name="delete">Supprimer</string>
+    <string name="btn_start">Démarrer</string>
+    <string name="success_title">Succès</string>
 
     <string name="dialog_reset_title">Master Reset Phoenix</string>
     <string name="dialog_reset_message">Voulez-vous réinitialiser complètement votre base de données et reconstruire vos index Phoenix ?</string>
@@ -245,4 +284,163 @@
     <string name="label_repair_report">Bilan de la Réparation</string>
     <string name="msg_repair_complete">Terminé ! %1$d entrées corrigées sur %2$d analysées.</string>
     <string name="label_diag_journal">Journal / Diagnostic</string>
+
+    <!-- Maintenance Center -->
+    <string name="maintenance_center">Centre de Maintenance</string>
+    <string name="maintenance_repair_regions_title">🏷️ Réparer les Régions (Global)</string>
+    <string name="maintenance_repair_regions_desc">Analyse tous les jeux de la bibliothèque pour extraire les régions (USA, Europe, etc.) des noms de fichiers.</string>
+    <string name="maintenance_repair_regions_btn">Lancer l\'analyse</string>
+    <string name="maintenance_reconcile_media_title">🖼️ Réconcilier les Médias</string>
+    <string name="maintenance_reconcile_media_desc">Recherche les images locales (Manuels, Boîtes) et recrée les liens dans la base de données si elles existent.</string>
+    <string name="maintenance_reconcile_media_btn">Synchroniser les médias</string>
+    <string name="maintenance_find_duplicates_title">🔍 Recherche de Doublons (MD5)</string>
+    <string name="maintenance_find_duplicates_desc">Identifie les jeux identiques ayant des noms de fichiers différents en comparant leurs signatures numériques.</string>
+    <string name="maintenance_find_duplicates_btn">Chercher les doublons</string>
+    <string name="maintenance_sync_lpl_title">🔄 Synchroniser les Playlists (.lpl)</string>
+    <string name="maintenance_sync_lpl_desc">Exporte les données de Phoenix vers les fichiers de playlist RetroArch pour une compatibilité totale.</string>
+    <string name="maintenance_sync_lpl_btn">Exporter (Phoenix -> LPL)</string>
+    <string name="maintenance_import_lpl_title">📥 Importer depuis RetroArch (.lpl)</string>
+    <string name="maintenance_import_lpl_desc">Met à jour la base de données Phoenix en important les modifications effectuées dans les fichiers de playlist standard (.lpl).</string>
+    <string name="maintenance_import_lpl_btn">Importer (LPL -> Phoenix)</string>
+    <string name="maintenance_calc_md5_title">⚡ Recalculer les MD5</string>
+    <string name="maintenance_calc_md5_desc">Calcule les signatures numériques manquantes pour les jeux qui n\'en ont pas encore. Requis pour le scraping.</string>
+    <string name="maintenance_calc_md5_btn">Calculer les MD5</string>
+    <string name="maintenance_optimize_db_title">🚀 Optimisation de la Base</string>
+    <string name="maintenance_optimize_db_desc">Exécute une commande VACUUM pour compacter la base de données et améliorer les performances de navigation.</string>
+    <string name="maintenance_optimize_db_btn">Optimiser (VACUUM)</string>
+    <string name="maintenance_remove_orphans_title">🧹 Nettoyage de la Base (Orphelins)</string>
+    <string name="maintenance_remove_orphans_desc">Supprime les entrées de la bibliothèque Phoenix pour les jeux dont les fichiers ROM n\'existent plus physiquement sur votre stockage.</string>
+    <string name="maintenance_remove_orphans_btn">Nettoyer la base</string>
+    <string name="maintenance_clean_media_title">🗑️ Nettoyer les Médias Orphelins</string>
+    <string name="maintenance_clean_media_desc">Supprime les images dans vos dossiers de vignettes qui ne sont plus liées à aucun jeu présent dans votre bibliothèque.</string>
+    <string name="maintenance_clean_media_btn">Nettoyer les images</string>
+    <string name="maintenance_operation_in_progress">Opération en cours</string>
+
+    <!-- General Messages & Feedbacks -->
+    <string name="msg_sync_failed">Échec de la synchronisation : %1$s</string>
+    <string name="msg_scan_failed">Échec du scan : %1$s</string>
+    <string name="status_starting">Démarrage...</string>
+    <string name="status_present">Présent</string>
+    <string name="status_missing">Manquant</string>
+    <string name="status_failed">Échec</string>
+    <string name="msg_added_favorites">Ajouté aux favoris</string>
+    <string name="msg_removed_favorites">Retiré des favoris</string>
+    <string name="msg_metadata_fetched">Métadonnées récupérées !</string>
+    <string name="msg_no_data_found">Aucune donnée trouvée</string>
+    <string name="msg_error">Erreur : %1$s</string>
+    <string name="msg_library_load_failed">Échec du chargement de la bibliothèque : %1$s</string>
+    <string name="status_downloading">Téléchargement en cours...</string>
+    <string name="msg_download_complete">Téléchargement terminé</string>
+    <string name="msg_no_images_found">Aucune image trouvée</string>
+    <string name="msg_download_error">Erreur de téléchargement</string>
+    <string name="msg_page_download_started">Téléchargement de la page lancé en arrière-plan</string>
+    <string name="msg_page_enrichment_started">Enrichissement (ScreenScraper) lancé en arrière-plan</string>
+    <string name="msg_metadata_fetched_vgdb">Métadonnées récupérées (OpenVGDB) !</string>
+
+    <!-- Core Manager -->
+    <string name="core_manager_title">Gestionnaire de Cœurs</string>
+    <string name="tab_recommended">Recommandés</string>
+    <string name="tab_consoles">Consoles</string>
+    <string name="tab_handhelds">Portables</string>
+    <string name="tab_arcade">Arcade</string>
+    <string name="tab_engines">Moteurs</string>
+    <string name="tab_utilities">Utilitaires</string>
+    <string name="search_cores_placeholder">Chercher des cœurs…</string>
+    <string name="label_filter_active">Filtre : %1$s</string>
+    <string name="menu_show_all">Afficher : Tous</string>
+    <string name="menu_show_installed">Afficher : Installés</string>
+    <string name="menu_show_not_installed">Afficher : Non installés</string>
+    <string name="menu_hide_legacy">Masquer les cœurs obsolètes</string>
+    <string name="menu_show_legacy">Afficher les cœurs obsolètes</string>
+    <string name="msg_no_cores_match">Aucun cœur ne correspond à votre recherche</string>
+    <string name="msg_no_cores_category">Aucun cœur trouvé dans cette catégorie</string>
+    <string name="btn_show_all_cores">Afficher tous les cœurs</string>
+    <string name="msg_load_cores_failed">Échec du chargement des cœurs : %1$s</string>
+    <string name="status_connecting">Connexion en cours…</string>
+
+    <!-- Online Updater (Additional) -->
+    <string name="status_starting_service">Démarrage du service en arrière-plan…</string>
+    <string name="msg_update_failed">Échec de la mise à jour : %1$s</string>
+    <string name="msg_update_completed">Mise à jour terminée</string>
+    <string name="task_core_list">Liste des cœurs</string>
+    <string name="task_info_files">Fichiers Info</string>
+    <string name="task_databases">Bases de données</string>
+    <string name="task_local_db">Installation BD Locale</string>
+    <string name="task_assets">Assets</string>
+    <string name="task_cheats">Codes de triche</string>
+    <string name="task_overlays">Overlays</string>
+    <string name="task_shaders_glsl">Shaders (GLSL)</string>
+    <string name="task_shaders_slang">Shaders (Slang)</string>
+    <string name="task_audio_filters">Filtres Audio</string>
+    <string name="task_video_filters">Filtres Vidéo</string>
+    <string name="task_autoconfig">Configs Manettes</string>
+
+    <!-- Cheat Manager -->
+    <string name="cheat_manager_title">Gestionnaire de Triche</string>
+    <string name="label_user_cheats">Mes Codes</string>
+    <string name="label_ref_cheats">Référence (Lecture seule)</string>
+    <string name="msg_selection_count">%1$d Sélectionnés</string>
+    <string name="dialog_add_cheat_title">Ajouter un nouveau code</string>
+    <string name="label_cheat_description">Description</string>
+    <string name="label_cheat_code">Code (GameGenie/ProAction)</string>
+
+    <!-- DB Explorer -->
+    <string name="db_explorer_title">Explorateur de Base de Données</string>
+    <string name="dialog_purge_db_title">Purger la Base de Données</string>
+    <string name="msg_purge_db_confirm">Voulez-vous vider toutes les tables ?</string>
+    <string name="dialog_purge_final_title">Confirmation Finale</string>
+    <string name="msg_purge_final_confirm">Êtes-vous sûr ? Cette action supprimera tous les jeux et playlists de la base de données Room.</string>
+    <string name="btn_purge_all">OUI, TOUT SUPPRIMER</string>
+    <string name="search_records_placeholder">Chercher des enregistrements…</string>
+    <string name="tab_games_count">Jeux (%1$d)</string>
+    <string name="tab_playlists_count">Playlists (%1$d)</string>
+    <string name="tab_systems_count">Systèmes (%1$d)</string>
+    <string name="tab_unknown_count">Inconnus (%1$d)</string>
+    <string name="btn_auto_fix">Auto-Correction</string>
+    <string name="btn_dump_csv">Exporter CSV</string>
+    <string name="dialog_db_export_title">Export de la Base de Données</string>
+    <string name="label_default_logo">Logo par défaut</string>
+    <string name="dialog_delete_playlist_title">Supprimer la Playlist</string>
+    <string name="msg_delete_playlist_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?</string>
+    <string name="dialog_delete_system_title">Supprimer le Système</string>
+    <string name="msg_delete_system_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?</string>
+
+    <!-- Save Browser -->
+    <string name="dialog_saves_title">📂 Sauvegardes</string>
+    <string name="tab_game">JEU</string>
+    <string name="tab_explorer">EXPLORATEUR</string>
+    <string name="msg_no_saves">Aucune sauvegarde détectée pour ce jeu.</string>
+    <string name="label_sram_save">SRAM / Sauvegarde Interne</string>
+    <string name="label_folder">Dossier</string>
+    <string name="label_file">Fichier</string>
+
+    <!-- Overlay Selector -->
+    <string name="dialog_overlay_title">🎮 Choix de l\'Overlay</string>
+    <string name="msg_overlay_desc">L\'overlay définit les boutons virtuels à l\'écran.</string>
+    <string name="search_overlay_placeholder">Chercher un overlay…</string>
+    <string name="label_recommended_overlay">✨ RECOMMANDÉ POUR CE JEU</string>
+    <string name="label_arcade_auto">Arcade (Auto)</string>
+    <string name="tab_flat">FLAT</string>
+    <string name="tab_others">AUTRES</string>
+    <string name="label_default_retropad">Par défaut (Neo-Retropad)</string>
+    <string name="msg_no_results_for">Aucun résultat pour \'%1$s\'</string>
+
+    <!-- Common UI -->
+    <string name="close">Fermer</string>
+    <string name="btn_close">FERMER</string>
+    <string name="btn_finish">TERMINER</string>
+    <string name="btn_retry">Réessayer</string>
+    <string name="btn_edit">Modifier</string>
+    <string name="btn_yes">Oui</string>
+    <string name="btn_no">Non</string>
+    <string name="btn_add_cheat">Ajouter Code</string>
+    <string name="btn_select_all">Tout sélectionner</string>
+    <string name="btn_enable_selected">Activer sélectionnés</string>
+    <string name="btn_disable_selected">Désactiver sélectionnés</string>
+    <string name="btn_delete_selected">Supprimer sélectionnés</string>
+    <string name="btn_delete_confirm">SUPPRIMER</string>
+    <string name="btn_backup">Sauvegarder</string>
+    <string name="purge_db">Purger la Base de Données</string>
+    <string name="label_last_sync">Dernière synchro : %1$s</string>
+    <string name="search_games_playlist">Chercher des jeux dans la playlist</string>
 </resources>

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.retroplayarch.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.awaitAll
@@ -164,7 +165,7 @@ class DashboardViewModel(
                 }
                 loadDashboardDataInternal()
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Sync Failed: ${e.message}") }
+                _uiState.update { it.copy(error = getApplication<Application>().getString(R.string.msg_sync_failed, e.message ?: "Unknown")) }
             } finally {
                 _uiState.update { it.copy(isRefreshing = false, isLoading = false) }
             }
@@ -186,7 +187,7 @@ class DashboardViewModel(
                  loadDashboardDataInternal()
              } catch (e: Exception) {
                  android.util.Log.e("DashboardVM", "System Scan Failed: ${e.message}")
-                 _uiState.update { it.copy(error = "Scan Failed: ${e.message}") }
+                 _uiState.update { it.copy(error = getApplication<Application>().getString(R.string.msg_scan_failed, e.message ?: "Unknown")) }
              } finally {
                  _uiState.update { it.copy(isRefreshing = false) }
              }
@@ -281,8 +282,9 @@ class DashboardViewModel(
                 val romBaseName = romFile.nameWithoutExtension
 
                 // Initialize statuses
+                val startingMsg = getApplication<Application>().getString(R.string.status_starting)
                 _uiState.update { state ->
-                    state.copy(mediaStatuses = types.associateWith { "Démarrage..." })
+                    state.copy(mediaStatuses = types.associateWith { startingMsg })
                 }
 
                 val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
@@ -304,9 +306,11 @@ class DashboardViewModel(
                 // Final update based on result
                 _uiState.update { state ->
                     val newStatuses = state.mediaStatuses.toMutableMap()
+                    val presentMsg = getApplication<Application>().getString(R.string.status_present)
+                    val missingMsg = getApplication<Application>().getString(R.string.status_missing)
                     types.forEach { type ->
                         val success = result.isTypeDownloaded(type)
-                        newStatuses[type] = if (success) "Présent" else "Manquant"
+                        newStatuses[type] = if (success) presentMsg else missingMsg
                     }
                     state.copy(mediaStatuses = newStatuses)
                 }
@@ -451,8 +455,8 @@ class DashboardViewModel(
     fun toggleFavorite(context: android.content.Context, game: GameItem) {
         viewModelScope.launch {
              val isFav = com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
-            val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
-            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            val msgRes = if (isFav) R.string.msg_added_favorites else R.string.msg_removed_favorites
+            android.widget.Toast.makeText(context, context.getString(msgRes), android.widget.Toast.LENGTH_SHORT).show()
             
             // Refresh Dashboard data
             loadDashboardDataInternal() 
@@ -488,9 +492,9 @@ class DashboardViewModel(
                     isUserModified = true
                 )
                 updateGame(context, updated)
-                android.widget.Toast.makeText(context, "Métadonnées récupérées !", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.msg_metadata_fetched), android.widget.Toast.LENGTH_SHORT).show()
             } else {
-                android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.msg_no_data_found), android.widget.Toast.LENGTH_SHORT).show()
             }
          }
     }

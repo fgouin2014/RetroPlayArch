@@ -116,7 +116,6 @@ fun GameDetailsScreen(
                 ) {
                     Button(
                         onClick = { 
-                            // PHOENIX: Use fresh metadata from state instead of stale 'game' object
                             val currentGame = uiState.game ?: game
                             val finalCorePath = if (uiState.selectedCorePath.isNotEmpty()) uiState.selectedCorePath else currentGame.corePath
                             onLaunchGame(currentGame.copy(corePath = finalCorePath, coreName = uiState.selectedCoreName), null) 
@@ -315,7 +314,7 @@ fun GameDetailsScreen(
                           ) {
                               Icon(Icons.Default.Download, contentDescription = null)
                               Spacer(Modifier.width(8.dp))
-                              Text("MÉDIAS")
+                              Text(stringResource(R.string.btn_media))
                           }
                       }
                 }
@@ -390,15 +389,15 @@ fun GameDetailsScreen(
                                      val count = game.users.filter { it.isDigit() || it == '-' }
                                      if (count.isNotEmpty()) "${count}P" else "N/A"
                                 } else "N/A"
-                                DetailBadge(icon = Icons.Default.Person, text = usersText, color = primaryColor)
+                                DetailBadge(icon = Icons.Default.Person, label = stringResource(R.string.label_players), text = usersText, color = primaryColor)
 
                                 // Released
                                 val yearText = if (game.releaseyear > 0) game.releaseyear.toString() else "N/A"
-                                DetailBadge(icon = Icons.Default.CalendarToday, text = yearText, color = primaryColor)
+                                DetailBadge(icon = Icons.Default.CalendarToday, label = stringResource(R.string.label_released), text = yearText, color = primaryColor)
 
                                 // Arcade Buttons
                                 if (game.arcadeButtons > 0) {
-                                    DetailBadge(icon = Icons.Default.VideogameAsset, text = "${game.arcadeButtons} BTNS", color = Color(0xFFAA00FF))
+                                    DetailBadge(icon = Icons.Default.VideogameAsset, text = "${game.arcadeButtons} ${stringResource(R.string.label_btns_suffix)}", color = Color(0xFFAA00FF))
                                 }
 
                                 // Orientation
@@ -488,10 +487,10 @@ fun GameDetailsScreen(
                                         
                                         // Description
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text("SYNOPSIS", style = MaterialTheme.typography.labelMedium, color = primaryColor)
+                                            Text(stringResource(R.string.label_synopsis), style = MaterialTheme.typography.labelMedium, color = primaryColor)
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
-                                                text = game.description.ifEmpty { "No description available." },
+                                                text = game.description.ifEmpty { stringResource(R.string.msg_no_description) },
                                                 style = MaterialTheme.typography.bodySmall.copy(
                                                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                                     lineHeight = 16.sp
@@ -551,9 +550,9 @@ fun GameDetailsScreen(
                                         Icon(Icons.Default.Memory, contentDescription = null, tint = primaryColor)
                                         Spacer(Modifier.width(12.dp))
                                         Column {
-                                            Text("EMULATION CORE", style = MaterialTheme.typography.labelSmall, color = primaryColor)
+                                            Text(stringResource(R.string.label_emulation_core), style = MaterialTheme.typography.labelSmall, color = primaryColor)
                                             Text(
-                                                text = uiState.selectedCoreName.ifEmpty { "DEFAULT (Auto)" },
+                                                text = uiState.selectedCoreName.ifEmpty { stringResource(R.string.label_default_auto) },
                                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                                             )
                                         }
@@ -570,7 +569,7 @@ fun GameDetailsScreen(
                                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
                                             modifier = Modifier.height(24.dp)
                                         ) {
-                                            Text("INSTALL", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.btn_install), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                     } else {
                                         Icon(Icons.Default.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -598,13 +597,13 @@ fun GameDetailsScreen(
                                             Icon(Icons.Default.Save, contentDescription = null, tint = primaryColor)
                                             Spacer(Modifier.width(12.dp))
                                             Column {
-                                                Text("GAME OVERRIDES", style = MaterialTheme.typography.labelSmall, color = primaryColor)
+                                                Text(stringResource(R.string.label_game_overrides), style = MaterialTheme.typography.labelSmall, color = primaryColor)
                                                 Text(
-                                                    text = "Auto-save on Exit",
+                                                    text = stringResource(R.string.label_auto_save),
                                                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                                                 )
                                                 Text(
-                                                    text = "Automatically save state when closing",
+                                                    text = stringResource(R.string.desc_auto_save),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -638,11 +637,11 @@ fun GameDetailsScreen(
                                                     Spacer(Modifier.width(12.dp))
                                                     Column {
                                                         Text(
-                                                            text = "Auto-load Save State",
+                                                            text = stringResource(R.string.label_auto_load),
                                                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                                                         )
                                                         Text(
-                                                            text = "Always resume from last session",
+                                                            text = stringResource(R.string.desc_auto_load),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -682,7 +681,7 @@ fun GameDetailsScreen(
                                              Row(verticalAlignment = Alignment.CenterVertically) {
                                                  Icon(Icons.Default.Save, contentDescription = null, tint = primaryColor)
                                                  Spacer(Modifier.width(8.dp))
-                                                 Text("QUICK LOAD", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                                                 Text(stringResource(R.string.label_quick_load), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                                                  Spacer(Modifier.width(8.dp))
                                                  Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                                                     Text(uiState.saveStates.size.toString())
@@ -1060,10 +1059,11 @@ fun GameDetailsScreen(
 private fun DetailBadge(
     icon: ImageVector,
     text: String,
+    label: String? = null,
     color: Color
 ) {
     Surface(
-        color = color.copy(alpha = 0.95f), // High visibility background (Start-of-the-art opaque glass)
+        color = color.copy(alpha = 0.95f),
         shape = RoundedCornerShape(6.dp),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.6f)) // Defined border
     ) {
@@ -1078,6 +1078,14 @@ private fun DetailBadge(
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
+            if (label != null) {
+                Text(
+                    text = label.uppercase() + " : ",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium.copy(

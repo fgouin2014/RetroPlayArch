@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,7 +38,14 @@ fun CoreManagerScreen(
     var showFilterMenu by remember { mutableStateOf(false) }
     var isSearchExpanded by remember { mutableStateOf(false) }
 
-    val tabs = listOf("Recommended", "Consoles", "Handhelds", "Arcade", "Engines", "Utilities")
+    val tabs = listOf(
+        stringResource(R.string.tab_recommended),
+        stringResource(R.string.tab_consoles),
+        stringResource(R.string.tab_handhelds),
+        stringResource(R.string.tab_arcade),
+        stringResource(R.string.tab_engines),
+        stringResource(R.string.tab_utilities)
+    )
 
     Scaffold(
         topBar = {
@@ -48,7 +56,7 @@ fun CoreManagerScreen(
                             TextField(
                                 value = uiState.searchQuery,
                                 onValueChange = { viewModel.setSearchQuery(it) },
-                                placeholder = { Text("Search cores...") },
+                                placeholder = { Text(stringResource(R.string.search_cores_placeholder)) },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = TextFieldDefaults.textFieldColors(
                                     containerColor = Color.Transparent,
@@ -59,7 +67,7 @@ fun CoreManagerScreen(
                             )
                         } else {
                             Column {
-                                Text("Core Manager", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.core_manager_title), fontWeight = FontWeight.Bold)
                                 uiState.systemFilter?.let { filter ->
                                     if (filter.isNotEmpty()) {
                                         Row(
@@ -71,14 +79,14 @@ fun CoreManagerScreen(
                                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                                         ) {
                                             Text(
-                                                text = "Filter: $filter",
+                                                text = stringResource(R.string.label_filter_active, filter),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                             Spacer(Modifier.width(4.dp))
                                             Icon(
                                                 Icons.Default.Close,
-                                                contentDescription = "Clear Filter",
+                                                contentDescription = stringResource(R.string.clear_filter),
                                                 modifier = Modifier.size(12.dp),
                                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
@@ -90,7 +98,7 @@ fun CoreManagerScreen(
                     },
                     navigationIcon = {
                         IconButton(onClick = onBackClick) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
                     },
                     actions = {
@@ -98,33 +106,33 @@ fun CoreManagerScreen(
                             isSearchExpanded = !isSearchExpanded 
                             if (!isSearchExpanded) viewModel.setSearchQuery("")
                         }) {
-                            Icon(if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search, contentDescription = "Search")
+                            Icon(if (isSearchExpanded) Icons.Default.Close else Icons.Default.Search, contentDescription = stringResource(R.string.search))
                         }
                         
                         IconButton(onClick = { showFilterMenu = true }) {
-                            Icon(painter = painterResource(id = R.drawable.ic_list_24), contentDescription = "Filter")
+                            Icon(painter = painterResource(id = R.drawable.ic_list_24), contentDescription = stringResource(R.string.filter))
                             DropdownMenu(
                                 expanded = showFilterMenu,
                                 onDismissRequest = { showFilterMenu = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Show: All") },
-                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.ALL) Icon(Icons.Default.Check, null) else null },
+                                    text = { Text(stringResource(R.string.menu_show_all)) },
+                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.ALL) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.check)) else null },
                                     onClick = { viewModel.setFilterStatus(FilterStatus.ALL); showFilterMenu = false }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Show: Installed Only") },
-                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.INSTALLED) Icon(Icons.Default.Check, null) else null },
+                                    text = { Text(stringResource(R.string.menu_show_installed)) },
+                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.INSTALLED) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.check)) else null },
                                     onClick = { viewModel.setFilterStatus(FilterStatus.INSTALLED); showFilterMenu = false }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Show: Not Installed") },
-                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.NOT_INSTALLED) Icon(Icons.Default.Check, null) else null },
+                                    text = { Text(stringResource(R.string.menu_show_not_installed)) },
+                                    trailingIcon = { if (uiState.filterStatus == FilterStatus.NOT_INSTALLED) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.check)) else null },
                                     onClick = { viewModel.setFilterStatus(FilterStatus.NOT_INSTALLED); showFilterMenu = false }
                                 )
                                 Divider()
                                 DropdownMenuItem(
-                                    text = { Text(if (uiState.showLegacy) "Hide Legacy Cores" else "Show Legacy Cores") },
+                                    text = { Text(if (uiState.showLegacy) stringResource(R.string.menu_hide_legacy) else stringResource(R.string.menu_show_legacy)) },
                                     trailingIcon = { 
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_visibility_24), 
@@ -176,7 +184,7 @@ fun CoreManagerScreen(
                 if (currentList.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (uiState.searchQuery.isNotEmpty()) "No cores matches your search" else "No cores found in this category",
+                            text = if (uiState.searchQuery.isNotEmpty()) stringResource(R.string.msg_no_cores_match) else stringResource(R.string.msg_no_cores_category),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -184,7 +192,7 @@ fun CoreManagerScreen(
                         if (uiState.systemFilter != null) {
                             Spacer(Modifier.height(16.dp))
                             Button(onClick = { viewModel.setSystemFilter(null) }) {
-                                Text("Show All Cores")
+                                Text(stringResource(R.string.btn_show_all_cores))
                             }
                         }
                     }
@@ -301,17 +309,17 @@ fun CoreItemCard(
             if (!isInstalling) {
                 if (!core.installed) {
                     IconButton(onClick = onInstall) {
-                        Icon(painter = painterResource(id = R.drawable.ic_download_24), contentDescription = "Install", tint = MaterialTheme.colorScheme.primary)
+                        Icon(painter = painterResource(id = R.drawable.ic_download_24), contentDescription = stringResource(R.string.label_install), tint = MaterialTheme.colorScheme.primary)
                     }
                 } else {
                     Row {
                         if (core.hasUpdate()) {
                             IconButton(onClick = onInstall) {
-                                Icon(painter = painterResource(id = R.drawable.ic_save_24), contentDescription = "Update", tint = Color(0xFFFFB74D))
+                                Icon(painter = painterResource(id = R.drawable.ic_save_24), contentDescription = stringResource(R.string.label_update), tint = Color(0xFFFFB74D))
                             }
                         }
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color(0xFFFF5252))
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete), tint = Color(0xFFFF5252))
                         }
                     }
                 }

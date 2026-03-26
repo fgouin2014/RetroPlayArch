@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,10 +31,10 @@ fun MaintenanceCenterScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Centre de Maintenance") },
+                    title = { Text(stringResource(R.string.maintenance_center)) },
                     navigationIcon = {
                         IconButton(onClick = onBackClick) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Retour")
+                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
                     }
                 )
@@ -47,90 +49,90 @@ fun MaintenanceCenterScreen(
             ) {
                 item {
                     MaintenanceCard(
-                        title = "🏷️ Réparer les Régions (Global)",
-                        description = "Analyse tous les jeux de la bibliothèque pour extraire les régions (USA, Europe, etc.) des noms de fichiers.",
+                        title = stringResource(R.string.maintenance_repair_regions_title),
+                        description = stringResource(R.string.maintenance_repair_regions_desc),
                         icon = Icons.Default.Language,
-                        buttonText = "Lancer l'analyse",
+                        buttonText = stringResource(R.string.maintenance_repair_regions_btn),
                         onAction = { viewModel.repairRegionsGlobal(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🖼️ Réconcilier les Médias",
-                        description = "Recherche les images locales (Manuels, Boîtes) et recrée les liens dans la base de données si elles existent.",
+                        title = stringResource(R.string.maintenance_reconcile_media_title),
+                        description = stringResource(R.string.maintenance_reconcile_media_desc),
                         icon = Icons.Default.Collections,
-                        buttonText = "Synchroniser les médias",
+                        buttonText = stringResource(R.string.maintenance_reconcile_media_btn),
                         onAction = { viewModel.reconcileAllMedia(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🔍 Recherche de Doublons (MD5)",
-                        description = "Identifie les jeux identiques ayant des noms de fichiers différents en comparant leurs signatures numériques.",
+                        title = stringResource(R.string.maintenance_find_duplicates_title),
+                        description = stringResource(R.string.maintenance_find_duplicates_desc),
                         icon = Icons.Default.Compare,
-                        buttonText = "Chercher les doublons",
+                        buttonText = stringResource(R.string.maintenance_find_duplicates_btn),
                         onAction = { viewModel.findDuplicates(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🔄 Synchroniser les Playlists (.lpl)",
-                        description = "Exporte les données de Phoenix vers les fichiers de playlist RetroArch pour une compatibilité totale.",
+                        title = stringResource(R.string.maintenance_sync_lpl_title),
+                        description = stringResource(R.string.maintenance_sync_lpl_desc),
                         icon = Icons.Default.Sync,
-                        buttonText = "Exporter (Phoenix -> LPL)",
+                        buttonText = stringResource(R.string.maintenance_sync_lpl_btn),
                         onAction = { viewModel.syncAllPlaylists(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "📥 Importer depuis RetroArch (.lpl)",
-                        description = "Met à jour la base de données Phoenix en important les modifications effectuées dans les fichiers de playlist standard (.lpl).",
+                        title = stringResource(R.string.maintenance_import_lpl_title),
+                        description = stringResource(R.string.maintenance_import_lpl_desc),
                         icon = Icons.Default.Download,
-                        buttonText = "Importer (LPL -> Phoenix)",
+                        buttonText = stringResource(R.string.maintenance_import_lpl_btn),
                         onAction = { viewModel.forceSyncDatabase() }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "⚡ Recalculer les MD5",
-                        description = "Calcule les signatures numériques manquantes pour les jeux qui n'en ont pas encore. Requis pour le scraping.",
+                        title = stringResource(R.string.maintenance_calc_md5_title),
+                        description = stringResource(R.string.maintenance_calc_md5_desc),
                         icon = Icons.Default.Bolt,
-                        buttonText = "Calculer les MD5",
+                        buttonText = stringResource(R.string.maintenance_calc_md5_btn),
                         onAction = { viewModel.calculateMissingMd5s(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🚀 Optimisation de la Base",
-                        description = "Exécute une commande VACUUM pour compacter la base de données et améliorer les performances de navigation.",
+                        title = stringResource(R.string.maintenance_optimize_db_title),
+                        description = stringResource(R.string.maintenance_optimize_db_desc),
                         icon = Icons.Default.Speed,
-                        buttonText = "Optimiser (VACUUM)",
+                        buttonText = stringResource(R.string.maintenance_optimize_db_btn),
                         onAction = { viewModel.optimizeDatabase(context) }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🧹 Nettoyage de la Base (Orphelins)",
-                        description = "Supprime les entrées de la bibliothèque Phoenix pour les jeux dont les fichiers ROM n'existent plus physiquement sur votre stockage.",
+                        title = stringResource(R.string.maintenance_remove_orphans_title),
+                        description = stringResource(R.string.maintenance_remove_orphans_desc),
                         icon = Icons.Default.DeleteSweep,
-                        buttonText = "Nettoyer la base",
+                        buttonText = stringResource(R.string.maintenance_remove_orphans_btn),
                         onAction = { viewModel.removeOrphans() }
                     )
                 }
 
                 item {
                     MaintenanceCard(
-                        title = "🗑️ Nettoyer les Médias Orphelins",
-                        description = "Supprime les images dans vos dossiers de vignettes qui ne sont plus liées à aucun jeu présent dans votre bibliothèque.",
+                        title = stringResource(R.string.maintenance_clean_media_title),
+                        description = stringResource(R.string.maintenance_clean_media_desc),
                         icon = Icons.Default.DeleteSweep,
-                        buttonText = "Nettoyer les images",
+                        buttonText = stringResource(R.string.maintenance_clean_media_btn),
                         onAction = { viewModel.cleanOrphanedMedia(context) }
                     )
                 }
@@ -141,7 +143,7 @@ fun MaintenanceCenterScreen(
         if (uiState.isProcessing) {
             AlertDialog(
                 onDismissRequest = { },
-                title = { Text("Opération en cours") },
+                title = { Text(stringResource(R.string.maintenance_operation_in_progress)) },
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()

@@ -15,7 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.retroplayarch.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 
@@ -39,15 +41,15 @@ fun OverlaySelectorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("TERMINER") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_finish)) }
         },
         title = {
-            Text("🎮 Choix de l'Overlay", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.dialog_overlay_title), fontWeight = FontWeight.Bold)
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp)) {
                 Text(
-                    "L'overlay définit les boutons virtuels à l'écran.",
+                    stringResource(R.string.msg_overlay_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -63,7 +65,7 @@ fun OverlaySelectorDialog(
                         value = uiState.searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        placeholder = { Text("Rechercher un overlay...") },
+                        placeholder = { Text(stringResource(R.string.search_overlay_placeholder)) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         trailingIcon = if (uiState.searchQuery.isNotEmpty()) {
                             {
@@ -82,14 +84,14 @@ fun OverlaySelectorDialog(
                     if (uiState.recommendedOverlayFile != null && uiState.searchQuery.isEmpty()) {
                         val recFile = uiState.recommendedOverlayFile!!
                         Text(
-                            "✨ RECOMMANDÉ POUR CE JEU",
+                            stringResource(R.string.label_recommended_overlay),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                         OverlayItemRow(
-                            name = "Arcade (Auto)",
+                            name = stringResource(R.string.label_arcade_auto),
                             isSelected = uiState.currentOverlayPath == recFile.absolutePath,
                             icon = Icons.Default.AutoAwesome,
                             onClick = { viewModel.applyOverlay(context, recFile) }
@@ -107,12 +109,12 @@ fun OverlaySelectorDialog(
                         Tab(
                             selected = uiState.selectedTab == 0,
                             onClick = { viewModel.setSelectedTab(0) },
-                            text = { Text("FLAT") }
+                            text = { Text(stringResource(R.string.tab_flat)) }
                         )
                         Tab(
                             selected = uiState.selectedTab == 1,
                             onClick = { viewModel.setSelectedTab(1) },
-                            text = { Text("AUTRES") }
+                            text = { Text(stringResource(R.string.tab_others)) }
                         )
                     }
 
@@ -131,7 +133,7 @@ fun OverlaySelectorDialog(
                             
                             item {
                                 OverlayItemRow(
-                                    name = "Par défaut (Neo-Retropad)",
+                                    name = stringResource(R.string.label_default_retropad),
                                     isSelected = uiState.currentOverlayPath?.contains("neo-retropad") == true,
                                     icon = Icons.Default.SettingsBackupRestore,
                                     onClick = { viewModel.resetToDefault(context) }
@@ -181,7 +183,7 @@ fun OverlaySelectorDialog(
                         if (filteredCategories.isEmpty()) {
                             item {
                                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                    Text("Aucun résultat pour '${uiState.searchQuery}'", style = MaterialTheme.typography.bodyMedium)
+                                    Text(stringResource(R.string.msg_no_results_for, uiState.searchQuery), style = MaterialTheme.typography.bodyMedium)
                                 }
                             }
                         }

@@ -292,8 +292,8 @@ fun DashboardScreen(
 
                     // Option 2: Set Default Core
                     ListItem(
-                        headlineContent = { Text("Définir le Cœur par Défaut") },
-                        supportingContent = { Text("S'applique aux jeux sans override manuel") },
+                        headlineContent = { Text(stringResource(R.string.menu_set_core)) },
+                        supportingContent = { Text(stringResource(R.string.menu_set_core_desc)) },
                         leadingContent = { Icon(Icons.Default.SettingsApplications, null) },
                         modifier = Modifier.clickable {
                             // Launch loader
@@ -499,7 +499,7 @@ fun DashboardHeroPage(
         if (uiState.continueGames.isNotEmpty()) {
             item {
                 ContinueSection(
-                    title = "🕒 Continuer de jouer",
+                    title = stringResource(R.string.label_continue_playing),
                     games = uiState.continueGames,
                     onGameClick = onGameClick,
                     onToggleFavorite = onToggleFavorite,
@@ -633,13 +633,13 @@ fun StatsBanner(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             StatItem(
-                label = "Collection",
-                value = "$totalGames Jeux",
+                label = stringResource(R.string.label_collection),
+                value = "${totalGames} ${stringResource(R.string.label_games_suffix)}",
                 icon = Icons.Default.Dashboard,
                 modifier = Modifier.weight(1f)
             )
             StatItem(
-                label = "Temps de Jeu",
+                label = stringResource(R.string.label_playtime),
                 value = totalPlaytime,
                 icon = Icons.Default.History,
                 modifier = Modifier.weight(1f)
@@ -652,15 +652,15 @@ fun StatsBanner(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 StatItem(
-                    label = "Sessions",
-                    value = "$totalSessions Lancements",
+                    label = stringResource(R.string.label_sessions),
+                    value = "${totalSessions} ${stringResource(R.string.label_launches_suffix)}",
                     icon = Icons.AutoMirrored.Filled.PlaylistPlay,
                     modifier = Modifier.weight(1f)
                 )
                 if (mostPlayedSystem.isNotEmpty()) {
                     val cleanSys = mostPlayedSystem.replace("Nintendo - ", "").replace("Sony - ", "").replace("Sega - ", "")
                     StatItem(
-                        label = "Préféré",
+                        label = stringResource(R.string.label_favorite),
                         value = cleanSys,
                         icon = Icons.Default.Star,
                         modifier = Modifier.weight(1f)
@@ -694,19 +694,19 @@ fun ActionHeroGallery(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             ModernActionCard(
-                text = "RECHERCHE\nGLOBALE",
+                text = stringResource(R.string.label_global_search_action),
                 icon = Icons.Default.Search,
                 onClick = onSearchClick,
                 modifier = Modifier.weight(1f)
             )
             ModernActionCard(
-                text = "SURPRISE\nME",
+                text = stringResource(R.string.label_surprise_me),
                 icon = Icons.Default.Casino,
                 onClick = onShuffleClick,
                 modifier = Modifier.weight(1f)
             )
             ModernActionCard(
-                text = "MAINTENANCE\nMETADATA",
+                text = stringResource(R.string.label_maintenance_metadata),
                 icon = Icons.Default.Build,
                 onClick = onOrphanGamesClick,
                 modifier = Modifier.weight(1f),
@@ -719,7 +719,7 @@ fun ActionHeroGallery(
         if (genres.isNotEmpty()) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "📂 Parcourir par Genre",
+                    text = stringResource(R.string.label_browse_by_genre),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

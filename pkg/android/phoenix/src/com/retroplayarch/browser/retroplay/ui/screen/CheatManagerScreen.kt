@@ -21,7 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.retroplayarch.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.browser.retroplay.cheat.CheatManager
 
@@ -58,7 +60,7 @@ fun CheatManagerScreen(
                     onClick = { showAddDialog = true },
                     containerColor = MaterialTheme.colorScheme.primary
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Cheat", tint = MaterialTheme.colorScheme.onPrimary)
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.btn_add_cheat), tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -76,7 +78,7 @@ fun CheatManagerScreen(
                 if (uiState.filteredUser.isNotEmpty()) {
                     item {
                         Text(
-                            "My Cheats",
+                            stringResource(R.string.label_user_cheats),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
@@ -104,7 +106,7 @@ fun CheatManagerScreen(
                 if (uiState.filteredReference.isNotEmpty()) {
                     item {
                         Text(
-                            "Reference (Read Only)",
+                            stringResource(R.string.label_ref_cheats),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 4.dp)
@@ -228,24 +230,24 @@ fun CheatTopBar(
 ) {
     if (isSelectionMode) {
         TopAppBar(
-            title = { Text("$selectionCount Selected") },
+            title = { Text(stringResource(R.string.msg_selection_count, selectionCount)) },
             navigationIcon = {
                 IconButton(onClick = onCloseSelection) {
-                    Icon(Icons.Default.Close, contentDescription = "Close Selection")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.btn_close))
                 }
             },
             actions = {
                 IconButton(onClick = onSelectAll) {
-                    Icon(Icons.Default.SelectAll, contentDescription = "Select All")
+                    Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.btn_select_all))
                 }
                 IconButton(onClick = onEnableSelected) {
-                    Icon(Icons.Default.Check, contentDescription = "Enable Selected")
+                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.btn_enable_selected))
                 }
                 IconButton(onClick = onDisableSelected) {
-                    Icon(Icons.Default.Block, contentDescription = "Disable Selected")
+                    Icon(Icons.Default.Block, contentDescription = stringResource(R.string.btn_disable_selected))
                 }
                 IconButton(onClick = onDeleteSelected) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete Selected", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.btn_delete_selected), tint = MaterialTheme.colorScheme.error)
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -254,10 +256,10 @@ fun CheatTopBar(
         )
     } else {
         TopAppBar(
-            title = { Text("Cheat Manager") },
+            title = { Text(stringResource(R.string.cheat_manager_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
             },
             actions = {
@@ -281,13 +283,13 @@ fun AddCheatDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add New Cheat") },
+        title = { Text(stringResource(R.string.dialog_add_cheat_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description") },
+                    label = { Text(stringResource(R.string.label_cheat_description)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -297,7 +299,7 @@ fun AddCheatDialog(
                 OutlinedTextField(
                     value = code,
                     onValueChange = { code = it },
-                    label = { Text("Code (GameGenie/ProAction)") },
+                    label = { Text(stringResource(R.string.label_cheat_code)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
@@ -315,12 +317,12 @@ fun AddCheatDialog(
                     }
                 }
             ) {
-                Text("Add")
+                Text(stringResource(R.string.btn_add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.btn_cancel))
             }
         }
     )

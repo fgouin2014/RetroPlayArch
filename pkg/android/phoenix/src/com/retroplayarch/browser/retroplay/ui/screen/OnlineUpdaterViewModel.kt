@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.ui.screen
 
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+import com.retroplayarch.R
 
 import android.app.Application
 import android.util.Log
@@ -26,13 +27,15 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     val uiState: StateFlow<OnlineUpdaterUiState> = _uiState.asStateFlow()
 
     fun updateCoreList() {
-        startTask("Core List") {
+        val taskName = getApplication<Application>().getString(R.string.task_core_list)
+        startTask(taskName) {
             CoreDownloader.updateExtendedIndex(getApplication())
         }
     }
 
     fun downloadInfoFiles() {
-        startTask("Info Files") {
+        val taskName = getApplication<Application>().getString(R.string.task_info_files)
+        startTask(taskName) {
             AssetsDownloader.downloadInfoFiles(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -40,7 +43,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadDatabases() {
-        startTask("Databases") {
+        val taskName = getApplication<Application>().getString(R.string.task_databases)
+        startTask(taskName) {
             AssetsDownloader.downloadDatabases(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -48,7 +52,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun installBundledDatabases() {
-        startTask("Local Database Install") {
+        val taskName = getApplication<Application>().getString(R.string.task_local_db)
+        startTask(taskName) {
             AssetsDownloader.extractBundledDatabases(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -56,7 +61,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadAssets() {
-        startTask("Assets") {
+        val taskName = getApplication<Application>().getString(R.string.task_assets)
+        startTask(taskName) {
             AssetsDownloader.downloadAssets(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -64,7 +70,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadCheats() {
-        startTask("Cheats") {
+        val taskName = getApplication<Application>().getString(R.string.task_cheats)
+        startTask(taskName) {
             AssetsDownloader.downloadCheats(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -72,7 +79,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadOverlays() {
-        startTask("Overlays") {
+        val taskName = getApplication<Application>().getString(R.string.task_overlays)
+        startTask(taskName) {
             AssetsDownloader.downloadOverlays(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -80,7 +88,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadShaders() {
-        startTask("Shaders (GLSL)") {
+        val taskName = getApplication<Application>().getString(R.string.task_shaders_glsl)
+        startTask(taskName) {
             AssetsDownloader.downloadShaders(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -88,7 +97,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadSlangShaders() {
-        startTask("Shaders (Slang)") {
+        val taskName = getApplication<Application>().getString(R.string.task_shaders_slang)
+        startTask(taskName) {
             AssetsDownloader.downloadSlangShaders(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -96,7 +106,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadAudioFilters() {
-        startTask("Audio Filters") {
+        val taskName = getApplication<Application>().getString(R.string.task_audio_filters)
+        startTask(taskName) {
             AssetsDownloader.downloadAudioFilters(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -104,7 +115,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadVideoFilters() {
-        startTask("Video Filters") {
+        val taskName = getApplication<Application>().getString(R.string.task_video_filters)
+        startTask(taskName) {
             AssetsDownloader.downloadVideoFilters(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -112,7 +124,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun downloadAutoconfig() {
-        startTask("Controller Configs") {
+        val taskName = getApplication<Application>().getString(R.string.task_autoconfig)
+        startTask(taskName) {
             AssetsDownloader.downloadAutoconfig(getApplication()) { progress, status ->
                 updateProgress(progress, status)
             }
@@ -160,11 +173,11 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                 if (prog.taskName == "Téléchargement des Miniatures") {
                     _uiState.update { it.copy(
                         isBusy = prog.isRunning,
-                        activeTask = if (prog.isRunning) "Thumbnails" else null,
+                        activeTask = if (prog.isRunning) getApplication<Application>().getString(R.string.updater_thumbnails) else null,
                         progress = prog.current,
                         statusMessage = prog.currentItem,
                         lastResult = if (!prog.isRunning && prog.summary != null) 
-                                        UpdateResult("Mise à jour terminée", prog.summary) 
+                                        UpdateResult(getApplication<Application>().getString(R.string.msg_update_completed), prog.summary) 
                                      else it.lastResult
                     ) }
                 }
@@ -188,9 +201,9 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
         
         _uiState.update { it.copy(
             isBusy = true, 
-            activeTask = "Thumbnails", 
+            activeTask = getApplication<Application>().getString(R.string.updater_thumbnails), 
             progress = 0, 
-            statusMessage = "Starting background service..."
+            statusMessage = getApplication<Application>().getString(R.string.status_starting_service)
         ) }
     }
 
@@ -234,7 +247,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
 
     private fun startTask(name: String, block: suspend () -> Any) {
         viewModelScope.launch {
-            _uiState.update { it.copy(activeTask = name, progress = 0, statusMessage = "Connecting...", isBusy = true) }
+            val connectingMsg = getApplication<Application>().getString(R.string.status_connecting)
+            _uiState.update { it.copy(activeTask = name, progress = 0, statusMessage = connectingMsg, isBusy = true) }
             val result = withContext(Dispatchers.IO) { block() }
             
             val success = result as? Boolean ?: true
@@ -242,8 +256,8 @@ class OnlineUpdaterViewModel(application: Application) : AndroidViewModel(applic
                 it.copy(
                     isBusy = false, 
                     activeTask = null,
-                    lastResult = if (success) UpdateResult("Success", "Update of $name completed successfully.") else null,
-                    error = if (!success) "Failed to update $name" else null
+                    lastResult = if (success) UpdateResult(getApplication<Application>().getString(R.string.success_title), getApplication<Application>().getString(R.string.msg_update_completed)) else null,
+                    error = if (!success) getApplication<Application>().getString(R.string.msg_update_failed, name) else null
                 )
             }
         }

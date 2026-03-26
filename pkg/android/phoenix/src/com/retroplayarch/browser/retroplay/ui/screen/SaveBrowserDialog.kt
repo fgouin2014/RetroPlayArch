@@ -16,7 +16,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.retroplayarch.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.retroplayarch.browser.retroplay.save.SaveHelper
@@ -44,11 +46,11 @@ fun SaveBrowserDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("FERMER") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_close)) }
         },
         title = {
             Column {
-                Text("📂 Sauvegardes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.dialog_saves_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(gameTitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
@@ -56,10 +58,10 @@ fun SaveBrowserDialog(
             Column(modifier = Modifier.fillMaxWidth().height(420.dp)) {
                 TabRow(selectedTabIndex = selectedTab) {
                     Tab(selected = selectedTab == 0, onClick = { selectedTab = 0 }) {
-                        Text("JEU", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.tab_game), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
                     }
                     Tab(selected = selectedTab == 1, onClick = { selectedTab = 1 }) {
-                        Text("EXPLORATEUR", modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.tab_explorer), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
                     }
                 }
 
@@ -88,7 +90,7 @@ fun GameSpecificTab(uiState: SaveBrowserUiState, viewModel: SaveBrowserViewModel
         if (uiState.gameStates.isEmpty() && uiState.gameSaves.isEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                    Text("Aucune sauvegarde détectée pour ce jeu.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.msg_no_saves), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -107,7 +109,7 @@ fun GameSpecificTab(uiState: SaveBrowserUiState, viewModel: SaveBrowserViewModel
         items(uiState.gameSaves) { save ->
             FileItemRow(
                 name = save.file.name,
-                details = "SRAM / In-Game Save",
+                details = stringResource(R.string.label_sram_save),
                 date = save.date,
                 icon = Icons.Default.Description,
                 onDelete = { viewModel.deleteFile(context, save.file) },
@@ -151,7 +153,7 @@ fun ExplorerTab(uiState: SaveBrowserUiState, viewModel: SaveBrowserViewModel) {
                 
                 FileItemRow(
                     name = item.name,
-                    details = if (item.isDirectory) "Dossier" else "Fichier",
+                    details = if (item.isDirectory) stringResource(R.string.label_folder) else stringResource(R.string.label_file),
                     date = item.date,
                     icon = icon,
                     onClick = if (item.isDirectory) { { viewModel.loadDirectory(context, item.file) } } else null,
@@ -207,7 +209,7 @@ fun FileItemRow(
 
             if (onBackup != null) {
                 IconButton(onClick = onBackup) {
-                    Icon(Icons.Default.Backup, contentDescription = "Backup", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Backup, contentDescription = stringResource(R.string.btn_backup), modifier = Modifier.size(20.dp))
                 }
             }
 

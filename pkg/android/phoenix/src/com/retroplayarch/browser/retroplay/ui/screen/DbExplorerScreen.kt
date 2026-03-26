@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import com.retroplayarch.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,16 +62,16 @@ fun DbExplorerScreen(
     if (uiState.showFlushConfirm1) {
         AlertDialog(
             onDismissRequest = { vm.setShowFlushConfirm1(false) },
-            title = { Text("Purge Database") },
-            text = { Text("Voulez-vous Flusher toutes les tables ?") },
+            title = { Text(stringResource(R.string.dialog_purge_db_title)) },
+            text = { Text(stringResource(R.string.msg_purge_db_confirm)) },
             confirmButton = {
                 TextButton(onClick = { 
                     vm.setShowFlushConfirm1(false)
                     vm.setShowFlushConfirm2(true) 
-                }) { Text("Oui") }
+                }) { Text(stringResource(R.string.btn_yes)) }
             },
             dismissButton = {
-                TextButton(onClick = { vm.setShowFlushConfirm1(false) }) { Text("Non") }
+                TextButton(onClick = { vm.setShowFlushConfirm1(false) }) { Text(stringResource(R.string.btn_no)) }
             }
         )
     }
@@ -77,18 +79,18 @@ fun DbExplorerScreen(
     if (uiState.showFlushConfirm2) {
         AlertDialog(
             onDismissRequest = { vm.setShowFlushConfirm2(false) },
-            title = { Text("Confirmation Finale") },
-            text = { Text("Êtes-vous sûr ? Cette action supprimera tous les jeux et playlists de la base de données Room.") },
+            title = { Text(stringResource(R.string.dialog_purge_final_title)) },
+            text = { Text(stringResource(R.string.msg_purge_final_confirm)) },
             confirmButton = {
                 TextButton(onClick = { 
                     vm.setShowFlushConfirm2(false)
                     vm.flushDatabase()
                 }) { 
-                    Text("OUI, TOUT SUPPRIMER", color = MaterialTheme.colorScheme.error) 
+                    Text(stringResource(R.string.btn_purge_all), color = MaterialTheme.colorScheme.error) 
                 }
             },
             dismissButton = {
-                TextButton(onClick = { vm.setShowFlushConfirm2(false) }) { Text("Non") }
+                TextButton(onClick = { vm.setShowFlushConfirm2(false) }) { Text(stringResource(R.string.btn_no)) }
             }
         )
     }
@@ -97,10 +99,10 @@ fun DbExplorerScreen(
         topBar = {
 
             TopAppBar(
-                title = { Text("Database Explorer", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.db_explorer_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
@@ -129,12 +131,12 @@ fun DbExplorerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                placeholder = { Text("Search records...") },
+                placeholder = { Text(stringResource(R.string.search_records_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
                         IconButton(onClick = { vm.setSearchQuery("") }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear))
                         }
                     }
                 },
@@ -172,7 +174,7 @@ fun DbExplorerScreen(
                         ) {
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "Clear Filter",
+                                contentDescription = stringResource(R.string.clear_filter),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -188,25 +190,25 @@ fun DbExplorerScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 DbTableOption(
-                    title = "Games (${uiState.games.size})",
+                    title = stringResource(R.string.tab_games_count, uiState.games.size),
                     isSelected = uiState.selectedTable == DbTable.Games,
                     onClick = { vm.setSelectedTable(DbTable.Games) },
                     modifier = Modifier.weight(1f)
                 )
                 DbTableOption(
-                    title = "Playlists (${uiState.playlists.size})",
+                    title = stringResource(R.string.tab_playlists_count, uiState.playlists.size),
                     isSelected = uiState.selectedTable == DbTable.Playlists,
                     onClick = { vm.setSelectedTable(DbTable.Playlists) },
                     modifier = Modifier.weight(1f)
                 )
                 DbTableOption(
-                    title = "Systems (${uiState.systems.size})",
+                    title = stringResource(R.string.tab_systems_count, uiState.systems.size),
                     isSelected = uiState.selectedTable == DbTable.Systems,
                     onClick = { vm.setSelectedTable(DbTable.Systems) },
                     modifier = Modifier.weight(1f)
                 )
                 DbTableOption(
-                    title = "Unknown (${uiState.missingGames.size})",
+                    title = stringResource(R.string.tab_unknown_count, uiState.missingGames.size),
                     isSelected = uiState.selectedTable == DbTable.Missing,
                     onClick = { vm.setSelectedTable(DbTable.Missing) },
                     modifier = Modifier.weight(1f)
@@ -231,9 +233,9 @@ fun DbExplorerScreen(
                             onClick = { vm.reclassifyAllGames() },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Icon(Icons.Default.Build, "Fix", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Build, stringResource(R.string.btn_auto_fix), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(4.dp))
-                            Text("Auto-Fix", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.btn_auto_fix), style = MaterialTheme.typography.labelSmall)
                         }
                         
                         VerticalDivider(modifier = Modifier.height(24.dp), thickness = 1.dp, color = Color.Gray.copy(alpha = 0.3f))
@@ -245,9 +247,9 @@ fun DbExplorerScreen(
                         onClick = { vm.dumpDatabase() },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Icon(Icons.Default.Download, "Dump", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.Download, stringResource(R.string.btn_dump_csv), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(4.dp))
-                        Text("Dump CSV", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.btn_dump_csv), style = MaterialTheme.typography.labelSmall)
                     }
                     
                     Spacer(Modifier.weight(1f))
@@ -258,7 +260,7 @@ fun DbExplorerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,
-                            contentDescription = "Flush Database",
+                            contentDescription = stringResource(R.string.purge_db),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -301,7 +303,7 @@ fun DbExplorerScreen(
             },
             confirmButton = {
                 if (!uiState.isDumping) {
-                    TextButton(onClick = { vm.clearDumpMessage() }) { Text("OK") }
+                    TextButton(onClick = { vm.clearDumpMessage() }) { Text(stringResource(R.string.btn_ok)) }
                 }
             }
         )
@@ -496,12 +498,12 @@ fun PlaylistsTable(
                     Text(playlist.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     val date = java.util.Date(playlist.lastSyncTimestamp)
                     val format = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
-                    Text("Last Sync: ${format.format(date)}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text(stringResource(R.string.label_last_sync, format.format(date)), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                 }
                 IconButton(onClick = { onPlaylistClick(playlist.name) }) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search Games in Playlist",
+                        contentDescription = stringResource(R.string.search_games_playlist),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -512,16 +514,16 @@ fun PlaylistsTable(
                 if (showDeleteConfirm) {
                     AlertDialog(
                         onDismissRequest = { showDeleteConfirm = false },
-                        title = { Text("Supprimer la Playlist") },
-                        text = { Text("Voulez-vous supprimer '${playlist.name}' et tous ses jeux associés de la base de données ?") },
+                        title = { Text(stringResource(R.string.dialog_delete_playlist_title)) },
+                        text = { Text(stringResource(R.string.msg_delete_playlist_confirm, playlist.name)) },
                         confirmButton = {
                             TextButton(onClick = { 
                                 vm.deletePlaylist(playlist.name)
                                 showDeleteConfirm = false 
-                            }) { Text("SUPPRIMER", color = MaterialTheme.colorScheme.error) }
+                            }) { Text(stringResource(R.string.btn_delete_confirm), color = MaterialTheme.colorScheme.error) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Annuler") }
+                            TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.btn_cancel)) }
                         }
                     )
                 }
@@ -578,7 +580,7 @@ fun SystemsTable(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(config.systemName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        text = config.customLogoPath ?: "Logo par défaut",
+                        text = config.customLogoPath ?: stringResource(R.string.label_default_logo),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (config.customLogoPath != null) MaterialTheme.colorScheme.primary else Color.Gray,
                         maxLines = 1,
@@ -596,16 +598,16 @@ fun SystemsTable(
                 if (showDeleteConfirm) {
                     AlertDialog(
                         onDismissRequest = { showDeleteConfirm = false },
-                        title = { Text("Supprimer le Système") },
-                        text = { Text("Voulez-vous supprimer '${config.systemName}' et tous ses jeux associés de la base de données ?") },
+                        title = { Text(stringResource(R.string.dialog_delete_system_title)) },
+                        text = { Text(stringResource(R.string.msg_delete_system_confirm, config.systemName)) },
                         confirmButton = {
                             TextButton(onClick = { 
                                 vm.deleteSystem(config.systemName)
                                 showDeleteConfirm = false 
-                            }) { Text("SUPPRIMER", color = MaterialTheme.colorScheme.error) }
+                            }) { Text(stringResource(R.string.btn_delete_confirm), color = MaterialTheme.colorScheme.error) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDeleteConfirm = false }) { Text("Annuler") }
+                            TextButton(onClick = { showDeleteConfirm = false }) { Text(stringResource(R.string.btn_cancel)) }
                         }
                     )
                 }
@@ -667,7 +669,7 @@ fun MissingGamesTable(
                 ) {
                     Box(modifier = Modifier.width(80.dp), contentAlignment = Alignment.Center) {
                         IconButton(onClick = { vm.retryEnrichment(game) }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Retry", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.btn_retry), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     TableCell(text = game.label, width = 250.dp)
@@ -771,7 +773,7 @@ fun GameDetailDialog(
                     Spacer(Modifier.weight(1f))
                     
                     TextButton(onClick = onDismiss) {
-                        Text("Close")
+                        Text(stringResource(R.string.btn_close))
                     }
                     Spacer(Modifier.width(4.dp))
                     Button(
@@ -781,7 +783,7 @@ fun GameDetailDialog(
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Edit", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.btn_edit), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }

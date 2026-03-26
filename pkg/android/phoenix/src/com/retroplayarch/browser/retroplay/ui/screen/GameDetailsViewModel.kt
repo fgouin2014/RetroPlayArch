@@ -12,6 +12,7 @@ import com.retroplayarch.browser.retroplay.save.SaveHelper
 import com.retroplayarch.browser.retroplay.util.ThemeManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import com.retroplayarch.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -150,7 +151,7 @@ class GameDetailsViewModel : ViewModel() {
                 val (autoLoad, autoSave) = autoOptions
 
                 // PHOENIX: Check initial media existence for Media Manager
-                val initialMediaStatuses = checkMediaExistence(game)
+                val initialMediaStatuses = checkMediaExistence(context, game)
 
                 // 2. Main Thread update
                 _uiState.update { 
@@ -330,7 +331,8 @@ class GameDetailsViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             try {
-                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Démarrage..." }) }
+                val startingMsg = context.getString(R.string.status_starting)
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to startingMsg }) }
                 val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
                 // 1. Get destination directory
                 val thumbDir = LibraryUiState.getThumbnailsDir(context)
@@ -364,13 +366,16 @@ class GameDetailsViewModel : ViewModel() {
                 
                 // Clear statuses after a short delay or set to final
                 _uiState.update { 
+                    val presentMsg = context.getString(R.string.status_present)
+                    val missingMsg = context.getString(R.string.status_missing)
                     it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> 
-                        t to (if (result.isTypeDownloaded(t)) "Présent" else "Manquant")
+                        t to (if (result.isTypeDownloaded(t)) presentMsg else missingMsg)
                     })
                 }
             } catch (e: Exception) {
                 android.util.Log.e("PhoenixUI", "Granular download failed", e)
-                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to "Échec" }) }
+                val failedMsg = context.getString(R.string.status_failed)
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to failedMsg }) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -535,7 +540,7 @@ class GameDetailsViewModel : ViewModel() {
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
-                        mediaStatuses = it.mediaStatuses + (type to "Présent"),
+                        mediaStatuses = it.mediaStatuses + (type to context.getString(R.string.status_present)),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
@@ -568,7 +573,7 @@ class GameDetailsViewModel : ViewModel() {
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
-                        mediaStatuses = it.mediaStatuses + (type to "Manquant"),
+                        mediaStatuses = it.mediaStatuses + (type to context.getString(R.string.status_missing)),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
@@ -576,14 +581,16 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
-    private fun checkMediaExistence(game: GameItem): Map<ThumbnailType, String> {
+    private fun checkMediaExistence(context: Context, game: GameItem): Map<ThumbnailType, String> {
+        val presentMsg = context.getString(R.string.status_present)
+        val missingMsg = context.getString(R.string.status_missing)
         return ThumbnailType.values().associate { type ->
             val path = when(type) {
                 ThumbnailType.BOXART -> game.imagePath
                 ThumbnailType.SCREENSHOT -> game.screenshotPath
                 ThumbnailType.TITLE -> game.titleScreenPath
             }
-            type to (if (path.isNotEmpty() && File(path).exists()) "Présent" else "Manquant")
+            type to (if (path.isNotEmpty() && File(path).exists()) presentMsg else missingMsg)
         }
     }
 }

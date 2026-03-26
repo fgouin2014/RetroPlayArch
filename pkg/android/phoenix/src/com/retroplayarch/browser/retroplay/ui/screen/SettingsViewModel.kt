@@ -32,6 +32,7 @@ import com.retroplayarch.browser.retroplay.util.RegionTagManager
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import com.retroplayarch.browser.retroplay.util.LanguageManager
 import com.retroplayarch.browser.retroplay.util.AppLanguage
+import com.retroplayarch.R
 
 /**
  * Scan Result for modern Phoenix Scanner

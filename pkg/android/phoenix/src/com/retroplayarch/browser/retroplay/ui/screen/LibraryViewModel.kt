@@ -19,6 +19,7 @@ import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.retroplayarch.R
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 
@@ -244,7 +245,7 @@ class LibraryViewModel(
 
             } catch (e: Exception) {
                 android.util.Log.e("LibraryVM", "Error loading playlist", e)
-                _uiState.value = LibraryUiState.Error(e.message ?: "Failed to load library")
+                _uiState.value = LibraryUiState.Error(getApplication<Application>().getString(R.string.msg_library_load_failed, e.message ?: "Unknown"))
             }
         }
     }
@@ -255,7 +256,7 @@ class LibraryViewModel(
         types: Set<ThumbnailType>
     ) {
         viewModelScope.launch {
-            android.widget.Toast.makeText(context, "Téléchargement en cours...", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, context.getString(R.string.status_downloading), android.widget.Toast.LENGTH_SHORT).show()
             try {
                 withContext(Dispatchers.IO) {
                     val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
@@ -268,8 +269,9 @@ class LibraryViewModel(
                     val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
 
                     // Initialize statuses
+                    val startingMsg = getApplication<Application>().getString(R.string.status_starting)
                     _uiState.update { state ->
-                        if (state is LibraryUiState.Success) state.copy(mediaStatuses = types.associateWith { "Démarrage..." }) else state
+                        if (state is LibraryUiState.Success) state.copy(mediaStatuses = types.associateWith { startingMsg }) else state
                     }
 
                     val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
@@ -294,9 +296,11 @@ class LibraryViewModel(
                         _uiState.update { state ->
                             if (state is LibraryUiState.Success) {
                                 val newStatuses = state.mediaStatuses.toMutableMap()
+                                val presentMsg = getApplication<Application>().getString(R.string.status_present)
+                                val missingMsg = getApplication<Application>().getString(R.string.status_missing)
                                 types.forEach { type ->
                                     val success = result.isTypeDownloaded(type)
-                                    newStatuses[type] = if (success) "Présent" else "Manquant"
+                                    newStatuses[type] = if (success) presentMsg else missingMsg
                                 }
                                 state.copy(mediaStatuses = newStatuses)
                             } else state
@@ -304,20 +308,20 @@ class LibraryViewModel(
 
                         val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.refreshGameInCache(context, game.path) ?: game
                         withContext(Dispatchers.Main) {
-                             android.widget.Toast.makeText(context, "Téléchargement terminé", android.widget.Toast.LENGTH_SHORT).show()
+                             android.widget.Toast.makeText(context, context.getString(R.string.msg_download_complete), android.widget.Toast.LENGTH_SHORT).show()
                         }
                         // Refresh metadata to show new images
                         updateGame(context, updatedGame) 
                     } else {
                          withContext(Dispatchers.Main) {
-                             android.widget.Toast.makeText(context, "Aucune image trouvée", android.widget.Toast.LENGTH_SHORT).show()
+                             android.widget.Toast.makeText(context, context.getString(R.string.msg_no_images_found), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
             } catch (e: Exception) {
                 android.util.Log.e("PhoenixUI", "Library download failed", e)
                 withContext(Dispatchers.Main) {
-                    android.widget.Toast.makeText(context, "Erreur de téléchargement", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(context, context.getString(R.string.msg_download_error), android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -332,7 +336,7 @@ class LibraryViewModel(
         
         com.retroplayarch.browser.retroplay.service.ScanService.startPageThumbnailSync(context, gamesList, types)
         
-        android.widget.Toast.makeText(context, "Téléchargement de la page lancé en arrière-plan", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(context, context.getString(R.string.msg_page_download_started), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     fun enrichPageWithScreenScraper(context: Context) {
@@ -342,7 +346,7 @@ class LibraryViewModel(
         val gamesList = ArrayList(state.displayGames)
         com.retroplayarch.browser.retroplay.service.ScanService.startPageScreenScraperEnrich(context, gamesList)
         
-        android.widget.Toast.makeText(context, "Enrichissement (ScreenScraper) lancé en arrière-plan", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(context, context.getString(R.string.msg_page_enrichment_started), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     fun setDefaultCore(context: Context, corePath: String, coreId: String) {
@@ -361,8 +365,8 @@ class LibraryViewModel(
     fun toggleFavorite(context: Context, game: GameItem) {
         viewModelScope.launch {
             val isFav = com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
-            val msg = if (isFav) "Ajouté aux favoris" else "Retiré des favoris"
-            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            val msgRes = if (isFav) R.string.msg_added_favorites else R.string.msg_removed_favorites
+            android.widget.Toast.makeText(context, context.getString(msgRes), android.widget.Toast.LENGTH_SHORT).show()
             
             // If we are IN the Favorites playlist, we must refresh the list to remove the item
             val state = _uiState.value
@@ -447,9 +451,9 @@ class LibraryViewModel(
                     isUserModified = true
                 )
                 updateGame(context, updated)
-                android.widget.Toast.makeText(context, "Métadonnées récupérées (OpenVGDB) !", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.msg_metadata_fetched_vgdb), android.widget.Toast.LENGTH_SHORT).show()
             } else {
-                android.widget.Toast.makeText(context, "Aucune donnée trouvée", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(context, context.getString(R.string.msg_no_data_found), android.widget.Toast.LENGTH_SHORT).show()
             }
          }
     }

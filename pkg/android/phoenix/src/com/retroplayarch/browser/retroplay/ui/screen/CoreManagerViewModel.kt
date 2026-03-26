@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.retroplayarch.R
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,7 +63,7 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
                     )
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.message ?: "Failed to load cores") }
+                _uiState.update { it.copy(isLoading = false, error = getApplication<Application>().getString(R.string.msg_load_cores_failed, e.message ?: "Unknown")) }
             }
         }
     }
@@ -135,7 +136,8 @@ class CoreManagerViewModel(application: Application) : AndroidViewModel(applicat
      */
     fun downloadCore(core: CoreInfo) {
         viewModelScope.launch {
-            _uiState.update { it.copy(installingCoreId = core.id, installProgressMessage = "Connecting...") }
+            val connectingMsg = getApplication<Application>().getString(R.string.status_connecting)
+            _uiState.update { it.copy(installingCoreId = core.id, installProgressMessage = connectingMsg) }
             
             val success = withContext(Dispatchers.IO) {
                 CoreDownloader.downloadCore(getApplication(), core) { progress, status ->

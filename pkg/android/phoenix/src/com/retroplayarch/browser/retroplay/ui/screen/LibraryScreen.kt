@@ -281,14 +281,13 @@ fun LibraryScreen(
                         Icon(Icons.Default.Shuffle, contentDescription = stringResource(R.string.btn_random_game))
                     }
 
-                    // Small FAB for Alphabet Banner
                     SmallFloatingActionButton(
                         onClick = { viewModel.toggleAlphabet() },
                         containerColor = if (state.alphabetOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                         contentColor = if (state.alphabetOpen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     ) {
                         Text(
-                            text = "ABC",
+                            text = stringResource(R.string.abc),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
                         )
                     }
@@ -514,7 +513,7 @@ fun LibraryScreen(
         if (settingsUiState.isProcessing) {
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("Maintenance en cours...") },
+                title = { Text(stringResource(R.string.status_maintenance)) },
                 text = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                         if (settingsUiState.processingProgress < 0f) {

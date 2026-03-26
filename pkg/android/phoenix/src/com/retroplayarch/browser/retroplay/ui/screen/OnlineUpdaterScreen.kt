@@ -423,10 +423,10 @@ fun OnlineUpdaterScreen(
                         viewModel.startThumbnailDownload(targetPlaylists, types)
                         showThumbnailDialog = false
                     }
-                ) { Text("Démarrer") }
+                ) { Text(stringResource(R.string.btn_start)) }
             },
             dismissButton = {
-                TextButton(onClick = { showThumbnailDialog = false }) { Text("Annuler") }
+                TextButton(onClick = { showThumbnailDialog = false }) { Text(stringResource(R.string.btn_cancel)) }
             }
         )
     }
@@ -464,7 +464,7 @@ fun OnlineUpdaterScreen(
                 Button(onClick = { 
                     showResultDialog = false
                     viewModel.clearResult()
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.btn_ok)) }
             }
         )
     }
@@ -473,10 +473,10 @@ fun OnlineUpdaterScreen(
     if (uiState.error != null) {
         AlertDialog(
             onDismissRequest = { viewModel.clearResult() },
-            title = { Text("Erreur") },
+            title = { Text(stringResource(R.string.error_title)) },
             text = { Text(uiState.error!!) },
             confirmButton = {
-                Button(onClick = { viewModel.clearResult() }) { Text("OK") }
+                Button(onClick = { viewModel.clearResult() }) { Text(stringResource(R.string.btn_ok)) }
             },
             icon = { Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
         )
