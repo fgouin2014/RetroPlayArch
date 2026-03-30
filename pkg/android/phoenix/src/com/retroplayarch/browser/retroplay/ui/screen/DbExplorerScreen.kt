@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -280,7 +281,11 @@ fun DbExplorerScreen(
                 when (uiState.selectedTable) {
                     DbTable.Games -> GamesTable(vm.getFilteredGames(), gamesScrollState, availableCores)
                     DbTable.Playlists -> PlaylistsTable(vm.getFilteredPlaylists(), onPlaylistClick = { vm.drillDownToPlaylist(it) })
-                    DbTable.Systems -> SystemsTable(vm.getFilteredSystems(), onUpdateConfig = { vm.updateSystemConfig(it) })
+                    DbTable.Systems -> SystemsTable(
+                        systems = vm.getFilteredSystems(),
+                        onUpdateConfig = { vm.updateSystemConfig(it) },
+                        onSystemClick = { vm.drillDownToSystem(it) }
+                    )
                     DbTable.Missing -> MissingGamesTable(vm.getFilteredMissingGames())
                 }
             }
@@ -502,7 +507,7 @@ fun PlaylistsTable(
                 }
                 IconButton(onClick = { onPlaylistClick(playlist.name) }) {
                     Icon(
-                        imageVector = Icons.Default.Search,
+                        imageVector = Icons.Default.Visibility,
                         contentDescription = stringResource(R.string.search_games_playlist),
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -544,7 +549,8 @@ fun PlaylistsTable(
 @Composable
 fun SystemsTable(
     systems: List<com.retroplayarch.browser.retroplay.db.SystemConfigEntity>,
-    onUpdateConfig: (com.retroplayarch.browser.retroplay.db.SystemConfigEntity) -> Unit
+    onUpdateConfig: (com.retroplayarch.browser.retroplay.db.SystemConfigEntity) -> Unit,
+    onSystemClick: (String) -> Unit
 ) {
     var showLogoPickerForSystem by remember { mutableStateOf<String?>(null) }
 
@@ -557,6 +563,17 @@ fun SystemsTable(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Logo Preview
+                val context = androidx.compose.ui.platform.LocalContext.current
+                var fallbackLogo by remember { mutableStateOf<Any?>(null) }
+                
+                LaunchedEffect(config.systemName) {
+                    fallbackLogo = com.retroplayarch.browser.retroplay.GameDataManager.resolveConsoleLogo(
+                        context, 
+                        null, 
+                        if (config.systemName.startsWith("Arcade")) config.systemName.replace("Arcade ", "") else config.systemName
+                    )
+                }
+
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -569,6 +586,12 @@ fun SystemsTable(
                             model = java.io.File(config.customLogoPath),
                             contentDescription = null,
                             modifier = Modifier.padding(4.dp)
+                        )
+                    } else if (fallbackLogo != null) {
+                        coil.compose.AsyncImage(
+                            model = fallbackLogo,
+                            contentDescription = null,
+                            modifier = Modifier.padding(1.dp)
                         )
                     } else {
                         Icon(Icons.Default.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
@@ -586,6 +609,10 @@ fun SystemsTable(
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
+                }
+
+                IconButton(onClick = { onSystemClick(config.systemName) }) {
+                    Icon(Icons.Default.Visibility, contentDescription = "Filter Games", tint = MaterialTheme.colorScheme.primary)
                 }
 
                 IconButton(onClick = { showLogoPickerForSystem = config.systemName }) {
@@ -972,6 +999,8 @@ fun DbExplorerFooter(state: DbExplorerUiState, vm: DbExplorerViewModel) {
             // Left side: Counts
             val countText = if (state.activePlaylistFilter != null && state.selectedTable == DbTable.Games) {
                 "Showing $filteredCount from ${state.activePlaylistFilter}"
+            } else if (state.activeSystemFilter != null && state.selectedTable == DbTable.Games) {
+                "Showing $filteredCount from ${state.activeSystemFilter}"
             } else {
                 "Showing $filteredCount of $totalCount ${state.selectedTable.name}"
             }

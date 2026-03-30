@@ -21,6 +21,7 @@ data class DbExplorerUiState(
     val systems: List<SystemConfigEntity> = emptyList(),
     val searchQuery: String = "",
     val activePlaylistFilter: String? = null,
+    val activeSystemFilter: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isDumping: Boolean = false,
@@ -69,6 +70,24 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             _uiState.update { it.copy(isLoading = true) }
             try {
                 val allGames = gameDao.getAllGamesList()
+                
+                // --- PHASE 42 - AUTO POPULATE METADATA TABLES ---
+                // We ensure SystemConfigEntity and PlaylistEntity exist for every distinct system and playlist found in Games
+                val distinctPlaylists = gameDao.getDistinctPlaylists()
+                val existingPlaylists = gameDao.getAllPlaylists().map { it.name }
+                val newPlaylists = distinctPlaylists.filter { it !in existingPlaylists }
+                newPlaylists.forEach { name ->
+                    gameDao.insertPlaylist(com.retroplayarch.browser.retroplay.db.PlaylistEntity(name = name, lastSyncTimestamp = System.currentTimeMillis()))
+                }
+                
+                val distinctSystems = gameDao.getDistinctSystems()
+                val existingSystems = gameDao.getAllSystemConfigs().first().map { it.systemName }
+                val newSystems = distinctSystems.filter { it !in existingSystems }
+                newSystems.forEach { name ->
+                    gameDao.insertSystemConfig(com.retroplayarch.browser.retroplay.db.SystemConfigEntity(systemName = name))
+                }
+                // ------------------------------------------------
+
                 val allPlaylists = gameDao.getAllPlaylists()
                 val allSystems = gameDao.getAllSystemConfigs().first()
                 _uiState.update { 
@@ -76,7 +95,8 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
                         games = allGames,
                         playlists = allPlaylists,
                         systems = allSystems,
-                        isLoading = false
+                        isLoading = false,
+                        error = "Load completed. Games: ${allGames.size}"
                     )
                 }
             } catch (e: Exception) {
@@ -90,7 +110,8 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             it.copy(
                 selectedTable = table,
                 searchQuery = "",
-                activePlaylistFilter = null
+                activePlaylistFilter = null,
+                activeSystemFilter = null
             ) 
         }
     }
@@ -104,7 +125,19 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             it.copy(
                 selectedTable = DbTable.Games,
                 searchQuery = "",
-                activePlaylistFilter = playlistName
+                activePlaylistFilter = playlistName,
+                activeSystemFilter = null
+            )
+        }
+    }
+
+    fun drillDownToSystem(systemName: String) {
+        _uiState.update { 
+            it.copy(
+                selectedTable = DbTable.Games,
+                searchQuery = "",
+                activePlaylistFilter = null,
+                activeSystemFilter = systemName
             )
         }
     }
@@ -117,6 +150,7 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
         val state = _uiState.value
         val query = state.searchQuery
         val playlistFilter = state.activePlaylistFilter
+        val systemFilter = state.activeSystemFilter
         val colFilters = state.columnFilters
 
         var result = state.games
@@ -124,6 +158,11 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
         // 1. Apply Playlist Filter
         if (playlistFilter != null) {
             result = result.filter { it.playlistName == playlistFilter }
+        }
+        
+        // 1b. Apply System Filter
+        if (systemFilter != null) {
+            result = result.filter { it.system == systemFilter }
         }
 
         // 2. Apply Global Search Query
