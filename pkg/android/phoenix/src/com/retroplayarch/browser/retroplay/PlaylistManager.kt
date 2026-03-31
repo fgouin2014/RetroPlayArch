@@ -81,6 +81,10 @@ object PlaylistManager {
         
         // Arcade
         SystemInfo("MAME", isArcade = true),
+        SystemInfo("MAME 2003 (0.78)", isArcade = true),
+        SystemInfo("MAME 2003", isArcade = true),
+        SystemInfo("MAME 2003-Plus", isArcade = true),
+        SystemInfo("MAME 2010", isArcade = true),
         SystemInfo("FBNeo - Arcade Games", isArcade = true),
         SystemInfo("FinalBurn Neo", isArcade = true), // Alias
         SystemInfo("Capcom - CP System I", isArcade = true),
@@ -181,7 +185,7 @@ object PlaylistManager {
 
         // PRIORITY 3: Fuzzy Segment Match
         for (trimmed in segments) {
-            // PHOENIX: Avoid fuzzy matching short strings like "Atari" which collide with MAME subfolders
+            // PHOENIX: Avoid matching short strings like "Atari" which collide with MAME subfolders
             if (trimmed.length < 5) continue
             
             val match = LIBRETRO_SYSTEMS.find { 
@@ -267,7 +271,7 @@ object PlaylistManager {
                 if (dir.exists()) {
                     dir.listFiles { _, name -> name.endsWith(".lpl") }?.forEach fileLoop@{ file ->
                         val parentName = file.parentFile?.name
-                        if (file.name == "content_favorites.lpl" && !parentName.equals("builtin", ignoreCase = true)) {
+                        if ((file.name == "content_favorites.lpl" || file.name == "content_history.lpl") && !parentName.equals("builtin", ignoreCase = true)) {
                             return@fileLoop
                         }
 

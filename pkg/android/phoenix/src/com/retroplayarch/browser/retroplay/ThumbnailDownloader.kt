@@ -125,6 +125,7 @@ object ThumbnailDownloader {
         "Nintendo - Family Computer Disk System" to "Nintendo - Family Computer Disk System",
         "MAME" to "MAME",
         "MAME 2003" to "MAME",
+        "MAME 2003 (0.78)" to "MAME",
         "MAME 2003-Plus" to "MAME",
         "MAME 2010" to "MAME",
         "Arcade" to "MAME",
@@ -133,7 +134,10 @@ object ThumbnailDownloader {
         "Neo Geo" to "SNK - Neo Geo",
         "Capcom - CPS1" to "Capcom - CP System I",
         "Capcom - CPS2" to "Capcom - CP System II",
-        "Capcom - CPS3" to "Capcom - CP System III"
+        "Capcom - CPS3" to "Capcom - CP System III",
+        "MAME Arcade (Current)" to "MAME",
+        "Arcade (MAME/Arcade)" to "MAME",
+        "Arcade (MAME)" to "MAME"
     )
 
     /**
@@ -146,7 +150,12 @@ object ThumbnailDownloader {
 
         val normalized = input.lowercase()
 
-        // 2. Arcade / FBNeo specific (FLAT STRUCTURE)
+        // 2. MAME specific (PHOENIX: High Priority over generic 'Arcade')
+        if (normalized.contains("mame") || normalized.contains("(mame/")) {
+            return "MAME"
+        }
+
+        // 3. Arcade / FBNeo specific (FLAT STRUCTURE)
         val fbneoKeywords = listOf(
             "cps", "capcom", "konami", "cave", "irem", "data east", "technos", 
             "toaplan", "williams", "midway", "namco", "taito", 
@@ -155,11 +164,6 @@ object ThumbnailDownloader {
         )
         if (fbneoKeywords.any { normalized.contains(it) }) {
             return "FBNeo - Arcade Games"
-        }
-
-        // 3. MAME specific
-        if (normalized.contains("mame")) {
-            return "MAME"
         }
 
         // 4. Console prefixes
