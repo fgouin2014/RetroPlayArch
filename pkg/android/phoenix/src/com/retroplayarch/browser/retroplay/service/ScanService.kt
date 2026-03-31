@@ -584,8 +584,8 @@ class ScanService : Service() {
                     }
 
                     if (missingPaths.isNotEmpty()) {
-                        Log.i("ScanService", "Suppression de ${missingPaths.size} entrées orphelines")
-                        gameDao.deleteGamesByPaths(missingPaths)
+                        Log.w("ScanService", "AUDIT : ${missingPaths.size} fichiers introuvables. Suppression AUTOMATIQUE DÉSACTIVÉE pour sécurité.")
+                        // gameDao.deleteGamesByPaths(missingPaths)
                     }
                     
                     // Final synchronization (Sync playlists to reflect deletions in .lpl)
@@ -750,7 +750,13 @@ class ScanService : Service() {
         }
     }
 
+    private var lastNotificationTime = 0L
+
     private fun updateNotification(current: Int, total: Int, gameName: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastNotificationTime < 500 && current < total && current > 0) return 
+        lastNotificationTime = now
+        
         val notificationManager = getSystemService(NotificationManager::class.java)
         val msg = if (total > 0) "Traitement : $gameName ($current/$total)" else "Analyse : $gameName"
         val notification = createNotification(msg, current, total)

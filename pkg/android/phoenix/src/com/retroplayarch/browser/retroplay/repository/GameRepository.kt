@@ -25,15 +25,13 @@ class GameRepository(private val context: Context) {
     private val dao = database.gameDao()
 
     companion object {
-        const val ARCADE_THRESHOLD = 14
+        const val ARCADE_THRESHOLD = 18
         val MAJOR_BRANDS = setOf(
-            "Capcom", "Sega", "Konami", "Namco", "SNK", "Taito", "Data East", "Irem", 
-            "Technos", "Atari", "Midway", "Cave", "Psikyo", "Banpresto", "Jaleco", "Visco",
-            "Nintendo", "Sony", "Microsoft", "NEC", "Panasonic", "Bandai", "Williams",
-            "Bally", "Gottlieb", "Exidy", "Universal", "Nichibutsu", "Toaplan", "Seibu",
-            "Raizing", "Eighting", "Mitchell", "Tecmo", "Kaneko", "Sammy", "IGS", "Seta",
-            "Epyx", "Nihon Bussan", "NMK", "UPL", "Valadon", "Stern", "Zaccaria", "Gaelco",
-            "Comad", "Afega", "Aruze", "Video System", "Alpha Denshi"
+            "Capcom", "Sega", "Konami", "Namco", "SNK", "Taito", "Midway", "Cave", 
+            "Nintendo", "Sony", "Microsoft", "NEC", "Atari",
+            "Irem", "Technos", "Toaplan", "Data East", "Technos Japan",
+            "Incredible Technologies", "Casino", "Nintendo Arcade", "IGS PGM",
+            "Visco", "Nichibutsu", "Dynax", "Yun Sung", "Home Data", "ADK", "Video System"
         )
         val MANUFACTURER_NORM = mapOf(
             "Taito Corporation" to "Taito",
@@ -43,21 +41,74 @@ class GameRepository(private val context: Context) {
             "Data East USA" to "Data East",
             "Technos Japan" to "Technos",
             "Atari Games" to "Atari",
-            "Bally Midway" to "Midway",
-            "Sega / Westone" to "Sega",
-            "Sanritsu / Sega" to "Sega",
-            "Coreland / Sega" to "Sega",
+            "SNK Corporation" to "SNK",
+            "SNK Playmore" to "SNK",
+            "Corp. SNK" to "SNK",
             "Alpha Denshi Co." to "Alpha Denshi",
-            "Video System Co." to "Video System"
+            "Video System Co." to "Video System",
+            "Kural Samno" to "ADK",
+            "Kural Samno Electric" to "ADK",
+            "Kural Electric" to "ADK"
         )
 
+        /**
+         * PHOENIX V38: Smart Normalization
+         * Clusters 1200+ variations into clean brand categories.
+         */
         fun getNormalizedManufacturer(rawName: String): String {
             if (rawName.isEmpty()) return ""
-            var normName = MANUFACTURER_NORM[rawName] ?: rawName
-            MAJOR_BRANDS.find { brand -> 
-                normName.equals(brand, ignoreCase = true) || normName.startsWith(brand, ignoreCase = true) 
-            }?.let { foundBrand -> normName = foundBrand }
-            return normName
+            
+            // 1. Basic Cleaning & Delimiters Removal
+            var name = rawName.trim()
+            
+            // 2. FORCE BALLY -> MIDWAY (As requested by USER)
+            if (name.contains("Bally", ignoreCase = true) || name.contains("Sente", ignoreCase = true)) {
+                return "Midway"
+            }
+
+            // 3. CASINO / GAMBLING CONSOLIDATION (Unified 929 games)
+            val casinoKeywords = listOf(
+                "Amcoe", "Merit", "BFM", "Igrosoft", "Aristocrat", "Barcrest", "Cal Omega", 
+                "Poker", "Slot", "Bingo", "Gambling", "Dynax", "Skill", "Bonus", "Fruit", 
+                "Medal", "JPM", "Bwb", "Greyhound Electronics", "GMS", "A.M.", "A.W.P.", 
+                "TAB Austria", "Coinmaster", "Electronic Projects", "American Alpha"
+            )
+            if (casinoKeywords.any { name.contains(it, ignoreCase = true) }) {
+                return "Casino"
+            }
+
+            // 4. Extract primary brand (before co-prod delimiters)
+            val delimiters = listOf("/", "(", "&", "+", ",")
+            var primary = name
+            for (d in delimiters) {
+                if (primary.contains(d)) {
+                    primary = primary.substringBefore(d).trim()
+                }
+            }
+            
+            // 5. Strip legal and regional suffixes
+            val suffixes = listOf(
+                "Corporation", "Corp.", "Corp", "Limited", "Co., Ltd.", "Co.,Ltd.", "Co. Ltd.", "Co Ltd", 
+                ", Ltd.", "Ltd.", "Ltd", "Inc.", "Inc", "Japan", "USA", "of America"
+            )
+            for (s in suffixes) {
+                if (primary.endsWith(s, ignoreCase = true)) {
+                    primary = primary.substring(0, primary.length - s.length).trim().removeSuffix(",").trim()
+                }
+            }
+
+            // 6. PROTECT HARDWARE BOARDS (PHOENIX V42): Do not squash names containing known board identifier
+            val boards = listOf("CPS-1", "CPS-2", "CPS-3", "Neo-Geo", "NAOMI", "ST-V", "PGM", "System 11", "System 12", "System 22")
+            if (boards.any { primary.contains(it, ignoreCase = true) }) {
+                return primary
+            }
+
+            // 7. Final check against Major Brands (Case Insensitive)
+            val matchedBrand = MAJOR_BRANDS.find { brand -> 
+                primary.equals(brand, ignoreCase = true) || primary.startsWith(brand, ignoreCase = true) 
+            }
+            
+            return matchedBrand ?: primary
         }
     }
 

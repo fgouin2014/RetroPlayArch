@@ -67,7 +67,8 @@ data class GameItem(
     // Media Cache (PHOENIX V7)
     val mediaSystemRel: String? = null,
     val mediaBaseName: String? = null,
-    val mediaRefreshTrigger: Long = 0L
+    val mediaRefreshTrigger: Long = 0L,
+    val isBootleg: Boolean = false // PHOENIX V38: Arcade Clone Detection
 ) : Parcelable {
     /**
      * PHOENIX: The primary title to show in UI. 

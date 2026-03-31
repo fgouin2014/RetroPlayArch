@@ -83,7 +83,7 @@ object ConsoleMetadataScraper {
         
         val totalGames = games.size
         // PHOENIX: Concurrent enrichment logic
-        val enrichmentSemaphore = Semaphore(32) // More slots to let RDB pass through slow ScreenScraper calls
+        val enrichmentSemaphore = Semaphore(4) // PHOENIX V42 STABILITY: Limited to 4 slots to prevent OOM
         val sharedIndex = AtomicInteger(0)
         val enrichedCount = AtomicInteger(0)
         val failedCount = AtomicInteger(0)
@@ -311,8 +311,19 @@ object ConsoleMetadataScraper {
         // Handle VGDB date (YYYY-MM-DD or YYYY)
         if (releasedStr.length > 4) releasedStr = releasedStr.substring(0, 4)
         
-        val developer = getValue("Developer", "developer")
-        val publisher = getValue("Publisher", "publisher")
+        val rawDeveloper = getValue("Developer", "developer")
+        val rawPublisher = getValue("Publisher", "publisher")
+        
+        // PHOENIX V42: PERSISTENT Hardware Resolution
+        // We look up the specific board (CPS, Neo-Geo, etc.) and save it as the Publisher/Developer
+        // to ensure the Dashboard UI can permanently use the 2-column layout.
+        val isArcade = isArcadeSystem(game.system)
+        val romBaseName = java.io.File(game.path).nameWithoutExtension
+        val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romBaseName, rawPublisher)
+        
+        val developer = if (isArcade && hardware != null) hardware else rawDeveloper
+        val publisher = if (isArcade && hardware != null) hardware else rawPublisher
+
         var genre = getValue("Genre", "genre")
         val description = getValue("Description", "description")
 

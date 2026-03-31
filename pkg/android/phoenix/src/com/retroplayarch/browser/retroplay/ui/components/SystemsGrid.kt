@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -125,27 +126,76 @@ fun SystemSection(
             }
         }
 
-        // ITEMS GRID (UNIFORM 3-COLUMN)
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            maxItemsInEachRow = 3
-        ) {
-            items.forEach { system ->
-                // Uniform sizing for a cleaner, consistent look
-                val widthFraction = 0.315f
-                val cardHeight = 85.dp
-                
-                SystemCard(
-                    system = system,
-                    modifier = Modifier
-                        .fillMaxWidth(widthFraction)
-                        .height(cardHeight),
-                    onClick = { onSystemClick(system) },
-                    onLongClick = { onSystemLongClick(system) }
+        // ITEMS GRID (SPLIT 2/3 COLUMNS)
+        val boards = items.filter { it.isBoard }
+        val others = items.filter { !it.isBoard }
+
+        // 1. BOARDS SECTION (2-Column Large Layout)
+        if (boards.isNotEmpty()) {
+             if (showSectionTitle && header?.isArcade == true) {
+                Text(
+                    text = "MATÉRIEL / BOARDS",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                 )
+            }
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                maxItemsInEachRow = 2
+            ) {
+                boards.forEach { system ->
+                    val widthFraction = 0.485f
+                    val cardHeight = 95.dp // Slightly taller for larger feel
+                    
+                    SystemCard(
+                        system = system,
+                        modifier = Modifier
+                            .fillMaxWidth(widthFraction)
+                            .height(cardHeight),
+                        onClick = { onSystemClick(system) },
+                        onLongClick = { onSystemLongClick(system) }
+                    )
+                }
+            }
+        }
+
+        // 2. OTHERS SECTION (3-Column Dense Layout)
+        if (others.isNotEmpty()) {
+            if (showSectionTitle && header?.isArcade == true && boards.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "CONSTRUCTEURS / AUTRES",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                )
+            }
+
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = 3
+            ) {
+                others.forEach { system ->
+                    val widthFraction = 0.315f
+                    val cardHeight = 85.dp
+                    
+                    SystemCard(
+                        system = system,
+                        modifier = Modifier
+                            .fillMaxWidth(widthFraction)
+                            .height(cardHeight),
+                        onClick = { onSystemClick(system) },
+                        onLongClick = { onSystemLongClick(system) }
+                    )
+                }
             }
         }
     }

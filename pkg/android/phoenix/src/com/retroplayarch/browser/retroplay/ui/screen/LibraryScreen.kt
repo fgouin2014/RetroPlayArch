@@ -188,55 +188,55 @@ fun LibraryScreen(
                             IconButton(onClick = { showSettingsMenu = true }) {
                                 Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                             }
-                                DropdownMenu(
-                                    expanded = showSettingsMenu,
-                                    onDismissRequest = { showSettingsMenu = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_core_selector)) },
-                                        leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            showCoreDialog = true
+                            DropdownMenu(
+                                expanded = showSettingsMenu,
+                                onDismissRequest = { showSettingsMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_core_selector)) },
+                                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        showCoreDialog = true
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_page_thumbnails)) },
+                                    leadingIcon = { Icon(Icons.Default.CloudDownload, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        viewModel.downloadPageThumbnails(context)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_page_info)) },
+                                    leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        viewModel.enrichPageWithScreenScraper(context)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_repair_regions)) },
+                                    leadingIcon = { Icon(Icons.Default.Public, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        if (uiState is LibraryUiState.Success) {
+                                            val state = uiState as LibraryUiState.Success
+                                            val gamePaths = state.displayGames.map { it.path }
+                                            settingsViewModel.repairRegionsPage(context, gamePaths)
                                         }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_page_thumbnails)) },
-                                        leadingIcon = { Icon(Icons.Default.CloudDownload, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            viewModel.downloadPageThumbnails(context)
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_page_info)) },
-                                        leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            viewModel.enrichPageWithScreenScraper(context)
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_repair_regions)) },
-                                        leadingIcon = { Icon(Icons.Default.Public, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            if (uiState is LibraryUiState.Success) {
-                                                val state = uiState as LibraryUiState.Success
-                                                val gamePaths = state.displayGames.map { it.path }
-                                                settingsViewModel.repairRegionsPage(context, gamePaths)
-                                            }
-                                        }
-                                    )
-                                    Divider()
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_overlay_selector)) },
-                                        leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
-                                        onClick = {
-                                            showSettingsMenu = false
-                                            showOverlayDialog = true
-                                        }
-                                    )
+                                    }
+                                )
+                                Divider()
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_overlay_selector)) },
+                                    leadingIcon = { Icon(Icons.Default.Layers, contentDescription = null) },
+                                    onClick = {
+                                        showSettingsMenu = false
+                                        showOverlayDialog = true
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.menu_phoenix_settings)) },
                                     leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
@@ -249,6 +249,31 @@ fun LibraryScreen(
                         }
                     }
                 )
+
+                // PHOENIX: Category Tabs for Virtual Playlists (Favorites/History)
+                if (uiState is LibraryUiState.Success) {
+                    val state = uiState as LibraryUiState.Success
+                    if (state.isVirtualPlaylist) {
+                        SecondaryTabRow(
+                            selectedTabIndex = state.selectedCategoryTab.ordinal,
+                            containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)
+                        ) {
+                            CategoryTab.values().forEach { tab ->
+                                Tab(
+                                    selected = state.selectedCategoryTab == tab,
+                                    onClick = { viewModel.switchCategoryTab(tab) },
+                                    text = { 
+                                        Text(
+                                            text = if (tab == CategoryTab.CONSOLE) 
+                                                stringResource(R.string.nav_consoles) else stringResource(R.string.nav_arcades),
+                                            style = MaterialTheme.typography.titleSmall
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
             }
         },
         bottomBar = {

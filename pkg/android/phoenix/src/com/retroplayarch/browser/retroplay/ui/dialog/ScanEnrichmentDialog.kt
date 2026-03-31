@@ -52,19 +52,18 @@ fun ScanEnrichmentDialog(
 
     AlertDialog(
         onDismissRequest = { 
-            // Only allow dismiss if not scanning
-            if (!uiState.isScanning) {
-                viewModel.dismiss()
-                onDismiss() 
-            }
+            // Always allow dismiss for better UX (Background service remains active)
+            onDismiss() 
         },
-        title = { Text("Enrichir les Métadonnées (v2)") },
+        title = { Text("Enrichir les Métadonnées") },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().height(400.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text("Ceci mettra à jour les titres et les infos (Joueurs, Genre) depuis la base interne (RDB).")
+                if (!uiState.isScanning && uiState.result == null) {
+                    Text("Ceci mettra à jour les titres et les infos (Joueurs, Genre) depuis la base interne (RDB).")
+                }
 
                 // System Filter
                 if (!uiState.isScanning && uiState.result == null) {
@@ -74,9 +73,9 @@ fun ScanEnrichmentDialog(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             val displayName = when (selectedSystem) {
-                                null -> "All"
-                                "ALL_CONSOLES" -> "All Consoles"
-                                "ALL_ARCADES" -> "All Arcade"
+                                null -> "Tout (All Systems)"
+                                "ALL_CONSOLES" -> "Toutes Consoles"
+                                "ALL_ARCADES" -> "Toutes Arcades"
                                 else -> uiState.systems.find { it.first == selectedSystem }?.second ?: selectedSystem
                             }
                             Text(displayName ?: "")
@@ -99,7 +98,7 @@ fun ScanEnrichmentDialog(
                             }
 
                             DropdownMenuItem(
-                                text = { Text("All") },
+                                text = { Text("Tout (All Systems)") },
                                 onClick = {
                                     selectedSystem = null
                                     expanded = false
@@ -107,7 +106,7 @@ fun ScanEnrichmentDialog(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("All Consoles") },
+                                text = { Text("Toutes Consoles") },
                                 onClick = {
                                     selectedSystem = "ALL_CONSOLES"
                                     expanded = false
@@ -115,7 +114,7 @@ fun ScanEnrichmentDialog(
                             )
 
                             DropdownMenuItem(
-                                text = { Text("All Arcade") },
+                                text = { Text("Toutes Arcades") },
                                 onClick = {
                                     selectedSystem = "ALL_ARCADES"
                                     expanded = false
@@ -230,9 +229,9 @@ fun ScanEnrichmentDialog(
                             items(uiState.logs) { log ->
                                 val color = when {
                                     log.startsWith("[OK]") -> Color(0xFF4CAF50) // Green
-                                    log.startsWith("[--]") -> Color(0xFFF44336) // Red
+                                    log.contains("[FAIL]") || log.contains("[ERROR]") -> Color(0xFFF44336) // Red
                                     log.startsWith("[SKIP]") -> Color.Gray
-                                    log.startsWith("[DEBUG]") -> Color(0xFF2196F3) // Blue
+                                    log.contains("[CACHE]") -> Color(0xFF2196F3) // Blue
                                     else -> MaterialTheme.colorScheme.onSurface
                                 }
                                 Text(
@@ -272,13 +271,18 @@ fun ScanEnrichmentDialog(
                     Text("Démarrer")
                 }
             } else if (uiState.isScanning) {
-                Button(
-                    onClick = { 
-                        com.retroplayarch.browser.retroplay.service.ScanService.stop(context)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text("Arrêter")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onDismiss() }) {
+                        Text("Masquer")
+                    }
+                    Button(
+                        onClick = { 
+                            com.retroplayarch.browser.retroplay.service.ScanService.stop(context)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Arrêter")
+                    }
                 }
             } else if (uiState.result != null) {
                 Button(onClick = { 

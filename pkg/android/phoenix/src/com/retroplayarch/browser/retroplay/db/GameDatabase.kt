@@ -21,7 +21,7 @@ class Converters {
     }
 }
 
-@Database(entities = [GameEntity::class, PlaylistEntity::class, PlaylistSync::class, SystemConfigEntity::class, RomMetadataEntity::class], version = 15, exportSchema = false)
+@Database(entities = [GameEntity::class, PlaylistEntity::class, PlaylistSync::class, SystemConfigEntity::class, RomMetadataEntity::class], version = 17, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class GameDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
@@ -33,7 +33,6 @@ abstract class GameDatabase : RoomDatabase() {
 
         val MIGRATION_13_14 = object : Migration(13, 14) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // PHOENIX V34: Adding metadata fields
                 db.execSQL("ALTER TABLE games ADD COLUMN region TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE games ADD COLUMN rating REAL")
             }
@@ -41,8 +40,30 @@ abstract class GameDatabase : RoomDatabase() {
 
         val MIGRATION_14_15 = object : Migration(14, 15) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // PHOENIX V35: Multi-Region Support
                 db.execSQL("ALTER TABLE games ADD COLUMN regions TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE games ADD COLUMN isBootleg INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Recover missing Playlist columns
+                db.execSQL("ALTER TABLE playlists ADD COLUMN defaultCorePath TEXT")
+                db.execSQL("ALTER TABLE playlists ADD COLUMN defaultCoreName TEXT")
+                
+                // Recover missing Indexes
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_playlistName` ON `games` (`playlistName`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_releaseyear` ON `games` (`releaseyear`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_developer` ON `games` (`developer`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_name` ON `games` (`name`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_genre` ON `games` (`genre`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_publisher` ON `games` (`publisher`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_games_lastPlayed` ON `games` (`lastPlayed`)")
             }
         }
 
@@ -53,7 +74,7 @@ abstract class GameDatabase : RoomDatabase() {
                     GameDatabase::class.java,
                     "PhoenixLibrary"
                 )
-                .addMigrations(MIGRATION_13_14, MIGRATION_14_15)
+                .addMigrations(MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17)
                 .fallbackToDestructiveMigrationOnDowngrade()
                 .build()
                 INSTANCE = instance

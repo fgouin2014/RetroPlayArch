@@ -22,6 +22,9 @@ import kotlinx.coroutines.launch
 import com.retroplayarch.R
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.*
+
+enum class CategoryTab { CONSOLE, ARCADE }
 
 /**
  * ViewModel for the Library Screen.
@@ -99,6 +102,9 @@ class LibraryViewModel(
     private var gridColumns: Int
         get() = savedStateHandle["grid_columns"] ?: 2
         set(value) { savedStateHandle["grid_columns"] = value }
+
+    private val _selectedCategoryTab = MutableStateFlow(CategoryTab.CONSOLE)
+    val selectedCategoryTab: StateFlow<CategoryTab> = _selectedCategoryTab.asStateFlow()
 
     init {
         // PHOENIX V8.9: ONE-TIME MAINTENANCE TRIGGER
@@ -379,19 +385,9 @@ class LibraryViewModel(
     fun updateGame(context: Context, game: GameItem) {
         viewModelScope.launch {
             GameDataManager.updateGameMetadata(context, game)
-            // Refresh local list to show changes
-            val state = _uiState.value
-            if (state is LibraryUiState.Success) {
-                // Update the item in the list directly without full reload
-                val newAllGames = if (allGames.isNotEmpty()) allGames.map { if (it.path == game.path) game else it } else state.allGames.map { if (it.path == game.path) game else it }
-                val newDisplayGames = state.displayGames.map { if (it.path == game.path) game else it }
-                
-                if (allGames.isNotEmpty()) allGames = newAllGames
-
-                 _uiState.update { 
-                    if (it is LibraryUiState.Success) it.copy(allGames = newAllGames, displayGames = newDisplayGames) else it
-                }
-            }
+            // PHOENIX FIX (V15): Re-trigger data collection instead of manual in-memory replacement.
+            // This ensures correctly applying filters (Alphabet, Search, Genre) to the updated item.
+            startDataCollection()
         }
     }
 
@@ -619,9 +615,9 @@ class LibraryViewModel(
             val startTime = System.currentTimeMillis()
             
             val flow = when {
-                currentPlaylistName == "Favorites" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isFavorite = true)
+                currentPlaylistName == "Favorites" -> GameDataManager.getCategoryFlow(context, _selectedCategoryTab.value.name, isFavorite = true)
                 currentPlaylistName == "Arcade Favorites" -> GameDataManager.getCategoryFlow(context, "ARCADE", isFavorite = true)
-                currentPlaylistName == "History" -> GameDataManager.getCategoryFlow(context, "CONSOLE", isHistory = true)
+                currentPlaylistName == "History" -> GameDataManager.getCategoryFlow(context, _selectedCategoryTab.value.name, isHistory = true)
                 currentPlaylistName == "Arcade History" -> GameDataManager.getCategoryFlow(context, "ARCADE", isHistory = true)
                 
                 // Generic Filtered Flow for all other playlists (DB-First Search/Filter)
@@ -648,11 +644,16 @@ class LibraryViewModel(
                         sourceList = sourceList.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
                     }
                     
+                    val availableLetters = sourceList.map { getGameLetter(it) }.toSet()
+                    val availableManufacturers = sortedGames.mapNotNull { if (it.publisher.isNotEmpty()) it.publisher else null }.toSet()
+                    val availableGenres = sortedGames.mapNotNull { if (it.genre.isNotEmpty()) it.genre else null }.toSet()
+                    val availableYears = sortedGames.map { it.releaseyear.toString() }.filter { it != "0" }.toSet()
+                    
                     // Letter filter is still in-memory for now (minor compared to search/genre)
                     if (currentLetter.isNotEmpty()) {
                         sourceList = sourceList.filter { getGameLetter(it) == currentLetter }
                     }
-
+                    
                     val totalPages = (sourceList.size + PAGE_SIZE - 1) / PAGE_SIZE
                     val safePage = currentPage.coerceIn(0, maxOf(0, totalPages - 1))
                     
@@ -663,6 +664,10 @@ class LibraryViewModel(
                                 state.copy(
                                     allGames = sortedGames,
                                     displayGames = getPageItems(sourceList, safePage),
+                                    availableLetters = availableLetters,
+                                    availableManufacturers = availableManufacturers,
+                                    availableGenres = availableGenres,
+                                    availableYears = availableYears,
                                     isInitialLoading = false, // PHOENIX: Data received, clear loading flag
                                     searchQuery = searchQuery,
                                     currentLetter = currentLetter,
@@ -674,7 +679,9 @@ class LibraryViewModel(
                                     gridColumns = gridColumns,
                                     currentPage = safePage,
                                     totalPages = totalPages,
-                                    loadingTimeMs = System.currentTimeMillis() - startTime
+                                    loadingTimeMs = System.currentTimeMillis() - startTime,
+                                    selectedCategoryTab = _selectedCategoryTab.value,
+                                    isVirtualPlaylist = currentPlaylistName == "Favorites" || currentPlaylistName == "History"
                                 )
                             } else state
                         }
@@ -682,6 +689,12 @@ class LibraryViewModel(
                 }
             }
         }
+    }
+
+    fun switchCategoryTab(tab: CategoryTab) {
+        if (_selectedCategoryTab.value == tab) return
+        _selectedCategoryTab.value = tab
+        startDataCollection()
     }
 
     private suspend fun updateDisplay(page: Int, search: String, letter: String, genre: String, year: String, manufacturer: String, global: Boolean, startTime: Long = 0) = withContext(Dispatchers.Default) {
@@ -769,11 +782,14 @@ sealed class LibraryUiState {
         val gridColumns: Int = 2,
         val showFailuresEnabled: Boolean = true,
         val availableSystems: List<SystemItem> = emptyList(),
-        val loadingTimeMs: Long = 0,
+        val loadingTimeMs: Long = 0L,
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
         val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
-        val pickerState: PickerState? = null
+        val pickerState: PickerState? = null,
+        val selectedCategoryTab: CategoryTab = CategoryTab.CONSOLE,
+        val isVirtualPlaylist: Boolean = false
     ) : LibraryUiState()
+
     data class Error(val message: String) : LibraryUiState()
 
     companion object {

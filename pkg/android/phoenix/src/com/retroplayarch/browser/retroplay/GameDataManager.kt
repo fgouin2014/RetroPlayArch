@@ -29,6 +29,7 @@ import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import androidx.room.withTransaction
+import com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver
 
 /**
  * GameDataManager - Central management of game data and media resolution.
@@ -742,7 +743,10 @@ object GameDataManager {
         val subPlaylistGames = games.filter { game ->
             val sysInfo = PlaylistManager.identifySystemFromPath(game.path)
             if (sysInfo != null) {
-                pathToSystemMap[game.path.replace("\\", "/").lowercase()] = Pair(sysInfo.name, sysInfo.name)
+                // PHOENIX: Restore stable mapping. 
+                // First part: System Name (MAME / FBNeo). 
+                // Second part: Original Game Label (NOT the system name!).
+                pathToSystemMap[game.path.replace("\\", "/").lowercase()] = Pair(sysInfo.name, game.label)
                 true
             } else { false }
         }
@@ -869,11 +873,25 @@ object GameDataManager {
         val mergedEntities = finalEntities.map { newEntity ->
             val existing = existingByPath[newEntity.path]
             if (existing != null) {
+                // PHOENIX: Identity Protection (Anti-Hijack)
+                // If the current scan is for a special collection (History, Favorites, Recent),
+                // we MUST NOT overwrite the original playlist/category fields.
+                val isSpecialScan = playlistName == "content_history" || playlistName == "content_favorites" || 
+                                   playlistName == "History" || playlistName == "Favorites" || 
+                                   playlistName.contains("Recent", ignoreCase = true) ||
+                                   playlistName.contains("MAME 200", ignoreCase = true) ||
+                                   playlistName.contains("MAME 201", ignoreCase = true) ||
+                                   playlistName.contains("FBNeo", ignoreCase = true)
+
                 newEntity.copy(
+                    playlistName = if (isSpecialScan) existing.playlistName else newEntity.playlistName,
+                    systemCategory = if (isSpecialScan) existing.systemCategory else newEntity.systemCategory,
                     mediaBaseName = existing.mediaBaseName ?: newEntity.mediaBaseName,
                     mediaSystemRel = existing.mediaSystemRel ?: newEntity.mediaSystemRel,
                     discoveredAt = if (existing.discoveredAt > 0) existing.discoveredAt else newEntity.discoveredAt,
-                    enrichedAt = if (existing.enrichedAt > 0) existing.enrichedAt else newEntity.enrichedAt
+                    enrichedAt = if (existing.enrichedAt > 0) existing.enrichedAt else newEntity.enrichedAt,
+                    lastPlayed = if (newEntity.lastPlayed.isEmpty() || newEntity.lastPlayed == "1970-01-01 00:00:00") existing.lastPlayed else newEntity.lastPlayed,
+                    isFavorite = if (playlistName == "content_favorites" || playlistName == "Favorites") true else existing.isFavorite
                 )
             } else newEntity
         }
@@ -980,7 +998,8 @@ object GameDataManager {
                         logo = resolveConsoleLogo(context, configs[playlist]?.customLogoPath, cleanName),
                         parentSystem = playlist,
                         gameCount = count,
-                        isArcade = true
+                        isArcade = true,
+                        isBoard = ArcadeHardwareResolver.isBoard(cleanName)
                     ))
                 }
             }
@@ -1013,25 +1032,48 @@ object GameDataManager {
                     parentSystem = headerName, // Navigate to the virtual header playlist
                     filterValue = name, 
                     gameCount = count,
-                    isArcade = true
+                    isArcade = true,
+                    isBoard = ArcadeHardwareResolver.isBoard(name)
                 ))
             }
             
-            // C. Unknown / Orphans (Merged into Others)
-            val unknownCount = gameDao.countGamesWithoutManufacturerByCategory(primaryPlaylist, categoryPrefix)
-            if (unknownCount > 0) {
-                othersCount += unknownCount
+            // C. Orphan Rescue Operation (PHOENIX V42): Identify games by filename if manufacturer is missing
+            val unknownGames = gameDao.getUnknownGamesByCategory(primaryPlaylist, categoryPrefix)
+            unknownGames.forEach { game ->
+                val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
+                val board = ArcadeHardwareResolver.resolve(romName, null, game.name, game.genre)
+                
+                if (board != null) {
+                    val existing = sectionItems.find { it.name == board }
+                    if (existing != null) {
+                        val index = sectionItems.indexOf(existing)
+                        sectionItems[index] = existing.copy(gameCount = existing.gameCount + 1)
+                    } else {
+                        sectionItems.add(SystemItem(
+                            name = board,
+                            logo = resolveConsoleLogo(context, configs[board]?.customLogoPath, board),
+                            parentSystem = headerName,
+                            filterValue = board,
+                            gameCount = 1,
+                            isArcade = true,
+                            isBoard = ArcadeHardwareResolver.isBoard(board)
+                        ))
+                    }
+                } else {
+                    othersCount++
+                }
             }
             
             if (othersCount > 0) {
                 sectionItems.add(SystemItem(
-                    name = "Autres Manufacturers",
+                    name = "Divers / Autres",
                     logoHint = "unknown",
-                    logo = resolveConsoleLogo(context, configs["Autres Manufacturers"]?.customLogoPath, "unknown"),
+                    logo = resolveConsoleLogo(context, configs["Divers / Autres"]?.customLogoPath, "unknown"),
                     parentSystem = headerName, 
                     filterValue = "OTHERS_GROUPED", 
                     gameCount = othersCount,
-                    isArcade = true
+                    isArcade = true,
+                    isBoard = false
                 ))
             }
             
@@ -1420,26 +1462,49 @@ object GameDataManager {
             val isFavoriteFromDb = cached.isFavorite || playlistName == "content_favorites" || playlistName == "Favorites"
             
             if (cached.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name && !cached.isUserModified) {
-                // PHOENIX: Re-enrich if ANY critical metadata is missing (likely from a previous failed match)
+                // PHOENIX V42: RE-ENRICHMENT TRIGGER for Hardware Boards
+                // If the game is already identified as Arcade, but its publisher/developer string
+                // is missing a specific board name (CPS, Neo-Geo, etc.), force re-enrichment once.
+                val isArcade = cached.systemCategory.startsWith("ARCADE")
+                val needsBoardCheck = isArcade && 
+                                    !cached.publisher.contains("CPS", ignoreCase = true) && 
+                                    !cached.publisher.contains("Neo-Geo", ignoreCase = true) &&
+                                    !cached.publisher.contains("System ", ignoreCase = true)
+
+                // PHOENIX: Re-enrich if ANY critical metadata is missing
                 val isComplete = cached.releaseyear > 0 && 
                                 cached.genre.isNotEmpty() && 
                                 cached.developer.isNotEmpty() && 
                                 cached.description.isNotEmpty() &&
                                 cached.md5.isNotEmpty()
-                
-                // Auto-Heal: ScreenScraper bug corrupted the label in the DB matching.
-                // If the cached label diverges from the true LPL label, re-enrich it!
-                val labelIsCorrupted = cached.label != item.label
-                
-                if (isComplete && !labelIsCorrupted) {
-                    // Return cached version directly, updating only runtime/lastPlayed from LPL if newer
+
+                // 4. SMART CACHE RETURN (PHOENIX V42: Ultra-Light Stabilization)
+                if (isComplete) {
                     val itemFromDb = convertToGameItem(cached)
-                    return@withContext itemFromDb.copy(
+                    val baseItem = itemFromDb.copy(
                         lastPlayed = item.last_played ?: itemFromDb.lastPlayed,
                         playCount = item.play_count ?: itemFromDb.playCount,
                         runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
                         isFavorite = isFavoriteFromDb // Sync flag from DB or current playlist
                     )
+
+                    // PHOENIX V42: FAST RE-RESOLUTION (Boards/Hardware)
+                    // We only re-calculate the hardware board if it's missing from the cache,
+                    // but we DO NOT fall through to the heavy resolveArcadeGame pipeline.
+                    if (needsBoardCheck) {
+                        val pathForNaming = if (cleanPath.contains("#")) cleanPath.substringBefore("#") else cleanPath
+                        val romName = pathForNaming.substringAfterLast("/").substringBeforeLast(".").trim()
+                        val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romName, cached.publisher)
+                        
+                        if (hardware != null) {
+                            return@withContext baseItem.copy(
+                                publisher = hardware,
+                                developer = hardware
+                            )
+                        }
+                    }
+
+                    return@withContext baseItem
                 }
             }
         }
@@ -1449,7 +1514,9 @@ object GameDataManager {
         val lplSystem = if (item.db_name.isNotEmpty()) item.db_name.removeSuffix(".lpl").removeSuffix(".rdb").intern() else safePlaylist
         
         val resolvedSystem = if (lplSystem == "Nintendo" || lplSystem == "Consoles" || lplSystem == "Playlists" || 
-                                 lplSystem == "Favorites" || lplSystem == "History" || lplSystem == "content_history") {
+                                 lplSystem == "Favorites" || lplSystem == "History" || lplSystem == "content_history" ||
+                                 lplSystem.contains("MAME", ignoreCase = true) || lplSystem.contains("Arcade", ignoreCase = true) ||
+                                 lplSystem.contains("FBNeo", ignoreCase = true)) {
             pathSystemInfo?.name ?: lplSystem
         } else {
             lplSystem
@@ -1510,16 +1577,23 @@ object GameDataManager {
         // 3.5 GAMELIST.XML SUPPLEMENTATION (Phase 116)
         val glMeta = com.retroplayarch.browser.retroplay.metadata.GamelistParser.findAndParseGamelist(context, File(cleanPath), system)
         
+        // 3.8 HARDWARE RESOLUTION (PHOENIX V42: Board-First Grouping)
+        val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romBaseName, arcadeMeta?.manufacturer)
+
         // 4. MAPPING
-        val metaDeveloper = glMeta?.developer?.takeIf { it.isNotEmpty() } 
+        val rawDeveloper = glMeta?.developer?.takeIf { it.isNotEmpty() } 
             ?: arcadeMeta?.manufacturer 
             ?: vgdbMeta?.get("developer") 
             ?: rdbMeta?.get("developer") as? String ?: ""
             
-        val metaPublisher = glMeta?.publisher?.takeIf { it.isNotEmpty() }
+        val rawPublisher = glMeta?.publisher?.takeIf { it.isNotEmpty() }
             ?: arcadeMeta?.manufacturer 
             ?: vgdbMeta?.get("publisher") 
             ?: rdbMeta?.get("publisher") as? String ?: ""
+
+        // Inject Hardware into Manufacturer fields for categorical grouping
+        val metaDeveloper = if (hardware != null) hardware else rawDeveloper
+        val metaPublisher = if (hardware != null) hardware else rawPublisher
             
         val metaGenre = glMeta?.genre?.takeIf { it.isNotEmpty() }
             ?: vgdbMeta?.get("genre") 
@@ -1539,11 +1613,23 @@ object GameDataManager {
         
         // Title Priority: Gamelist > ArcadeMapping > OpenVGDB > RDB > Label
         val hasDbTitle = glMeta != null || arcadeMeta != null || vgdbMeta != null || rdbMeta != null
-        val rawTitle = glMeta?.name?.takeIf { it.isNotEmpty() }
+        var rawTitle = glMeta?.name?.takeIf { it.isNotEmpty() }
             ?: arcadeMeta?.name 
             ?: vgdbMeta?.get("name") 
             ?: rdbMeta?.get("name")?.toString() 
             ?: item.label
+
+        // PHOENIX: Safeguard against generic "MAME" titles or system matches (Regression Fix)
+        // If the title is just "MAME", exactly matches the system name, OR is a known generic label,
+        // fall back to the ROM filename (romBaseName) which is more descriptive (e.g. 'wh2').
+        val isGenericTitle = rawTitle.equals("MAME", ignoreCase = true) || 
+                            rawTitle.equals(system, ignoreCase = true) ||
+                            rawTitle.contains("Arcade (MAME", ignoreCase = true) || // Catch "Arcade (MAME/Arcade)"
+                            (system.contains("MAME", ignoreCase = true) && rawTitle.equals("MAME", ignoreCase = true))
+        
+        if (arcadeMeta == null && glMeta == null && isGenericTitle) {
+            rawTitle = romBaseName
+        }
         
         // PHOENIX: Do NOT clean filenames if they come from a known database (Standard Libretro Nomenclature)
         val finalTitle = StringCache.get(if (hasDbTitle) rawTitle else PhoenixScannerUtils.cleanFilename(rawTitle))
@@ -1572,6 +1658,11 @@ object GameDataManager {
             "ARCADE_FBNEO"
         }
 
+        // 6.5 BOOTLEG DETECTION (NEW PHOENIX V38)
+        val isBootleg = rawTitle.contains("bootleg", ignoreCase = true) || 
+                       metaDeveloper.contains("bootleg", ignoreCase = true) ||
+                       cleanPath.contains("bootleg", ignoreCase = true)
+
         val game = GameItem(
             name = finalTitle, label = StringCache.get(item.label), description = StringCache.get(metaDescription), path = cleanPath, system = system, playlistName = playlistName,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
@@ -1579,6 +1670,7 @@ object GameDataManager {
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
             arcadeButtons = arcadeMeta?.effectiveCount ?: 0, orientation = arcadeMeta?.orientation ?: "", resolution = arcadeMeta?.resolution ?: "",
+            isBootleg = isBootleg, // PHOENIX V38
             preferredOverlay = existingPreferredOverlay.takeIf { !it.isNullOrEmpty() } ?: run {
                 val buttonCount = arcadeMeta?.effectiveCount?.coerceIn(0, 6) ?: 0
                 val orientation = (arcadeMeta?.orientation ?: "").lowercase()
@@ -1785,13 +1877,22 @@ object GameDataManager {
                 updatedMediaBaseName = tempItem.mediaBaseName
             }
             
+            // PHOENIX: Auto-Heal specialized system names (e.g. MAME -> MAME 2010)
+            val updatedSystem = if (isArcade && systemInfo != null && game.system != systemInfo.name && !game.isUserModified) {
+                systemInfo.name
+            } else {
+                game.system
+            }
+            
             if (game.systemCategory != newCategory || game.preferredOverlay != newOverlay || 
-                game.mediaSystemRel != updatedMediaSystem || game.mediaBaseName != updatedMediaBaseName) {
+                game.mediaSystemRel != updatedMediaSystem || game.mediaBaseName != updatedMediaBaseName ||
+                game.system != updatedSystem) {
                 updatedGames.add(game.copy(
                     systemCategory = newCategory, 
                     preferredOverlay = newOverlay,
                     mediaSystemRel = updatedMediaSystem,
-                    mediaBaseName = updatedMediaBaseName
+                    mediaBaseName = updatedMediaBaseName,
+                    system = updatedSystem
                 ))
             }
         }
@@ -1919,7 +2020,8 @@ object GameDataManager {
         screenshotPath = i.screenshotPath,
         titleScreenPath = i.titleScreenPath,
         mediaRefreshTrigger = i.mediaRefreshTrigger,
-        regions = i.regions
+        regions = i.regions,
+        isBootleg = i.isBootleg // PHOENIX V38
     )
 
     fun convertToGameItem(e: GameEntity): GameItem {
@@ -1943,7 +2045,8 @@ object GameDataManager {
             screenshotPath = e.screenshotPath,
             titleScreenPath = e.titleScreenPath,
             mediaRefreshTrigger = e.mediaRefreshTrigger,
-            regions = e.regions
+            regions = e.regions,
+            isBootleg = e.isBootleg // PHOENIX V38
         )
                 // PHOENIX V8.7: Deferred Media Resolution
         // We skip resolveMediaPaths here to make playlist loading instant (<100ms for 30k games).

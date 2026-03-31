@@ -22,10 +22,10 @@ import androidx.room.Ignore
 )
 data class GameEntity(
     val path: String,
+    val playlistName: String,
     val name: String, // Libretro 'name'
     val label: String = "",
     val system: String,
-    val playlistName: String,
     val corePath: String,
     val coreName: String,
     val crc: String, // Libretro 'crc'
@@ -40,15 +40,12 @@ data class GameEntity(
     val users: String = "",     // Libretro 'users' (Players)
     val description: String = "",
     
-
     // New Parity Fields
     val serial: String = "",
     val md5: String = "",
     val sha1: String = "",
     val franchise: String = "",
     val origin: String = "",
-    val region: String = "", // PHOENIX V34
-    val rating: Double? = null, // PHOENIX V34
 
     // Play Stats (RetroPlayArch Specific)
     val playCount: Int = 0,
@@ -78,11 +75,20 @@ data class GameEntity(
     // Media Cache (PHOENIX V7)
     val mediaSystemRel: String? = null,
     val mediaBaseName: String? = null,
-    val regions: String = "",
     val imagePath: String = "",
     val screenshotPath: String = "",
     val titleScreenPath: String = "",
-    val mediaRefreshTrigger: Long = 0L
+    
+    // Schema Migrations (V34 & V38)
+    @androidx.room.ColumnInfo(defaultValue = "''")
+    val region: String = "", 
+    val rating: Double? = null, 
+    @androidx.room.ColumnInfo(defaultValue = "''")
+    val regions: String = "",
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val mediaRefreshTrigger: Long = 0L,
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    val isBootleg: Boolean = false // PHOENIX V38: Bootleg/Clone Detection
 ) {
     @get:Ignore
     val displayTitle: String get() = label.ifEmpty { name }

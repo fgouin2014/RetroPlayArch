@@ -301,6 +301,15 @@ fun GameCard(
                                 }
                             }
                         }
+
+                        // Bootleg Badge (PHOENIX V38)
+                        if (game.isBootleg) {
+                            MetadataBadge(
+                                icon = Icons.Default.Warning,
+                                text = "BOOTLEG",
+                                color = Color(0xFFD32F2F) // Material Red 700
+                            )
+                        }
                     }
 
                     // Title

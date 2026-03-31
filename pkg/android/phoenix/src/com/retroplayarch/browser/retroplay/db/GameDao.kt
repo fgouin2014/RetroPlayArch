@@ -72,8 +72,11 @@ interface GameDao {
     @Query("SELECT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer, COUNT(*) as count FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer != '' OR publisher != '') GROUP BY manufacturer ORDER BY manufacturer ASC")
     suspend fun getManufacturersWithCountsByCategory(playlistName: String, categoryPrefix: String): List<ManufacturerCount>
 
-    @Query("SELECT COUNT(*) FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND developer = '' AND publisher = ''")
+    @Query("SELECT COUNT(*) FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer = '' OR developer IS NULL OR developer = 'Unknown' OR developer = '?' OR developer = '(unknown)') AND (publisher = '' OR publisher IS NULL OR publisher = 'Unknown' OR publisher = '?' OR publisher = '(unknown)')")
     suspend fun countGamesWithoutManufacturerByCategory(playlistName: String, categoryPrefix: String): Int
+
+    @Query("SELECT * FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer = '' OR developer IS NULL OR developer = 'Unknown' OR developer = '?' OR developer = '(unknown)') AND (publisher = '' OR publisher IS NULL OR publisher = 'Unknown' OR publisher = '?' OR publisher = '(unknown)')")
+    suspend fun getUnknownGamesByCategory(playlistName: String, categoryPrefix: String): List<GameEntity>
 
     // System Configs (V12)
     @Query("SELECT * FROM system_configs")

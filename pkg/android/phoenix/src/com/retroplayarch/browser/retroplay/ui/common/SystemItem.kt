@@ -16,5 +16,6 @@ data class SystemItem(
     val parentSystem: String? = null,
     val filterValue: String? = null,
     val gameCount: Int = 0,
-    val isArcade: Boolean = false
+    val isArcade: Boolean = false,
+    val isBoard: Boolean = false
 )

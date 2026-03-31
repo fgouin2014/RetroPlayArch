@@ -475,7 +475,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val dbFile = getApplication<Application>().getDatabasePath("game_database")
+                val dbFile = getApplication<Application>().getDatabasePath("PhoenixLibrary")
                 val dbShm = File(dbFile.absolutePath + "-shm")
                 val dbWal = File(dbFile.absolutePath + "-wal")
                 
