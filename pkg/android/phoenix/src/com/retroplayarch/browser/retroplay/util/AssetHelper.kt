@@ -15,11 +15,14 @@ object AssetHelper {
      */
     fun syncLogoAssets(context: Context) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        val currentVersion = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+        val packageInfo = try {
+            context.packageManager.getPackageInfo(context.packageName, 0)
         } catch (e: Exception) {
-            0
+            null
         }
+        val currentVersion = packageInfo?.let { 
+            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it).toInt() 
+        } ?: 0
         
         val lastSyncVersion = prefs.getInt(KEY_LAST_SYNC_VERSION, -1)
 
