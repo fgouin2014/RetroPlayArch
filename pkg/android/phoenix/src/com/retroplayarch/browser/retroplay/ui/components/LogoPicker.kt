@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,13 +33,16 @@ fun LogoPicker(
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableStateOf(0) } // 0: Default, 1: Autres
     
-    // In a real app, we'd list this from assets or a local folder.
-    // For now, let's assume assets are copied to filesDir/logos.
-    val logos = remember {
-        val dir = File(context.filesDir, "logos")
-        if (dir.exists()) {
-            dir.listFiles { _, name -> name.endsWith(".png") }?.map { it.absolutePath }?.sorted() ?: emptyList()
+    val logos = remember(selectedTab) {
+        val rootDir = File(context.filesDir, "logos")
+        val targetDir = if (selectedTab == 0) rootDir else File(rootDir, "autres")
+        
+        if (targetDir.exists() && targetDir.isDirectory) {
+            targetDir.listFiles { _, name -> 
+                name.endsWith(".png") || name.endsWith(".svg") 
+            }?.map { it.absolutePath }?.sorted() ?: emptyList()
         } else emptyList()
     }
     
@@ -57,29 +62,52 @@ fun LogoPicker(
             color = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
+                // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        "Sélecteur de Logo",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            "Sélecteur de Logo",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = systemName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+
+                Spacer(Modifier.height(12.dp))
+
+                // Tabs
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.Indicator(
+                            Modifier.tabIndicatorOffset(tabPositions[selectedTab])
+                        )
+                    }
                 ) {
-                    Text(
-                        text = systemName,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
+                    Tab(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0; searchQuery = "" },
+                        text = { Text("Default", fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal) }
+                    )
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1; searchQuery = "" },
+                        text = { Text("Autres", fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal) }
                     )
                 }
 
@@ -91,20 +119,26 @@ fun LogoPicker(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Rechercher un logo...") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true
                 )
                 
                 Spacer(Modifier.height(16.dp))
                 
                 if (filteredLogos.isEmpty()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Aucun logo trouvé. Assurez-vous que les logos sont chargés.")
+                        Text(
+                            if (searchQuery.isEmpty()) "Aucun logo trouvé dans cette catégorie." 
+                            else "Aucun résultat pour '$searchQuery'",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 } else {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 120.dp), // Increased size for better text room
+                        columns = GridCells.Adaptive(minSize = 110.dp),
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(12.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -126,7 +160,7 @@ fun LogoCard(
     logoPath: String,
     onClick: () -> Unit
 ) {
-    val name = logoPath.substringAfterLast("/").removeSuffix(".png")
+    val name = logoPath.substringAfterLast("/").removeSuffix(".png").removeSuffix(".svg")
     
     Card(
         modifier = Modifier
@@ -142,7 +176,11 @@ fun LogoCard(
             verticalArrangement = Arrangement.Center
         ) {
             AsyncImage(
-                model = File(logoPath),
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(File(logoPath))
+                    .decoderFactory(SvgDecoder.Factory())
+                    .crossfade(true)
+                    .build(),
                 contentDescription = name,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentScale = ContentScale.Fit

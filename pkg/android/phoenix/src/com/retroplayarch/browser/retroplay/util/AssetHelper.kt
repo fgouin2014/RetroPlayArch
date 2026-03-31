@@ -39,23 +39,38 @@ object AssetHelper {
             val targetDir = File(context.filesDir, LOGO_DIR)
             if (!targetDir.exists()) targetDir.mkdirs()
 
-            val assetManager = context.assets
-            val files = assetManager.list("logosLightColor") ?: return false
+            syncAssetsRecursively(context, "logos", targetDir)
+            true
+        } catch (e: Exception) {
+            android.util.Log.e("AssetHelper", "Failed to sync logos", e)
+            false
+        }
+    }
 
-            for (fileName in files) {
-                if (fileName.endsWith(".png")) {
-                    val targetFile = File(targetDir, fileName)
-                    assetManager.open("logosLightColor/$fileName").use { input ->
+    private fun syncAssetsRecursively(context: Context, assetPath: String, targetDir: File) {
+        val assetManager = context.assets
+        val list = assetManager.list(assetPath) ?: return
+
+        if (!targetDir.exists()) targetDir.mkdirs()
+
+        for (name in list) {
+            val currentAssetPath = if (assetPath.isEmpty()) name else "$assetPath/$name"
+            val subAssets = assetManager.list(currentAssetPath)
+            
+            if (subAssets != null && subAssets.isNotEmpty()) {
+                // It's a directory
+                syncAssetsRecursively(context, currentAssetPath, File(targetDir, name))
+            } else {
+                // It's a file
+                if (name.endsWith(".png") || name.endsWith(".svg")) {
+                    val targetFile = File(targetDir, name)
+                    assetManager.open(currentAssetPath).use { input ->
                         FileOutputStream(targetFile).use { output ->
                             input.copyTo(output)
                         }
                     }
                 }
             }
-            true
-        } catch (e: Exception) {
-            android.util.Log.e("AssetHelper", "Failed to sync logos", e)
-            false
         }
     }
 
