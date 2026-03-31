@@ -31,7 +31,12 @@ class GameRepository(private val context: Context) {
             "Nintendo", "Sony", "Microsoft", "NEC", "Atari",
             "Irem", "Technos", "Toaplan", "Data East", "Technos Japan",
             "Incredible Technologies", "Casino", "Nintendo Arcade", "IGS PGM",
-            "Visco", "Nichibutsu", "Dynax", "Yun Sung", "Home Data", "ADK", "Video System"
+            "Visco", "Nichibutsu", "Dynax", "Yun Sung", "Home Data", "ADK", "Video System",
+            "Puzzle", "Sega NAOMI", "Sega MODEL 2", "Sega MODEL 3", "Sega ST-V",
+            "Capcom CPS-1", "Capcom CPS-2", "Capcom CPS-3", "SNK Neo-Geo MVS",
+            "Namco System 11/12", "Namco System 22",
+            "Psikyo", "Atlus", "Banpresto", "Sunsoft", "Mitchell", "SETA", "Universal", "Williams",
+            "UPL", "Orca", "Gazelle", "Leland", "Metro", "SunA", "Allumer", "Dooyong", "Athena", "SemiCom"
         )
         val MANUFACTURER_NORM = mapOf(
             "Taito Corporation" to "Taito",

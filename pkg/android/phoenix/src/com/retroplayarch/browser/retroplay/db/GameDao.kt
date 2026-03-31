@@ -78,6 +78,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer = '' OR developer IS NULL OR developer = 'Unknown' OR developer = '?' OR developer = '(unknown)') AND (publisher = '' OR publisher IS NULL OR publisher = 'Unknown' OR publisher = '?' OR publisher = '(unknown)')")
     suspend fun getUnknownGamesByCategory(playlistName: String, categoryPrefix: String): List<GameEntity>
 
+    @Query("SELECT * FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%')")
+    suspend fun getAllGamesByCategory(playlistName: String, categoryPrefix: String): List<GameEntity>
+
     // System Configs (V12)
     @Query("SELECT * FROM system_configs")
     fun getAllSystemConfigs(): Flow<List<SystemConfigEntity>>

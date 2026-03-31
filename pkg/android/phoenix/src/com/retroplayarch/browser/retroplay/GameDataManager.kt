@@ -239,15 +239,34 @@ object GameDataManager {
                         }.eachCount()
                         
                         entities.filter { e: GameEntity ->
+                            val romName = e.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
                             val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
+                            
+                            // Check if it's a Board first (Orphans/Boards are never 'Others')
+                            val board = ArcadeHardwareResolver.resolve(romName, raw, e.name, e.genre)
+                            if (board != null) return@filter false
+                            
                             val man = getNormalizedManufacturer(raw)
                             man.isEmpty() || (man !in MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < ARCADE_THRESHOLD)
                         }.map { e: GameEntity -> convertToGameItem(e) }
                     } else {
+                        // CASE: User clicked on a specific Board (Nintendo Arcade, Casino, CPS, etc.) 
+                        // OR a specific Brand (Psikyo, Konami, etc.)
+                        val isBoardFilter = ArcadeHardwareResolver.isBoard(manufacturer)
+                        
                         entities.filter { e: GameEntity ->
+                            val romName = e.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
                             val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
-                            val man = getNormalizedManufacturer(raw)
-                            man == manufacturer
+                            
+                            if (isBoardFilter) {
+                                // 1. Map by Hardware Resolver (The Dashboard Logic)
+                                val resolvedBoard = ArcadeHardwareResolver.resolve(romName, raw, e.name, e.genre)
+                                resolvedBoard == manufacturer
+                            } else {
+                                // 2. Map by Manufacturer Logic
+                                val man = getNormalizedManufacturer(raw)
+                                man == manufacturer
+                            }
                         }.map { e: GameEntity -> convertToGameItem(e) }
                     }
                 } else {
@@ -985,82 +1004,80 @@ object GameDataManager {
             
             val sectionItems = mutableListOf<SystemItem>()
             
-            // A. Sub-Playlists (CPS, PGM, etc.)
+            // A. Seed dynamicCounts with games from sub-playlists (CPS, PGM, etc.)
+            val dynamicCounts = mutableMapOf<String, Int>()
+            var othersCount = 0
+
             subPlaylists.forEach { playlist ->
                 val count = gameDao.countGamesByPlaylist(playlist)
                 if (count > 0) {
                     val cleanName = playlist
                         .replace("FBNeo - ", "")
                         .replace(" - Arcade Games", "")
+                        .replace("Capcom ", "") // Normalize to "CPS-1" etc.
+                        .replace("SNK ", "")
+                        .trim()
                     
-                    sectionItems.add(SystemItem(
-                        name = cleanName,
-                        logo = resolveConsoleLogo(context, configs[playlist]?.customLogoPath, cleanName),
-                        parentSystem = playlist,
-                        gameCount = count,
-                        isArcade = true,
-                        isBoard = ArcadeHardwareResolver.isBoard(cleanName)
-                    ))
+                    // Remap some sub-playlists to match my resolver board names
+                    val targetName = when (cleanName) {
+                        "CPS1" -> "Capcom CPS-1"
+                        "CPS2" -> "Capcom CPS-2"
+                        "CPS3" -> "Capcom CPS-3"
+                        "NeoGeo" -> "SNK Neo-Geo MVS"
+                        "PGM" -> "IGS PGM"
+                        else -> cleanName
+                    }
+                    
+                    dynamicCounts[targetName] = (dynamicCounts[targetName] ?: 0) + count
                 }
             }
             
-            // B. Dynamic Manufacturers for Entire Category (PHOENIX V37: Fix FBNeo Parity)
-            val rawCounts = gameDao.getManufacturersWithCountsByCategory(primaryPlaylist, categoryPrefix)
-            val normalizedCounts = mutableMapOf<String, Int>()
+            // B. Single-Pass Unified Resolution (PHOENIX V42: Dissection Finale)
+            val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
             
-            // Group first, then apply threshold
-            rawCounts.forEach { item ->
-                val normName = getNormalizedManufacturer(item.manufacturer)
-                normalizedCounts[normName] = (normalizedCounts[normName] ?: 0) + item.count
-            }
+            // Extract the set of games already handled by sub-playlists to avoid double-counting
+            // (Note: In PHOENIX, sub-playlists are physically distinct .lpl files)
             
-            val groupedCounts = mutableMapOf<String, Int>()
-            var othersCount = 0
-            
-            normalizedCounts.forEach { (name, count) ->
-                if (name in MAJOR_BRANDS || count >= ARCADE_THRESHOLD) {
-                    groupedCounts[name] = count
-                } else {
-                    othersCount += count
-                }
-            }
-            
-            groupedCounts.forEach { (name, count) ->
-                sectionItems.add(SystemItem(
-                    name = name,
-                    logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name),
-                    parentSystem = headerName, // Navigate to the virtual header playlist
-                    filterValue = name, 
-                    gameCount = count,
-                    isArcade = true,
-                    isBoard = ArcadeHardwareResolver.isBoard(name)
-                ))
-            }
-            
-            // C. Orphan Rescue Operation (PHOENIX V42): Identify games by filename if manufacturer is missing
-            val unknownGames = gameDao.getUnknownGamesByCategory(primaryPlaylist, categoryPrefix)
-            unknownGames.forEach { game ->
+            allGames.forEach { game ->
+                // Skip games that are already in one of the explicitly listed sub-playlists
+                if (subPlaylists.contains(game.playlistName)) return@forEach
+                
                 val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
-                val board = ArcadeHardwareResolver.resolve(romName, null, game.name, game.genre)
+                val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
+                
+                // 1. Resolve by Hardware/Genre Board (Priority)
+                val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
                 
                 if (board != null) {
-                    val existing = sectionItems.find { it.name == board }
-                    if (existing != null) {
-                        val index = sectionItems.indexOf(existing)
-                        sectionItems[index] = existing.copy(gameCount = existing.gameCount + 1)
-                    } else {
-                        sectionItems.add(SystemItem(
-                            name = board,
-                            logo = resolveConsoleLogo(context, configs[board]?.customLogoPath, board),
-                            parentSystem = headerName,
-                            filterValue = board,
-                            gameCount = 1,
-                            isArcade = true,
-                            isBoard = ArcadeHardwareResolver.isBoard(board)
-                        ))
-                    }
+                    dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
                 } else {
-                    othersCount++
+                    // 2. Resolve by Brand
+                    val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
+                    if (normName.isNotEmpty()) {
+                        dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
+                    } else {
+                        othersCount++
+                    }
+                }
+            }
+            
+            // C. Build Section Items with Threshold Logic
+            val MAJOR_BRANDS = com.retroplayarch.browser.retroplay.repository.GameRepository.MAJOR_BRANDS
+            val ARCADE_THRESHOLD = com.retroplayarch.browser.retroplay.repository.GameRepository.ARCADE_THRESHOLD
+
+            dynamicCounts.forEach { (name, count) ->
+                if (name in MAJOR_BRANDS || count >= ARCADE_THRESHOLD) {
+                    sectionItems.add(SystemItem(
+                        name = name,
+                        logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name),
+                        parentSystem = headerName, 
+                        filterValue = name, 
+                        gameCount = count,
+                        isArcade = true,
+                        isBoard = ArcadeHardwareResolver.isBoard(name)
+                    ))
+                } else {
+                    othersCount += count
                 }
             }
             

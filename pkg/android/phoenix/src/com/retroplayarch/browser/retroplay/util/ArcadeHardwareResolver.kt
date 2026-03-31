@@ -97,10 +97,16 @@ object ArcadeHardwareResolver {
         "robocop2", "slyspy", "vaportra"
     )
     
-    private val CASINO_PREFIXES = setOf(
-        "poker", "pkr", "slot", "pk_", "pkr_", "gold", "fruit", "bet", "bingo", "jackpot", "maj", "mah", "shanghai"
+    private val CASINO_KEYWORDS = setOf(
+        "poker", "pkr", "slot", "pk_", "pkr_", "gold", "fruit", "bet", "bingo", "jackpot", 
+        "blackjack", "hanafuda", "pachinko", "shogi", "cards", "gambling", "dating", 
+        "card battle", "card game", "board", "maj", "mah", "shanghai"
     )
     
+    private val PUZZLE_KEYWORDS = setOf(
+        "puzzle", "crossword", "mini games", "quiz"
+    )
+
     private val IT_PREFIXES = setOf(
         "gt", "gt97", "gt98", "gt99", "gt2k", "gtclassic", "bowl", "shuffles", "its"
     )
@@ -116,17 +122,16 @@ object ArcadeHardwareResolver {
         val cleanGenre = genre?.lowercase() ?: ""
 
         // 0. High Priority Rescue for Orphans (Genre-Aware)
-        if (CASINO_PREFIXES.any { cleanRom.startsWith(it) } || 
+        if (CASINO_KEYWORDS.any { cleanRom.startsWith(it) || cleanTitle.contains(it) || cleanGenre.contains(it) } || 
             cleanRom.contains("[bet]", ignoreCase = true) || 
             cleanTitle.contains("[bet]", ignoreCase = true) ||
             cleanTitle.contains("mahjong", ignoreCase = true) ||
-            cleanRom.contains("mahjong", ignoreCase = true) ||
-            cleanGenre.contains("casino") || 
-            cleanGenre.contains("mahjong") || 
-            cleanGenre.contains("societe asiatique") ||
-            cleanGenre.contains("gambling") ||
-            cleanGenre.contains("table")) {
+            cleanGenre.contains("societe asiatique")) {
             return "Casino"
+        }
+        
+        if (PUZZLE_KEYWORDS.any { cleanRom.startsWith(it) || cleanTitle.contains(it) || cleanGenre.contains(it) }) {
+            return "Puzzle"
         }
         
         if (IT_PREFIXES.any { cleanRom.startsWith(it) } || 
@@ -239,6 +244,6 @@ object ArcadeHardwareResolver {
                n == "midway" || n == "konami" || n == "taito" || n == "cave" ||
                n == "irem" || n == "technos" || n == "toaplan" || n == "atari" || n == "data east" ||
                // Rescued Platforms
-               n == "casino" || n == "incredible technologies" || n == "nintendo arcade"
+               n == "casino" || n == "incredible technologies" || n == "nintendo arcade" || n == "puzzle"
     }
 }
