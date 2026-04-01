@@ -418,17 +418,24 @@ fun GameDetailsScreen(
                             }
 
                             // 3.5 HARDWARE INSIGHTS (IF AVAILABLE)
-                            val resolvedBoard = if (game.system.contains("Arcade") || game.system.contains("MAME") || game.system.contains("FBNeo")) {
-                                ArcadeHardwareResolver.resolve(game.path, game.developer, game.name, game.genre)
+                            val isArcadeGame = game.systemCategory.startsWith("ARCADE") ||
+                                game.system.contains("Arcade", ignoreCase = true) ||
+                                game.system.contains("MAME", ignoreCase = true) ||
+                                game.system.contains("FBNeo", ignoreCase = true) ||
+                                game.system.contains("FinalBurn", ignoreCase = true)
+
+                            // Extract just "sf2ce" from "/storage/.../mame/sf2ce.zip"
+                            val romBaseName = game.path
+                                .substringAfterLast("/")
+                                .substringAfterLast("\\")
+                                .substringBeforeLast(".")
+
+                            val resolvedBoard = if (isArcadeGame) {
+                                ArcadeHardwareResolver.resolve(romBaseName, game.developer, game.name, game.genre)
                             } else null
-                            
+
                             val specs = HardwareProvider.getSpecsForBoard(resolvedBoard) ?: HardwareProvider.getSpecsForSystem(game.system)
-                            
-                            if (specs != null) {
-                                Spacer(Modifier.height(16.dp))
-                                HardwareInsightsCard(specs = specs, primaryColor = primaryColor)
-                            }
-                            
+
                             Spacer(Modifier.height(16.dp))
                             HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.5f))
 
@@ -545,7 +552,14 @@ fun GameDetailsScreen(
                                 }
                             }
 
-                            // 6. CORE SELECTOR
+                            // 6. HARDWARE INSIGHTS
+                            if (specs != null) {
+                                Spacer(Modifier.height(8.dp))
+                                HardwareInsightsCard(specs = specs, primaryColor = primaryColor)
+                                Spacer(Modifier.height(8.dp))
+                            }
+
+                            // 7. CORE SELECTOR
                              Surface(
                                 onClick = { showCoreDialog = true },
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),

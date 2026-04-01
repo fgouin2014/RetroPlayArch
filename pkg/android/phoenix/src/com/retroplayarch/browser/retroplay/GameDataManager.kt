@@ -1176,20 +1176,26 @@ object GameDataManager {
 
         // 0. PHOENIX: Generate universal candidate names once
         val candidates = mutableListOf<String>()
-        // Priority 1: Exact system name (e.g. "Nintendo - Game Boy Advance")
+        // Priority 1: Exact system name (e.g. "Nintendo - Super Nintendo Entertainment System")
         candidates.add(systemName)
-        // Priority 2: Strip " - " separator only → "Nintendo Game Boy Advance" (matches assets like "Nintendo Game Boy Advance.svg")
+        // Priority 2: Strip " - " separator → "Nintendo Super Nintendo Entertainment System"
         val nameWithoutSeparator = systemName.replace(" - ", " ")
         candidates.add(nameWithoutSeparator)
         candidates.add(nameWithoutSeparator.lowercase())
+        // Priority 3: Part after " - " → "Super Nintendo Entertainment System" (handles double-manufacturer cases)
+        if (systemName.contains(" - ")) {
+            val afterSeparator = systemName.substringAfter(" - ")
+            candidates.add(afterSeparator)
+            candidates.add(afterSeparator.lowercase())
+        }
 
-        // Priority 3: Hint (if it's a relative path like "Nintendo Game Boy")
+        // Priority 4: Hint (if it's a relative name, not a path)
         if (!logoHint.isNullOrEmpty() && !logoHint.startsWith("/")) {
             candidates.add(logoHint)
             candidates.add(logoHint.lowercase())
         }
 
-        // Priority 4: Fully sanitized short name (e.g. "gameboyadvance") — for legacy/external use
+        // Priority 5: Fully sanitized short name (e.g. "gameboyadvance") — legacy fallback
         val sanitized = systemName.lowercase().replace(Regex("nintendo - |sega - |sony - |nec - |bandai - |snk - |entertainment system|portable|professional|system|color|pocket| |-"), "")
         if (sanitized.isNotEmpty()) {
             candidates.add(sanitized)
