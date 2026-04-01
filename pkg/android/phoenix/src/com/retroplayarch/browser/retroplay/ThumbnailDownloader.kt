@@ -203,6 +203,13 @@ object ThumbnailDownloader {
         // Use resolveLibretroSystemName as the primary resolver
         val playlist = resolveLibretroSystemName(consoleName)
         Log.i(TAG, "Syncing for Libretro System: $playlist")
+
+        // PHOENIX: Bail early if no network — avoids silent timeouts and wasted retries
+        if (!isNetworkAvailable(context)) {
+            Log.w(TAG, "No network available — skipping download for $playlist")
+            types.forEach { type -> progressCallback(type, "Pas de réseau") }
+            return@withContext DownloadResult(error = "Pas de connexion réseau")
+        }
         
         // 1. Generate basic variants from ROM name and Label
         val variantsSet = mutableSetOf<String>()
@@ -211,6 +218,7 @@ object ThumbnailDownloader {
         if (!overrideName.isNullOrEmpty()) {
             variantsSet.add(overrideName)
         }
+
 
         variantsSet.add(gameName)
         if (fallbackGameName != null) variantsSet.add(fallbackGameName)

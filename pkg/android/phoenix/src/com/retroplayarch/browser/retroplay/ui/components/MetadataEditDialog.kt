@@ -29,8 +29,9 @@ fun MetadataEditOverlay(
     game: GameItem,
     onDismiss: () -> Unit,
     onConfirm: (GameItem) -> Unit,
-    onSearch: suspend (String, String) -> List<Map<String, String>>,
-    onAuto: suspend () -> Map<String, String>?
+    onSearch: suspend (String, String, Boolean) -> List<Map<String, String>>,
+
+    onAuto: suspend (String) -> Map<String, String>?
 ) {
     var title by remember(game) { mutableStateOf(game.displayTitle) }
     var developer by remember(game) { mutableStateOf(game.developer) }
@@ -114,8 +115,16 @@ fun MetadataEditOverlay(
                     onValueChange = { title = it },
                     label = { Text("Titre (Affichage)") },
                     modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        IconButton(onClick = {
+                            title = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.cleanFilename(java.io.File(game.path).name)
+                        }) {
+                            Icon(Icons.Default.AutoFixHigh, contentDescription = "Suggérer depuis le fichier")
+                        }
+                    },
                     supportingText = { Text("Sera utilisé comme label et nom de recherche par défaut") }
                 )
+
 
                 OutlinedTextField(
                     value = franchise,
@@ -269,7 +278,7 @@ fun MetadataEditOverlay(
                         onClick = {
                             scope.launch {
                                 isAutoLoading = true
-                                val result = onAuto()
+                                val result = onAuto(title.trim())
                                 if (result != null) {
                                     title = result["name"] ?: title
                                     developer = result["developer"] ?: developer
@@ -293,7 +302,12 @@ fun MetadataEditOverlay(
 
                     // PHOENIX: Search Online
                     FilledTonalButton(
-                        onClick = { showSearchDialog = true },
+                        onClick = { 
+                            if (title.isBlank()) {
+                                title = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.cleanFilename(java.io.File(game.path).name)
+                            }
+                            showSearchDialog = true 
+                        },
                         enabled = !isAutoLoading,
                         shape = RoundedCornerShape(12.dp)
                     ) {

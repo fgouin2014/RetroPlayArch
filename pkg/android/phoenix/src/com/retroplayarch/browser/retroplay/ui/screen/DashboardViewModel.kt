@@ -354,11 +354,44 @@ class DashboardViewModel(
             
             withContext(Dispatchers.Main) {
                 closeMediaPicker()
-                // Refresh dashboard to reflect change in hero/recents
-                loadDashboardDataInternal() 
+                // PHOENIX FIX: Update refreshTrigger so MediaManagerDialog invalidates Coil cache
+                _uiState.update { it.copy(refreshTrigger = System.currentTimeMillis()) }
+                loadDashboardDataInternal()
             }
         }
     }
+
+    fun clearMedia(context: android.content.Context, game: GameItem, type: com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val pathToDelete = when (type) {
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.BOXART -> game.imagePath
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.SCREENSHOT -> game.screenshotPath
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.TITLE -> game.titleScreenPath
+            }
+            // Delete from disk
+            if (pathToDelete.isNotEmpty()) {
+                val f = java.io.File(pathToDelete)
+                if (f.exists()) f.delete()
+            }
+            // Clear path in DB
+            val updatedGame = when (type) {
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.BOXART -> game.copy(imagePath = "")
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = "")
+                com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType.TITLE -> game.copy(titleScreenPath = "")
+            }
+            com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+
+            withContext(Dispatchers.Main) {
+                _uiState.update {
+                    it.copy(
+                        mediaStatuses = it.mediaStatuses + (type to "Manquant"),
+                        refreshTrigger = System.currentTimeMillis()
+                    )
+                }
+            }
+        }
+    }
+
 
     private fun updateDashboardStats() {
         viewModelScope.launch(Dispatchers.Default) {
@@ -471,12 +504,53 @@ class DashboardViewModel(
         }
     }
     
-    suspend fun scrapeMetadata(context: android.content.Context, game: GameItem): Map<String, String>? {
+    suspend fun scrapeMetadata(context: android.content.Context, game: GameItem, overrideQuery: String = ""): Map<String, String>? {
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         return withContext(Dispatchers.IO) {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+            val userIntentQuery = overrideQuery.trim()
+            
+            // Priority 1: If user provided a manual title, SEARCH BY NAME FIRST
+            if (userIntentQuery.isNotEmpty()) {
+                android.util.Log.d("DashboardVM", "Manual Title provided ('$userIntentQuery'), prioritizing Name search.")
+                return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                    name = userIntentQuery,
+                    hintPath = game.path,
+                    strict = false, 
+                    bypassCache = true
+                )
+            }
+
+            // Default Flow: CRC -> MD5 -> Name (Original Label)
+            
+            // 1. CRC match (fastest, most accurate — no false positives)
+            val crc = game.crc.trim().uppercase()
+            if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
+                val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc)
+                if (crcResult != null) return@withContext crcResult
+            }
+            // 2. MD5 match (useful when CRC is absent/invalid but title may be empty)
+            val md5 = game.md5.trim().uppercase()
+            if (md5.isNotEmpty()) {
+                val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5)
+                if (md5Result != null) return@withContext md5Result
+            }
+            // 3. Name match fallback (using stored label/name)
+            val searchLabel = game.label.ifEmpty { game.name }.trim()
+            if (searchLabel.isEmpty()) return@withContext null
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                name = searchLabel,
+                hintPath = game.path,
+                strict = false,
+                bypassCache = true
+            )
         }
     }
+
+
+
+
+
+
 
     fun scrapeGame(context: android.content.Context, game: GameItem) {
          viewModelScope.launch {
@@ -499,7 +573,13 @@ class DashboardViewModel(
          }
     }
 
-    suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
-        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
+    suspend fun searchMetadataOnline(query: String, systemName: String, isFilename: Boolean = false): List<Map<String, String>> {
+        val context = getApplication<android.app.Application>().applicationContext
+        return if (isFilename) {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
+        } else {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+        }
     }
+
 }

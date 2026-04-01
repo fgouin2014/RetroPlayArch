@@ -513,10 +513,11 @@ fun LibraryScreen(
                     viewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onSearch = { q, s -> viewModel.searchMetadata(q, s) },
-                onAuto = { viewModel.scrapeMetadata(context, editingGame!!) }
+                onSearch = { q, s, f -> viewModel.searchMetadataOnline(q, s, f) },
+                onAuto = { query -> viewModel.scrapeMetadata(context, editingGame!!, query) }
             )
         }
+
 
         if (showMediaManagerDialog && mediaManagerGame != null) {
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(

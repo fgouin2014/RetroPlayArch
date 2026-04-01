@@ -3,9 +3,12 @@ package com.retroplayarch.browser.retroplay.ui.screen
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
 
+import android.app.Application
 import android.content.Context
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+
 import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.SaveStateItem
 import com.retroplayarch.browser.retroplay.save.SaveHelper
@@ -38,7 +41,8 @@ data class GameDetailsUiState(
     val pickerState: PickerState? = null
 )
 
-class GameDetailsViewModel : ViewModel() {
+class GameDetailsViewModel(application: Application) : AndroidViewModel(application) {
+
 
     private val _uiState = MutableStateFlow(GameDetailsUiState())
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
@@ -425,12 +429,54 @@ class GameDetailsViewModel : ViewModel() {
         }
     }
 
-    suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
+    suspend fun scrapeMetadata(context: Context, game: GameItem, overrideQuery: String = ""): Map<String, String>? {
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         return withContext(Dispatchers.IO) {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+            val userIntentQuery = overrideQuery.trim()
+            
+            // Priority 1: If user provided a manual title, SEARCH BY NAME FIRST
+            // We skip CRC/MD5 in this case because the user is explicitly trying to correct the game identification.
+            if (userIntentQuery.isNotEmpty()) {
+                android.util.Log.d("GameDetailsVM", "Manual Title provided ('$userIntentQuery'), prioritizing Name search.")
+                return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                    name = userIntentQuery,
+                    hintPath = game.path,
+                    strict = false, 
+                    bypassCache = true // Manual search should always hit the DB
+                )
+            }
+
+            // Default Flow: CRC -> MD5 -> Name (Original Label)
+            
+            // 1. CRC match (fastest, most accurate — no false positives)
+            val crc = game.crc.trim().uppercase()
+            if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
+                val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc)
+                if (crcResult != null) return@withContext crcResult
+            }
+            // 2. MD5 match (useful when CRC is absent/invalid but title may be empty)
+            val md5 = game.md5.trim().uppercase()
+            if (md5.isNotEmpty()) {
+                val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5)
+                if (md5Result != null) return@withContext md5Result
+            }
+            // 3. Name match fallback (using stored label/name)
+            val searchLabel = game.label.ifEmpty { game.name }.trim()
+            if (searchLabel.isEmpty()) return@withContext null
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                name = searchLabel,
+                hintPath = game.path,
+                strict = false,
+                bypassCache = true
+            )
         }
     }
+
+
+
+
+
+
 
     fun scrapeGame(context: Context, game: GameItem) {
         viewModelScope.launch {
@@ -508,9 +554,15 @@ class GameDetailsViewModel : ViewModel() {
         _uiState.update { it.copy(enrichmentResults = emptyList()) }
     }
 
-    suspend fun searchMetadataOnline(query: String, systemName: String): List<Map<String, String>> {
-        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, systemName)
+    suspend fun searchMetadataOnline(query: String, systemName: String, isFilename: Boolean = false): List<Map<String, String>> {
+        val context = getApplication<android.app.Application>().applicationContext
+        return if (isFilename) {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
+        } else {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+        }
     }
+
 
     fun openMediaPicker(game: GameItem, type: ThumbnailType) {
         _uiState.update { it.copy(pickerState = PickerState(game, type)) }

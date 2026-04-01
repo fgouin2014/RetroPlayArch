@@ -426,12 +426,55 @@ class LibraryViewModel(
         }
     }
     
-    suspend fun scrapeMetadata(context: Context, game: GameItem): Map<String, String>? {
+    suspend fun scrapeMetadata(context: Context, game: GameItem, overrideQuery: String = ""): Map<String, String>? {
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         return withContext(Dispatchers.IO) {
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
+            val userIntentQuery = overrideQuery.trim()
+            
+            // Priority 1: If user provided a manual title, SEARCH BY NAME FIRST
+            if (userIntentQuery.isNotEmpty()) {
+                android.util.Log.d("LibraryVM", "Manual Title provided ('$userIntentQuery'), prioritizing Name search.")
+                return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                    name = userIntentQuery,
+                    hintPath = game.path,
+                    strict = false, 
+                    bypassCache = true
+                )
+            }
+
+            // Default Flow: CRC -> MD5 -> Name (Original Label)
+            
+            // 1. CRC match (fastest, most accurate — no false positives)
+            val crc = game.crc.trim().uppercase()
+            if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
+                val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc)
+                if (crcResult != null) return@withContext crcResult
+            }
+            // 2. MD5 match (useful when CRC is absent/invalid but title may be empty)
+            val md5 = game.md5.trim().uppercase()
+            if (md5.isNotEmpty()) {
+                val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5)
+                if (md5Result != null) return@withContext md5Result
+            }
+            // 3. Name match fallback (using stored label/name)
+            val searchLabel = game.label.ifEmpty { game.name }.trim()
+            if (searchLabel.isEmpty()) return@withContext null
+            
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                name = searchLabel,
+                hintPath = game.path,
+                strict = false,
+                bypassCache = true
+            )
         }
     }
+
+
+
+
+
+
+
 
     fun scrapeGame(context: Context, game: GameItem) {
          viewModelScope.launch {
@@ -454,9 +497,15 @@ class LibraryViewModel(
          }
     }
 
-    suspend fun searchMetadata(query: String, system: String): List<Map<String, String>> {
-        return com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(query, system)
+    suspend fun searchMetadataOnline(query: String, system: String, isFilename: Boolean = false): List<Map<String, String>> {
+        val context = getApplication<android.app.Application>().applicationContext
+        return if (isFilename) {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, system)
+        } else {
+            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, system)
+        }
     }
+
 
      /**
      * Filters by search query. Note: Search overrides Alphabet filter.

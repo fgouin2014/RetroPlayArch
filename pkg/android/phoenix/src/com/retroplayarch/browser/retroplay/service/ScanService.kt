@@ -490,12 +490,14 @@ class ScanService : Service() {
                         if (gameEntity != null) {
                             // 2. Call ScreenScraperManager (text only via scrapeOnline loop logic)
                             val result = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                                context = this@ScanService,
                                 romPath = gameEntity.path,
                                 romLabel = gameEntity.label,
                                 crc = gameEntity.crc,
                                 md5 = gameEntity.md5,
                                 systemName = gameEntity.system
                             )
+
 
                             if (result != null) {
                                 val updated = gameEntity.copy(

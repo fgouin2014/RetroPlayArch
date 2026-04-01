@@ -156,20 +156,80 @@ object OpenVGDBManager {
     }
 
     /**
+     * Looks up metadata for a game by its MD5 hash.
+     * Fallback when CRC is unavailable (e.g. DETECT, 00000000).
+     */
+    suspend fun getMetadataByMd5(md5: String): Map<String, String>? = querySemaphore.withPermit {
+        val db = database ?: return@withPermit null
+        if (md5.isBlank()) return@withPermit null
+
+        val startTime = System.currentTimeMillis()
+        val cleanMd5 = md5.trim().uppercase()
+        val query = "SELECT * FROM ROMS WHERE romHashMD5 = ? LIMIT 1"
+
+        return try {
+            db.rawQuery(query, arrayOf(cleanMd5)).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val result = mutableMapOf<String, String>()
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name")
+
+                    keys.forEach { key ->
+                        val index = if (columnCache.containsKey(key)) {
+                            columnCache[key]!!
+                        } else {
+                            val idx = cursor.getColumnIndex(key)
+                            columnCache[key] = idx
+                            idx
+                        }
+
+                        if (index != -1) {
+                            var value = cursor.getString(index).orEmpty()
+                            val targetKey = when (key) {
+                                "romReleaseDate" -> "releaseDate"
+                                "romGenre" -> "genre"
+                                else -> key
+                            }
+                            if (targetKey == "name") value = sanitizeName(value)
+                            if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
+                                result[targetKey] = value
+                            }
+                        }
+                    }
+                    val duration = System.currentTimeMillis() - startTime
+                    if (duration > 50) {
+                        android.util.Log.w("OpenVGDB", "Slow query for MD5 $cleanMd5: ${duration}ms")
+                    }
+                    result
+                } else null
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("OpenVGDB", "Error querying metadata by MD5: ${e.message}")
+            null
+        }
+    }
+
+    /**
      * Fallback: Lookup by Name if CRC fails.
      * @param hintPath Optional path or filename used for region disambiguation (e.g. "USA", "Japan")
      */
-    suspend fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false): Map<String, String>? = querySemaphore.withPermit {
+    suspend fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false, bypassCache: Boolean = false): Map<String, String>? = querySemaphore.withPermit {
         val db = database ?: return@withPermit null
+        // PHOENIX: Safety guard — an empty name would match everything via LIKE '%%', returning garbage
+        if (name.isBlank()) return@withPermit null
         val startTime = System.currentTimeMillis()
 
+
         // MEMORY CACHE: Quick return if we already matched this exact string in this session
-        nameCache[name]?.let { return@withPermit it }
+        // (skip if bypassCache — user-initiated searches should always hit the DB)
+        if (!bypassCache) {
+            nameCache[name]?.let { return@withPermit it }
+        }
         
-        // MISS CACHE: Quick return if we already know this name doesn't exist
-        if (missCache.containsKey(name)) {
+        // MISS CACHE: Skip if explicitly bypassed (e.g. user clicked [AUTO] manually)
+        if (!bypassCache && missCache.containsKey(name)) {
             return null
         }
+
 
         // Detect the correct name column dynamically once to avoid crashes and redundant PRAGMA calls
         val nameColumn = cachedNameColumn ?: try {
@@ -274,20 +334,36 @@ object OpenVGDBManager {
             // PHASE 1: Exact matches on Name or File
             var candidates = queryDb(exactQuery, arrayOf(name, name))
             var result = findBestMatch(candidates)
+            if (result != null) {
+                android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 1 (Exact)")
+                return result
+            }
             
-            if (result == null && !strict) {
+            if (!strict) {
                 // PHASE 2: Prefix match on both columns
                 // This captures variations like "Advanced Dungeons & Dragons..." vs "AD&D..." 
                 // if we search for the shared prefix.
                 candidates = queryDb("SELECT * FROM ROMS WHERE $nameColumn LIKE ? OR romFileName LIKE ? LIMIT 15", arrayOf("$name%", "$name%"))
                 result = findBestMatch(candidates)
+                if (result != null) {
+                    android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 2 (Prefix)")
+                    return result
+                }
                 
-                if (result == null && name.length >= 4) {
-                    // PHASE 3: Fuzzy Match
+                if (name.length >= 2) {
+                    // PHASE 3: Fuzzy Match (Partial)
                     candidates = queryDb("SELECT * FROM ROMS WHERE $nameColumn LIKE ? OR romFileName LIKE ? LIMIT 15", arrayOf("%$name%", "%$name%"))
                     result = findBestMatch(candidates)
+                    if (result != null) {
+                        android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 3 (Fuzzy/Partial)")
+                        return result
+                    }
                 }
             }
+            
+            android.util.Log.d("OpenVGDB", "No match found for '$name' after all phases (strict=$strict)")
+            null
+
 
             val duration = System.currentTimeMillis() - startTime
             if (duration > 50 || result != null) {

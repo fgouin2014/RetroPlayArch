@@ -1412,9 +1412,10 @@ object GameDataManager {
             if (game.system != resolvedSystem) sysDirs.add(game.system)
         }
 
-        val uniqueBoxarts = generateThumbnailCandidates(game)
-        val uniqueSnaps = generateThumbnailCandidates(game) // Technically snaps/titles had the same candidates in original code
-        val uniqueTitles = generateThumbnailCandidates(game)
+        val uniqueCandidates = com.retroplayarch.browser.retroplay.manager.MediaResolver.generateThumbnailCandidates(game)
+        val uniqueBoxarts = uniqueCandidates
+        val uniqueSnaps = uniqueCandidates
+        val uniqueTitles = uniqueCandidates
 
         
         // PHOENIX V7.8 & V41: DB-First Short Circuit
@@ -1460,13 +1461,7 @@ object GameDataManager {
 
     }
 
-    /**
-     * PHOENIX: Extracted pure candidate generation for on-demand use (like Diagnostics).
-     */
-    @Deprecated("Use MediaResolver", ReplaceWith("com.retroplayarch.browser.retroplay.manager.MediaResolver.generateThumbnailCandidates(game)"))
-    fun generateThumbnailCandidates(game: GameItem): List<String> {
-        return com.retroplayarch.browser.retroplay.manager.MediaResolver.generateThumbnailCandidates(game)
-    }
+
 
     private fun isTruePrefix(fileName: String, prefix: String, lenient: Boolean = false): Boolean {
         // Implementation kept here for internal createGameItem check, but marked for eventual removal
@@ -1778,12 +1773,14 @@ object GameDataManager {
         // 3. ScreenScraper MD5 Lookup (if no cache AND network scraping is allowed)
         if (metadataToUse == null && md5.isNotEmpty() && allowNetworkScraping) {
             val ssMetadata = ScreenScraperManager.getMetadata(
+                context = context,
                 romPath = cleanPath,
                 romLabel = item.label,
                 crc = item.crc,
                 md5 = md5,
                 systemName = system
             )
+
             if (ssMetadata != null) {
                 metadataToUse = ssMetadata
                 

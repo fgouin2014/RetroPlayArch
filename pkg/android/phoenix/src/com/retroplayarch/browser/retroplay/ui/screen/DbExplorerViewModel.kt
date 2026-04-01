@@ -412,12 +412,14 @@ class DbExplorerViewModel(application: Application) : AndroidViewModel(applicati
             
             // 1. Try Live ScreenScraper (Priority)
             val ssMetadata = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                context = context,
                 romPath = game.path,
                 romLabel = game.name,
                 crc = game.crc,
                 md5 = game.md5,
                 systemName = game.system
             )
+
             
             val meta = if (ssMetadata != null) {
                 ssMetadata

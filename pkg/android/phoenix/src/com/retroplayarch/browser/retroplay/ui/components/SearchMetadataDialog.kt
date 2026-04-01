@@ -12,7 +12,9 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,27 +29,29 @@ import kotlinx.coroutines.launch
 fun SearchMetadataDialog(
     initialQuery: String,
     systemName: String,
-    onSearch: suspend (String, String) -> List<Map<String, String>>,
+    onSearch: suspend (String, String, Boolean) -> List<Map<String, String>>,
+
     onSelect: (Map<String, String>) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var query by remember { 
-        mutableStateOf(PhoenixScannerUtils.cleanForSearch(initialQuery)) 
-    }
+    var query by remember { mutableStateOf(initialQuery.trim()) }
     var results by remember { mutableStateOf<List<Map<String, String>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
+    var isFilenameMode by remember { mutableStateOf(false) } // PHOENIX: Filename vs Title toggle
     val scope = rememberCoroutineScope()
+
 
     // Auto-search on launch
     LaunchedEffect(Unit) {
         if (query.isNotEmpty() && !hasSearched) {
             isLoading = true
             hasSearched = true
-            results = onSearch(query, systemName)
+            results = onSearch(query, systemName, isFilenameMode)
             isLoading = false
         }
     }
+
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -95,16 +99,36 @@ fun SearchMetadataDialog(
                             scope.launch {
                                 isLoading = true
                                 hasSearched = true
-                                results = onSearch(query, systemName)
+                                results = onSearch(query, systemName, isFilenameMode)
                                 isLoading = false
                             }
                         }) {
                             Icon(Icons.Default.Search, contentDescription = "Rechercher")
                         }
                     },
+
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    supportingText = {
+                        Text(if (isFilenameMode) "Mode: Recherche par Nom de Fichier (romnom)" else "Mode: Recherche par Titre")
+                    }
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    FilterChip(
+                        selected = isFilenameMode,
+                        onClick = { isFilenameMode = !isFilenameMode },
+                        label = { Text("Rechercher par Fichier") },
+                        leadingIcon = if (isFilenameMode) {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                        } else null
+
+                    )
+                }
+
 
                 Spacer(Modifier.height(16.dp))
 
@@ -128,6 +152,20 @@ fun SearchMetadataDialog(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Spacer(Modifier.height(16.dp))
+                            if (!isFilenameMode) {
+                                Button(onClick = {
+                                    isFilenameMode = true
+                                    scope.launch {
+                                        isLoading = true
+                                        results = onSearch(query, systemName, true)
+                                        isLoading = false
+                                    }
+                                }) {
+                                    Text("ESSAYER PAR NOM DE FICHIER")
+                                }
+                            }
+
                         }
                     } else {
                         LazyColumn(

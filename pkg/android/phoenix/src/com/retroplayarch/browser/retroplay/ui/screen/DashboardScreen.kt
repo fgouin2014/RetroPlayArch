@@ -355,8 +355,8 @@ fun DashboardScreen(
                     dashboardViewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onSearch = { q, s -> dashboardViewModel.searchMetadataOnline(q, s) },
-                onAuto = { dashboardViewModel.scrapeMetadata(context, editingGame!!) }
+                onSearch = { q, s, f -> dashboardViewModel.searchMetadataOnline(q, s, f) },
+                onAuto = { query -> dashboardViewModel.scrapeMetadata(context, editingGame!!, query) }
             )
         }
 
@@ -364,15 +364,20 @@ fun DashboardScreen(
             com.retroplayarch.browser.retroplay.ui.components.MediaManagerDialog(
                 game = mediaManagerGame!!,
                 mediaStatuses = uiState.mediaStatuses,
+                refreshTrigger = uiState.refreshTrigger,
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { types ->
                     dashboardViewModel.downloadSpecificMedia(context, mediaManagerGame!!, types)
                 },
                 onSelectLocal = { type ->
                     dashboardViewModel.openMediaPicker(mediaManagerGame!!, type)
+                },
+                onClearLocal = { type ->
+                    dashboardViewModel.clearMedia(context, mediaManagerGame!!, type)
                 }
             )
         }
+
 
         uiState.pickerState?.let { picker ->
             com.retroplayarch.browser.retroplay.ui.components.ThumbnailPicker(

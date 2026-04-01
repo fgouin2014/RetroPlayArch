@@ -430,13 +430,15 @@ object ConsoleMetadataScraper {
                                 return@withPermit
                             }
 
-                            val result = ScreenScraperManager.getMetadata(
+                            val result = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                                context = context,
                                 romPath = game.path,
-                                romLabel = game.label,
-                                crc = game.crc,
                                 md5 = game.md5,
-                                systemName = game.system
+                                crc = game.crc,
+                                systemName = game.system,
+                                romLabel = game.label
                             )
+
 
                             if (result != null) {
                                 // Update game with SS info
