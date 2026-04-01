@@ -401,9 +401,9 @@
     <string name="dialog_db_export_title">Export de la Base de Données</string>
     <string name="label_default_logo">Logo par défaut</string>
     <string name="dialog_delete_playlist_title">Supprimer la Playlist</string>
-    <string name="msg_delete_playlist_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?</string>
+    <string name="msg_delete_playlist_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?\n\n(Cette action ne supprime pas vos fichiers ROM)</string>
     <string name="dialog_delete_system_title">Supprimer le Système</string>
-    <string name="msg_delete_system_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?</string>
+    <string name="msg_delete_system_confirm">Voulez-vous supprimer \'%1$s\' et tous ses jeux associés ?\n\n(Cette action ne supprime pas vos fichiers ROM)</string>
 
     <!-- Save Browser -->
     <string name="dialog_saves_title">📂 Sauvegardes</string>

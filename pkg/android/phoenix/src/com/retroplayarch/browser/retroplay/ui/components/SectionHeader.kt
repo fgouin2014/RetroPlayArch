@@ -173,8 +173,9 @@ fun LargeSystemHeader(
                 AsyncImage(
                     model = logo,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxHeight(0.7f), // Take up 70% of height
-                    contentScale = ContentScale.Fit
+                    modifier = Modifier.fillMaxHeight(0.7f).fillMaxWidth(), // Fill width to use its own Alignment.Center
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center // Explicitly force center
                 )
             }
         }

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.focus.FocusRequester
 import coil.compose.AsyncImage
 import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.GameDataManager
@@ -76,6 +77,16 @@ fun LibraryScreen(
     var showMediaManagerDialog by remember { mutableStateOf(false) }
     var mediaManagerGame by remember { mutableStateOf<GameItem?>(null) }
     var editingGame by remember { mutableStateOf<GameItem?>(null) }
+    val focusRequester = remember { FocusRequester() }
+
+    // PHOENIX: Trigger search focus when searchOpen is true (e.g. from Dashboard navigation)
+    LaunchedEffect(uiState) {
+        if (uiState is LibraryUiState.Success && (uiState as LibraryUiState.Success).searchOpen) {
+            // Delay slightly to ensure the view is ready
+            kotlinx.coroutines.delay(100)
+            focusRequester.requestFocus()
+        }
+    }
 
     LaunchedEffect(systemName, initialManufacturer) {
         viewModel.loadPlaylist(context, systemName, initialManufacturer)
@@ -397,7 +408,8 @@ fun LibraryScreen(
                             )
                         },
                         totalGames = state.allGames.size,
-                        loadingTimeMs = state.loadingTimeMs
+                        loadingTimeMs = state.loadingTimeMs,
+                        focusRequester = focusRequester
                     )
                     
                     if (state.isInitialLoading) {

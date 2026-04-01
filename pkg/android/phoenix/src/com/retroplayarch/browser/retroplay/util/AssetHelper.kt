@@ -10,7 +10,7 @@ object AssetHelper {
     private const val KEY_LAST_SYNC_VERSION = "last_logo_sync_version"
 
     /**
-     * Synchronizes logo assets from assets/logosLightColor to internal data/logos directory.
+     * Synchronizes logo assets from assets/logos to internal data/logos directory.
      * Uses versionCode to avoid redundant copies.
      */
     fun syncLogoAssets(context: Context) {

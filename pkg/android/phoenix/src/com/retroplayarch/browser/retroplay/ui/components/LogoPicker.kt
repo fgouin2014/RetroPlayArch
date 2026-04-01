@@ -24,6 +24,12 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import java.io.File
+import androidx.palette.graphics.Palette
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.os.Environment
+import coil.ImageLoader
+import coil.request.SuccessResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,11 +40,16 @@ fun LogoPicker(
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
-    var selectedTab by remember { mutableStateOf(0) } // 0: Default, 1: Autres
+    var selectedTab by remember { mutableStateOf(0) } // 0: Default, 1: Autres, 2: User
     
     val logos = remember(selectedTab) {
         val rootDir = File(context.filesDir, "logos")
-        val targetDir = if (selectedTab == 0) rootDir else File(rootDir, "autres")
+        val targetDir = when (selectedTab) {
+            0 -> rootDir
+            1 -> File(rootDir, "autres")
+            2 -> File(Environment.getExternalStorageDirectory(), "retroplayarch/UserLogos")
+            else -> rootDir
+        }
         
         if (targetDir.exists() && targetDir.isDirectory) {
             targetDir.listFiles { _, name -> 
@@ -110,6 +121,11 @@ fun LogoPicker(
                         onClick = { selectedTab = 1; searchQuery = "" },
                         text = { Text("Autres", fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal) }
                     )
+                    Tab(
+                        selected = selectedTab == 2,
+                        onClick = { selectedTab = 2; searchQuery = "" },
+                        text = { Text("User", fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal) }
+                    )
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -143,6 +159,11 @@ fun LogoPicker(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // PHOENIX: Added "Default" card to reset selection
+                        item {
+                            DefaultResetCard(onClick = { onLogoSelected("") })
+                        }
+
                         items(filteredLogos) { logoPath ->
                             LogoCard(
                                 logoPath = logoPath,
@@ -161,15 +182,39 @@ fun LogoCard(
     logoPath: String,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
     val name = logoPath.substringAfterLast("/").removeSuffix(".png").removeSuffix(".svg")
+    var dominantColor by remember(logoPath) { mutableStateOf<Color?>(null) }
     
+    // PHOENIX: Extract palette for card tinting
+    LaunchedEffect(logoPath) {
+        val loader = ImageLoader(context)
+        val request = ImageRequest.Builder(context)
+            .data(File(logoPath))
+            .decoderFactory(SvgDecoder.Factory())
+            .size(128, 128)
+            .allowHardware(false)
+            .build()
+            
+        val result = (loader.execute(request) as? SuccessResult)?.drawable
+        if (result is BitmapDrawable) {
+            val palette = Palette.from(result.bitmap).generate()
+            palette.vibrantSwatch?.let { dominantColor = Color(it.rgb) }
+                ?: palette.dominantSwatch?.let { dominantColor = Color(it.rgb) }
+        }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(
+            containerColor = dominantColor?.copy(alpha = 0.15f) 
+                ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        ),
+        border = dominantColor?.let { BorderStroke(1.dp, it.copy(alpha = 0.3f)) }
     ) {
         Column(
             modifier = Modifier.padding(8.dp),
@@ -189,12 +234,41 @@ fun LogoCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 text = name,
-                style = MaterialTheme.typography.bodySmall, // Larger than labelSmall
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = dominantColor?.copy(alpha = 0.9f) ?: Color.Unspecified,
                 modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun DefaultResetCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Default",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
     }

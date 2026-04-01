@@ -54,6 +54,8 @@ import com.retroplayarch.browser.retroplay.ui.components.SaveStateCard
 import com.retroplayarch.browser.retroplay.ui.components.EnrichmentDialog
 import com.retroplayarch.browser.retroplay.ui.components.EnrichmentSelectionDialog
 import com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme
+import com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver
+import com.retroplayarch.browser.retroplay.util.HardwareProvider
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -413,6 +415,18 @@ fun GameDetailsScreen(
                                 if (game.resolution.isNotEmpty() && game.resolution != "Unknown") {
                                     DetailBadge(icon = Icons.Default.AspectRatio, text = game.resolution, color = Color(0xFF00B0FF))
                                 }
+                            }
+
+                            // 3.5 HARDWARE INSIGHTS (IF AVAILABLE)
+                            val resolvedBoard = if (game.system.contains("Arcade") || game.system.contains("MAME") || game.system.contains("FBNeo")) {
+                                ArcadeHardwareResolver.resolve(game.path, game.developer, game.name, game.genre)
+                            } else null
+                            
+                            val specs = HardwareProvider.getSpecsForBoard(resolvedBoard) ?: HardwareProvider.getSpecsForSystem(game.system)
+                            
+                            if (specs != null) {
+                                Spacer(Modifier.height(16.dp))
+                                HardwareInsightsCard(specs = specs, primaryColor = primaryColor)
                             }
                             
                             Spacer(Modifier.height(16.dp))
@@ -1140,5 +1154,79 @@ private fun GalleryRow(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun HardwareInsightsCard(specs: HardwareProvider.HardwareSpecs, primaryColor: Color) {
+    ElevatedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.DeveloperBoard, 
+                    contentDescription = null, 
+                    tint = primaryColor,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "HARDWARE INSIGHTS",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.2.sp
+                    ),
+                    color = primaryColor
+                )
+            }
+            
+            Spacer(Modifier.height(12.dp))
+            
+            Text(
+                text = specs.boardName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            
+            Spacer(Modifier.height(8.dp))
+            
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                HardwareSpecRow(label = "CPU", value = specs.cpu)
+                if (specs.gpu != "N/A") HardwareSpecRow(label = "GPU", value = specs.gpu)
+                if (specs.ram != "N/A") HardwareSpecRow(label = "RAM", value = specs.ram)
+                if (specs.sound != "N/A") HardwareSpecRow(label = "AUDIO", value = specs.sound)
+                if (specs.resolution != "N/A") HardwareSpecRow(label = "RES", value = specs.resolution)
+            }
+        }
+    }
+}
+
+@Composable
+fun HardwareSpecRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.padding(start = 16.dp)
+        )
     }
 }

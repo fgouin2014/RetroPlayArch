@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,7 +35,8 @@ fun LibraryFilterShade(
     alphabetOpen: Boolean,
     alphabetContent: @Composable () -> Unit,
     totalGames: Int,
-    loadingTimeMs: Long
+    loadingTimeMs: Long,
+    focusRequester: androidx.compose.ui.focus.FocusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
 ) {
     Column {
         AnimatedVisibility(
@@ -56,7 +58,9 @@ fun LibraryFilterShade(
                             value = searchQuery,
                             onValueChange = onSearchQueryChange,
                             placeholder = { Text("Rechercher...") },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(focusRequester),
                             shape = RoundedCornerShape(12.dp),
                             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                             trailingIcon = {

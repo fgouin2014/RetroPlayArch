@@ -192,6 +192,10 @@ fun DashboardScreen(
                             onGenreClick = onGenreClick,
                             onOrphanGamesClick = onOrphanGamesClick,
                             onManualSync = { showEnrichmentWarning = true },
+                            onShuffleClick = {
+                                val random = dashboardViewModel.shuffleAndLaunch()
+                                if (random != null) onGameClick(random)
+                            },
                             onToggleFavorite = { dashboardViewModel.toggleFavorite(context, it) },
                             onEdit = onEdit, // Pass the DashboardScreen's onEdit parameter
                             onAssignCore = { onAssignCoreClick(it) },
@@ -201,7 +205,7 @@ fun DashboardScreen(
                         1 -> DashboardSystemsPage(
                             headerContent = {
                                 CategoryHeroBanner(
-                                    imagePath = "logosLightColor/console.png",
+                                    imagePath = "logos/Console.png",
                                     onSettingsClick = onSettingsClick
                                 )
                             },
@@ -218,7 +222,7 @@ fun DashboardScreen(
                         2 -> DashboardSystemsPage(
                             headerContent = {
                                 CategoryHeroBanner(
-                                    imagePath = "logosLightColor/arcade.png",
+                                    imagePath = "logos/Arcade.png",
                                     onSettingsClick = onSettingsClick
                                 )
                             },
@@ -419,6 +423,7 @@ fun DashboardHeroPage(
     onGenreClick: (String) -> Unit,
     onOrphanGamesClick: () -> Unit,
     onManualSync: () -> Unit,
+    onShuffleClick: () -> Unit = {},
     onToggleFavorite: (GameItem) -> Unit = {},
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
@@ -478,7 +483,7 @@ fun DashboardHeroPage(
         item {
             ActionHeroGallery(
                 onSearchClick = { onGlobalSearch("") },
-                onShuffleClick = { /* Handled in VM */ },
+                onShuffleClick = onShuffleClick,
                 onGenreClick = onGenreClick,
                 onOrphanGamesClick = onOrphanGamesClick,
                 genres = uiState.availableGenres

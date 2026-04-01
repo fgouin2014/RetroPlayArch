@@ -1,0 +1,1227 @@
+    1 | 4fun
+  107 | <unknown>
+    1 | A wave inc. (Able license)
+    1 | A.A.
+    1 | A.M.
+    3 | A.W.P. Games
+    1 | ABM
+    2 | ABM & Gecas
+    1 | ABM Electronics
+    2 | ABM Games
+    1 | AC
+    4 | ACE
+    1 | ACE International
+    2 | ADK
+    6 | ADK / SNK
+    7 | ADP
+    2 | AMT
+    1 | AMT Co. Ltd.
+    2 | ATW
+    1 | ATW USA, Inc.
+    2 | Able
+    1 | Able Corp, Ltd.
+    1 | Absolute Entertainment Inc.
+    1 | Academysoft-Elorg
+    1 | Accept Ltd.
+    7 | Acclaim
+    2 | Acom
+    1 | Admiral/Novomatic
+    4 | Advanced Video Technology
+    5 | Afega
+    1 | Afega (Apples Industries license)
+    1 | Afega (Excellent Co. license)
+    1 | Afega (Hea Dong Corp license)
+    1 | Afega (New Vision Ent. license)
+    2 | Aicom
+    1 | Aiky / Taito
+    5 | Alba
+    1 | Alberici
+    1 | Alfa System
+    1 | Alfa System / Taito
+    2 | Allied Leisure
+    4 | Allumer
+    1 | Allumer (Taito license)
+    1 | Allumer / Tecmo
+    1 | Alpha Co.
+   33 | Alpha Denshi Co.
+    1 | Alpha Denshi Co. (SNK license)
+    2 | Alpha Denshi Co. (SNK of America license)
+    1 | Alpha Denshi Co. (SNK of America/Romstar license)
+    2 | Alpha Denshi Co. (SNK/Romstar license)
+    4 | Alpha Denshi Co. (Sega license)
+    1 | Alpha Denshi Co. (Volt Electronics license)
+    1 | Alpha Denshi Co. (World Games Inc. license)
+    1 | Alta
+    3 | Altron
+    1 | Altron (Tecmo license)
+    3 | Amatic Trading GmbH
+  237 | Amcoe
+    1 | Amedio (Taito license)
+    2 | Amenip
+    2 | Amenip (Palcom Queen River)
+    1 | Amenip (US Billiards Inc. license)
+    1 | Amenip Nova Games Ltd.
+    3 | Ameri
+    5 | American Alpha
+    2 | American Communication Laboratories Inc.
+   15 | American Laser Games
+    4 | American Sammy
+    1 | Amstar
+    2 | Amstar (Centuri license)
+    1 | Amstar (Taito Japan license)
+    1 | Amstar (Taito license)
+    1 | Amuse World
+    2 | Amutech
+    2 | Andamiro
+    1 | Anime Tec
+    2 | Apple
+    1 | ArJay Exports/Prestige Games
+    5 | Arc System Works
+   18 | Arcadia Systems
+    2 | Arika
+    1 | Arika / Capcom
+    1 | Arika / Namco
+   33 | Aristocrat
+    2 | Armenia
+    1 | Armenia / Food and Fun
+    4 | Art & Magic
+    1 | Art & Magic (Banpresto license)
+    3 | Artic
+    1 | Aruze
+    1 | Aruze / Seta
+    2 | Aruze / Takumi
+    1 | Ashby Computers and Graphics Ltd.
+    1 | Ashby Computers and Graphics Ltd. (Jaleco license)
+    7 | Astro Corp.
+  126 | Atari
+    1 | Atari (Centuri license)
+    2 | Atari / Gencomp
+    1 | Atari / JMA
+    1 | Atari / Tengen (Nintendo of America license)
+  275 | Atari Games
+    1 | Atari Games (Time Warner license)
+    5 | Athena
+    1 | Athena (Visco license)
+    1 | Athena / Able
+    1 | Athena / Seta
+    1 | Athena / Tecmo
+   18 | Atlus
+    1 | Atlus (Nintendo of America license)
+    1 | Atlus / Racdym
+    1 | Atrativa Japan
+    1 | Axela/Namco
+    2 | B.R.L.
+   39 | BFM
+   15 | BFM/ELAM
+    2 | BMC
+    1 | BS Electronics
+   54 | Bally Midway
+   27 | Bally/Sente
+   29 | Banpresto
+    1 | Banpresto (Limenko license?)
+    2 | Banpresto / Bandai
+    2 | Banpresto / Dynamic Pl. Toei Animation
+    6 | Banpresto / Gazelle
+    1 | Banpresto / Kunihiko Tashiro+Goodhouse
+    2 | Banpresto / Pandorabox
+    1 | Banpresto / Sigma
+    1 | Banpresto / Sotsu Agency. Sunrise
+    1 | Banpresto / Toei
+    1 | Banpresto / Toei Animation
+    3 | Banpresto / Tsuburaya Productions
+   32 | Barcrest
+    2 | Barko
+    1 | Barko Corp
+    3 | Barko Corp.
+    1 | Bee-Oh
+    1 | Best System
+    2 | Blitz System Inc.
+    4 | Blitz Systems Inc.
+    4 | Bonanza Enterprises, Ltd
+    3 | Bordun International
+    2 | BrezzaSoft
+    3 | Brooks
+    1 | Bundra Games/Incredible Technologies
+    4 | BwB
+   11 | C.M.C.
+    8 | CD Express
+    2 | CES Inc., Midway Games Inc.
+    1 | CGI
+    1 | Cadillac Jack
+    4 | Cal Omega / Casino Electronics Inc.
+   33 | Cal Omega Inc.
+  431 | Capcom
+    1 | Capcom (Data East USA license)
+    1 | Capcom (Memetron license)
+    6 | Capcom (Romstar license)
+    1 | Capcom (Taito America license)
+    1 | Capcom (Williams Electronics license)
+   14 | Capcom / Arika
+    3 | Capcom / Banpresto
+    1 | Capcom / Cave / Victor
+    3 | Capcom / Daipro
+    4 | Capcom / Incredible Technologies
+    3 | Capcom / Namco
+    4 | Capcom / SNK
+    1 | Capcom / Sega
+    2 | Capcom / Takara
+    4 | Capcom USA (Nintendo of America license)
+    1 | Capcom, distributed by Romstar
+    1 | Capcom, licensed by Compile
+    1 | Catalina
+    8 | Cave
+   10 | Cave (Atlus license)
+    3 | Cave (Capcom license)
+    2 | Cave (Jaleco license)
+    2 | Cave (Nihon System license)
+    5 | Central Denshi
+    1 | Centuri
+   22 | Century Electronics
+    1 | Century Electronics (Tuni Electro Service Inc)
+    4 | Century Electronics / Seatongrove Ltd
+    2 | Century II
+    1 | Century?
+    2 | Chuo Co. Ltd
+    4 | Cidelsa
+    1 | Cin
+   37 | Cinematronics
+    2 | Cinematronics (Atari license)
+    1 | Cinematronics (Mottoeis license)
+    1 | Cinematronics (Rock-Ola license)
+    1 | Cinematronics (Sega license)
+    1 | Cinematronics (Sidam license?)
+    1 | Cinematronics (Tradewest license)
+    1 | Cinematronics (Zaccaria license)
+    3 | Cinematronics / Advanced Microcomputer Systems
+    2 | Cinematronics / GCE
+    1 | Clarue (Komax license)
+    1 | Clarue (Sega / Alpha Denshi Co. license)
+    1 | Classic Games
+    7 | Coastal Amusements
+    5 | Coinmaster
+    4 | Coinmaster-Gaming, Ltd.
+   17 | Comad
+    4 | Comad & New Japan System
+    1 | Comad (American Sammy license)
+    1 | Comad (Top Tronic license)
+    1 | Comad Industry Co Ltd
+    1 | Commodore
+    1 | Competitive Video?
+    3 | Compile
+    1 | Compile (Sega license)
+    2 | Comsoft
+    1 | Coreland
+    1 | Coreland / Data East Corporation
+   11 | Coreland / Sega
+    2 | Corsica
+    1 | Cosmo Denshi
+    1 | Cosmo Electronics Corporation
+    1 | Craul Denshi
+    1 | Creative Electronics & Software
+    1 | Creative Electronics & Software / Namco
+    2 | Cristaltec
+    2 | Crux
+    1 | Crux (Taito Corporation license)
+    2 | Current Technologies
+    1 | D.G.R.M.
+    2 | D.R. Korea
+    1 | DGRM
+    1 | Daehyun Electronics
+    3 | Daiichi Denshi
+    1 | Daiki / FCF
+    1 | Danbi
+    2 | Danbi / F2 System
+    1 | Data Amusement
+   27 | Data East
+    1 | Data East (Bally Midway license)
+    1 | Data East (Mitchell license)
+  211 | Data East Corporation
+    1 | Data East Corporation (I-Vics license)
+    1 | Data East Corporation (Nihon System license)
+    2 | Data East Corporation (licensed from First Star)
+    2 | Data East Pinball
+   30 | Data East USA
+    1 | Data East USA (Bally Midway license)
+    1 | Datel SAS
+    1 | Dell Electronics (Namco license)
+    1 | DellFern Ltd.
+    4 | Deniam
+    1 | Denki Onkyo
+    1 | Design Labs / Thomas Automatics
+    1 | Diatec
+    2 | Digital Controls Inc.
+    1 | Digital Dreams
+    2 | Digital Soft
+    1 | Digitrex Techstar (Rock-Ola license)
+    1 | Dolbeck Systems
+    1 | Dong Gue La Mi Ltd.
+    1 | Dong Sung
+    2 | Dongsung
+   15 | Dooyong
+    1 | Dooyong (Media Shoji license)
+    3 | Dooyong (NTC license)
+    1 | Dooyong (Tecmo license)
+    1 | Dream Island
+    1 | Drews Inc.
+    1 | Du Tech
+    1 | Dugamex
+    2 | Duintronic
+    2 | Duncan Brown
+    1 | Dutech Inc.
+   22 | Dyna
+    2 | Dyna / BrezzaSoft
+    4 | Dyna Electronics
+    3 | Dynamo
+    1 | Dynasoft Inc.
+   58 | Dynax
+    1 | Dynax (Alba license)
+    1 | Dynax (Fabtek license)
+    1 | Dynax (Nakanihon license)
+    1 | Dynax / Face
+    1 | Dynax / Techno-Top / Techno-Planning
+    2 | Dynax / Yukiyoshi Tokoro
+    4 | E-Scape EnterMedia (Bundra license)
+    1 | E.A.I.
+    1 | E.G. Felaco (Domino license)
+    1 | EIM
+   11 | ESD
+    1 | ESD / Fuuki
+    1 | ETM
+    1 | EZ Graphics
+    1 | Eagle
+    2 | East Coast Coin Company (Melbourne)
+    5 | East Technology
+    1 | Eastern Corp.
+    2 | Eastern Micro Electronics, Inc.
+    1 | Ecole
+    4 | Ecole Software
+    1 | Ed Co. Ltd. (Wood Place Inc. license)
+    4 | Eighting
+    1 | Eighting / Hudson
+   10 | Eighting / Raizing
+    5 | Eighting / Raizing (Capcom license)
+    3 | Eighting / Raizing / Namco
+    4 | Electro Design
+    4 | Electro-Sport
+    2 | Electrocoin
+    1 | Electronic Arts / Aorn
+    2 | Electronic Devices
+    3 | Electronic Devices Italy
+    1 | Electronic Devices Italy / 3D Games England
+    1 | Electronic Devices Italy / Ecogames S.L. Spain
+    1 | Electronic Devices S.R.L.
+    5 | Electronic Projects
+    1 | Electronics Devices Italy
+    4 | Elettronica Video-Games S.R.L.
+    3 | Elettronolo
+    1 | Eleven / Gavaking
+    9 | Enerdyne Technologies Inc.
+    2 | Enerdyne Technologies, Inc.
+    1 | Enix
+    1 | Ent. Ent. Ltd
+    2 | Enter-Tech
+    2 | Enter-Tech (ETL)
+    1 | Entertainment Enterprises
+    3 | Entertainment Sciences
+    2 | Entertainment Technology Corp.
+    2 | Entretenimientos GEMINIS
+   15 | Eolith
+    1 | Eolith / Playmore
+    2 | Eolith / SNK
+   16 | Epos Corporation
+    1 | Epos Corporation (Photar Industries license)
+    1 | Eterna
+    1 | Etona
+    1 | Evoga
+    1 | Evoga / Playmore
+    1 | Evona Electronic
+    1 | ExPotato
+    4 | Excellent System
+    1 | Excellent System (New Ways Trading Co. license)
+   42 | Exidy
+    4 | Exidy / First Star Software
+    1 | Exidy / Taito
+    1 | Extrema Systems International Ltd.
+    4 | F2 System
+   12 | Face
+    7 | Falcon
+    1 | Falcon?
+    1 | First Amusement
+    1 | Fortex Ltd
+    2 | Fujic
+    1 | Fujic/AV Japan
+    4 | Funai/Gakken
+    6 | Funworld
+    1 | Funworld / Öhlinger
+    5 | Fuuki
+    7 | G-Rev
+    1 | G.T Enterprise Inc
+    1 | GAV Company
+    3 | GL (US Billiards license)
+    2 | GM Shoji
+    1 | GMS
+    1 | GTI Inc
+   35 | Gaelco
+    1 | Gaelco (Atari license)
+    2 | Gamart?
+    3 | Game Room
+    5 | Game-A-Tron
+    3 | GamePlan
+    3 | GamePlan (Centuri license)
+    1 | GamePlan (Zilec Electronics license)
+    2 | GameTek
+    1 | Gameace
+    2 | Gaps Inc.
+    1 | Genie
+    1 | Global Corporation
+    2 | Golden Games / C+M Technics AG
+   11 | Gottlieb
+    1 | Gottlieb (Konami license)
+    1 | Gottlieb (Taitel license)
+    1 | Gottlieb / Premier Technology
+    1 | Grand Products
+    4 | Grand Products/Incredible Technologies
+    1 | Graphic Techno
+    2 | Grayhound Electronics
+    1 | Green Soft
+   16 | Gremlin
+    1 | Gremlin (Taito license)
+   34 | Greyhound Electronics
+    1 | H.A.R. Management
+    2 | HAR
+    1 | Haesung
+    1 | Haesung/HJ Corp
+    1 | Haesung/Seojin
+    1 | Hanafram
+    4 | Hanaho Games
+    1 | Hara Industries
+    1 | Hi-Soft
+    1 | Hi-max Technology Inc.
+   12 | High Video
+    4 | Hoei
+    2 | Hoei (Amstar license)
+    1 | Hoei (Rock-Ola license)
+    1 | Hollow Corp
+   12 | Home Data
+    1 | Home Data?
+    5 | Hot-B
+    3 | Hudson
+    1 | Hudson / Seta
+    1 | Hudson Soft
+    2 | Human
+    3 | Human Amusement
+    1 | Human Inc.
+    5 | I'Max
+    1 | I'Max / Jaleco
+    1 | I.G.R.
+    1 | IBS
+    1 | ICE
+    1 | ICE/Play Mechanix
+    1 | IDSA
+  109 | IGS
+    1 | IGS (Tuning license)
+    5 | IGS / Alta
+    1 | IGS / G.F. Gioca
+    1 | IGS?
+   27 | IGT - International Gaming Technology
+    3 | IPM
+    3 | ISG
+    2 | Icarus
+   54 | Igrosoft
+   11 | Impera
+    1 | In Chang Electronic Co
+   44 | Incredible Technologies
+    5 | Incredible Technologies / Capcom
+    1 | InfoCube
+    1 | Infogrames / Cosmodog
+    1 | Inter Games
+    4 | InterFlip
+    1 | Interactive Light
+    2 | International Games
+    1 | Invi Image
+   93 | Irem
+    1 | Irem (Data East Corporation license)
+    2 | Irem (Data East USA license)
+    1 | Irem (Data East license)
+    2 | Irem (Memetron license)
+    1 | Irem (Nintendo license)
+    1 | Irem (Nintendo of America license)
+    2 | Irem (Taito license)
+    2 | Irem (Williams license)
+    9 | Irem (licensed from Broderbund)
+    2 | Irem (licensed from Hudson Soft)
+    1 | Irem (licensed from Tokuma Shoten)
+    2 | Irem / GDI
+   10 | Irem America
+    1 | Irem America (licensed from Hudson Soft)
+    1 | Island Design
+    1 | Itisa
+   22 | JPM
+   99 | Jaleco
+    1 | Jaleco (Cinematronics license)
+    1 | Jaleco (Kitkorp license)
+    1 | Jaleco (Nichibutsu USA license)
+    1 | Jaleco (Taito America license)
+    1 | Jaleco (Williams license)
+    1 | Jaleco / BPS
+    1 | Jaleco / Casio
+    1 | Jaleco / NMK
+    1 | Jaleco / PCCWJ
+    2 | Jaleco / The Tetris Company
+    1 | Jamie System Development
+    1 | Jeil Computer System
+    2 | Jetsoft
+    1 | Joyland (Senko license)
+    1 | Jubilee
+    1 | K.K. Tokki
+    1 | K.K. Tokki (Namco license)
+    1 | K1 Soft
+    1 | KH Video
+    1 | KID / Visco
+    1 | KKI
+    1 | KKK
+   50 | Kaneko
+    2 | Kaneko (American Sammy license)
+    1 | Kaneko (Atari license)
+    1 | Kaneko (Atlus license)
+    1 | Kaneko (Inter license)
+    2 | Kaneko (Namco license)
+    1 | Kaneko (Sega license)
+    5 | Kaneko (Taito license)
+    2 | Kaneko (Williams license)
+    2 | Kaneko / Kouyousha
+    2 | Kaneko / Mediaworks
+    9 | Kaneko / Taito
+    1 | Kaneko / Taito America Corporation
+    1 | Kaneko / Taito America Corporation (Romstar license)
+    3 | Kaneko / Taito Corporation
+    2 | Kaneko / Taito Corporation Japan
+    2 | Kaneko / Warashi
+    1 | Karateco
+    2 | Kimble Ireland
+    2 | Kinky Kit and Game Co.
+    2 | Kitronix
+    3 | Kiwako
+    2 | Kiwako (ECI license)
+  538 | Konami
+    1 | Konami (Atari license)
+    7 | Konami (Centuri license)
+    1 | Konami (Gottlieb license)
+    1 | Konami (Kawakusu license)
+    8 | Konami (Nintendo of America license)
+    1 | Konami (Olympia license)
+    8 | Konami (Sega license)
+    9 | Konami (Stern Electronics license)
+    1 | Konami / Interlogic
+    1 | Konami / Interlogic / Kosuka
+    3 | Konami / Kosuka
+    2 | Kural (Williams license)
+    2 | Kural Electric
+    1 | Kural Esco Electric
+    1 | Kural Samno Electric
+    1 | Kural TWT
+    1 | Kyle Hodgetts
+    1 | Kyle Hodgetts / ICE
+    1 | Kyugo
+    1 | Kyugo (UA Theatre license)
+    3 | LAI Games
+    1 | Labtronix Technologies
+    1 | Lazer-Tron / iD Software
+    3 | Leijac Corporation
+    1 | Leijac Corporation (Stern Electronics license)
+   23 | Leland Corp.
+    1 | Leland Corp. / Tradewest
+    2 | Leprechaun
+    4 | Limenko
+    1 | Loewen Spielautomaten
+    1 | Logitec
+    2 | M.Kramer Manufacturing.
+    1 | M.M. - B.R.L.
+    1 | M.P.
+    1 | MTM Games
+    1 | MZS Tech
+    1 | Maboroshi Ware
+    1 | Mainline London
+    2 | Make Software / Elf / Media Trading
+    2 | MakeSoft
+    1 | Marble
+    1 | Marian Electronics Ltd.
+    1 | Marvel / Sega
+    1 | Marvelous Ent.
+    1 | Matoba
+    3 | Maygay
+    1 | Maygay Machines Ltd.
+    4 | Meadows
+    3 | Meadows Games, Inc.
+    2 | Media / Sonnet
+    2 | Mega / Playmore
+   59 | Merit
+    1 | Merit Industries
+   16 | Metro
+    1 | Metro (Mitchell license)
+    1 | Metro / Able Corp.
+    2 | Metro / Banpresto
+    1 | Metro / Enix / Namco
+    4 | Meyco Games
+    1 | Micro Manufacturing
+    1 | Micro Manufacturing Inc.
+    4 | Microhard
+    1 | Microhard / MagicGames
+    2 | Micronet
+    5 | Microprose Games Inc.
+    1 | Midas
+    1 | Midas (Unico license)
+    5 | Midcoin
+  119 | Midway
+    1 | Midway / Taito
+    1 | Midway / Taito Corporation
+   15 | Midway Games
+   16 | Midway Games Inc.
+    1 | Mijin
+    7 | Miki Syouji
+    2 | Miki Syouji / AV Japan
+    1 | Miky SRL
+    1 | Mile
+    2 | Milestone
+    6 | Min Corp.
+    1 | Ming-Yang Electronic
+    1 | Mirco
+   24 | Mitchell
+    2 | Mitchell (Atlus license)
+    9 | Mitchell (Capcom license)
+    2 | Model Racing
+    1 | Model Racing (Olympia license)
+    1 | Mondial Games
+    2 | Monolith Corp.
+    1 | Moss (Taito license)
+   10 | Mylstar
+    2 | NIX
+    1 | NIX?
+   11 | NMK
+    3 | NMK (Jaleco license)
+    2 | NMK (Tecmo license)
+    1 | NMK / Media Shoji
+    3 | NMK / Tecmo
+    1 | NSM
+    1 | NTC
+    1 | NTC (Mitchell license)
+    7 | Nakanihon
+    3 | Nakanihon (Activision license)
+    1 | Nakanihon (Laxan license)
+    4 | Nakanihon / Dynax
+    5 | Nakanihon / East Technology (Taito license)
+    1 | Nakanihon / Taito
+    1 | Nakasawa
+  347 | Namco
+    9 | Namco (Atari license)
+    2 | Namco (Bally Midway license)
+    1 | Namco (F.lli Bertolino license)
+    1 | Namco (Gremlin license)
+   12 | Namco (Midway license)
+    2 | Namco (Rock-Ola license)
+    1 | Namco (Sidam license)
+    1 | Namco (Sipem license)
+    1 | Namco (Taito license)
+    1 | Namco / Data East USA
+    1 | Namco / Metro
+    1 | Nasco
+    5 | Nasco Japan
+    1 | Naxat Soft
+    2 | Nazca
+    7 | Nazionale Elettronica
+    6 | New Image Technologies
+    1 | New Impeuropex Corp.
+  136 | Nichibutsu
+    3 | Nichibutsu (Centuri license?)
+    1 | Nichibutsu (Fillmore license)
+    2 | Nichibutsu (Gremlin license)
+    1 | Nichibutsu (Karateco license)
+    1 | Nichibutsu (Taito license?)
+    2 | Nichibutsu / AV Japan
+    3 | Nichibutsu / Alice
+    1 | Nichibutsu / Fujitek
+    1 | Nichibutsu UK
+    4 | Nichibutsu USA
+    1 | Nichibutsu/AV Japan
+    2 | Nichibutsu/Kawakusu
+    1 | Nichibutsu/Miki Syouji/AV Japan
+    3 | Nichibutsu/T.R.Tec
+    1 | Nichibutsu/Yoshimoto Kougyou
+    2 | Nichibutsu/Yubis
+    2 | Nichibutsu/Yubis/AV Japan
+    1 | Nichibutsu?
+    1 | Nics
+    1 | Nihon Game
+    4 | Nihon System
+    2 | Nihon System (Sega license)
+    1 | Nihon System / Moss
+    1 | Nihon System Corp.
+   84 | Nintendo
+    1 | Nintendo (Exidy license)
+    1 | Nintendo (Fortrek license)
+    1 | Nintendo (Gremlin license)
+    1 | Nintendo / Broderbund Software Inc.
+    1 | Nintendo / Seta
+   10 | Nintendo of America
+    1 | Noise Factory
+    1 | Noise Factory / Atlus
+    1 | Noise Factory / SNK
+    1 | Noma (Casino Tech license)
+    1 | Noma (Costal Games license)
+   11 | Noraut Ltd.
+    1 | Nova
+    2 | Nova Desitec
+    2 | Nova Games Ltd.
+    1 | Nova Games of Canada
+    1 | Nova?
+    1 | Novarmatic
+    2 | Novomatic
+    3 | Ocean
+    1 | Ocean Software Limited
+    1 | Oksan
+    1 | Oksan / F2 System
+    4 | Olympia
+    1 | Olympia (Centuri license)
+    1 | Olympia?
+    1 | Olympic Video Gaming
+    4 | Omega System
+    3 | Omori
+    1 | Omori Electric
+    3 | Omori Electric Co., Ltd.
+    9 | Orca
+    1 | Orca (Eastern Commerce Inc. license) (bootleg?)
+    1 | Orca (Eastern Micro Electronics, Inc. license)
+    2 | Orca (Esco Trading Co license)
+    1 | Orca (Esco Trading Co)
+    3 | Orca / Thunderbolt
+    1 | Oriental
+    1 | Oriental Soft Japan
+    1 | P&A Games
+    9 | P&P Marketing
+    1 | PMA
+    5 | Pacific Novelty
+    1 | Pal Company
+    2 | Pal Company / Micro Manufacturing Inc.
+    1 | Palco
+    1 | Panac
+    1 | Pandora
+    1 | Paradise Co. Ltd.
+    1 | Philips
+    7 | Philko
+    1 | Philko (Pacific Games license)
+    1 | Philko (Poara Enterprises license)
+    1 | Philko (Sharp Image license)
+    2 | PlayMan
+    2 | PlayMark SRL
+   17 | Playmark
+    1 | Playtronic SRL
+    1 | Poby
+    1 | Poby / Virus
+    1 | Polygon Magic / Dimps
+    1 | Primetek Investments
+    1 | Prince Co.
+    3 | Produce / Namco
+    1 | Proma
+    5 | Promat
+    1 | Promat (Fuuki license)
+   36 | Psikyo
+    1 | Psikyo / Capcom
+    1 | Psikyo / Moss
+    1 | Public Software / Paradais
+    1 | Public Software Ltd. / Mes
+    2 | RDI Video Systems
+    1 | Rait Electronics Ltd
+    2 | Raizing
+    1 | Raizing (Able license)
+   16 | Raizing / Eighting
+    6 | RamTek
+   15 | Rare
+    2 | Rare (Nintendo of America license)
+    1 | Raster Elite
+    2 | Recreativos Franco
+    7 | Rock-Ola
+    1 | Rock-Ola (Olympia license)
+    1 | Roller Tron
+    1 | Romar
+    1 | Romtec Co. Ltd
+    3 | Royal Denshi
+    1 | Ryoto Electric Co.
+    1 | SA
+    7 | SMS Manufacturing Corp.
+  190 | SNK
+    2 | SNK (Centuri license)
+    1 | SNK (Nintendo of America license)
+    1 | SNK (Pasadena International Corp. license)
+    2 | SNK (Rock-Ola license)
+    1 | SNK (Taito America license)
+    1 | SNK (Zilec Games license?)
+    4 | SNK / Pallas
+    1 | SNK / Saurus
+    9 | SNK Playmore
+    3 | SSI
+    1 | STG
+    1 | Saero Entertainment
+    1 | Sai-Mate
+   18 | Sammy
+    1 | Sammy / Aicom
+    1 | Sammy / Arc System Works
+    1 | Sammy / Dimps
+    1 | Sammy / IGS
+    4 | Sammy / SNK Playmore
+    2 | Sammy Industries
+    1 | Sammy Industries Japan
+    1 | Sammy USA
+    8 | Sammy USA Corporation
+    2 | Sandii'
+    2 | Sang Ho Soft
+    1 | Sanki Denshi Kogyo
+    7 | Sanritsu
+    2 | Sanritsu (Karateco license?)
+    1 | Sanritsu / Esco
+    1 | Sanritsu / Rock-Ola
+    4 | Sanritsu / Sega
+    1 | Sanritsu / Victory L.L.C.
+    1 | Sapporo Mechanic
+    9 | Saurus
+    1 | Sculptured Software Inc.
+    2 | Seatongrove Ltd (Crown license)
+    3 | Seatongrove Ltd (Magic Eletronics USA license)
+    1 | Seatongrove Ltd (Zaccaria license)
+  656 | Sega
+    9 | Sega (Escape license)
+    1 | Sega (Kyugo license)
+    2 | Sega (Proma license)
+    1 | Sega (Stern Electronics license)
+    1 | Sega / Arc System Works
+    1 | Sega / Banpresto
+    3 | Sega / Compile
+    2 | Sega / Coreland
+    2 | Sega / Deniam
+    1 | Sega / EPL Productions
+    1 | Sega / EVG
+    2 | Sega / Elorg
+    2 | Sega / LucasArts
+    1 | Sega / Martin Marietta
+    2 | Sega / Nasco
+    1 | Sega / Nasco?
+    3 | Sega / Success
+    2 | Sega / Sunsoft
+    2 | Sega / Technosoft
+    1 | Sega / Toyosuisan
+    2 | Sega / Vic Tokai
+   13 | Sega / Westone
+    3 | Seibu Denshi
+    1 | Seibu Denshi (Cinematronics license)
+   54 | Seibu Kaihatsu
+    3 | Seibu Kaihatsu (Dream Island license)
+   13 | Seibu Kaihatsu (Fabtek license)
+    1 | Seibu Kaihatsu (IBL Corporation license)
+    1 | Seibu Kaihatsu (J.K.H. license)
+    1 | Seibu Kaihatsu (Liang HWA Electronics license)
+    1 | Seibu Kaihatsu (March license)
+    7 | Seibu Kaihatsu (Metrotainment license)
+    1 | Seibu Kaihatsu (Segasa/Sonic license)
+    1 | Seibu Kaihatsu (Sigma license)
+    1 | Seibu Kaihatsu (Taito / Romstar license)
+    6 | Seibu Kaihatsu (Taito license)
+    3 | Seibu Kaihatsu (Tecmo license)
+    5 | Seibu Kaihatsu (Tuning license)
+   21 | SemiCom
+    1 | SemiCom (Game Vision license)
+    2 | SemiCom / Exit
+    1 | Senko Industries
+    2 | Senko Industries (Magic Eletronics Inc. license)
+    1 | Senko Industries (Shinkai Inc. license)
+    1 | Senko Industries (Status license from Shinkai Inc.)
+    1 | Sente
+    2 | Seo Jin
+    2 | Seoul Coin Corp.
+    2 | Sesame Japan
+   25 | Seta
+    3 | Seta (Taito license)
+    1 | Seta (Visco license)
+    1 | Seta / Able Corporation
+    1 | Seta / Romstar Inc.
+    1 | Seta / Visco
+    1 | Seta Kikaku Corp.
+    1 | Seta Kikaku, Ltd.
+    3 | Shinkai Inc. (Magic Eletronics Inc. license)
+    1 | Shinkai Inc. (Magic Eletronics USA license)
+    5 | Shoei
+    1 | Shonan
+    1 | Sidam
+    1 | Sidam?
+    6 | Sigma
+   10 | Sigma Enterprises Inc.
+    1 | Sigma Enterprises Inc. (Gottlieb license)
+    1 | Sigma Enterprises Inc. (Venture Line license)
+    2 | Sigma Inc.
+    2 | Signatron USA
+    2 | Simutrek
+    1 | Sisteme
+    1 | Soft Art Co.
+    3 | Soft Design
+    1 | Solar Games
+    1 | SonoKong / Expotato
+    1 | Sony / Atlus
+    2 | Sony / Capcom
+    1 | Sony / Eighting / Raizing
+    2 | Sony / Taito
+    1 | Sony / Tecmo
+    3 | South West Research
+    1 | Southern Systems & Assembly
+    1 | Space
+    1 | Space (Fuuki license)
+    1 | Space Computer
+    1 | Spacy Industrial, Ltd.
+    1 | Spale Soft
+    3 | Sphinx
+    3 | Sphinx/AV Japan
+    1 | Spirit
+    1 | Square
+    1 | Square (Nintendo of America license)
+    3 | Square / Namco
+    2 | Starfish
+   13 | Status Games
+    1 | Stella
+   23 | Stern Electronics
+    1 | Stern Electronics (Free Enterprise Games license)
+    1 | Stern Electronics (TV-Tuning license from Free Enterprise Games)
+    2 | Stern Electronics (Tago license)
+    1 | Stern Electronics?
+   36 | Strata/Incredible Technologies
+    1 | Subelectro
+   14 | Subsino
+    1 | Subsino / Buffy
+   13 | Success
+    1 | Success / Fujiwara
+    1 | Success / Sega
+    1 | Success / Warashi
+    2 | Sun
+    2 | Sun Amusement / BrezzaSoft
+   12 | Sun Electronics
+    2 | Sun Electronics (Atari license)
+    1 | Sun Electronics (Taito license)
+    1 | Sun Mixing
+   15 | SunA
+    1 | SunA (Sharp Image license)
+    1 | SunA (WDK license)
+    1 | Sunn / Techstar
+    7 | Sunsoft
+    1 | Sunsoft (Nintendo of America license)
+    2 | Sunsoft / Activision
+    2 | Sunsoft / Atlus
+    3 | Sunsoft / Sega
+    1 | Sunsoft / Success
+    1 | Sunwise
+    1 | Sure
+    4 | Sure Milano
+    1 | Syrmex
+    1 | System Service
+    1 | System Ten
+    1 | SystemBit
+    1 | T&E Soft
+    1 | T&E Soft / I'Max
+    1 | T.I.C.
+   19 | TAB Austria
+    1 | TAB Austria / Evona Electronic
+   12 | TAD Corporation
+    1 | TAD Corporation (Alpha Trading license)
+    5 | TAD Corporation (Fabtek license)
+    5 | TCH
+    1 | TDS
+    1 | TDS & Mints
+    1 | TV Game Elektronik
+    1 | TVG
+   91 | Taito
+    1 | Taito (Centuri license)
+    1 | Taito (GamePlan license?)
+    1 | Taito (Midway license)
+    1 | Taito (Nintendo of America license)
+    1 | Taito (Romstar License)
+    1 | Taito (SNK license)
+    1 | Taito (Universal license?)
+    2 | Taito (Visco license)
+    1 | Taito (World Games license)
+    2 | Taito / Midway
+    1 | Taito / Moss
+    1 | Taito America Corp
+   83 | Taito America Corporation
+    1 | Taito America Corporation (Coin-It license)
+    8 | Taito America Corporation (Romstar license)
+  211 | Taito Corporation
+    1 | Taito Corporation (Amenip/Centuri license)
+    1 | Taito Corporation (Fox Video Games license)
+    1 | Taito Corporation (Nova Games Ltd. license)
+    1 | Taito Corporation (Tecfri license)
+   90 | Taito Corporation Japan
+    2 | Taito Europe Corporation
+    1 | Taito do Brasil
+    3 | Taiyo
+    1 | Taiyo (Data East license)
+    2 | Taiyo (Taito license)
+    1 | Takara
+    4 | Takumi
+    7 | Takumi (Capcom license)
+    1 | Takumi / Capcom
+    1 | Tamsoft / D3 Publisher
+    4 | Tamtex
+    9 | Tatsumi
+    1 | Tatsumi (Atari/Namco/Taito license)
+    1 | Tatsumi (Kana Corporation license)
+    1 | Tazmi
+    8 | Tecfri
+    1 | Tecfri (Gecas license)
+    1 | Tecfri (Nippon Amuse license)
+    1 | Tecfri (Volt Electronics license)
+   38 | Technos Japan
+    1 | Technos Japan (Data East license)
+    1 | Technos Japan (Nintendo license)
+    1 | Technos Japan (Taito / Romstar license)
+    7 | Technos Japan (Taito America license)
+    6 | Technos Japan (Taito license)
+    1 | Technos Japan (Tecmo license)
+    3 | Technos Japan / California Dreams
+    1 | Technos Japan / Roller Tron
+    1 | Technos Japan / Taito (Memetron license)
+    1 | Technos Japan / Universal USA
+    2 | Technosoft
+    1 | Technosoft / Jaleco
+    2 | Techstar
+    1 | Techstar (Rock-Ola license)
+    1 | Techstar (Sunn license)
+    1 | Techstar (Telko license)
+   59 | Tecmo
+    5 | Tecmo (Nintendo of America license)
+    1 | Tecno Soft / Sega
+   24 | Tehkan
+    1 | Tehkan (Centuri license)
+    1 | Tehkan (Kaneko license)
+    1 | Tehkan (Video Ware license)
+    2 | Tehkan / Sun Electronics (Centuri license)
+    2 | Tekunon Kougyou
+    1 | Telko
+    4 | Terminal
+    6 | The Game Room
+    1 | The Game Room (Allied Leisure license)
+    1 | Thomas Automatics
+    1 | Thunderhead Inc.
+    1 | Time Warner Interactive
+   41 | Toaplan
+    3 | Toaplan (Dooyong license)
+    1 | Toaplan (Nova Apparate GmbH license)
+    5 | Toaplan (Taito license)
+    1 | Toaplan (Williams license)
+    1 | Toaplan / Data East Corporation
+    1 | Toaplan / Data East USA
+    1 | Toaplan / Sega
+    4 | Toaplan / Taito
+    2 | Toaplan / Taito America Corp.
+    1 | Toaplan / Taito America Corporation
+    1 | Toaplan / Taito America Corporation (Kitkorp license)
+    2 | Toaplan / Taito America Corporation (Romstar license)
+    7 | Toaplan / Taito Corporation
+    1 | Toaplan / Taito Corporation Japan
+    1 | Tomy / Namco
+    5 | Tong Electronic
+    1 | Topis Corp
+    2 | Treasure
+    1 | Triangle Service
+    1 | Triumph Software Inc.
+    1 | Tung Sheng Electronics
+    1 | Tuni Electro Service / E.T. Marketing
+    3 | Tuning
+    1 | Tuning/Incredible Technologies
+    7 | U.S. Games
+   24 | UPL
+    2 | UPL (American Sammy license)
+    1 | UPL (Cosmos license)
+    2 | UPL (Falcon license?)
+    2 | UPL (Jaleco license)
+    1 | UPL (Kawakus license)
+    1 | UPL (Seoul Trading license)
+    3 | UPL (Taito license)
+    1 | UPL (Universal license)
+    1 | UPL (World Games license)
+    1 | Uniana
+    8 | Unico
+    1 | Unidesa?
+    1 | Unies Corporation
+   43 | Universal
+    1 | Universal (ADP Automaten license)
+    1 | Universal (Gottlieb license)
+    2 | Universal (Taito license)
+    1 | Universal (Taito license?)
+    1 | Universal Video Games
+    1 | Uniwang
+   13 | V-System Co.
+    1 | V-System Co. (Bally/Midway/Sente license)
+    1 | V-System Co. (Data East license)
+    1 | VEB Polytechnik Karl-Marx-Stadt
+    1 | VR8 Inc.
+    6 | Valadon Automation
+    1 | Valadon Automation (Itisa license)
+    4 | Valadon Automation (Stern Electronics license)
+    1 | Valadon Automation / Jeutel
+    3 | Vectorbeam
+    1 | Veltmeijer
+    3 | Venture Line
+    1 | Venture Line (Taito Corporation license)
+    1 | Vesely Svet
+    2 | Viccom
+    1 | Videa
+    2 | Video Fun Games Ltd.
+    2 | Video Games GmbH
+    2 | Video Games GmbH (Venture Line license)
+    3 | Video Klein
+   42 | Video System Co.
+    1 | Videotronics
+    1 | Virtual Image Productions (Sega license)
+   37 | Visco
+    1 | Visco / Datt Japan
+    1 | Visco / Video System
+    1 | Vision / Artic
+    1 | Vision Electronics
+    1 | Vivid
+    1 | WSAC Systems?
+    4 | Warashi
+    3 | Warashi / Mahjong Kobo / Taito
+    1 | Warashi / Sunsoft / Taito
+    2 | Wave / Taito Corporation
+    1 | Web Picmatic
+    3 | White Board
+   41 | Williams
+    2 | Windom
+    2 | Wing
+    1 | Wing Co., Ltd
+    5 | Wing Co., Ltd.
+    3 | Wing Co., Ltd. / GEI
+    3 | Wintechno
+    2 | Wonwoo Systems
+    5 | Wood Place Inc.
+    4 | Wood Place Inc. (Data East USA license)
+    1 | Wood Place Inc. (Data East license)
+    1 | Wood Place Inc. (Status Game Corp. license)
+    1 | Wood Place Inc. (Taito America Corporation license)
+    1 | Wood Place Inc. (Taito Corporation license)
+    1 | World Game
+    1 | Xex
+    1 | Yachiyo Denki / Uni Enterprize
+    3 | Yachiyo Electronics, Ltd.
+    1 | Yang Cheng
+    1 | Yang Gi Co Ltd.
+    1 | Yankee Game Technology
+    1 | Yanyaka
+    1 | Yanyaka (Mitchell license)
+    1 | Yona Tech
+    2 | Yubis / T.System
+    3 | Yuga
+    5 | Yuki Enterprise / SNK Playmore
+    2 | Yumekobo
+   24 | Yun Sung
+    1 | Yun Sung / Soft Vision
+    1 | Yun Sung / T&K
+   13 | Zaccaria
+    1 | Zaccaria (Bally Midway license)
+    4 | Zelco / Zaccaria
+    1 | Zenitone
+    1 | Zenitone-Microsec Ltd
+    1 | Zenitone-Microsec Ltd.
+    1 | Zenitone-Microsec Ltd. (Dutchford license)
+    1 | Zilec
+    2 | Zilec Electronics
+    1 | Zilec Electronics / Bally Midway
+    2 | Zilec Electronics / Jaleco
+    1 | Zilec Electronics Ltd.
+    4 | Zilec-Zenitone
+    1 | Zilec-Zenitone (Jaleco license)
+    1 | Zilec-Zenitone (Konami license)
+  632 | bootleg
+    1 | bootleg (Alca)
+    1 | bootleg (Allied Leisure)
+    1 | bootleg (Amtec)
+    1 | bootleg (Associated Overseas MFR, Inc)
+    1 | bootleg (Bear Corporation Korea)
+    1 | bootleg (Beta)
+    1 | bootleg (Casino Electronics)
+    1 | bootleg (Cream)
+    9 | bootleg (Datsu)
+    1 | bootleg (Digimatic)
+    1 | bootleg (Eddie's Games)
+    1 | bootleg (Elettronolo)
+    1 | bootleg (Emag)
+    1 | bootleg (Falcon)
+    1 | bootleg (Forte II Games) / Konami
+    1 | bootleg (Galaxy Electronics)
+    5 | bootleg (Game Corporation)
+    1 | bootleg (Game Electronics)
+    1 | bootleg (Hoei)
+    2 | bootleg (Jatre)
+    9 | bootleg (Jeutel)
+    1 | bootleg (KZH)
+    2 | bootleg (Karateco)
+    1 | bootleg (Karateko)
+    2 | bootleg (LAX)
+    1 | bootleg (Leisure Time Electronics Inc.)
+    1 | bootleg (Leisure Time Electronics)
+    1 | bootleg (Margamatics)
+    1 | bootleg (Model Racing)
+    1 | bootleg (Nics)
+    1 | bootleg (Novar)
+    1 | bootleg (Orca)
+    1 | bootleg (Outer Limits)
+    1 | bootleg (Petaco S.A.)
+    4 | bootleg (Playmark)
+    2 | bootleg (Proel)
+    2 | bootleg (R Z SRL Bologna)
+    1 | bootleg (RZ Bologna)
+    1 | bootleg (Red Corporation)
+    1 | bootleg (Rene Pierre)
+    1 | bootleg (S.P.A. Co.)
+    3 | bootleg (SGS)
+    1 | bootleg (Sakowa Project Korea)
+    6 | bootleg (Sidam)
+    2 | bootleg (Soft)
+    1 | bootleg (Star)
+    1 | bootleg (Sub-Electro)
+    1 | bootleg (T.P.N.)
+    1 | bootleg (TAB Austria)
+    1 | bootleg (TCH)
+    1 | bootleg (TV Game Gruenberg)
+    2 | bootleg (Tayto)
+    1 | bootleg (VGG)
+    1 | bootleg (Video Games GmbH)
+    1 | bootleg (Video Games UK)
+    3 | bootleg (Videotron)
+    1 | bootleg (Yawdim)
+    1 | bootleg (Zaccaria)
+    1 | bootleg / Capcom
+    1 | bootleg / Dynax
+    2 | bootleg / Konami
+    1 | bootleg / Midway
+    1 | bootleg / Sega
+    9 | bootleg?
+    1 | bootleg? (Chuo Co. Ltd)
+    1 | bootleg? (Dong Bang Electron)
+    1 | bootleg? (Dorneer)
+    1 | bootleg? (Elcon)
+    1 | bootleg? (Fortrek)
+    1 | bootleg? (Goldberg Enterprizes Inc.)
+    1 | bootleg? (Hara Industries)
+    1 | bootleg? (Irecsa / G.G.I Corp)
+    1 | bootleg? (Logitec)
+    1 | bootleg? (Model Racing)
+    1 | bootleg? (Omni)
+    1 | bootleg? (Petaco S.A.)
+    1 | bootleg? (Proma)
+    1 | bootleg? (Ryouta Kikaku)
+    1 | bootleg? (Sanritsu)
+    4 | bootleg? (Sidam)
+    3 | bootleg? (Subelectro)
+    1 | bootleg? (Universal Video Spiel)
+    1 | bootleg? (Valadon Automation)
+    1 | bootleg? (Veltmeijer Automaten)
+    1 | dgPIX Entertainment Inc.
+   43 | hack
+    1 | hack (G.G.I)
+    1 | hack (Negro Torino)

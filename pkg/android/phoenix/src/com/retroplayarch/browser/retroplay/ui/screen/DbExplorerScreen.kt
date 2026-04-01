@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -581,7 +583,7 @@ fun SystemsTable(
                         .clickable { showLogoPickerForSystem = config.systemName },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (config.customLogoPath != null) {
+                    if (!config.customLogoPath.isNullOrEmpty()) {
                         coil.compose.AsyncImage(
                             model = java.io.File(config.customLogoPath),
                             contentDescription = null,
@@ -603,20 +605,20 @@ fun SystemsTable(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(config.systemName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        text = config.customLogoPath ?: stringResource(R.string.label_default_logo),
+                        text = if (!config.customLogoPath.isNullOrEmpty()) config.customLogoPath else stringResource(R.string.label_default_logo),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (config.customLogoPath != null) MaterialTheme.colorScheme.primary else Color.Gray,
+                        color = if (!config.customLogoPath.isNullOrEmpty()) MaterialTheme.colorScheme.primary else Color.Gray,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
 
                 IconButton(onClick = { onSystemClick(config.systemName) }) {
-                    Icon(Icons.Default.Visibility, contentDescription = "Filter Games", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.SortByAlpha, contentDescription = "Filter Games", tint = Color(0xFF4CAF50)) // Green
                 }
 
                 IconButton(onClick = { showLogoPickerForSystem = config.systemName }) {
-                    Icon(Icons.Default.Download, contentDescription = "Pick Logo", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Default.Image, contentDescription = "Pick Logo", tint = Color(0xFFFFA000)) // Orange
                 }
 
                 val vm: DbExplorerViewModel = viewModel()
@@ -643,7 +645,7 @@ fun SystemsTable(
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete System",
-                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
+                        tint = Color.Red // Pure Bright Red
                     )
                 }
             }

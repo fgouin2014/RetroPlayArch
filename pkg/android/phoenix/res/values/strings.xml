@@ -401,9 +401,9 @@
     <string name="dialog_db_export_title">Database Export</string>
     <string name="label_default_logo">Default Logo</string>
     <string name="dialog_delete_playlist_title">Delete Playlist</string>
-    <string name="msg_delete_playlist_confirm">Do you want to delete \'%1$s\' and all its associated games?</string>
+    <string name="msg_delete_playlist_confirm">Do you want to delete \'%1$s\' and all its associated games?\n\n(This action does not delete your ROM files)</string>
     <string name="dialog_delete_system_title">Delete System</string>
-    <string name="msg_delete_system_confirm">Do you want to delete \'%1$s\' and all its associated games?</string>
+    <string name="msg_delete_system_confirm">Do you want to delete \'%1$s\' and all its associated games?\n\n(This action does not delete your ROM files)</string>
 
     <!-- Save Browser -->
     <string name="dialog_saves_title">📂 Saves</string>

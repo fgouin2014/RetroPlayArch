@@ -1,0 +1,12 @@
+--------- beginning of main
+03-30 15:49:48.850 30067 30067 E DbExplorer: Fatal DB Error during loadData
+03-30 15:49:48.850 30067 30067 E DbExplorer: java.lang.IllegalArgumentException: column 'defaultCorePath' does not exist. Available columns: name, lastSyncTimestamp
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at androidx.room.util.CursorUtil.getColumnIndexOrThrow(CursorUtil.kt:99)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at com.retroplayarch.browser.retroplay.db.GameDao_Impl$44.call(GameDao_Impl.java:2892)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at com.retroplayarch.browser.retroplay.db.GameDao_Impl$44.call(GameDao_Impl.java:2884)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at androidx.room.CoroutinesRoom$Companion$execute$4$job$1.invokeSuspend(CoroutinesRoom.kt:87)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1154)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:652)
+03-30 15:49:48.850 30067 30067 E DbExplorer: 	at java.lang.Thread.run(Thread.java:1564)

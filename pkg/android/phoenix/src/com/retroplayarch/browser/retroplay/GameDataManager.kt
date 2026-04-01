@@ -259,13 +259,18 @@ object GameDataManager {
                             val raw = if (e.developer.isNotEmpty()) e.developer else e.publisher
                             
                             if (isBoardFilter) {
-                                // 1. Map by Hardware Resolver (The Dashboard Logic)
-                                val resolvedBoard = ArcadeHardwareResolver.resolve(romName, raw, e.name, e.genre)
-                                resolvedBoard == manufacturer
+                                // PHOENIX V43: Unified Fallback (Matches Dashboard exactly)
+                                // 1. Try Hardware/Board Resolution
+                                val board = ArcadeHardwareResolver.resolve(romName, raw, e.name, e.genre)
+                                if (board == manufacturer) return@filter true
+                                
+                                // 2. Try Brand/Manufacturer Resolution (Fallback)
+                                val normMan = getNormalizedManufacturer(raw)
+                                normMan == manufacturer
                             } else {
-                                // 2. Map by Manufacturer Logic
-                                val man = getNormalizedManufacturer(raw)
-                                man == manufacturer
+                                // Direct Manufacturer Selection (Old way/Library UI fallback)
+                                val normMan = getNormalizedManufacturer(raw)
+                                normMan == manufacturer
                             }
                         }.map { e: GameEntity -> convertToGameItem(e) }
                     }
@@ -366,10 +371,10 @@ object GameDataManager {
         targetDir.mkdirs()
         try {
             val assetManager = context.assets
-            val list = assetManager.list("logosLightColor") ?: return
+            val list = assetManager.list("logos") ?: return
             list.forEach { fileName ->
-                if (fileName.endsWith(".png")) {
-                    assetManager.open("logosLightColor/$fileName").use { input ->
+                if (fileName.endsWith(".png") || fileName.endsWith(".svg")) {
+                    assetManager.open("logos/$fileName").use { input ->
                         File(targetDir, fileName).outputStream().use { output ->
                             input.copyTo(output)
                         }
@@ -965,7 +970,7 @@ object GameDataManager {
         result.add(SystemItem(
             name = "Consoles", 
             type = com.retroplayarch.browser.retroplay.ui.common.SystemType.HEADER,
-            logo = resolveConsoleLogo(context, configs["Consoles"]?.customLogoPath, "console")
+            logo = resolveConsoleLogo(context, configs["Consoles"]?.customLogoPath, "Consoles")
         ))
 
         // Navigation / Specials
@@ -1065,8 +1070,10 @@ object GameDataManager {
             val MAJOR_BRANDS = com.retroplayarch.browser.retroplay.repository.GameRepository.MAJOR_BRANDS
             val ARCADE_THRESHOLD = com.retroplayarch.browser.retroplay.repository.GameRepository.ARCADE_THRESHOLD
 
+            // PHOENIX V43: Ensure MAJOR_BRANDS (like Nintendo Arcade) are prioritized
             dynamicCounts.forEach { (name, count) ->
-                if (name in MAJOR_BRANDS || count >= ARCADE_THRESHOLD) {
+                if (count > 0 && (name in MAJOR_BRANDS || count >= ARCADE_THRESHOLD)) {
+                    val isBoard = ArcadeHardwareResolver.isBoard(name)
                     sectionItems.add(SystemItem(
                         name = name,
                         logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name),
@@ -1074,9 +1081,9 @@ object GameDataManager {
                         filterValue = name, 
                         gameCount = count,
                         isArcade = true,
-                        isBoard = ArcadeHardwareResolver.isBoard(name)
+                        isBoard = isBoard
                     ))
-                } else {
+                } else if (count > 0) {
                     othersCount += count
                 }
             }
@@ -1167,39 +1174,53 @@ object GameDataManager {
             }
         }
 
-        // 2. Try Internal Logos (New logosLightColor set)
+        // 0. PHOENIX: Generate universal candidate names once
+        val candidates = mutableListOf<String>()
+        // Priority 1: Exact system name (e.g. "Nintendo - Game Boy Advance")
+        candidates.add(systemName)
+        // Priority 2: Strip " - " separator only → "Nintendo Game Boy Advance" (matches assets like "Nintendo Game Boy Advance.svg")
+        val nameWithoutSeparator = systemName.replace(" - ", " ")
+        candidates.add(nameWithoutSeparator)
+        candidates.add(nameWithoutSeparator.lowercase())
+
+        // Priority 3: Hint (if it's a relative path like "Nintendo Game Boy")
+        if (!logoHint.isNullOrEmpty() && !logoHint.startsWith("/")) {
+            candidates.add(logoHint)
+            candidates.add(logoHint.lowercase())
+        }
+
+        // Priority 4: Fully sanitized short name (e.g. "gameboyadvance") — for legacy/external use
+        val sanitized = systemName.lowercase().replace(Regex("nintendo - |sega - |sony - |nec - |bandai - |snk - |entertainment system|portable|professional|system|color|pocket| |-"), "")
+        if (sanitized.isNotEmpty()) {
+            candidates.add(sanitized)
+            if (sanitized == "gameboy") candidates.add("gb")
+            if (sanitized == "gameboyadvance") candidates.add("gba")
+            if (sanitized == "gameboycolor") candidates.add("gbc")
+            if (sanitized == "supernintendo") candidates.add("snes")
+            if (sanitized == "nintendoentertainmentsystem") candidates.add("nes")
+            if (sanitized.contains("megadrive") || sanitized.contains("genesis")) candidates.add("genesis")
+        }
+
+        val finalCandidates = candidates.distinct().filter { it.isNotEmpty() }
+
+        // 2. Try Internal Logos (New logos set)
         val internalDir = File(context.filesDir, "logos")
         if (internalDir.exists()) {
-            val candidates = mutableListOf<String>()
-            // Priority 1: Exact System Name
-            candidates.add(systemName)
-            // Priority 2: Hint (if it's not a path)
-            if (!logoHint.isNullOrEmpty() && !logoHint.startsWith("/")) candidates.add(logoHint)
-            
-            for (name in candidates) {
-                val f = File(internalDir, "$name.png")
-                if (f.exists()) {
-                    logoCache[cacheKey] = f
-                    return@withContext f
+            for (name in finalCandidates) {
+                for (ext in listOf(".svg", ".png")) {
+                    val f = File(internalDir, "$name$ext")
+                    if (f.exists()) {
+                        logoCache[cacheKey] = f
+                        return@withContext f
+                    }
                 }
             }
         }
 
-        // 2. Try External Colorlogos (Legacy / User Custom)
-        val externalDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/Colorlogos")
+        // 2. Try External UserLogos (User Custom)
+        val externalDir = File(Environment.getExternalStorageDirectory(), "retroplayarch/UserLogos")
         if (externalDir.exists()) {
-            val names = mutableListOf<String>()
-            if (!logoHint.isNullOrEmpty()) names.add(logoHint)
-            val sanitized = systemName.lowercase().replace(Regex("nintendo - |sega - |sony - |nec - |bandai - |snk - |entertainment system|portable|professional|system|color|pocket| |-"), "")
-            names.add(sanitized)
-            if (sanitized == "gameboy") names.add("gb")
-            if (sanitized == "gameboyadvance") names.add("gba")
-            if (sanitized == "gameboycolor") names.add("gbc")
-            if (sanitized == "supernintendo") names.add("snes")
-            if (sanitized.contains("megadrive") || sanitized.contains("genesis")) names.add("genesis")
-
-            for (name in names) {
-                if (name.isEmpty()) continue
+            for (name in finalCandidates) {
                 for (ext in listOf(".svg", ".png")) {
                     val f = File(externalDir, "$name$ext")
                     if (f.exists()) {

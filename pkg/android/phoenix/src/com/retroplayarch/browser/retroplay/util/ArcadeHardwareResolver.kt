@@ -144,6 +144,7 @@ object ArcadeHardwareResolver {
             cleanMan.contains("nintendo") ||
             cleanTitle.contains("playchoice", ignoreCase = true) ||
             cleanTitle.contains("vs. system", ignoreCase = true) ||
+            cleanTitle.contains("nintendo boss", ignoreCase = true) ||
             cleanTitle.contains("nintendo super system", ignoreCase = true)) {
             return "Nintendo Arcade"
         }

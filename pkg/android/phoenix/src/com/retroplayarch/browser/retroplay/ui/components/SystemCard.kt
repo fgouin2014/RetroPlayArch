@@ -75,6 +75,7 @@ fun SystemCard(
                     contentDescription = system.name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center, // Explicit centering
                     error = androidx.compose.ui.res.painterResource(id = com.retroplayarch.R.drawable.ic_gamepad_24)
                 )
             }
