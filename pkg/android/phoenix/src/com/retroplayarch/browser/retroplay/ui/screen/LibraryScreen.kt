@@ -513,7 +513,7 @@ fun LibraryScreen(
                     viewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onSearch = { q, s, f -> viewModel.searchMetadataOnline(q, s, f) },
+                onSearch = { q, s, f, sid, m, c -> viewModel.searchMetadataOnline(q, s, f, sid, m, c) },
                 onAuto = { query -> viewModel.scrapeMetadata(context, editingGame!!, query) }
             )
         }

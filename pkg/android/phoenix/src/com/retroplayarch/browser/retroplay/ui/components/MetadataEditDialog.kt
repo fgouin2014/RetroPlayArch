@@ -29,8 +29,7 @@ fun MetadataEditOverlay(
     game: GameItem,
     onDismiss: () -> Unit,
     onConfirm: (GameItem) -> Unit,
-    onSearch: suspend (String, String, Boolean) -> List<Map<String, String>>,
-
+    onSearch: suspend (String, String, Boolean, String, String, String) -> List<Map<String, String>>,
     onAuto: suspend (String) -> Map<String, String>?
 ) {
     var title by remember(game) { mutableStateOf(game.displayTitle) }
@@ -43,7 +42,6 @@ fun MetadataEditOverlay(
     var arcadeButtons by remember(game) { mutableStateOf(if (game.arcadeButtons > 0) game.arcadeButtons.toString() else "") }
     var type by remember(game) { mutableStateOf(game.systemCategory) }
     
-    // NEW FIELDS (PHOENIX V34-35)
     var region by remember(game) { mutableStateOf(game.region) }
     var regions by remember(game) { mutableStateOf(game.regions) }
     var franchise by remember(game) { mutableStateOf(game.franchise) }
@@ -51,16 +49,15 @@ fun MetadataEditOverlay(
     var mediaSystemRel by remember(game) { mutableStateOf(game.mediaSystemRel ?: "") }
     var rating by remember(game) { mutableStateOf(game.rating?.toString() ?: "") }
     var orientation by remember(game) { mutableStateOf(game.orientation) }
-    var isBootleg by remember(game) { mutableStateOf(game.isBootleg) } // Phoenix V39
+    var isBootleg by remember(game) { mutableStateOf(game.isBootleg) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
 
     var isAutoLoading by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() } // PHOENIX V39: Standard Snackbar
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    // PHOENIX: ARCADE Identification logic (Filename is King for Arcade)
     val isArcade = remember(game.system) {
         game.system.contains("MAME", ignoreCase = true) || 
         game.system.contains("FBNeo", ignoreCase = true) ||
@@ -75,7 +72,6 @@ fun MetadataEditOverlay(
         game.system.contains("Irem", ignoreCase = true)
     }
 
-    // Intercept back button to dismiss overlay
     BackHandler(onBack = onDismiss)
 
     Scaffold(
@@ -91,7 +87,6 @@ fun MetadataEditOverlay(
                     .statusBarsPadding()
                     .navigationBarsPadding()
             ) {
-                // Header
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -121,7 +116,6 @@ fun MetadataEditOverlay(
                     }
                 }
 
-                // Scrollable content
                 Column(
                     modifier = Modifier
                         .weight(1f) 
@@ -129,7 +123,6 @@ fun MetadataEditOverlay(
                         .padding(horizontal = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // --- SECTION: IDENTITÉ ---
                     Text("IDENTITÉ & AFFICHAGE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     
                     OutlinedTextField(
@@ -146,7 +139,6 @@ fun MetadataEditOverlay(
                         },
                         supportingText = { Text("Sera utilisé comme label et nom de recherche par défaut") }
                     )
-
 
                     OutlinedTextField(
                         value = franchise,
@@ -179,7 +171,6 @@ fun MetadataEditOverlay(
                         )
                     }
 
-                    // --- SECTION: CRÉDITS ---
                     Spacer(Modifier.height(8.dp))
                     Text("CRÉDITS & ÉPOQUE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     
@@ -212,7 +203,6 @@ fun MetadataEditOverlay(
                         )
                     }
 
-                    // --- SECTION: TECHNIQUE ---
                     Spacer(Modifier.height(8.dp))
                     Text("TECHNIQUE & CONFIGURATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
 
@@ -248,7 +238,6 @@ fun MetadataEditOverlay(
                         )
                     }
 
-                    // --- SECTION: MÉDIAS (PHOENIX SPECIAL) ---
                     Spacer(Modifier.height(8.dp))
                     Text("RÉGLAGES MÉDIAS (AVANCÉ)", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE91E63))
                     
@@ -269,7 +258,6 @@ fun MetadataEditOverlay(
                         supportingText = { Text("Ex: Nintendo - Game Boy Color") }
                     )
 
-                    // --- SECTION: DESCRIPTION ---
                     Spacer(Modifier.height(8.dp))
                     Text("SYNOPSIS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     
@@ -284,7 +272,6 @@ fun MetadataEditOverlay(
                     Spacer(Modifier.height(24.dp))
                 }
 
-                // Bottom Action Bar
                 Surface(
                     tonalElevation = 8.dp,
                     shadowElevation = 8.dp,
@@ -295,12 +282,10 @@ fun MetadataEditOverlay(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // PHOENIX: Auto-Enrich
                         FilledTonalButton(
                             onClick = {
                                 scope.launch {
                                     isAutoLoading = true
-                                    // PHOENIX: For Arcade, the Filename is often the ONLY way to identify precisely (romnom)
                                     val searchTarget = if (isArcade) {
                                         java.io.File(game.path).nameWithoutExtension
                                     } else {
@@ -391,9 +376,16 @@ fun MetadataEditOverlay(
     }
 
     if (showSearchDialog) {
+        val currentMd5 = game.md5
+        val currentCrc = game.crc
+        val currentSsId = game.serial.takeIf { it.all { c -> c.isDigit() } } ?: "" 
+
         SearchMetadataDialog(
             initialQuery = if (isArcade) java.io.File(game.path).nameWithoutExtension else title,
             systemName = game.system,
+            ssId = currentSsId,
+            md5 = currentMd5,
+            crc = currentCrc,
             isArcadeHint = isArcade,
             onSearch = onSearch,
             onSelect = { result ->
@@ -411,7 +403,6 @@ fun MetadataEditOverlay(
                 rating = result["rating"] ?: rating
                 isBootleg = result["isBootleg"] == "true"
                 showSearchDialog = false
-
             },
             onDismiss = { showSearchDialog = false }
         )

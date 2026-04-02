@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
+import java.io.File
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.ui.common.SystemProvider
@@ -508,36 +509,61 @@ class DashboardViewModel(
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         return withContext(Dispatchers.IO) {
             val userIntentQuery = overrideQuery.trim()
+            val gameLogName = File(game.path).name
             
-            // Priority 1: If user provided a manual title, SEARCH BY NAME FIRST
+            // Priority 1: User Manual Title Search (Local then Online)
             if (userIntentQuery.isNotEmpty()) {
-                android.util.Log.d("DashboardVM", "Manual Title provided ('$userIntentQuery'), prioritizing Name search.")
-                return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                android.util.Log.d("DashboardVM", "[$gameLogName] Manual Title provided ('$userIntentQuery'), searching Local first.")
+                val localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
                     name = userIntentQuery,
                     hintPath = game.path,
                     strict = false, 
                     bypassCache = true
                 )
+                if (localResult != null) return@withContext localResult
+
+                // Fallback to Online for manual title
+                android.util.Log.d("DashboardVM", "[$gameLogName] Local fail for '$userIntentQuery', trying ScreenScraper.")
+                val onlineResult = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                    context = context,
+                    romPath = game.path,
+                    romLabel = userIntentQuery,
+                    systemName = game.system
+                )
+                if (onlineResult != null) return@withContext onlineResult
             }
 
-            // Default Flow: CRC -> MD5 -> Name (Original Label)
+            // Default [AUTO] Flow: Local (CRC/MD5) -> Online (CRC/MD5) -> Name match
             
-            // 1. CRC match (fastest, most accurate — no false positives)
+            // 1. Local CRC/MD5
             val crc = game.crc.trim().uppercase()
             if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
                 val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc)
                 if (crcResult != null) return@withContext crcResult
             }
-            // 2. MD5 match (useful when CRC is absent/invalid but title may be empty)
             val md5 = game.md5.trim().uppercase()
             if (md5.isNotEmpty()) {
                 val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5)
                 if (md5Result != null) return@withContext md5Result
             }
-            // 3. Name match fallback (using stored label/name)
+
+            // 2. Online CRC/MD5 (PHOENIX V18: RESTORED REGRESSION)
+            android.util.Log.i("DashboardVM", "[$gameLogName] No local Hash match, trying ScreenScraper (AUTO).")
+            val ssResult = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
+                context = context,
+                romPath = game.path,
+                romLabel = game.label.ifEmpty { game.name },
+                crc = crc,
+                md5 = md5,
+                systemName = game.system
+            )
+            if (ssResult != null) return@withContext ssResult
+
+            // 3. Last Fallback: Local Name match
             val searchLabel = game.label.ifEmpty { game.name }.trim()
             if (searchLabel.isEmpty()) return@withContext null
-            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+            
+            return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
                 name = searchLabel,
                 hintPath = game.path,
                 strict = false,
@@ -573,13 +599,55 @@ class DashboardViewModel(
          }
     }
 
-    suspend fun searchMetadataOnline(query: String, systemName: String, isFilename: Boolean = false): List<Map<String, String>> {
+    suspend fun searchMetadataOnline(
+        query: String, 
+        systemName: String, 
+        isFilename: Boolean = false,
+        ssId: String = "",
+        md5: String = "",
+        crc: String = ""
+    ): List<Map<String, String>> {
         val context = getApplication<android.app.Application>().applicationContext
-        return if (isFilename) {
-            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
-        } else {
-            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+        val results = mutableListOf<Map<String, String>>()
+
+        // PHASE 1: Try ScreenScraper ID first (Exact match)
+        if (ssId.isNotEmpty()) {
+            try {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getGameById(context, ssId, systemName)?.let {
+                    val mutableResult = it.toMutableMap()
+                    mutableResult["source"] = "ONLINE (EXACT)"
+                    results.add(mutableResult)
+                }
+            } catch (e: Exception) { android.util.Log.e("DashboardVM", "SS_ID fetch failed: ${e.message}") }
         }
+
+        // PHASE 2: Try Hash match if no SS_ID or if results still empty
+        if (results.isEmpty() && (md5.isNotEmpty() || (crc.isNotEmpty() && crc != "00000000"))) {
+            try {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getGameByHash(context, md5, crc, systemName)?.let {
+                    val mutableResult = it.toMutableMap()
+                    mutableResult["source"] = "ONLINE (HASH)"
+                    results.add(mutableResult)
+                }
+            } catch (e: Exception) { android.util.Log.e("DashboardVM", "Hash fetch failed: ${e.message}") }
+        }
+
+        // PHASE 3: Fallback to Search (Manual browsing)
+        try {
+            val onlineResults = if (isFilename) {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
+            } else {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+            }
+            // Tag them
+            onlineResults.forEach { 
+                val mutableResult = it.toMutableMap()
+                mutableResult["source"] = "ONLINE"
+                results.add(mutableResult)
+            }
+        } catch (e: Exception) { android.util.Log.e("DashboardVM", "Online search failed: ${e.message}") }
+        
+        return results.distinctBy { (it["ss_id"] ?: it["name"] ?: "").lowercase() }
     }
 
 }

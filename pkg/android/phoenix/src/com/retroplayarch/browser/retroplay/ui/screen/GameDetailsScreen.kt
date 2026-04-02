@@ -1035,7 +1035,7 @@ fun GameDetailsScreen(
                     viewModel.updateMetadata(context, updatedGame)
                     showEditDialog = false
                 },
-                onSearch = { q, s, f -> viewModel.searchMetadataOnline(q, s, f) },
+                onSearch = { q, s, f, sid, m, c -> viewModel.searchMetadataOnline(q, s, f, sid, m, c) },
 
                 onAuto = { query -> viewModel.scrapeMetadata(context, game, query) }
             )

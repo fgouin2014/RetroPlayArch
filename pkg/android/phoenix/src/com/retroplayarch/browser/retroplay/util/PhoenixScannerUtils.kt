@@ -242,6 +242,25 @@ object PhoenixScannerUtils {
     }
 
     /**
+     * PHOENIX: Centralized ROM extension check.
+     */
+    fun isRomFile(file: File): Boolean {
+        val name = file.name.lowercase()
+        // PHOENIX: Explicitly exclude common metadata/config files
+        if (name == "console.json" || name == "readme.txt" || name == "playlist.lpl") return false
+        if (name.startsWith(".") || name.startsWith("metadata")) return false
+
+        val validExtensions = setOf(
+            "nes", "fds", "unf", "unif", "smc", "sfc", "swc", "fig", "gb", "gbc", "gba", "n64", "z64", "v64",
+            "nds", "rvz", "iso", "wua", "3ds", "cia", "sms", "gg", "md", "gen", "smd", "bin", "32x", "cd", 
+            "cue", "chd", "pbp", "a26", "a52", "a78", "lnx", "jag", "pce", "sgx", "ngp", "ngc", "ws", "wsc", 
+            "zip", "7z", "pak", "tap", "tzx", "d64", "prg", "t64", "adf", "vhd", "img", "lha", "cdi", "gdi", 
+            "cso", "vb", "m3u"
+        )
+        return file.extension.lowercase() in validExtensions
+    }
+
+    /**
      * PHOENIX: Sanitize name for thumbnail matching (RetroArch convention)
      * Replaces & * / : ` " < > ? \ | with _
      */

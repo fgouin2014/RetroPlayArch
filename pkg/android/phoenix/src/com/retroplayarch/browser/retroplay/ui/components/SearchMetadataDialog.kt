@@ -29,8 +29,11 @@ import kotlinx.coroutines.launch
 fun SearchMetadataDialog(
     initialQuery: String,
     systemName: String,
+    ssId: String = "",
+    md5: String = "",
+    crc: String = "",
     isArcadeHint: Boolean = false,
-    onSearch: suspend (String, String, Boolean) -> List<Map<String, String>>,
+    onSearch: suspend (String, String, Boolean, String, String, String) -> List<Map<String, String>>,
     onSelect: (Map<String, String>) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -38,16 +41,16 @@ fun SearchMetadataDialog(
     var results by remember { mutableStateOf<List<Map<String, String>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
-    var isFilenameMode by remember { mutableStateOf(isArcadeHint) } // PHOENIX: Default to Filename mode for Arcade
+    var isFilenameMode by remember { mutableStateOf(isArcadeHint) } 
     val scope = rememberCoroutineScope()
 
 
     // Auto-search on launch
     LaunchedEffect(Unit) {
-        if (query.isNotEmpty() && !hasSearched) {
+        if (!hasSearched) {
             isLoading = true
             hasSearched = true
-            results = onSearch(query, systemName, isFilenameMode)
+            results = onSearch(query, systemName, isFilenameMode, ssId, md5, crc)
             isLoading = false
         }
     }
@@ -99,107 +102,93 @@ fun SearchMetadataDialog(
                             scope.launch {
                                 isLoading = true
                                 hasSearched = true
-                                results = onSearch(query, systemName, isFilenameMode)
+                                results = onSearch(query, systemName, isFilenameMode, "", "", "")
                                 isLoading = false
                             }
                         }) {
-                            Icon(Icons.Default.Search, contentDescription = "Rechercher")
-                        }
-                    },
-
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    supportingText = {
-                        val hasSpaces = query.contains(" ")
-                        Column {
-                            Text(if (isFilenameMode) "Mode: Recherche par Nom de Fichier (romnom)" else "Mode: Recherche par Titre")
-                            if (isFilenameMode && hasSpaces) {
-                                Text(
-                                    "Ceci ressemble à un titre. Activez le mode Titre pour les recherches partielles.",
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
+                            Icon(Icons.Default.Search, contentDescription = "Search")
                         }
                     }
                 )
 
+                Spacer(Modifier.height(12.dp))
+                
+                // Mode Selector
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilterChip(
-                        selected = isFilenameMode,
-                        onClick = { isFilenameMode = !isFilenameMode },
-                        label = { Text("Rechercher par Fichier") },
-                        leadingIcon = if (isFilenameMode) {
-                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                        } else null
-
+                    Text("Mode: ", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        if (isFilenameMode) "PAR NOM DE FICHIER" else "PAR TITRE",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge
                     )
-                }
-
-
-                Spacer(Modifier.height(16.dp))
-
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                    } else if (hasSearched && results.isEmpty()) {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                Icons.Default.Info, 
-                                contentDescription = null, 
-                                modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            Text(
-                                "Aucun résultat trouvé",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.height(16.dp))
-                            if (!isFilenameMode) {
-                                Button(onClick = {
-                                    isFilenameMode = true
-                                    scope.launch {
-                                        isLoading = true
-                                        results = onSearch(query, systemName, true)
-                                        isLoading = false
-                                    }
-                                }) {
-                                    Text("ESSAYER PAR NOM DE FICHIER")
-                                }
-                            } else {
-                                Button(onClick = {
-                                    isFilenameMode = false
-                                    scope.launch {
-                                        isLoading = true
-                                        results = onSearch(query, systemName, false)
-                                        isLoading = false
-                                    }
-                                }) {
-                                    Text("ESSAYER PAR TITRE COMPLET / PARTIEL")
-                                }
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = { 
+                        isFilenameMode = !isFilenameMode
+                        if (query.isNotEmpty()) {
+                            scope.launch {
+                                isLoading = true
+                                results = onSearch(query, systemName, isFilenameMode, "", "", "")
+                                isLoading = false
                             }
+                        }
+                    }) {
+                        Text("CHANGER")
+                    }
+                }
+            }
 
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (results.isEmpty() && hasSearched) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("Aucun résultat trouvé.", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(16.dp))
+                    if (!isFilenameMode) {
+                        Button(onClick = {
+                            isFilenameMode = true
+                            scope.launch {
+                                isLoading = true
+                                results = onSearch(query, systemName, true, "", "", "")
+                                isLoading = false
+                            }
+                        }) {
+                            Text("ESSAYER PAR NOM DE FICHIER")
                         }
                     } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 16.dp)
-                        ) {
-                            items(results) { result ->
-                                SearchResultItem(result) {
-                                    onSelect(result)
-                                }
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        Button(onClick = {
+                            isFilenameMode = false
+                            scope.launch {
+                                isLoading = true
+                                results = onSearch(query, systemName, false, "", "", "")
+                                isLoading = false
                             }
+                        }) {
+                            Text("ESSAYER PAR TITRE COMPLET / PARTIEL")
                         }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(results) { result ->
+                        SearchResultItem(
+                            result = result,
+                            onSelect = onSelect
+                        )
                     }
                 }
             }
@@ -208,84 +197,71 @@ fun SearchMetadataDialog(
 }
 
 @Composable
-fun SearchResultItem(result: Map<String, String>, onSelect: () -> Unit) {
+fun SearchResultItem(
+    result: Map<String, String>,
+    onSelect: (Map<String, String>) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
-    val name = result["name"] ?: "Sans titre"
-    val year = result["releaseDate"] ?: ""
+    
+    val name = result["name"] ?: "Inconnu"
+    val year = result["releaseDate"]?.take(4) ?: ""
     val genre = result["genre"] ?: ""
-    val dev = result["developer"] ?: result["publisher"] ?: ""
-    val desc = result["description"] ?: ""
+    val dev = result["developer"] ?: ""
+    val description = result["description"] ?: ""
+    val source = result["source"] ?: "ONLINE"
 
-    Column(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { expanded = !expanded }
-            .padding(vertical = 12.dp, horizontal = 4.dp)
             .animateContentSize()
+            .clickable { expanded = !expanded },
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        )
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
-                        text = name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f, fill = false)
+                        text = listOfNotNull(
+                            year.takeIf { it.isNotEmpty() },
+                            genre.takeIf { it.isNotEmpty() },
+                            dev.takeIf { it.isNotEmpty() }
+                        ).joinToString(" • "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    
-                    val source = result["source"] ?: "ONLINE"
-                    val sourceColor = if (source == "LOCAL") MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
-                    val sourceLabel = if (source == "LOCAL") "LOCAL" else "EN LIGNE"
-                    val sourceTextColor = if (source == "LOCAL") MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-
-                    Surface(
-                        color = sourceColor,
-                        shape = RoundedCornerShape(4.dp),
-                        modifier = Modifier.padding(start = 8.dp)
-                    ) {
-                        Text(
-                            text = sourceLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            color = sourceTextColor,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
                 }
-                Text(
-                    text = listOfNotNull(
-                        year.takeIf { it.isNotEmpty() },
-                        genre.takeIf { it.isNotEmpty() },
-                        dev.takeIf { it.isNotEmpty() }
-                    ).joinToString(" • "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text(
+                        text = source,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
-            Icon(
-                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-            )
-        }
 
-        if (expanded) {
-            Spacer(Modifier.height(8.dp))
-            if (desc.isNotEmpty()) {
-                Text(
-                    text = desc,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            
-            Button(
-                onClick = onSelect,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text("SÉLECTIONNER CE JEU")
+            if (expanded) {
+                Spacer(Modifier.height(12.dp))
+                if (description.isNotEmpty()) {
+                    Text(text = description, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(12.dp))
+                }
+                Button(
+                    onClick = { onSelect(result) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("SÉLECTIONNER CE JEU")
+                }
             }
         }
     }

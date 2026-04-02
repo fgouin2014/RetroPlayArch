@@ -467,20 +467,28 @@ class ScanService : Service() {
         ScanStatusProvider.startTask("Enrichissement Page (SS)")
 
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(this).gameDao()
+        
+        // PHOENIX: Filter only valid ROMs that actually exist before starting task
+        val validGames = games.filter { 
+            val file = java.io.File(it.path)
+            com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.isRomFile(file) && file.exists()
+        }
+        val totalGames = validGames.size
+        
         var successCount = 0
         var failCount = 0
 
         currentJob = serviceScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    games.forEachIndexed { index, gameItem ->
+                    validGames.forEachIndexed { index, gameItem ->
                         if (!isActive) return@forEachIndexed
                         
-                        updateNotification(index, games.size, gameItem.label)
+                        updateNotification(index + 1, totalGames, gameItem.label)
                         ScanStatusProvider.updateProgress(
                             isRunning = true,
-                            current = index,
-                            total = games.size,
+                            current = index + 1,
+                            total = totalGames,
                             currentItem = gameItem.label,
                             lastLog = "Enrichissement : ${gameItem.label}"
                         )
@@ -488,6 +496,7 @@ class ScanService : Service() {
                         // 1. Get GameEntity
                         val gameEntity = gameDao.getGameByPath(gameItem.path)
                         if (gameEntity != null) {
+
                             // 2. Call ScreenScraperManager (text only via scrapeOnline loop logic)
                             val result = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
                                 context = this@ScanService,

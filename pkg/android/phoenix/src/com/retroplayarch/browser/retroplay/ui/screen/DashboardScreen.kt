@@ -355,7 +355,7 @@ fun DashboardScreen(
                     dashboardViewModel.updateGame(context, updated)
                     editingGame = null
                 },
-                onSearch = { q, s, f -> dashboardViewModel.searchMetadataOnline(q, s, f) },
+                onSearch = { q, s, f, sid, m, c -> dashboardViewModel.searchMetadataOnline(q, s, f, sid, m, c) },
                 onAuto = { query -> dashboardViewModel.scrapeMetadata(context, editingGame!!, query) }
             )
         }

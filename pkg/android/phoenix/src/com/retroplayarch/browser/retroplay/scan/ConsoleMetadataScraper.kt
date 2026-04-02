@@ -88,9 +88,6 @@ object ConsoleMetadataScraper {
         val enrichedCount = AtomicInteger(0)
         val failedCount = AtomicInteger(0)
         
-        // PHOENIX: SS Fail-safe (stop trying SS if it's consistently timing out)
-        val ssConsecutiveTimeouts = AtomicInteger(0)
-        val MAX_SS_TIMEOUTS = 5
         
         // 2. Session Cache
         val loadedSystems = java.util.Collections.synchronizedSet(mutableSetOf<String>())
@@ -118,6 +115,7 @@ object ConsoleMetadataScraper {
 
                             // 1. Validation
                             val romFile = File(game.path)
+                            
                             if (!romFile.exists()) {
                                 val msg = "[FAIL] File not found: ${game.path}"
                                 enrichmentLog.add(msg)
@@ -133,7 +131,7 @@ object ConsoleMetadataScraper {
                             if (!isArcade && currentMd5.isEmpty()) {
                                 currentMd5 = PhoenixScannerUtils.calculateMd5(romFile)
                                 if (currentMd5.isNotEmpty()) {
-                                    gameDao.updateGame(game.copy(md5 = currentMd5))
+                                     gameDao.updateGame(game.copy(md5 = currentMd5))
                                 }
                             }
 
@@ -306,7 +304,6 @@ object ConsoleMetadataScraper {
             return ""
         }
 
-        val playersCount = getValue("Users", "users", "players", "Players")
         var releasedStr = getValue("Release", "release", "Year", "releaseyear", "releaseDate")
         // Handle VGDB date (YYYY-MM-DD or YYYY)
         if (releasedStr.length > 4) releasedStr = releasedStr.substring(0, 4)
@@ -339,7 +336,10 @@ object ConsoleMetadataScraper {
 
         // PHOENIX: Tag Extraction Fallback
         if (genre.isEmpty()) {
-            genre = extractTagsFromName(game.label) ?: extractTagsFromName(game.path) ?: ""
+            val extractedTag = extractTagsFromName(game.label) ?: extractTagsFromName(game.path) ?: ""
+            if (extractedTag.isNotEmpty()) {
+                genre = extractedTag
+            }
         }
 
         // PHOENIX V16: Re-resolve media after enrichment (metadata might have changed identifying names)
@@ -408,9 +408,19 @@ object ConsoleMetadataScraper {
             "ALL_CONSOLES" -> allGames.filter { !isArcadeSystem(it.system) }
             "ALL_ARCADES" -> allGames.filter { isArcadeSystem(it.system) }
             else -> allGames.filter { it.system == systemFilter }
+        }.also { rawList ->
+            Log.d("DEBUG_SCAN", "[PHOENIX] Starting Bulk ScreenScraper Task")
+            Log.d("DEBUG_SCAN", "[PHOENIX] Query result size: ${rawList.size}")
+        }.filter { 
+            val file = java.io.File(it.path)
+            val isRom = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.isRomFile(file)
+            val exists = file.exists()
+            Log.d("DEBUG_SCAN", "[PHOENIX] Filter check: ${it.path} -> isRom=$isRom, exists=$exists")
+            isRom && exists
         }
         
         val totalGames = games.size
+        Log.d("DEBUG_SCAN", "[PHOENIX] Final Scrape List: $totalGames games (was ${allGames.size})")
         val enrichmentSemaphore = Semaphore(1) // STRICT LIMIT: 1 thread for ScreenScraper
         val sharedIndex = AtomicInteger(0)
         val enrichedCount = AtomicInteger(0)
@@ -455,6 +465,9 @@ object ConsoleMetadataScraper {
                                 gameDao.updateGame(updated)
                                 enrichedCount.incrementAndGet()
                                 
+                                val msg = "[OK] ScreenScraper: ${game.label} -> ${result["name"] ?: "Match"}"
+                                progressCallback(currentIndex, totalGames, game.label, msg)
+
                                 // Cache for other variants
                                 if (game.md5.isNotEmpty()) {
                                     gameDao.insertRomMetadata(RomMetadataEntity(
@@ -469,10 +482,14 @@ object ConsoleMetadataScraper {
                                     ))
                                 }
                             } else {
+                                val msg = "[FAIL] ScreenScraper: No match for ${game.label}"
+                                progressCallback(currentIndex, totalGames, game.label, msg)
                                 gameDao.updateGame(game.copy(remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.MISSING.name))
                                 failedCount.incrementAndGet()
                             }
                         } catch (e: Exception) {
+                            val msg = "[ERROR] ScreenScraper: ${game.label} : ${e.message}"
+                            progressCallback(currentIndex, totalGames, game.label, msg)
                             gameDao.updateGame(game.copy(remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.FAILED.name))
                             failedCount.incrementAndGet()
                         }
