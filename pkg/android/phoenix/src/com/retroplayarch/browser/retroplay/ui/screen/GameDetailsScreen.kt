@@ -382,9 +382,19 @@ fun GameDetailsScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 maxItemsInEachRow = 3
                             ) {
-                                // Genre
-                                val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else stringResource(R.string.btn_none) // Using none for N/A for now, or just leave "N/A" if preferred. Actually "N/A" is fine too but let's use a resource if we want full i18n.
+                                val genreText = if (game.genre.isNotEmpty()) game.genre.split(",").first().trim() else stringResource(R.string.btn_none)
                                 DetailBadge(icon = Icons.Default.Category, text = genreText, color = primaryColor)
+
+                                // Franchise (Phoenix V39)
+                                if (game.franchise.isNotEmpty()) {
+                                    DetailBadge(icon = Icons.Default.AutoStories, text = game.franchise, color = Color(0xFFFF9800))
+                                }
+
+                                // Bootleg / Clone (Phoenix V39)
+                                if (game.isBootleg) {
+                                    DetailBadge(icon = Icons.Default.Warning, text = stringResource(R.string.label_bootleg), color = MaterialTheme.colorScheme.error)
+                                }
+
 
                                 // Players
                                 val usersText = if (game.users.isNotEmpty()) {
@@ -402,14 +412,14 @@ fun GameDetailsScreen(
                                     DetailBadge(icon = Icons.Default.VideogameAsset, text = "${game.arcadeButtons} ${stringResource(R.string.label_btns_suffix)}", color = Color(0xFFAA00FF))
                                 }
 
-                                // Orientation
-                                if (game.orientation.isNotEmpty()) {
-                                     DetailBadge(
-                                         icon = if (game.orientation == "Vertical") Icons.Default.StayCurrentPortrait else Icons.Default.StayCurrentLandscape,
-                                         text = game.orientation.uppercase(),
-                                         color = Color(0xFF00C853)
-                                     )
-                                }
+                                 // Orientation
+                                 if (game.orientation.isNotEmpty()) {
+                                      DetailBadge(
+                                          icon = if (game.orientation.contains("Vertical", ignoreCase = true)) Icons.Default.StayCurrentPortrait else Icons.Default.StayCurrentLandscape,
+                                          text = game.orientation.uppercase(),
+                                          color = Color(0xFF00C853)
+                                      )
+                                 }
 
                                 // Resolution
                                 if (game.resolution.isNotEmpty() && game.resolution != "Unknown") {
@@ -534,23 +544,29 @@ fun GameDetailsScreen(
                             }
 
                             if (displayCompany.isNotEmpty()) {
-                                Row(
-                                   modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 24.dp, vertical = 4.dp),
-                                   horizontalArrangement = Arrangement.Center,
-                                   verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = displayCompany,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
+                                 Surface(
+                                    modifier = Modifier
+                                         .fillMaxWidth()
+                                         .padding(horizontal = 24.dp, vertical = 8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                                    shape = RoundedCornerShape(8.dp)
+                                 ) {
+                                     Row(
+                                         modifier = Modifier.padding(8.dp),
+                                         horizontalArrangement = Arrangement.Center,
+                                         verticalAlignment = Alignment.CenterVertically
+                                     ) {
+                                         Icon(Icons.Default.Business, contentDescription = null, modifier = Modifier.size(16.dp), tint = primaryColor)
+                                         Spacer(Modifier.width(12.dp))
+                                         Text(
+                                             text = displayCompany,
+                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                             color = MaterialTheme.colorScheme.onSurface,
+                                             textAlign = TextAlign.Center
+                                         )
+                                     }
+                                 }
+                             }
 
                             // 6. HARDWARE INSIGHTS
                             if (specs != null) {

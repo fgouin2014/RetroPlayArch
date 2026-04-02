@@ -221,6 +221,11 @@ object ScreenScraperManager {
         try {
             val metadata = mutableMapOf<String, String>()
             jeu.get("id")?.asString?.let { metadata["ss_id"] = it }
+            val parentId = jeu.get("parentid")?.asString ?: ""
+            if (parentId.isNotEmpty() && parentId != "0") {
+                metadata["isBootleg"] = "true"
+            }
+
 
             val noms = jeu.getAsJsonArray("noms")
             if (noms != null && noms.size() > 0) {
@@ -323,7 +328,9 @@ object ScreenScraperManager {
             if (config.scrapeFranchise) metadata["franchise"]?.let { filteredMetadata["franchise"] = it }
             if (config.scrapeArcadeButtons) metadata["arcadeButtons"]?.let { filteredMetadata["arcadeButtons"] = it }
             if (config.scrapeOrientation) metadata["orientation"]?.let { filteredMetadata["orientation"] = it }
+            metadata["isBootleg"]?.let { filteredMetadata["isBootleg"] = it }
             metadata["ss_id"]?.let { filteredMetadata["ss_id"] = it }
+
 
             return if (filteredMetadata.isNotEmpty()) filteredMetadata else null
         } catch (e: Exception) { return null }

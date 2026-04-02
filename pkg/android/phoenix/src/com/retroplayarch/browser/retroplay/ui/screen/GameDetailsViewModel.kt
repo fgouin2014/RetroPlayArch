@@ -435,15 +435,32 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             val userIntentQuery = overrideQuery.trim()
             
             // Priority 1: If user provided a manual title, SEARCH BY NAME FIRST
-            // We skip CRC/MD5 in this case because the user is explicitly trying to correct the game identification.
             if (userIntentQuery.isNotEmpty()) {
-                android.util.Log.d("GameDetailsVM", "Manual Title provided ('$userIntentQuery'), prioritizing Name search.")
-                return@withContext com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                android.util.Log.d("GameDetailsVM", "Manual Title/Filename provided ('$userIntentQuery')")
+                
+                // PHOENIX: ARCADE SPECIAL — If it looks like an arcade filename, try ScreenScraper via romnom
+                val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", game.system, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+                
+                if (isArcadeSystem) {
+                    val ssMatch = try {
+                        val results = com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, userIntentQuery, game.system)
+                        results.firstOrNull()
+                    } catch (e: Exception) { null }
+                    
+                    if (ssMatch != null) {
+                        android.util.Log.i("GameDetailsVM", "Arcade Match found via ScreenScraper (Filename: $userIntentQuery)")
+                        return@withContext ssMatch
+                    }
+                }
+
+                // Fallback to OpenVGDB for Name/Filename lookup
+                val vgdbResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
                     name = userIntentQuery,
                     hintPath = game.path,
                     strict = false, 
-                    bypassCache = true // Manual search should always hit the DB
+                    bypassCache = true 
                 )
+                if (vgdbResult != null) return@withContext vgdbResult
             }
 
             // Default Flow: CRC -> MD5 -> Name (Original Label)

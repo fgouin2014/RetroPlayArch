@@ -258,7 +258,7 @@ object OpenVGDBManager {
             db.rawQuery(sql, args).use { cursor ->
                 while (cursor.moveToNext()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "romName", "releaseTitleName", "romFileName")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName")
                     
                     keys.forEach { key ->
                         val index = if (columnCache.containsKey(key)) {

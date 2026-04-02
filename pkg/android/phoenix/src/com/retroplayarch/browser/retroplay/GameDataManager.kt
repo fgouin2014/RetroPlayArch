@@ -1829,6 +1829,12 @@ object GameDataManager {
         val metaDeveloper = getValue("developer", glMeta?.developer, rdbMeta?.get("developer")?.toString(), vgdbMeta?.get("developer"))
         val metaPublisher = getValue("publisher", glMeta?.publisher, rdbMeta?.get("publisher")?.toString(), vgdbMeta?.get("publisher"))
         val metaGenre = getValue("genre", glMeta?.genre, rdbMeta?.get("genre")?.toString(), vgdbMeta?.get("genre"))
+        val metaFranchise = getValue("franchise", rdbMeta?.get("franchise")?.toString())
+
+        val metaOrientation = getValue("orientation", cached?.orientation)
+        val metaButtons = getValue("arcadeButtons", cached?.arcadeButtons?.takeIf { it > 0 }?.toString())
+        val metaRating = getValue("rating", rdbMeta?.get("rating")?.toString(), cached?.rating?.toString())
+
         
         val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
         val vgdbYear = vgdbMeta?.get("releaseDate")?.take(4)?.toIntOrNull() ?: 0
@@ -1859,12 +1865,16 @@ object GameDataManager {
             serial = (rdbMeta?.get("serial") as? String) ?: "",
             md5 = md5,
             sha1 = (rdbMeta?.get("sha1") as? String) ?: "",
-            franchise = (rdbMeta?.get("franchise") as? String) ?: "",
+            franchise = StringCache.get(metaFranchise),
             origin = (rdbMeta?.get("origin") as? String) ?: "",
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
-            arcadeButtons = 0, orientation = "", resolution = "",
+            arcadeButtons = metaButtons.toIntOrNull() ?: 0,
+            orientation = metaOrientation,
+            rating = metaRating.toDoubleOrNull(),
+            resolution = "",
             preferredOverlay = existingPreferredOverlay ?: "",
+
             systemCategory = "CONSOLE",
             localStatus = if (metadataToUse != null || glMeta != null || rdbMeta != null || vgdbMeta != null) com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED else com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED,
             remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.NONE,

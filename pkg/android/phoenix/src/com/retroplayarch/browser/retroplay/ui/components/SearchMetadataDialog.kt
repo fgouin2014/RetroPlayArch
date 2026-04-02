@@ -29,8 +29,8 @@ import kotlinx.coroutines.launch
 fun SearchMetadataDialog(
     initialQuery: String,
     systemName: String,
+    isArcadeHint: Boolean = false,
     onSearch: suspend (String, String, Boolean) -> List<Map<String, String>>,
-
     onSelect: (Map<String, String>) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -38,7 +38,7 @@ fun SearchMetadataDialog(
     var results by remember { mutableStateOf<List<Map<String, String>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
-    var isFilenameMode by remember { mutableStateOf(false) } // PHOENIX: Filename vs Title toggle
+    var isFilenameMode by remember { mutableStateOf(isArcadeHint) } // PHOENIX: Default to Filename mode for Arcade
     val scope = rememberCoroutineScope()
 
 
@@ -163,6 +163,17 @@ fun SearchMetadataDialog(
                                     }
                                 }) {
                                     Text("ESSAYER PAR NOM DE FICHIER")
+                                }
+                            } else {
+                                Button(onClick = {
+                                    isFilenameMode = false
+                                    scope.launch {
+                                        isLoading = true
+                                        results = onSearch(query, systemName, false)
+                                        isLoading = false
+                                    }
+                                }) {
+                                    Text("ESSAYER PAR TITRE COMPLET / PARTIEL")
                                 }
                             }
 

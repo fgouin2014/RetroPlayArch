@@ -131,6 +131,10 @@
     <string name="label_players">Players</string>
     <string name="label_released">Released</string>
     <string name="label_btns_suffix">BTNS</string>
+    <string name="label_franchise">Franchise</string>
+    <string name="label_orientation">Orientation</string>
+    <string name="label_bootleg">BOOTLEG / CLONE</string>
+
 
     <!-- Game Details -->
     <string name="btn_play">PLAY</string>
