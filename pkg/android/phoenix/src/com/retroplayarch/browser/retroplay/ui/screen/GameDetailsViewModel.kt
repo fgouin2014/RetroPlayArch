@@ -573,11 +573,30 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
 
     suspend fun searchMetadataOnline(query: String, systemName: String, isFilename: Boolean = false): List<Map<String, String>> {
         val context = getApplication<android.app.Application>().applicationContext
-        return if (isFilename) {
-            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
-        } else {
-            com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+        val results = mutableListOf<Map<String, String>>()
+        
+        // PHASE 1: Local Search (OpenVGDB) - Instant results
+        try {
+            com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
+            val localResults = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.searchMetadataLocal(query)
+            results.addAll(localResults)
+        } catch (e: Exception) {
+            android.util.Log.e("GameDetailsVM", "Local search failed: ${e.message}")
         }
+
+        // PHASE 2: Online Search (ScreenScraper)
+        try {
+            val onlineResults = if (isFilename) {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGamesByFilename(context, query, systemName)
+            } else {
+                com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.searchGames(context, query, systemName)
+            }
+            results.addAll(onlineResults)
+        } catch (e: Exception) {
+            android.util.Log.e("GameDetailsVM", "Online search failed: ${e.message}")
+        }
+        
+        return results.distinctBy { it["name"]?.lowercase() + it["source"] }
     }
 
 

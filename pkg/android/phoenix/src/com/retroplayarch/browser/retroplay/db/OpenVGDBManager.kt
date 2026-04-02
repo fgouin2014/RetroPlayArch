@@ -450,6 +450,52 @@ object OpenVGDBManager {
         return results
     }
 
+    /**
+     * Search Metadata Local: Performs a fuzzy search (LIKE) in the local database.
+     * Returns a list of matches with source tagged as LOCAL.
+     */
+    suspend fun searchMetadataLocal(query: String): List<Map<String, String>> = querySemaphore.withPermit {
+        val db = database ?: return@withPermit emptyList()
+        if (query.isBlank()) return@withPermit emptyList()
+
+        val nameCol = cachedNameColumn ?: "romFileName"
+        val sql = "SELECT * FROM ROMS WHERE $nameCol LIKE ? OR romFileName LIKE ? LIMIT 20"
+        val likeQuery = "%$query%"
+        
+        return try {
+            val results = mutableListOf<Map<String, String>>()
+            db.rawQuery(sql, arrayOf(likeQuery, likeQuery)).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val result = mutableMapOf<String, String>()
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName")
+                    
+                    keys.forEach { key ->
+                        val index = cursor.getColumnIndex(key)
+                        if (index != -1) {
+                            var value = cursor.getString(index).orEmpty()
+                            val targetKey = when (key) {
+                                "romReleaseDate" -> "releaseDate"
+                                "romGenre" -> "genre"
+                                "romName", "releaseTitleName", "romFileName" -> "name"
+                                else -> key
+                            }
+                            if (targetKey == "name") value = sanitizeName(value)
+                            if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
+                                result[targetKey] = value
+                            }
+                        }
+                    }
+                    result["source"] = "LOCAL" // Tagging for UI
+                    results.add(result)
+                }
+            }
+            results
+        } catch (e: Exception) {
+            android.util.Log.e("OpenVGDB", "Local search error: ${e.message}")
+            emptyList()
+        }
+    }
+
     private fun sanitizeName(name: String): String {
         var clean = name
         
