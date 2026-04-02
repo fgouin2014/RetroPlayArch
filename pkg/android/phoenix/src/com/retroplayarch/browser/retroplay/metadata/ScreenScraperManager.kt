@@ -81,9 +81,36 @@ object ScreenScraperManager {
         "Atari - 7800" to "27",
         "Atari - Lynx" to "28",
         "SNK - Neo Geo" to "142",
+        "Capcom - CP System I" to "164",
+        "Capcom - CP System II" to "165",
+        "Capcom - CP System III" to "166",
+        "Capcom" to "75",
+        "Konami" to "75",
+        "Taito" to "75",
+        "Namco" to "75",
+        "Midway" to "75",
+        "Data East" to "75",
+        "Technos" to "75",
+        "Irem" to "75",
+        "Arcade" to "75",
         "MAME" to "75",
         "FBNeo - Arcade Games" to "75"
     )
+
+    /**
+     * Resolve system ID for ScreenScraper, with Arcade fallback to 75.
+     */
+    private fun resolveSystemId(systemName: String): String {
+        val mapped = SYSTEM_MAPPING[systemName] ?: SYSTEM_MAPPING[ThumbnailDownloader.resolveLibretroSystemName(systemName)]
+        if (mapped != null) return mapped
+        
+        // PHOENIX: Smart fallback for Arcade systems not in mapping
+        val arcadeKeywords = listOf("arcade", "mame", "fbneo", "cps", "capcom", "neogeo", "neopocket", "konami", "taito", "namco", "midway", "technos", "irem", "dataeast")
+        if (arcadeKeywords.any { systemName.contains(it, ignoreCase = true) }) {
+            return "75" // Default Arcade/MAME ID
+        }
+        return ""
+    }
 
     private val gson = Gson()
 
@@ -101,11 +128,9 @@ object ScreenScraperManager {
         }
 
         val gameLogName = File(romPath).name
-        val resolvedSystemId = SYSTEM_MAPPING[systemName] 
-            ?: SYSTEM_MAPPING[ThumbnailDownloader.resolveLibretroSystemName(systemName)]
-            ?: ""
+        val resolvedSystemId = resolveSystemId(systemName)
             
-        val isArcade = resolvedSystemId == "142" || resolvedSystemId == "75" || resolvedSystemId == "213"
+        val isArcade = resolvedSystemId == "142" || resolvedSystemId == "75" || resolvedSystemId == "213" || resolvedSystemId == "164" || resolvedSystemId == "165" || resolvedSystemId == "166"
         val startTotal = System.currentTimeMillis()
 
         val hasFullTitle = romLabel.contains(" ") || romLabel.length > 8
@@ -120,12 +145,13 @@ object ScreenScraperManager {
             if (result != null) return@withContext result
         }
 
-        if (!isArcade && md5.isNotEmpty()) {
+        // PHOENIX: MD5 and CRC now enabled for Arcade as well (MAME sets often match these)
+        if (md5.isNotEmpty()) {
             val result = queryApi(context, "jeuInfos.php", "md5=$md5&systemeid=$resolvedSystemId")
             if (result != null) return@withContext result
         }
 
-        if (!isArcade && crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
+        if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
             val result = queryApi(context, "jeuInfos.php", "crc=$crc&systemeid=$resolvedSystemId")
             if (result != null) return@withContext result
         }
@@ -140,7 +166,8 @@ object ScreenScraperManager {
     private suspend fun queryApiJson(context: Context, endpoint: String, params: String): String? = apiSemaphore.withPermit {
         return withContext(Dispatchers.IO) {
             val (userId, userPass) = getCredentials(context)
-            val apiUrl = "https://www.screenscraper.fr/api2/$endpoint?devid=phoenix&devpassword=retroplay&softname=$SOFTNAME&output=json&romtype=rom&devid=$userId&devpassword=$userPass&$params"
+            // PHOENIX: Use 'ssid' and 'sspassword' for user credentials. 'devid' is the application key.
+            val apiUrl = "https://www.screenscraper.fr/api2/$endpoint?devid=phoenix&devpassword=retroplay&softname=$SOFTNAME&output=json&romtype=rom&ssid=$userId&sspassword=$userPass&$params"
             
             var connection: HttpURLConnection? = null
             try {
@@ -174,8 +201,8 @@ object ScreenScraperManager {
         systemName: String = ""
     ): List<Map<String, String>> = withContext(Dispatchers.IO) {
         if (!isNetworkAvailable(context)) return@withContext emptyList()
-        val resolvedSystemId = SYSTEM_MAPPING[systemName] ?: ""
-        val json = queryApiJson(context, "jeuRecherche.php", "recherche=${URLEncoder.encode(query, "UTF-8")}&systemeid=$resolvedSystemId")
+        val resolvedSystemId = resolveSystemId(systemName)
+        val json = queryApiJson(context, "jeuRecherche.php", "recherche=${URLEncoder.encode(query, "UTF-8")}${if (resolvedSystemId.isNotEmpty()) "&systemeid=$resolvedSystemId" else ""}")
         return@withContext if (json != null) parseMultiResponse(json) else emptyList()
     }
 
@@ -185,9 +212,10 @@ object ScreenScraperManager {
         systemName: String = ""
     ): List<Map<String, String>> = withContext(Dispatchers.IO) {
         if (!isNetworkAvailable(context)) return@withContext emptyList()
-        val resolvedSystemId = SYSTEM_MAPPING[systemName] ?: ""
-        val cleanFilename = filename.substringBeforeLast(".")
-        val json = queryApiJson(context, "jeuInfos.php", "romnom=${URLEncoder.encode(cleanFilename, "UTF-8")}&systemeid=$resolvedSystemId")
+        val resolvedSystemId = resolveSystemId(systemName)
+        // Clean filename: remove extension but handle cryptic dots
+        val cleanFilename = if (filename.contains(".")) filename.substringBeforeLast(".") else filename
+        val json = queryApiJson(context, "jeuInfos.php", "romnom=${URLEncoder.encode(cleanFilename, "UTF-8")}${if (resolvedSystemId.isNotEmpty()) "&systemeid=$resolvedSystemId" else ""}")
         return@withContext if (json != null) parseMultiResponse(json) else emptyList()
     }
 

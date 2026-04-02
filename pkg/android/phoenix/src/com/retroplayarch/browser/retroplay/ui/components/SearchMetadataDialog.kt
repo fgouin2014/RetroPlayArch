@@ -110,7 +110,17 @@ fun SearchMetadataDialog(
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     supportingText = {
-                        Text(if (isFilenameMode) "Mode: Recherche par Nom de Fichier (romnom)" else "Mode: Recherche par Titre")
+                        val hasSpaces = query.contains(" ")
+                        Column {
+                            Text(if (isFilenameMode) "Mode: Recherche par Nom de Fichier (romnom)" else "Mode: Recherche par Titre")
+                            if (isFilenameMode && hasSpaces) {
+                                Text(
+                                    "Ceci ressemble à un titre. Activez le mode Titre pour les recherches partielles.",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
                     }
                 )
 
