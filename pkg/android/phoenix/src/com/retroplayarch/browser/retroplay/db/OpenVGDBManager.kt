@@ -101,7 +101,7 @@ object OpenVGDBManager {
      * Table: ROMS, Columns: romID, romHashCRC, name, releaseDate, genre, developer, etc.
      * Note: CRC in OpenVGDB is often stored as HEX string.
      */
-    suspend fun getMetadataByCrc(crc: String): Map<String, String>? = querySemaphore.withPermit {
+    suspend fun getMetadataByCrc(crc: String, sanitize: Boolean = true): Map<String, String>? = querySemaphore.withPermit {
         val db = database ?: return@withPermit null
         if (crc.isEmpty()) return@withPermit null
         
@@ -113,7 +113,7 @@ object OpenVGDBManager {
             db.rawQuery(query, arrayOf(cleanCrc)).use { cursor ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers")
                     
                     keys.forEach { key ->
                         val index = if (columnCache.containsKey(key)) {
@@ -129,11 +129,12 @@ object OpenVGDBManager {
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
+                                "romUsers" -> "users"
                                 else -> key
                             }
 
                             // PHOENIX: Clean up titles from OpenVGDB (remove (USA), [!], .zip, etc)
-                            if (targetKey == "name") {
+                            if (targetKey == "name" && sanitize) {
                                 value = sanitizeName(value)
                             }
 
@@ -159,7 +160,7 @@ object OpenVGDBManager {
      * Looks up metadata for a game by its MD5 hash.
      * Fallback when CRC is unavailable (e.g. DETECT, 00000000).
      */
-    suspend fun getMetadataByMd5(md5: String): Map<String, String>? = querySemaphore.withPermit {
+    suspend fun getMetadataByMd5(md5: String, sanitize: Boolean = true): Map<String, String>? = querySemaphore.withPermit {
         val db = database ?: return@withPermit null
         if (md5.isBlank()) return@withPermit null
 
@@ -171,8 +172,8 @@ object OpenVGDBManager {
             db.rawQuery(query, arrayOf(cleanMd5)).use { cursor ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name")
-
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers")
+                    
                     keys.forEach { key ->
                         val index = if (columnCache.containsKey(key)) {
                             columnCache[key]!!
@@ -187,9 +188,10 @@ object OpenVGDBManager {
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
+                                "romUsers" -> "users"
                                 else -> key
                             }
-                            if (targetKey == "name") value = sanitizeName(value)
+                            if (targetKey == "name" && sanitize) value = sanitizeName(value)
                             if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
                                 result[targetKey] = value
                             }
@@ -212,7 +214,7 @@ object OpenVGDBManager {
      * Fallback: Lookup by Name if CRC fails.
      * @param hintPath Optional path or filename used for region disambiguation (e.g. "USA", "Japan")
      */
-    suspend fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false, bypassCache: Boolean = false): Map<String, String>? = querySemaphore.withPermit {
+    suspend fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false, bypassCache: Boolean = false, sanitize: Boolean = true): Map<String, String>? = querySemaphore.withPermit {
         val db = database ?: return@withPermit null
         // PHOENIX: Safety guard — an empty name would match everything via LIKE '%%', returning garbage
         if (name.isBlank()) return@withPermit null
@@ -258,7 +260,7 @@ object OpenVGDBManager {
             db.rawQuery(sql, args).use { cursor ->
                 while (cursor.moveToNext()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName", "users", "romUsers")
                     
                     keys.forEach { key ->
                         val index = if (columnCache.containsKey(key)) {
@@ -274,12 +276,13 @@ object OpenVGDBManager {
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
+                                "romUsers" -> "users"
                                 "romName", "releaseTitleName", "romFileName" -> "name"
                                 else -> key
                             }
 
                             // PHOENIX: Clean up titles
-                            if (targetKey == "name") {
+                            if (targetKey == "name" && sanitize) {
                                 value = sanitizeName(value)
                             }
 
@@ -388,7 +391,7 @@ object OpenVGDBManager {
     /**
      * Bulk Lookup: Fetches metadata for a list of names/files in a single step.
      */
-    suspend fun getMetadataBulk(names: List<String>): Map<String, Map<String, String>> = querySemaphore.withPermit {
+    suspend fun getMetadataBulk(names: List<String>, sanitize: Boolean = true): Map<String, Map<String, String>> = querySemaphore.withPermit {
         val db = database ?: return@withPermit emptyMap()
         val results = mutableMapOf<String, Map<String, String>>()
         val toQuery = names.filter { !nameCache.containsKey(it) && !missCache.containsKey(it) }.distinct()
@@ -406,7 +409,7 @@ object OpenVGDBManager {
                 db.rawQuery(query, args).use { cursor ->
                     while (cursor.moveToNext()) {
                         val result = mutableMapOf<String, String>()
-                        val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "romName", "releaseTitleName", "romFileName")
+                        val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "romName", "releaseTitleName", "romFileName", "users", "romUsers")
                         
                         keys.forEach { key ->
                             val index = cursor.getColumnIndex(key)
@@ -415,10 +418,11 @@ object OpenVGDBManager {
                                 val targetKey = when (key) {
                                     "romReleaseDate" -> "releaseDate"
                                     "romGenre" -> "genre"
+                                    "romUsers" -> "users"
                                     "romName", "releaseTitleName", "romFileName" -> "name"
                                     else -> key
                                 }
-                                if (targetKey == "name") value = sanitizeName(value)
+                                if (targetKey == "name" && sanitize) value = sanitizeName(value)
                                 if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
                                     result[targetKey] = value
                                 }

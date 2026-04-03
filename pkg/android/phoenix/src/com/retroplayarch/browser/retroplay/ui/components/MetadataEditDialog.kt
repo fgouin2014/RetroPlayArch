@@ -132,9 +132,39 @@ fun MetadataEditOverlay(
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             IconButton(onClick = {
-                                title = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.cleanFilename(java.io.File(game.path).name)
+                                scope.launch {
+                                    isAutoLoading = true
+                                    // 1. Try local CRC match
+                                    var localMatch = if (game.crc.isNotEmpty() && game.crc != "00000000") {
+                                        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc, sanitize = false)
+                                    } else null
+                                    
+                                    // 2. Fallback to MD5
+                                    if (localMatch == null && game.md5.isNotEmpty()) {
+                                        localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(game.md5, sanitize = false)
+                                    }
+
+                                    // 3. Ultimate Fallback for Arcade: Local Name Match via Filename
+                                    if (localMatch == null) {
+                                        val romName = java.io.File(game.path).nameWithoutExtension
+                                        localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                                            name = romName,
+                                            hintPath = game.path,
+                                            strict = false,
+                                            sanitize = false
+                                        )
+                                    }
+
+                                    if (localMatch != null && localMatch.containsKey("name")) {
+                                        title = localMatch["name"] ?: title
+                                    } else {
+                                        // 4. Last resort: simple filename cleaning
+                                        title = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.cleanFilename(java.io.File(game.path).name)
+                                    }
+                                    isAutoLoading = false
+                                }
                             }) {
-                                Icon(Icons.Default.AutoFixHigh, contentDescription = "Suggérer depuis le fichier")
+                                Icon(Icons.Default.AutoFixHigh, contentDescription = "Suggérer depuis la base locale")
                             }
                         },
                         supportingText = { Text("Sera utilisé comme label et nom de recherche par défaut") }
@@ -294,7 +324,6 @@ fun MetadataEditOverlay(
                                     
                                     val result = onAuto(searchTarget)
                                     if (result != null) {
-                                        title = result["name"] ?: title
                                         developer = result["developer"] ?: developer
                                         publisher = result["publisher"] ?: publisher
                                         genre = result["genre"] ?: genre
@@ -389,7 +418,6 @@ fun MetadataEditOverlay(
             isArcadeHint = isArcade,
             onSearch = onSearch,
             onSelect = { result ->
-                title = result["name"] ?: title
                 developer = result["developer"] ?: developer
                 publisher = result["publisher"] ?: publisher
                 genre = result["genre"] ?: genre

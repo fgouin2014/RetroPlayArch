@@ -458,7 +458,7 @@ object ConsoleMetadataScraper {
                                     releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
                                     developer = (result["developer"] ?: game.developer) as String,
                                     publisher = (result["publisher"] ?: game.publisher) as String,
-                                    users = (result["players"] ?: game.users) as String,
+                                    users = (result["players"] ?: game.users) as String, // PHOENIX: Save Player Count
                                     remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED.name,
                                     enrichedAt = System.currentTimeMillis()
                                 )
