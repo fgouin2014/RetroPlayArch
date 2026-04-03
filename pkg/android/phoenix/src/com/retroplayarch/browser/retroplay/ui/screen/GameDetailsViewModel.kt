@@ -551,13 +551,38 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             // 1. If manual search is provided, try Local first, then Online
             if (userIntentQuery.isNotEmpty()) {
                 android.util.Log.d("GameDetailsVM", "[$gameLogName] Manual Title provided ('$userIntentQuery'), searching Local first.")
-                val localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                val romNameNoExt = game.path.substringAfterLast("/").substringAfterLast("\\").substringBeforeLast(".")
+                val romNameWithExt = game.path.substringAfterLast("/").substringAfterLast("\\")
+
+                var localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
                     name = userIntentQuery,
                     hintPath = game.path,
-                    strict = false, 
-                    bypassCache = true,
-                    sanitize = false // PHOENIX: Get raw title with regions
+                    strict = false,
+                    systemHint = game.system,
+                    bypassCache = true // PHOENIX: Force fresh DB lookup for AUTO
                 )
+
+                // PHOENIX: Try variants for better Arcade results
+                if (localResult == null) {
+                    localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                        name = romNameWithExt,
+                        hintPath = game.path,
+                        strict = false,
+                        systemHint = game.system,
+                        bypassCache = true
+                    )
+                }
+
+                if (localResult == null) {
+                    localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                        name = romNameNoExt,
+                        hintPath = game.path,
+                        strict = false,
+                        systemHint = game.system,
+                        bypassCache = true
+                    )
+                }
+
                 if (localResult != null) return@withContext localResult
 
                 // Fallback to Online for manual title
@@ -576,7 +601,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             
             // Try Local CRC Match
             if (crc.isNotEmpty() && crc != "DETECT" && crc != "00000000") {
-                val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc, sanitize = false)
+                val crcResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(crc, sanitize = false, systemHint = game.system)
                 if (crcResult != null) {
                     android.util.Log.d("GameDetailsVM", "[$gameLogName] Local SUCCESS (CRC Match).")
                     return@withContext crcResult
@@ -585,7 +610,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             
             // Try Local MD5 Match
             if (md5.isNotEmpty()) {
-                val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5, sanitize = false)
+                val md5Result = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(md5, sanitize = false, systemHint = game.system)
                 if (md5Result != null) {
                     android.util.Log.d("GameDetailsVM", "[$gameLogName] Local SUCCESS (MD5 Match).")
                     return@withContext md5Result
@@ -593,19 +618,34 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             }
 
             // 3. Fallback: Local Name match
-            val searchLabel = game.label.ifEmpty { game.name }.trim()
-            if (searchLabel.isNotEmpty()) {
-                val nameResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
-                    name = searchLabel,
+            val romNameNoExt = java.io.File(game.path).nameWithoutExtension
+            val romNameWithExt = java.io.File(game.path).name
+            
+            android.util.Log.d("GameDetailsVM", "[$gameLogName] Fallback to Name match ('$romNameNoExt' or '$romNameWithExt').")
+
+            var nameResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                name = romNameNoExt,
+                hintPath = game.path,
+                strict = false,
+                bypassCache = true,
+                sanitize = false,
+                systemHint = game.system
+            )
+
+            if (nameResult == null) {
+                nameResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                    name = romNameWithExt,
                     hintPath = game.path,
                     strict = false,
                     bypassCache = true,
-                    sanitize = false
+                    sanitize = false,
+                    systemHint = game.system
                 )
-                if (nameResult != null) {
-                    android.util.Log.d("GameDetailsVM", "[$gameLogName] Local SUCCESS (Name Match).")
-                    return@withContext nameResult
-                }
+            }
+
+            if (nameResult != null) {
+                android.util.Log.d("GameDetailsVM", "[$gameLogName] Local SUCCESS (Name Match).")
+                return@withContext nameResult
             }
 
             // 4. Final Resort: Online Search only if everything local failed
@@ -631,12 +671,12 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                     releaseyear = (scraped["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
                     developer = (scraped["developer"] ?: game.developer) as String,
                     publisher = (scraped["publisher"] ?: game.publisher) as String,
-                    users = (scraped["players"] ?: game.users) as String, // PHOENIX: Save Player Count
+                    users = (scraped["users"] ?: game.users) as String, // PHOENIX: Save Player Count
                     isUserModified = true
                 )
-                com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updated)
-                // Refresh local state to show changes
+                // Refresh local state to show changes (UI Only)
                 _uiState.update { it.copy(game = updated, refreshTrigger = System.currentTimeMillis()) }
+                android.util.Log.i("GameDetailsVM", "[${game.path.substringAfterLast("/")}] [AUTO] SUCCESS. UI updated, awaiting manual save.")
                 android.widget.Toast.makeText(context, context.getString(R.string.msg_metadata_fetched), android.widget.Toast.LENGTH_SHORT).show()
             } else {
                 android.widget.Toast.makeText(context, context.getString(R.string.msg_no_data_found), android.widget.Toast.LENGTH_SHORT).show()

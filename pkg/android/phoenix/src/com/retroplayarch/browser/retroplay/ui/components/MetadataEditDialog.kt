@@ -134,25 +134,55 @@ fun MetadataEditOverlay(
                             IconButton(onClick = {
                                 scope.launch {
                                     isAutoLoading = true
-                                    // 1. Try local CRC match
-                                    var localMatch = if (game.crc.isNotEmpty() && game.crc != "00000000") {
-                                        com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc, sanitize = false)
-                                    } else null
+                                    // 1. Try CRC Match
+                                    var localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByCrc(game.crc, sanitize = false, systemHint = game.system)
                                     
                                     // 2. Fallback to MD5
                                     if (localMatch == null && game.md5.isNotEmpty()) {
-                                        localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(game.md5, sanitize = false)
+                                        localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByMd5(game.md5, sanitize = false, systemHint = game.system)
                                     }
 
-                                    // 3. Ultimate Fallback for Arcade: Local Name Match via Filename
-                                    if (localMatch == null) {
-                                        val romName = java.io.File(game.path).nameWithoutExtension
+                                    // 3. Fallback: Local Name Match using CURRENT TITLE (if present)
+                                    if (localMatch == null && title.isNotEmpty()) {
+                                        // PHOENIX: Clean the title first using standard sanitizer
+                                        val cleanedTitle = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.sanitizeName(title)
+                                                                
                                         localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
-                                            name = romName,
+                                            name = cleanedTitle,
                                             hintPath = game.path,
                                             strict = false,
-                                            sanitize = false
+                                            sanitize = false,
+                                            systemHint = game.system,
+                                            bypassCache = true
                                         )
+                                    }
+
+                                    // 4. Ultimate Fallback for Arcade: Local Name Match (Try multiple filename variants)
+                                    if (localMatch == null) {
+                                        val romNameNoExt = java.io.File(game.path).nameWithoutExtension
+                                        val romNameWithExt = java.io.File(game.path).name
+
+                                        // Try 3a: Filename without extension (e.g. "1941")
+                                        localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                                            name = romNameNoExt,
+                                            hintPath = game.path,
+                                            strict = false,
+                                            sanitize = false,
+                                            systemHint = game.system,
+                                            bypassCache = true // PHOENIX: Force DB hit
+                                        )
+
+                                        // Try 3b: Filename with extension (e.g. "1941.zip")
+                                        if (localMatch == null) {
+                                            localMatch = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
+                                                name = romNameWithExt,
+                                                hintPath = game.path,
+                                                strict = false,
+                                                sanitize = false,
+                                                systemHint = game.system,
+                                                bypassCache = true
+                                            )
+                                        }
                                     }
 
                                     if (localMatch != null && localMatch.containsKey("name")) {
