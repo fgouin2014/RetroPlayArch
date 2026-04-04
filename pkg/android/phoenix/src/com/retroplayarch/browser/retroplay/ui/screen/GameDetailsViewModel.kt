@@ -17,6 +17,7 @@ import com.retroplayarch.browser.retroplay.util.ThemeManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.retroplayarch.R
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -548,11 +549,35 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             val md5 = game.md5.trim().uppercase()
             val userIntentQuery = overrideQuery.trim()
 
+            // 0. PHOENIX: High-Fidelity Arcade Mapping (Priorité #1 si système Arcade)
+            val isArcade = game.system.contains("MAME", ignoreCase = true) || 
+                          game.system.contains("FBNeo", ignoreCase = true) ||
+                          game.system.contains("Arcade", ignoreCase = true) ||
+                          game.system.contains("FinalBurn", ignoreCase = true)
+            
+            if (isArcade) {
+                val romName = java.io.File(game.path).nameWithoutExtension
+                val arcadeEntry = ArcadeMappingManager.getEntry(romName)
+                if (arcadeEntry != null) {
+                    android.util.Log.i("GameDetailsVM", "[$gameLogName] Arcade Match Found: ${arcadeEntry.name}")
+                    return@withContext mapOf(
+                        "name" to (arcadeEntry.name ?: ""),
+                        "developer" to (arcadeEntry.manufacturer ?: ""),
+                        "publisher" to (arcadeEntry.manufacturer ?: ""),
+                        "releaseDate" to (arcadeEntry.year ?: ""),
+                        "users" to if (arcadeEntry.players > 0) arcadeEntry.players.toString() else "",
+                        "arcadeButtons" to if (arcadeEntry.count > 0) arcadeEntry.count.toString() else "",
+                        "orientation" to (arcadeEntry.orientation ?: ""),
+                        "description" to "Arcade System: ${arcadeEntry.manufacturer ?: "Generic Arcade"}"
+                    )
+                }
+            }
+
             // 1. If manual search is provided, try Local first, then Online
             if (userIntentQuery.isNotEmpty()) {
                 android.util.Log.d("GameDetailsVM", "[$gameLogName] Manual Title provided ('$userIntentQuery'), searching Local first.")
-                val romNameNoExt = game.path.substringAfterLast("/").substringAfterLast("\\").substringBeforeLast(".")
                 val romNameWithExt = game.path.substringAfterLast("/").substringAfterLast("\\")
+                val romNameNoExt = romNameWithExt.substringBeforeLast(".")
 
                 var localResult = com.retroplayarch.browser.retroplay.db.OpenVGDBManager.getMetadataByName(
                     name = userIntentQuery,
@@ -666,6 +691,8 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             val scraped = scrapeMetadata(context, game)
             if (scraped != null) {
                 val updated = game.copy(
+                    name = (scraped["name"] ?: game.name) as String, // PHOENIX: Persistence of the new title
+                    label = (scraped["name"] ?: game.label) as String, // Update display label too
                     description = (scraped["description"] ?: game.description) as String,
                     genre = (scraped["genre"] ?: game.genre) as String,
                     releaseyear = (scraped["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,

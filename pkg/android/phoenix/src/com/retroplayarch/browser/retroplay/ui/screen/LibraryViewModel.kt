@@ -11,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.retroplayarch.browser.retroplay.GameDataManager
 import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.db.RDBManager
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -432,6 +433,30 @@ class LibraryViewModel(
             val userIntentQuery = overrideQuery.trim()
             val gameLogName = java.io.File(game.path).name
             
+            // 0. PHOENIX: High-Fidelity Arcade Mapping (Priorité #1 si système Arcade)
+            val isArcade = game.system.contains("MAME", ignoreCase = true) || 
+                          game.system.contains("FBNeo", ignoreCase = true) ||
+                          game.system.contains("Arcade", ignoreCase = true) ||
+                          game.system.contains("FinalBurn", ignoreCase = true)
+            
+            if (isArcade && userIntentQuery.isEmpty()) {
+                 val romName = java.io.File(game.path).nameWithoutExtension
+                 val arcadeEntry = ArcadeMappingManager.getEntry(romName)
+                 if (arcadeEntry != null) {
+                     android.util.Log.i("LibraryVM", "[$gameLogName] Arcade Match Found: ${arcadeEntry.name}")
+                     return@withContext mapOf(
+                         "name" to (arcadeEntry.name ?: ""),
+                         "developer" to (arcadeEntry.manufacturer ?: ""),
+                         "publisher" to (arcadeEntry.manufacturer ?: ""),
+                         "releaseDate" to (arcadeEntry.year ?: ""),
+                         "users" to if (arcadeEntry.players > 0) arcadeEntry.players.toString() else "",
+                         "arcadeButtons" to if (arcadeEntry.count > 0) arcadeEntry.count.toString() else "",
+                         "orientation" to (arcadeEntry.orientation ?: ""),
+                         "description" to "Arcade System: ${arcadeEntry.manufacturer ?: "Generic Arcade"}"
+                     )
+                 }
+            }
+
             // Priority 1: User Manual Title Search (Local then Online)
             if (userIntentQuery.isNotEmpty()) {
                 android.util.Log.d("LibraryVM", "[$gameLogName] Manual Title provided ('$userIntentQuery'), searching Local first.")
@@ -505,12 +530,14 @@ class LibraryViewModel(
             val scraped = scrapeMetadata(context, game)
             if (scraped != null) {
                 val updated = game.copy(
+                    name = scraped["name"] ?: game.name,
+                    label = scraped["name"] ?: game.label,
                     description = scraped["description"] ?: "",
                     genre = scraped["genre"] ?: "",
                     releaseyear = scraped["releaseDate"]?.take(4)?.toIntOrNull() ?: 0,
                     developer = scraped["developer"] ?: "",
                     publisher = scraped["publisher"] ?: "",
-                    users = scraped["players"] ?: "",
+                    users = scraped["users"] ?: scraped["players"] ?: "",
                     isUserModified = true
                 )
                 updateGame(context, updated)

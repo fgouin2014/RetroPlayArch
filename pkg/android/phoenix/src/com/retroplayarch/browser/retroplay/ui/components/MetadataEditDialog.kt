@@ -354,11 +354,12 @@ fun MetadataEditOverlay(
                                     
                                     val result = onAuto(searchTarget)
                                     if (result != null) {
+                                        title = result["name"] ?: title // PHOENIX: TITLE SYNC FIX
                                         developer = result["developer"] ?: developer
                                         publisher = result["publisher"] ?: publisher
                                         genre = result["genre"] ?: genre
                                         released = result["releaseDate"] ?: released
-                                        players = result["players"] ?: players
+                                        players = result["users"] ?: result["players"] ?: players // PHOENIX: CONSISTENCY FIX
                                         description = result["description"] ?: description
                                         region = result["region"] ?: region
                                         franchise = result["franchise"] ?: franchise
