@@ -18,7 +18,6 @@ object OpenVGDBManager {
 
     private var database: SQLiteDatabase? = null
     private const val DB_NAME = "openvgdb.sqlite"
-    private val columnCache = mutableMapOf<String, Int>()
     private var cachedNameColumn: String? = null
     private val nameCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
     private val missCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
@@ -125,23 +124,17 @@ object OpenVGDBManager {
             cursor.use { cursor ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "releaseTitleName", "TEMPsystemName")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "players", "releaseTitleName", "TEMPsystemName")
                     
                     keys.forEach { key ->
-                        val index = if (columnCache.containsKey(key)) {
-                            columnCache[key]!!
-                        } else {
-                            val idx = cursor.getColumnIndex(key)
-                            columnCache[key] = idx
-                            idx
-                        }
+                        val index = cursor.getColumnIndex(key)
 
                         if (index != -1) {
                             var value = cursor.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
-                                "romUsers" -> "users"
+                                "romUsers", "players" -> "users"
                                 "releaseTitleName" -> "name"
                                 "TEMPsystemName" -> "system"
                                 else -> key
@@ -198,23 +191,19 @@ object OpenVGDBManager {
             cursor.use { cursor ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "releaseTitleName", "TEMPsystemName")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "players", "releaseTitleName", "TEMPsystemName")
                     
                     keys.forEach { key ->
-                        val index = if (columnCache.containsKey(key)) {
-                            columnCache[key]!!
-                        } else {
-                            val idx = cursor.getColumnIndex(key)
-                            columnCache[key] = idx
-                            idx
-                        }
+                        val index = cursor.getColumnIndex(key)
 
                         if (index != -1) {
                             var value = cursor.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
-                                "romUsers" -> "users"
+                                "romUsers", "players" -> "users"
+                                "releaseTitleName" -> "name"
+                                "TEMPsystemName" -> "system"
                                 else -> key
                             }
                             if (targetKey == "name" && sanitize) value = sanitizeName(value)
@@ -302,23 +291,17 @@ object OpenVGDBManager {
             cursor.use { c ->
                 while (c.moveToNext()) {
                     val result = mutableMapOf<String, String>()
-                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName", "users", "romUsers", "TEMPsystemName")
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "releaseTitleName", "romName", "name", "romFileName", "users", "romUsers", "players", "TEMPsystemName")
                     
                     keys.forEach { key ->
-                        val index = if (columnCache.containsKey(key)) {
-                            columnCache[key]!!
-                        } else {
-                            val idx = cursor.getColumnIndex(key)
-                            columnCache[key] = idx
-                            idx
-                        }
+                        val index = c.getColumnIndex(key)
 
                         if (index != -1) {
-                            var value = cursor.getString(index).orEmpty()
+                            var value = c.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
-                                "romUsers" -> "users"
+                                "romUsers", "players" -> "users"
                                 "romName", "releaseTitleName", "romFileName" -> "name"
                                 "TEMPsystemName" -> "system"
                                 else -> key
@@ -472,7 +455,7 @@ object OpenVGDBManager {
                                 val targetKey = when (key) {
                                     "romReleaseDate" -> "releaseDate"
                                     "romGenre" -> "genre"
-                                    "romUsers" -> "users"
+                                    "romUsers", "players" -> "users"
                                     "romName", "releaseTitleName", "romFileName" -> "name"
                                     else -> key
                                 }

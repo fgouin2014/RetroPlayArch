@@ -110,144 +110,126 @@ object ConsoleMetadataScraper {
                             return@withPermit
                         }
 
-                        try {
-                            var metadataToUse: Map<String, *>? = null
-                            var source = ""
+                            try {
+                                val mergedMetadata = mutableMapOf<String, Any>()
+                                var sourceFound = false
+                                var source = ""
 
-                            // 1. Validation
-                            val romFile = File(game.path)
-                            
-                            if (!romFile.exists()) {
-                                val msg = "[FAIL] File not found: ${game.path}"
-                                enrichmentLog.add(msg)
-                                progressCallback(currentIndex, totalGames, game.label, msg)
-                                failedCount.incrementAndGet()
-                                return@withPermit
-                            }
-
-                            val isArcade = isArcadeSystem(game.system)
-                            
-                            // 0. PHOENIX: High-Fidelity Arcade Mapping (Priorité #1 si système Arcade)
-                            if (isArcade) {
-                                val romName = java.io.File(game.path).nameWithoutExtension
-                                com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
-                                val arcadeEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
-                                if (arcadeEntry != null) {
-                                    val arcadeMetadata = mapOf(
-                                        "name" to (arcadeEntry.name ?: ""),
-                                        "developer" to (arcadeEntry.manufacturer ?: ""),
-                                        "publisher" to (arcadeEntry.manufacturer ?: ""),
-                                        "releaseDate" to (arcadeEntry.year ?: ""),
-                                        "users" to if (arcadeEntry.players > 0) arcadeEntry.players.toString() else "",
-                                        "arcadeButtons" to if (arcadeEntry.count > 0) arcadeEntry.count.toString() else "",
-                                        "orientation" to (arcadeEntry.orientation ?: ""),
-                                        "description" to "Arcade Hardware"
-                                    )
-                                    enrichFromMetadata(context, gameDao, game, arcadeMetadata)
-                                    val msg = "[OK/ARCADE] Matched: ${game.label} -> ${arcadeEntry.name}"
-                                    enrichmentLog.add(msg)
-                                    progressCallback(currentIndex, totalGames, game.label, msg)
-                                    enrichedCount.incrementAndGet()
+                                // 1. Validation
+                                val romFile = File(game.path)
+                                if (!romFile.exists()) {
+                                    failedCount.incrementAndGet()
                                     return@withPermit
                                 }
-                            }
 
-                            // 2. MD5
-                            var currentMd5 = game.md5
-                            if (!isArcade && currentMd5.isEmpty()) {
-                                currentMd5 = PhoenixScannerUtils.calculateMd5(romFile)
-                                if (currentMd5.isNotEmpty()) {
-                                     gameDao.updateGame(game.copy(md5 = currentMd5))
+                                val isArcade = isArcadeSystem(game.system)
+                                
+                                // 2. MD5 (CRITICAL: Identification source for EVERYTHING in libretrodb.sqlite)
+                                var currentMd5 = game.md5
+                                if (currentMd5.isEmpty() || forceRefresh) {
+                                    currentMd5 = PhoenixScannerUtils.calculateMd5(romFile)
+                                    if (currentMd5.isNotEmpty() && currentMd5 != game.md5) {
+                                        gameDao.updateGame(game.copy(md5 = currentMd5))
+                                    }
                                 }
-                            }
 
-                            // 3. Cache
-                            if (currentMd5.isNotEmpty()) {
-                                val cached = gameDao.getRomByHash(currentMd5)
-                                if (cached != null) {
-                                    metadataToUse = mapOf(
-                                        "name" to cached.titre,
-                                        "developer" to cached.developpeur,
-                                        "publisher" to cached.editeur,
-                                        "releaseDate" to cached.dateSortie,
-                                        "genre" to cached.genre,
-                                        "description" to cached.synopsis
-                                    )
-                                    source = "[OK/CACHE]"
+                                // 3. PHOENIX: Local Cache Check
+                                if (currentMd5.isNotEmpty() && !forceRefresh) {
+                                    val cached = gameDao.getRomByHash(currentMd5)
+                                    if (cached != null) {
+                                        mergedMetadata["name"] = cached.titre ?: ""
+                                        mergedMetadata["developer"] = cached.developpeur ?: ""
+                                        mergedMetadata["genre"] = cached.genre ?: ""
+                                        mergedMetadata["description"] = cached.synopsis ?: ""
+                                        sourceFound = true
+                                    }
                                 }
-                            }
 
-                            // 4. RDB / VGDB
-                            if (metadataToUse == null) {
+                                // 4. PHOENIX V4.2: Multi-Source Fusion Pipeline
+                                
+                                // A. RDB/SQLite Lookup (Priority #1 for Official Title)
                                 val systemName = game.dbName.removeSuffix(".rdb")
                                 if (!loadedSystems.contains(systemName)) {
                                     RDBManager.loadSystem(context, systemName, forceReload = false) 
                                     loadedSystems.add(systemName)
                                 }
                                 
-                                val rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = game.md5, hintPath = game.path)
+                                val rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = currentMd5, hintPath = game.path)
                                 if (rdbMetadata != null) {
-                                    metadataToUse = rdbMetadata
+                                    mergedMetadata.putAll(rdbMetadata)
                                     source = if (systemName.contains("HBMAME", ignoreCase = true)) "[OK/HACK]" else "[OK/RDB]"
+                                    sourceFound = true
                                 } else if (isArcade) {
-                                    // PHOENIX: Parent-Matching Fallback for Arcade Clones
+                                    // Parent-Matching Fallback for Arcade Clones
                                     val parentName = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path)
                                     if (parentName != null) {
                                         val parentMetadata = RDBManager.getMetadata(context, systemName, parentName, md5 = "", hintPath = "$parentName.zip")
                                         if (parentMetadata != null) {
-                                            metadataToUse = parentMetadata
-                                            source = "[OK/PARENT-MATCH]"
+                                            mergedMetadata.putAll(parentMetadata)
+                                            source = "[OK/PARENT]"
+                                            sourceFound = true
                                         }
                                     }
                                 }
-                            }
 
-                            if (metadataToUse == null) {
-                                OpenVGDBManager.ensureLoaded(context)
-                                metadataToUse = OpenVGDBManager.getMetadataByCrc(game.crc)
-                                    ?: OpenVGDBManager.getMetadataByName(game.label, game.path, strict = false)
-                                source = "[OK/VGDB]"
-                            }
+                                // B. Arcade Mapping (Source of Truth for Player Count & Hardware)
+                                if (isArcade) {
+                                    val romName = java.io.File(game.path).nameWithoutExtension
+                                    com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+                                    val arcadeEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
+                                    if (arcadeEntry != null) {
+                                        // Merge into metadata (overwriting generic RDB devs with specific hardware)
+                                        mergedMetadata["players"] = arcadeEntry.players.toString()
+                                        mergedMetadata["arcadeButtons"] = arcadeEntry.count.toString()
+                                        mergedMetadata["orientation"] = arcadeEntry.orientation ?: ""
+                                        if (mergedMetadata["name"] == null) mergedMetadata["name"] = arcadeEntry.name ?: ""
+                                        
+                                        // PHOENIX: Hardware Resolution (Injecting into Developer field)
+                                        val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romName, arcadeEntry.manufacturer)
+                                        if (hardware != null) mergedMetadata["developer"] = hardware
+                                        
+                                        source = if (source.isEmpty()) "[OK/ARCADE]" else "$source+ARC"
+                                        sourceFound = true
+                                    }
+                                }
 
-                            // 5. ScreenScraper - DISABLED here (Use separate scrapeOnline for this)
-                            // if (metadataToUse == null && ssConsecutiveTimeouts.get() < MAX_SS_TIMEOUTS) { ... }
-                            
-                            val finalMetadata = metadataToUse
-                            if (finalMetadata != null) {
-                                enrichFromMetadata(context, gameDao, game, finalMetadata)
-                                
-                                // Enhanced Log Message with Type Identification
-                                val typeTag = when {
-                                    source == "[OK/HACK]" || game.path.contains("hack", ignoreCase = true) || game.path.contains("plus", ignoreCase = true) -> "[HACK] "
-                                    source == "[OK/PARENT-MATCH]" -> "[CLONE] "
-                                    isArcade && com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path) != null -> "[CLONE] "
-                                    else -> ""
+                                // C. OpenVGDB (Source of Truth for Console Players & Description)
+                                if (!isArcade || mergedMetadata["description"] == null) {
+                                    OpenVGDBManager.ensureLoaded(context)
+                                    val vgdbMetadata = OpenVGDBManager.getMetadataByCrc(game.crc) 
+                                        ?: OpenVGDBManager.getMetadataByMd5(currentMd5)
+                                        ?: OpenVGDBManager.getMetadataByName(game.label, game.path)
+                                    
+                                    if (vgdbMetadata != null) {
+                                        // Merge only missing or richer fields (don't overwrite RDB title)
+                                        if (mergedMetadata["users"] == null) mergedMetadata["users"] = vgdbMetadata["users"] ?: ""
+                                        if (mergedMetadata["description"] == null) mergedMetadata["description"] = vgdbMetadata["description"] ?: ""
+                                        if (mergedMetadata["genre"] == null) mergedMetadata["genre"] = vgdbMetadata["genre"] ?: ""
+                                        if (mergedMetadata["name"] == null) mergedMetadata["name"] = vgdbMetadata["name"] ?: ""
+                                        
+                                        source = if (source.isEmpty()) "[OK/VGDB]" else "$source+VGDB"
+                                        sourceFound = true
+                                    }
                                 }
-                                
-                                val msg = "$source ${typeTag}Matched: ${game.label} -> ${finalMetadata["name"] ?: ""}"
-                                enrichmentLog.add(msg)
-                                progressCallback(currentIndex, totalGames, game.label, msg)
-                                enrichedCount.incrementAndGet()
-                            } else {
-                                // For failed arcade games, try to identify if it's a clone/hack for better logging
-                                val typeTag = when {
-                                    game.path.contains("hack", ignoreCase = true) || game.path.contains("plus", ignoreCase = true) -> "[HACK] "
-                                    isArcade && com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getParentRomName(game.path) != null -> "[CLONE] "
-                                    else -> ""
+
+                                if (sourceFound) {
+                                    enrichFromMetadata(context, gameDao, game, mergedMetadata)
+                                    val msg = "$source Matched: ${game.label} -> ${mergedMetadata["name"] ?: ""}"
+                                    enrichmentLog.add(msg)
+                                    progressCallback(currentIndex, totalGames, game.label, msg)
+                                    enrichedCount.incrementAndGet()
+                                } else {
+                                    val msg = "[FAIL] No match found: ${game.label}"
+                                    enrichmentLog.add(msg)
+                                    progressCallback(currentIndex, totalGames, game.label, msg)
+                                    gameDao.updateGame(game.copy(
+                                        localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name,
+                                        enrichedAt = System.currentTimeMillis()
+                                    ))
+                                    failedCount.incrementAndGet()
                                 }
-                                val msg = "[FAIL] ${typeTag}No match: ${game.label}"
-                                enrichmentLog.add(msg)
-                                progressCallback(currentIndex, totalGames, game.label, msg)
-                                
-                                // PHOENIX: Mark as FAILED locally
-                                gameDao.updateGame(game.copy(
-                                    localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED.name,
-                                    enrichedAt = System.currentTimeMillis()
-                                ))
-                                failedCount.incrementAndGet()
-                            }
                             
-                        } catch (e: Exception) {
+                            } catch (e: Exception) {
                             errors.add("${game.label}: ${e.message}")
                             val msg = "[ERROR] ${game.label}: ${e.message}"
                             enrichmentLog.add(msg)
@@ -325,53 +307,52 @@ object ConsoleMetadataScraper {
         fun getValue(vararg keys: String): String {
             for (key in keys) {
                 val value = metadata[key]
-                if (value != null) return value.toString().trim()
+                if (value != null && value.toString().isNotEmpty()) return value.toString().trim()
             }
             return ""
         }
 
+        // PHOENIX V4.2: Intelligent Merge
+        // 1. RDB Title is the source of truth if provided
+        val newName = getValue("name", "releaseTitleName").takeIf { it.isNotEmpty() } ?: game.name
+        
+        // 2. Year handling
         var releasedStr = getValue("Release", "release", "Year", "releaseyear", "releaseDate")
-        // Handle VGDB date (YYYY-MM-DD or YYYY)
         if (releasedStr.length > 4) releasedStr = releasedStr.substring(0, 4)
         
+        // 3. Developer/Publisher handling
         val rawDeveloper = getValue("Developer", "developer")
         val rawPublisher = getValue("Publisher", "publisher")
         
-        // PHOENIX V42: PERSISTENT Hardware Resolution
-        // We look up the specific board (CPS, Neo-Geo, etc.) and save it as the Publisher/Developer
-        // to ensure the Dashboard UI can permanently use the 2-column layout.
+        // 4. Arcade Hardware Override
         val isArcade = isArcadeSystem(game.system)
         val romBaseName = java.io.File(game.path).nameWithoutExtension
         val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romBaseName, rawPublisher)
         
-        val developer = if (isArcade && hardware != null) hardware else rawDeveloper
-        val publisher = if (isArcade && hardware != null) hardware else rawPublisher
+        val developer = if (isArcade && hardware != null) hardware else rawDeveloper.takeIf { it.isNotEmpty() } ?: game.developer
+        val publisher = if (isArcade && hardware != null) hardware else rawPublisher.takeIf { it.isNotEmpty() } ?: game.publisher
 
-        var genre = getValue("Genre", "genre")
-        val description = getValue("Description", "description")
-        val usersCount = getValue("users", "players") // PHOENIX: Consistency Fix
+        // 5. Genre & Description (Merged from multiple sources)
+        val genre = getValue("Genre", "genre").takeIf { it.isNotEmpty() } ?: game.genre
+        val description = getValue("Description", "description").takeIf { it.isNotEmpty() } ?: game.description
+        
+        // 6. Players (CRITICAL FIX: Merged from ArcadeMapping or OpenVGDB)
+        val playersSource = getValue("players", "users", "romUsers")
+        val usersCount = playersSource.takeIf { it.isNotEmpty() } ?: game.users
 
         val enrichedGame = game.copy(
-            name = (metadata["name"] ?: game.name).toString(), // PHOENIX: Ensure title is updated
+            name = newName,
             developer = developer,
             publisher = publisher,
             genre = genre,
             description = description,
-            users = usersCount, // PHOENIX: Save Player Count (WAS MISSING)
-            releaseyear = releasedStr.toIntOrNull() ?: 0,
+            users = usersCount,
+            releaseyear = releasedStr.toIntOrNull() ?: game.releaseyear.takeIf { it > 0 } ?: 0,
             localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name,
             enrichedAt = System.currentTimeMillis()
         )
 
-        // PHOENIX: Tag Extraction Fallback
-        if (genre.isEmpty()) {
-            val extractedTag = extractTagsFromName(game.label) ?: extractTagsFromName(game.path) ?: ""
-            if (extractedTag.isNotEmpty()) {
-                genre = extractedTag
-            }
-        }
-
-        // PHOENIX V16: Re-resolve media after enrichment (metadata might have changed identifying names)
+        // PHOENIX V16: Re-resolve media after enrichment
         val thumbnailsDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
         val finalGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPathsForEntity(enrichedGame, thumbnailsDir)
         
@@ -532,9 +513,7 @@ object ConsoleMetadataScraper {
     }
 
     private fun isArcadeSystem(system: String): Boolean {
-        return system.contains("MAME", ignoreCase = true) || 
-               system.contains("FBNeo", ignoreCase = true) ||
-               system.contains("FinalBurn", ignoreCase = true) ||
-               system.contains("Arcade", ignoreCase = true)
+        // PHOENIX: Use official PlaylistManager for reliable identification of CPS-1, Neo Geo, etc.
+        return com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(system)?.isArcade == true
     }
 }
