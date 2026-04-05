@@ -6,6 +6,7 @@ import java.io.File
 import com.retroplayarch.browser.retroplay.db.RomMetadataEntity
 import com.retroplayarch.browser.retroplay.db.RDBManager
 import com.retroplayarch.browser.retroplay.db.OpenVGDBManager
+import com.retroplayarch.browser.retroplay.db.ArcadeMappingManager
 import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import java.io.PrintWriter
 import kotlinx.coroutines.Dispatchers
@@ -125,6 +126,31 @@ object ConsoleMetadataScraper {
                             }
 
                             val isArcade = isArcadeSystem(game.system)
+                            
+                            // 0. PHOENIX: High-Fidelity Arcade Mapping (Priorité #1 si système Arcade)
+                            if (isArcade) {
+                                val romName = java.io.File(game.path).nameWithoutExtension
+                                com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+                                val arcadeEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
+                                if (arcadeEntry != null) {
+                                    val arcadeMetadata = mapOf(
+                                        "name" to (arcadeEntry.name ?: ""),
+                                        "developer" to (arcadeEntry.manufacturer ?: ""),
+                                        "publisher" to (arcadeEntry.manufacturer ?: ""),
+                                        "releaseDate" to (arcadeEntry.year ?: ""),
+                                        "users" to if (arcadeEntry.players > 0) arcadeEntry.players.toString() else "",
+                                        "arcadeButtons" to if (arcadeEntry.count > 0) arcadeEntry.count.toString() else "",
+                                        "orientation" to (arcadeEntry.orientation ?: ""),
+                                        "description" to "Arcade Hardware"
+                                    )
+                                    enrichFromMetadata(context, gameDao, game, arcadeMetadata)
+                                    val msg = "[OK/ARCADE] Matched: ${game.label} -> ${arcadeEntry.name}"
+                                    enrichmentLog.add(msg)
+                                    progressCallback(currentIndex, totalGames, game.label, msg)
+                                    enrichedCount.incrementAndGet()
+                                    return@withPermit
+                                }
+                            }
 
                             // 2. MD5
                             var currentMd5 = game.md5
@@ -323,12 +349,15 @@ object ConsoleMetadataScraper {
 
         var genre = getValue("Genre", "genre")
         val description = getValue("Description", "description")
+        val usersCount = getValue("users", "players") // PHOENIX: Consistency Fix
 
         val enrichedGame = game.copy(
+            name = (metadata["name"] ?: game.name).toString(), // PHOENIX: Ensure title is updated
             developer = developer,
             publisher = publisher,
             genre = genre,
             description = description,
+            users = usersCount, // PHOENIX: Save Player Count (WAS MISSING)
             releaseyear = releasedStr.toIntOrNull() ?: 0,
             localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name,
             enrichedAt = System.currentTimeMillis()
@@ -453,12 +482,13 @@ object ConsoleMetadataScraper {
                             if (result != null) {
                                 // Update game with SS info
                                 val updated = game.copy(
+                                    name = (result["name"] ?: game.name) as String,
                                     description = (result["description"] ?: game.description) as String,
                                     genre = (result["genre"] ?: game.genre) as String,
                                     releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
                                     developer = (result["developer"] ?: game.developer) as String,
                                     publisher = (result["publisher"] ?: game.publisher) as String,
-                                    users = (result["players"] ?: game.users) as String, // PHOENIX: Save Player Count
+                                    users = (result["users"] ?: result["players"] ?: game.users) as String, // PHOENIX: Save Player Count (CONSISTENCY FIX)
                                     remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED.name,
                                     enrichedAt = System.currentTimeMillis()
                                 )

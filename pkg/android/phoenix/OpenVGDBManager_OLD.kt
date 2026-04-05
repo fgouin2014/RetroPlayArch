@@ -1,0 +1,290 @@
+package com.retroplayarch.browser.retroplay.db
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * OpenVGDBManager - Handles lookups in the pre-populated openvgdb.sqlite database.
+ * Used for high-fidelity CRC-based matching.
+ */
+object OpenVGDBManager {
+
+    private var database: SQLiteDatabase? = null
+    private const val DB_NAME = "openvgdb.sqlite"
+    private val columnCache = mutableMapOf<String, Int>()
+    private var cachedNameColumn: String? = null
+    private val nameCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+    private val loadMutex = Mutex()
+
+    /**
+     * Extracts the database from assets to internal storage if necessary and opens it.
+     */
+    suspend fun ensureLoaded(context: Context) = loadMutex.withLock {
+        if (database != null) return@withLock
+        
+        withContext(Dispatchers.IO) {
+        
+        try {
+            val dbFile = File(context.filesDir, "databases/$DB_NAME")
+            var isNew = false
+            if (!dbFile.exists()) {
+                isNew = true
+                dbFile.parentFile?.mkdirs()
+                context.assets.open("database/$DB_NAME").use { input ->
+                    FileOutputStream(dbFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                android.util.Log.i("OpenVGDB", "Database extracted from assets")
+            }
+            
+            // Open in READWRITE temporarily to create indexes if needed
+            val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE)
+            
+            // CRITICAL: Ensure indexes exist for speed.
+            // romHashCRC is used for primary lookups. Name lookups are the second bottleneck.
+            try {
+                // Check if we need to upgrade indexes (e.g. for COLLATE NOCASE)
+                val prefs = context.getSharedPreferences("openvgdb_prefs", Context.MODE_PRIVATE)
+                val lastIndexVersion = prefs.getInt("index_version", 0)
+                val CURRENT_INDEX_VERSION = 2
+                
+                if (lastIndexVersion < CURRENT_INDEX_VERSION) {
+                    android.util.Log.i("OpenVGDB", "Upgrading indexes to version $CURRENT_INDEX_VERSION...")
+                    db.execSQL("DROP INDEX IF EXISTS idx_roms_crc")
+                    db.execSQL("DROP INDEX IF EXISTS idx_roms_name")
+                    prefs.edit().putInt("index_version", CURRENT_INDEX_VERSION).apply()
+                }
+
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_roms_crc ON ROMS (romHashCRC)")
+                
+                // Detect name column for indexing
+                val nameCol = try {
+                    db.rawQuery("PRAGMA table_info(ROMS)", null).use { cursor ->
+                        var found = "romFileName"
+                        val nameIdx = cursor.getColumnIndex("name")
+                        while (cursor.moveToNext()) {
+                            val colName = if (nameIdx != -1) cursor.getString(nameIdx) else ""
+                            if (colName == "name") { found = "name"; break }
+                            if (colName == "romName") found = "romName"
+                        }
+                        found
+                    }
+                } catch (e: Exception) { "romFileName" }
+                
+                // Use COLLATE NOCASE to allow indexes to be used with LIKE 'prefix%' and case-insensitive matches
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_roms_name ON ROMS ($nameCol COLLATE NOCASE)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_roms_filename ON ROMS (romFileName COLLATE NOCASE)")
+                
+                android.util.Log.i("OpenVGDB", "Indexes verified/created on ROMS ($nameCol, romFileName, romHashCRC) with NOCASE support")
+            } catch (e: Exception) {
+                android.util.Log.e("OpenVGDB", "Failed to create indexes: ${e.message}")
+            }
+            
+            database = db
+            android.util.Log.i("OpenVGDB", "Database opened successfully (RW mode for indexing)")
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+}
+
+    private fun Context.filesContext(): File = filesDir
+
+    /**
+     * Looks up metadata for a game by its CRC32.
+     * Table: ROMS, Columns: romID, romHashCRC, name, releaseDate, genre, developer, etc.
+     * Note: CRC in OpenVGDB is often stored as HEX string.
+     */
+    fun getMetadataByCrc(crc: String): Map<String, String>? {
+        val db = database ?: return null
+        if (crc.isEmpty()) return null
+        
+        val startTime = System.currentTimeMillis()
+        val cleanCrc = crc.trim().uppercase()
+        val query = "SELECT * FROM ROMS WHERE romHashCRC = ? LIMIT 1"
+        
+        return try {
+            db.rawQuery(query, arrayOf(cleanCrc)).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val result = mutableMapOf<String, String>()
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name")
+                    
+                    keys.forEach { key ->
+                        val index = if (columnCache.containsKey(key)) {
+                            columnCache[key]!!
+                        } else {
+                            val idx = cursor.getColumnIndex(key)
+                            columnCache[key] = idx
+                            idx
+                        }
+
+                        if (index != -1) {
+                            val value = cursor.getString(index).orEmpty()
+                            val targetKey = when (key) {
+                                "romReleaseDate" -> "releaseDate"
+                                "romGenre" -> "genre"
+                                else -> key
+                            }
+                            if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
+                                result[targetKey] = value
+                            }
+                        }
+                    }
+                    val duration = System.currentTimeMillis() - startTime
+                    if (duration > 50) {
+                        android.util.Log.w("OpenVGDB", "Slow query for CRC $cleanCrc: ${duration}ms")
+                    }
+                    result
+                } else null
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("OpenVGDB", "Error querying metadata by CRC: ${e.message}")
+            null
+        }
+    }
+
+    /**
+     * Fallback: Lookup by Name if CRC fails.
+     * @param hintPath Optional path or filename used for region disambiguation (e.g. "USA", "Japan")
+     */
+    fun getMetadataByName(name: String, hintPath: String? = null, strict: Boolean = false): Map<String, String>? {
+        val db = database ?: return null
+        val startTime = System.currentTimeMillis()
+
+        // MEMORY CACHE: Quick return if we already matched this exact string in this session
+        nameCache[name]?.let { return it }
+
+        // Detect the correct name column dynamically once to avoid crashes and redundant PRAGMA calls
+        val nameColumn = cachedNameColumn ?: try {
+            db.rawQuery("PRAGMA table_info(ROMS)", null).use { cursor ->
+                var found = "romFileName"
+                val nameIdx = cursor.getColumnIndex("name")
+                while (cursor.moveToNext()) {
+                    val colName = if (nameIdx != -1) cursor.getString(nameIdx) else ""
+                    if (colName == "name") { found = "name"; break }
+                    if (colName == "romName") found = "romName"
+                    if (colName == "releaseTitleName") found = "releaseTitleName"
+                }
+                cachedNameColumn = found
+                found
+            }
+        } catch (e: Exception) {
+            "romFileName"
+        }
+
+        // Fetch multiple results (LIMIT 15) to allow region disambiguation.
+        // We check BOTH Name and romFileName
+        val exactQuery = "SELECT * FROM ROMS WHERE $nameColumn = ? OR romFileName = ? LIMIT 15"
+        
+        fun queryDb(sql: String, args: Array<String>): List<Map<String, String>> {
+            val results = mutableListOf<Map<String, String>>()
+            db.rawQuery(sql, args).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val result = mutableMapOf<String, String>()
+                    val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "romName", "releaseTitleName", "romFileName")
+                    
+                    keys.forEach { key ->
+                        val index = if (columnCache.containsKey(key)) {
+                            columnCache[key]!!
+                        } else {
+                            val idx = cursor.getColumnIndex(key)
+                            columnCache[key] = idx
+                            idx
+                        }
+
+                        if (index != -1) {
+                            val value = cursor.getString(index).orEmpty()
+                            val targetKey = when (key) {
+                                "romReleaseDate" -> "releaseDate"
+                                "romGenre" -> "genre"
+                                "romName", "releaseTitleName", "romFileName" -> "name"
+                                else -> key
+                            }
+                            if (!result.containsKey(targetKey) || result[targetKey].isNullOrEmpty()) {
+                                result[targetKey] = value
+                            }
+                        }
+                    }
+                    results.add(result)
+                }
+            }
+            return results
+        }
+
+        fun findBestMatch(candidates: List<Map<String, String>>): Map<String, String>? {
+            if (candidates.isEmpty()) return null
+            if (candidates.size == 1 || hintPath == null) return candidates[0]
+
+            val regions = listOf("USA", "Japan", "Europe", "World", "France", "Germany", "Italy", "Spain", "UK", "Australia")
+            val targetRegions = regions.filter { hintPath.contains(it, ignoreCase = true) }
+            
+            if (targetRegions.isEmpty()) return candidates[0]
+
+            return candidates.maxByOrNull { candidate ->
+                var score = 0
+                val candidateName = candidate["name"] ?: ""
+                val candidateFile = candidate["romFileName"] ?: ""
+                
+                // 1. Region Scoring (+10 per matching region)
+                targetRegions.forEach { region ->
+                    if (candidateName.contains(region, ignoreCase = true) || 
+                        candidateFile.contains(region, ignoreCase = true)) {
+                        score += 10
+                    }
+                }
+                
+                // 2. Proximity Scoring: If hintPath contains candidateFile exactly (sans ext), massive boost
+                val cleanFile = candidateFile.substringBeforeLast(".").trim()
+                if (cleanFile.isNotEmpty() && hintPath.contains(cleanFile, ignoreCase = true)) {
+                    score += 20
+                }
+                
+                // 3. Negative scoring for mismatched regions if many targets detected
+                if (targetRegions.contains("USA") && candidateName.contains("Japan")) score -= 5
+                if (targetRegions.contains("Japan") && candidateName.contains("USA")) score -= 5
+                
+                score
+            }
+        }
+
+        return try {
+            // PHASE 1: Exact matches on Name or File
+            var candidates = queryDb(exactQuery, arrayOf(name, name))
+            var result = findBestMatch(candidates)
+            
+            if (result == null && !strict) {
+                // PHASE 2: Prefix match on both columns
+                // This captures variations like "Advanced Dungeons & Dragons..." vs "AD&D..." 
+                // if we search for the shared prefix.
+                candidates = queryDb("SELECT * FROM ROMS WHERE $nameColumn LIKE ? OR romFileName LIKE ? LIMIT 15", arrayOf("$name%", "$name%"))
+                result = findBestMatch(candidates)
+                
+                if (result == null && name.length >= 4) {
+                    // PHASE 3: Fuzzy Match
+                    candidates = queryDb("SELECT * FROM ROMS WHERE $nameColumn LIKE ? OR romFileName LIKE ? LIMIT 15", arrayOf("%$name%", "%$name%"))
+                    result = findBestMatch(candidates)
+                }
+            }
+
+            val duration = System.currentTimeMillis() - startTime
+            if (duration > 50) {
+                android.util.Log.d("OpenVGDB", "Query for Name $name: ${duration}ms ${if (result != null) "[OK]" else "[MISS]"}")
+            }
+            
+            if (result != null) {
+                nameCache[name] = result
+            }
+            result
+        } catch (e: Exception) {
+            android.util.Log.e("OpenVGDB", "Error querying metadata by Name: ${e.message}")
+            null
+        }
+    }
+}

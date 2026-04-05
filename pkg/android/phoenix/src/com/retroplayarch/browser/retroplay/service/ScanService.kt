@@ -510,12 +510,13 @@ class ScanService : Service() {
 
                             if (result != null) {
                                 val updated = gameEntity.copy(
+                                    name = (result["name"] ?: gameEntity.name) as String, // PHOENIX: Update cleaned name
                                     description = (result["description"] ?: gameEntity.description) as String,
                                     genre = (result["genre"] ?: gameEntity.genre) as String,
                                     releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: gameEntity.releaseyear,
                                     developer = (result["developer"] ?: gameEntity.developer) as String,
                                     publisher = (result["publisher"] ?: gameEntity.publisher) as String,
-                                    users = (result["players"] ?: gameEntity.users) as String,
+                                    users = (result["users"] ?: result["players"] ?: gameEntity.users) as String, // PHOENIX: Save Player Count (CONSISTENCY FIX)
                                     remoteStatus = com.retroplayarch.browser.retroplay.scan.RemoteStatus.SCRAPED.name,
                                     enrichedAt = System.currentTimeMillis()
                                 )
