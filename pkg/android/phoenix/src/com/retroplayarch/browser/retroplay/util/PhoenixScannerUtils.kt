@@ -178,7 +178,7 @@ object PhoenixScannerUtils {
                         val buffer = ByteArray(8192)
                         var read: Int
                         
-                        // PHOENIX: Skip NES header for RDB parity (Consistent with CRC logic)
+                        // PHOENIX: Skip NES/SNES header for RDB parity (Consistent with CRC logic)
                         if (entry.name.endsWith(".nes", ignoreCase = true)) {
                             val header = ByteArray(16)
                             val headerRead = zis.read(header)
@@ -187,6 +187,12 @@ object PhoenixScannerUtils {
                                 // Header skipped
                             } else if (headerRead > 0) {
                                 digest.update(header, 0, headerRead)
+                            }
+                        } else if (entry.name.endsWith(".smc", ignoreCase = true)) {
+                            // SNES Copier Header: 512 bytes
+                            if (entry.size != -1L && entry.size % 1024 == 512L) {
+                                val dummy = ByteArray(512)
+                                zis.read(dummy)
                             }
                         }
 
@@ -207,7 +213,7 @@ object PhoenixScannerUtils {
             val digest = MessageDigest.getInstance("MD5")
             val buffer = ByteArray(8192)
             file.inputStream().use { input ->
-                // PHOENIX: Skip NES header for RDB parity
+                // PHOENIX: Skip NES/SNES header for RDB parity
                 if (file.extension.lowercase() == "nes") {
                     val header = ByteArray(16)
                     val read = input.read(header)
@@ -216,6 +222,11 @@ object PhoenixScannerUtils {
                         // Header skipped
                     } else if (read > 0) {
                         digest.update(header, 0, read)
+                    }
+                } else if (file.extension.lowercase() == "smc") {
+                    if (file.length() % 1024 == 512L) {
+                        val dummy = ByteArray(512)
+                        input.read(dummy)
                     }
                 }
 
