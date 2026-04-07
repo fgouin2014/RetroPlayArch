@@ -157,6 +157,10 @@ object ConsoleMetadataScraper {
                                 val rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = currentMd5, hintPath = game.path)
                                 if (rdbMetadata != null) {
                                     mergedMetadata.putAll(rdbMetadata)
+                                    // PHOENIX V4.4: If RDB has baked 'users' (players), use it
+                                    if (rdbMetadata.containsKey("users")) {
+                                        mergedMetadata["players"] = rdbMetadata["users"]?.toString() ?: ""
+                                    }
                                     source = if (systemName.contains("HBMAME", ignoreCase = true)) "[OK/HACK]" else "[OK/RDB]"
                                     sourceFound = true
                                 } else if (isArcade) {
@@ -179,7 +183,10 @@ object ConsoleMetadataScraper {
                                     val arcadeEntry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
                                     if (arcadeEntry != null) {
                                         // Merge into metadata (overwriting generic RDB devs with specific hardware)
-                                        mergedMetadata["players"] = arcadeEntry.players.toString()
+                                        // Priority: Use baked RDB users if available, otherwise ArcadeMapping
+                                        if (mergedMetadata["players"] == null || (mergedMetadata["players"] as? String).isNullOrEmpty()) {
+                                            mergedMetadata["players"] = arcadeEntry.players.toString()
+                                        }
                                         mergedMetadata["arcadeButtons"] = arcadeEntry.count.toString()
                                         mergedMetadata["orientation"] = arcadeEntry.orientation ?: ""
                                         if (mergedMetadata["name"] == null) mergedMetadata["name"] = arcadeEntry.name ?: ""

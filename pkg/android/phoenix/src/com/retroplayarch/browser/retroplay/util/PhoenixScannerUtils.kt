@@ -177,6 +177,19 @@ object PhoenixScannerUtils {
                         val digest = MessageDigest.getInstance("MD5")
                         val buffer = ByteArray(8192)
                         var read: Int
+                        
+                        // PHOENIX: Skip NES header for RDB parity (Consistent with CRC logic)
+                        if (entry.name.endsWith(".nes", ignoreCase = true)) {
+                            val header = ByteArray(16)
+                            val headerRead = zis.read(header)
+                            if (headerRead == 16 && header[0].toInt().toChar() == 'N' && header[1].toInt().toChar() == 'E' && 
+                                header[2].toInt().toChar() == 'S' && header[3] == 0x1A.toByte()) {
+                                // Header skipped
+                            } else if (headerRead > 0) {
+                                digest.update(header, 0, headerRead)
+                            }
+                        }
+
                         while (zis.read(buffer).also { read = it } != -1) {
                             digest.update(buffer, 0, read)
                         }
@@ -194,6 +207,18 @@ object PhoenixScannerUtils {
             val digest = MessageDigest.getInstance("MD5")
             val buffer = ByteArray(8192)
             file.inputStream().use { input ->
+                // PHOENIX: Skip NES header for RDB parity
+                if (file.extension.lowercase() == "nes") {
+                    val header = ByteArray(16)
+                    val read = input.read(header)
+                    if (read == 16 && header[0].toInt().toChar() == 'N' && header[1].toInt().toChar() == 'E' && 
+                        header[2].toInt().toChar() == 'S' && header[3] == 0x1A.toByte()) {
+                        // Header skipped
+                    } else if (read > 0) {
+                        digest.update(header, 0, read)
+                    }
+                }
+
                 var read: Int
                 while (input.read(buffer).also { read = it } != -1) {
                     digest.update(buffer, 0, read)

@@ -775,7 +775,7 @@ class LibraryViewModel(
 
             flow.collectLatest { games ->
                 withContext(Dispatchers.Default) {
-                    val sortedGames = games.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                    val sortedGames = games.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
                     
                     val showFailures = getApplication<Application>().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_FAILURES, true)
                     var sourceList = sortedGames.filter { 

@@ -107,7 +107,7 @@ class RDBSqliteHelper(private val context: Context) {
                    reg.name as region_name,
                    gen.name as genre_name
             FROM roms r
-            INNER JOIN games g ON r.serial_id = g.serial_id
+            INNER JOIN games g ON r.id = g.id
             LEFT JOIN platforms p ON g.platform_id = p.id
             LEFT JOIN developers d ON g.developer_id = d.id
             LEFT JOIN publishers pub ON g.publisher_id = pub.id
@@ -140,9 +140,29 @@ class RDBSqliteHelper(private val context: Context) {
         val platformId = getPlatformId(system) ?: return names.associateWith { emptyList() }
 
         val results = mutableMapOf<String, MutableList<Map<String, Any>>>()
-        names.forEach { results[it] = mutableListOf() }
+        val queryNamesMapping = mutableMapOf<String, MutableList<String>>() 
 
-        names.chunked(450).forEach { chunk ->
+        names.forEach { originalName ->
+            results[originalName] = mutableListOf()
+            val variants = mutableListOf(originalName)
+            
+            // PHOENIX: Clean name for No-Intro 2024 matching
+            // "Super Mario Bros. (USA).nes" -> "Super Mario Bros."
+            val cleanName = originalName
+                .replace(Regex("\\s*\\([^)]*\\)"), "") // Strip (...)
+                .replace(Regex("\\s*\\[[^]]*\\]"), "") // Strip [...]
+                .trim()
+            
+            if (cleanName != originalName && cleanName.isNotEmpty()) {
+                variants.add(cleanName)
+            }
+            queryNamesMapping[originalName] = variants
+        }
+
+        // Collect all variants for the SQL IN clause
+        val allQueryVariants = queryNamesMapping.values.flatten().distinct()
+
+        allQueryVariants.chunked(450).forEach { chunk ->
             val placeholders = chunk.joinToString(",") { "?" }
             val query = """
                 SELECT g.*, 
@@ -153,7 +173,7 @@ class RDBSqliteHelper(private val context: Context) {
                        reg.name as region_name,
                        gen.name as genre_name
                 FROM games g
-                LEFT JOIN roms r ON g.serial_id = r.serial_id
+                LEFT JOIN roms r ON g.id = r.id
                 LEFT JOIN platforms p ON g.platform_id = p.id
                 LEFT JOIN developers d ON g.developer_id = d.id
                 LEFT JOIN publishers pub ON g.publisher_id = pub.id
@@ -168,19 +188,21 @@ class RDBSqliteHelper(private val context: Context) {
                 db.rawQuery(query, args).use { cursor ->
                     while (cursor.moveToNext()) {
                         val meta = mapCursorToMetadata(cursor)
-                        val fullName = meta["name"] as? String // mapCursorToMetadata maps full_name to name
-                        val displayName = meta["display_name"] as? String
+                        val fullName = meta["name"] as? String
+                        val displayName = getStringSafe(cursor, "display_name")
                         
-                        chunk.forEach { requestedName ->
-                            if (requestedName.equals(fullName, ignoreCase = true) || 
-                                requestedName.equals(displayName, ignoreCase = true)) {
-                                results[requestedName]?.add(meta)
+                        queryNamesMapping.forEach { (originalName, variants) ->
+                            if (variants.any { v -> 
+                                v.equals(fullName, ignoreCase = true) || 
+                                v.equals(displayName, ignoreCase = true) 
+                            }) {
+                                results[originalName]?.add(meta)
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
-                Log.e("RDBSqliteHelper", "Bulk query failed", e)
+                Log.e("RDBSqliteHelper", "Error in findByNameBulk", e)
             }
         }
         return results
@@ -255,26 +277,27 @@ class RDBSqliteHelper(private val context: Context) {
         } catch (e: Exception) { null }
     }
 
+    private fun getStringSafe(cursor: android.database.Cursor, col: String): String? {
+        val idx = cursor.getColumnIndex(col)
+        return if (idx >= 0) cursor.getString(idx) else null
+    }
+
     private fun mapCursorToMetadata(cursor: android.database.Cursor): Map<String, Any> {
         val map = mutableMapOf<String, Any>()
         
-        fun getStringSafe(col: String): String? {
-            val idx = cursor.getColumnIndex(col)
-            return if (idx >= 0) cursor.getString(idx) else null
-        }
-
         // Essential fields for RDBManager compatibility
-        getStringSafe("full_name")?.let { map["name"] = it }
-        
-        getStringSafe("serial_id")?.let { map["serial"] = it }
-        getStringSafe("rom_name")?.let { map["rom_name"] = it }
-        getStringSafe("rom_md5")?.let { map["md5"] = it }
+        getStringSafe(cursor, "full_name")?.let { map["name"] = it }
+        getStringSafe(cursor, "display_name")?.let { map["display_name"] = it }
+        getStringSafe(cursor, "serial_id")?.let { map["serial"] = it }
+        getStringSafe(cursor, "rom_name")?.let { map["rom_name"] = it }
+        getStringSafe(cursor, "rom_md5")?.let { map["md5"] = it }
+        getStringSafe(cursor, "users")?.let { map["users"] = it }
         
         // Metadata fields
-        getStringSafe("developer_name")?.let { map["developer"] = it }
-        getStringSafe("publisher_name")?.let { map["publisher"] = it }
-        getStringSafe("genre_name")?.let { map["genre"] = it }
-        getStringSafe("region_name")?.let { map["region"] = it }
+        getStringSafe(cursor, "developer_name")?.let { map["developer"] = it }
+        getStringSafe(cursor, "publisher_name")?.let { map["publisher"] = it }
+        getStringSafe(cursor, "genre_name")?.let { map["genre"] = it }
+        getStringSafe(cursor, "region_name")?.let { map["region"] = it }
         
         val yearIdx = cursor.getColumnIndex("release_year")
         if (yearIdx >= 0) {
