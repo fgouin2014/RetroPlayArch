@@ -144,6 +144,7 @@ wiiu/wut/elf2rpl/elf2rpl
 # Android
 /pkg/android/phoenix/obj/
 /pkg/android/phoenix/assets/
+!/pkg/android/phoenix/assets/database/libretrodb_v2.sqlite
 /pkg/android/phoenix/libs/
 /pkg/android/phoenix/bin/
 /pkg/android/phoenix/gen/
