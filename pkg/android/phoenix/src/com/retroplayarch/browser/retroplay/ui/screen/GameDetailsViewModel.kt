@@ -404,14 +404,27 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                  com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.name, md5 = game.md5)
             } else null
 
-            // 3. Extract New Description
+            // 3. Extract New Metadata
             val newDesc = localMeta?.description.takeIf { !it.isNullOrEmpty() } 
                 ?: (rdbMeta?.get("description") as? String) 
                 ?: ""
+            
+            val newUsers = localMeta?.players.takeIf { !it.isNullOrEmpty() }
+                ?: (rdbMeta?.get("users")?.toString())
+                ?: ""
 
-            if (newDesc.isNotEmpty() && newDesc != game.description) {
-                val updatedGame = game.copy(description = newDesc)
-                _uiState.update { it.copy(game = updatedGame) }
+            if ((newDesc.isNotEmpty() && newDesc != game.description) || (newUsers.isNotEmpty() && newUsers != game.users)) {
+                val updatedGame = game.copy(
+                    description = if (newDesc.isNotEmpty()) newDesc else game.description,
+                    users = if (newUsers.isNotEmpty()) newUsers else game.users,
+                    isUserModified = true
+                )
+                // Persistence
+                com.retroplayarch.browser.retroplay.GameDataManager.updateGameMetadata(context, updatedGame)
+                
+                withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    _uiState.update { it.copy(game = updatedGame) }
+                }
             }
         }
     }
@@ -673,6 +686,20 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                 return@withContext nameResult
             }
 
+            // 3.5. PHOENIX: Deep RDB Lookup (Libretro SQLite) for official metadata baseline
+            val dbName = game.dbName.removeSuffix(".lpl").removeSuffix(".rdb")
+            if (dbName.isNotEmpty()) {
+                com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+                val rdbResult = com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, game.name, md5 = md5)
+                if (rdbResult != null) {
+                    android.util.Log.d("GameDetailsVM", "[$gameLogName] Local SUCCESS (RDB Match).")
+                    // Map RDB users to string for consistency
+                    val finalMap = rdbResult.toMutableMap()
+                    rdbResult["users"]?.let { finalMap["users"] = it.toString() }
+                    return@withContext finalMap.mapValues { it.value.toString() }
+                }
+            }
+
             // 4. Final Resort: Online Search only if everything local failed
             android.util.Log.i("GameDetailsVM", "[$gameLogName] [AUTO] Local failed, trying ScreenScraper as last resort.")
             return@withContext com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager.getMetadata(
@@ -698,7 +725,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                     releaseyear = (scraped["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
                     developer = (scraped["developer"] ?: game.developer) as String,
                     publisher = (scraped["publisher"] ?: game.publisher) as String,
-                    users = (scraped["users"] ?: game.users) as String, // PHOENIX: Save Player Count
+                    users = (scraped["users"] ?: scraped["players"] ?: game.users) as String, // PHOENIX: Save Player Count
                     isUserModified = true
                 )
                 // Refresh local state to show changes (UI Only)

@@ -120,5 +120,6 @@ data class RomMetadataEntity(
     val genre: String? = null,
     val synopsis: String? = null,
     val systemeId: Int = 0,
+    val joueurs: String? = null,
     val lastUpdated: Long = System.currentTimeMillis()
 )

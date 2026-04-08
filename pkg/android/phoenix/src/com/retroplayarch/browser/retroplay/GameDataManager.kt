@@ -1765,7 +1765,8 @@ object GameDataManager {
                     "publisher" to cachedMetadata.editeur,
                     "releaseDate" to cachedMetadata.dateSortie,
                     "genre" to cachedMetadata.genre,
-                    "description" to cachedMetadata.synopsis
+                    "description" to cachedMetadata.synopsis,
+                    "players" to cachedMetadata.joueurs
                 )
             }
         }
@@ -1796,18 +1797,17 @@ object GameDataManager {
                     dateSortie = ssMetadata["releaseDate"],
                     genre = ssMetadata["genre"],
                     synopsis = finalDesc,
-                    systemeId = (ssMetadata["ss_id"]?.toIntOrNull() ?: 0)
+                    systemeId = (ssMetadata["ss_id"]?.toIntOrNull() ?: 0),
+                    joueurs = ssMetadata["players"] ?: ssMetadata["users"]
                 ))
             }
         }
 
-        // 4. Legacy Fallbacks if ScreenScraper/Cache fails
-        val rdbMeta = if (metadataToUse == null) {
-            val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
-            val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
-            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
-            if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = md5) else null
-        } else null
+        // 4. Local Libretro RDB Lookup (Always try to get local baseline)
+        val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
+        val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
+        if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
+        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = md5) else null
 
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         val vgdbMeta = if (metadataToUse == null) {

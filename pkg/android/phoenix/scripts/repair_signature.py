@@ -3,7 +3,9 @@ import os
 
 def repair():
     db_path = 'C:/androidProject/RetroPlayArch/backups/PhoenixLibrary_from_phone.db'
-    target_hash = '8ab0f6259baeda2da58f0adc20851372'
+    
+    # PHOENIX V18: New Identity Hash after adding 'joueurs' column.
+    target_hash = 'eb17706e01ae73a2b242efc8c4315798'
     
     print(f"Repairing Signature for: {db_path}")
     if not os.path.exists(db_path):
