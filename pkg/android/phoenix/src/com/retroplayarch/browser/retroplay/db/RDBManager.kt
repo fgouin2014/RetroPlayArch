@@ -37,23 +37,31 @@ object RDBManager {
         
         // 1. Static Hardcoded Overrides (Fast)
         val resolved = when {
-            lower == "nes" || lower == "famicom" || lower == "nintendo" || (lower.contains("nintendo") && lower.contains("nes")) -> "Nintendo - Nintendo Entertainment System"
-            lower == "snes" || lower == "super famicom" || lower == "super nintendo" || (lower.contains("nintendo") && lower.contains("snes")) -> "Nintendo - Super Nintendo Entertainment System"
-            lower == "gb" || lower == "gameboy" -> "Nintendo - Game Boy"
-            lower == "gbc" || lower == "gameboy color" -> "Nintendo - Game Boy Color"
-            lower == "gba" || lower == "gameboy advance" -> "Nintendo - Game Boy Advance"
-            lower == "n64" || lower == "nintendo 64" -> "Nintendo - Nintendo 64"
-            lower == "genesis" || lower == "megadrive" || lower == "mega drive" || lower == "sega" -> "Sega - Mega Drive - Genesis"
-            lower == "mastersystem" || lower == "master system" -> "Sega - Master System - Mark III"
-            lower == "psx" || lower == "ps1" || lower == "playstation" || lower == "sony" -> "Sony - PlayStation"
-            else -> clean // Leave as is for DB lookup
+            lower == "nes" || lower == "famicom" || lower == "nintendo" || (lower.contains("nintendo") && lower.contains("nes")) -> "Nintendo Entertainment System"
+            lower == "snes" || lower == "super famicom" || lower == "super nintendo" || (lower.contains("nintendo") && lower.contains("snes")) -> "Super Nintendo Entertainment System"
+            lower == "gb" || lower == "gameboy" || lower == "nintendo game boy" -> "Game Boy"
+            lower == "gbc" || lower == "gameboy color" -> "Game Boy Color"
+            lower == "gba" || lower == "gameboy advance" -> "Game Boy Advance"
+            lower == "n64" || lower == "nintendo 64" -> "Nintendo 64"
+            lower == "genesis" || lower == "megadrive" || lower == "mega drive" || lower == "sega" -> "Mega Drive - Genesis"
+            lower == "sms" || lower == "mastersystem" || lower == "master system" -> "Master System - Mark III"
+            lower == "psx" || lower == "ps1" || lower == "playstation" || lower == "sony" -> "PlayStation"
+            lower == "mame" || lower == "fbneo" || lower == "arcade" -> "Arcade"
+            lower == "neogeo" || lower == "neo geo" -> "SNK Neo Geo"
+            lower == "pce" || lower == "turbografx" || lower == "pc engine" -> "PC Engine - TurboGrafx 16"
+            lower == "tg16" || lower == "turbografx 16" -> "PC Engine - TurboGrafx 16"
+            lower == "cv" || lower == "colecovision" -> "ColecoVision"
+            lower == "cpc" || lower == "amstrad" -> "Amstrad - CPC"
+            lower == "msx" || lower == "msx2" -> "MSX"
+            lower == "zx" || lower == "spectrum" -> "ZX Spectrum"
+            else -> clean // Fallback to fuzzy DB matching in RDBSqliteHelper.getPlatformId
         }
 
         platformNameCache[clean] = resolved
         return resolved
     }
 
-    suspend fun isSystemLoaded(systemName: String): Boolean = mutex.withLock {
+    suspend fun isSystemLoaded(): Boolean = mutex.withLock {
         return sqliteHelper != null
     }
 
@@ -99,18 +107,14 @@ object RDBManager {
             val matches = bulkResults[label] ?: emptyList()
             if (matches.isNotEmpty()) {
                 val best = findBestMatch(matches, label, null)
-                if (best != null) {
-                    nameCache.put("${systemName}_$label", best)
-                    result[label] = best
-                }
+                nameCache.put("${systemName}_$label", best)
+                result[label] = best
             } else {
                 val searchResults = try { helper.searchGames(systemName, sanitizeName(label)) } catch(e: Exception) { emptyList() }
                 if (searchResults.isNotEmpty()) {
                     val best = findBestMatch(searchResults, label, null)
-                    if (best != null) {
-                        nameCache.put("${systemName}_$label", best)
-                        result[label] = best
-                    }
+                    nameCache.put("${systemName}_$label", best)
+                    result[label] = best
                 }
             }
         }

@@ -29,13 +29,7 @@ data class DbExplorerUiState(
     val missingGames: List<com.retroplayarch.browser.retroplay.MissingGame> = emptyList(),
     
     // Phase 53: Column Management
-    val visibleColumns: Set<String> = setOf(
-        "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
-        "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
-        "Players", "Orient", "Res", "Dev", "Pub", "Released", 
-        "Serial", "MD5", "SHA1", "Franchise", "Origin",
-        "Overlay", "LocalStat", "RemStat", "DiscAt", "EnrAt", "Description"
-    ),
+    val visibleColumns: Set<String> = DbExplorerViewModel.DEFAULT_VISIBLE_COLUMNS,
     val columnFilters: Map<String, String> = emptyMap(),
     val sortOption: String = "Title",
     val sortAscending: Boolean = true,
@@ -50,6 +44,24 @@ enum class DbTable {
 }
 
 class DbExplorerViewModel(application: Application) : AndroidViewModel(application) {
+
+    companion object {
+        val ALL_GAME_COLUMNS = listOf(
+            "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
+            "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
+            "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+            "Serial", "MD5", "SHA1", "Franchise", "Origin",
+            "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
+        )
+        
+        val DEFAULT_VISIBLE_COLUMNS = setOf(
+            "Title", "Fav", "Type", "System", "Playlist", "Core", "CRC32", "Path", 
+            "Played", "Runtime", "Last Played", "Genre", "Region", "Regions", "Btns", 
+            "Players", "Orient", "Res", "Dev", "Pub", "Released", 
+            "Serial", "MD5", "SHA1", "Franchise", "Origin",
+            "Overlay", "Modified", "LocalStat", "RemStat", "DiscAt", "EnrAt", "State", "Description"
+        )
+    }
 
     private val _uiState = MutableStateFlow(DbExplorerUiState())
     val uiState: StateFlow<DbExplorerUiState> = _uiState.asStateFlow()

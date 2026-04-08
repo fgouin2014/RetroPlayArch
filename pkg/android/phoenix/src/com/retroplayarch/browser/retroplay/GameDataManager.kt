@@ -1806,8 +1806,21 @@ object GameDataManager {
         // 4. Local Libretro RDB Lookup (Always try to get local baseline)
         val rawDbName = item.db_name.removeSuffix(".lpl").removeSuffix(".rdb")
         val dbName = if (rawDbName.isNotEmpty()) rawDbName else playlistName
+        
         if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, dbName)
-        val rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = md5) else null
+        var rdbMeta = if (dbName.isNotEmpty()) com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, dbName, item.label, md5 = md5) else null
+
+        // PHOENIX: System Recovery Safety Net
+        // If the lookup failed (likely due to a custom playlist name like "Favoris"),
+        // try identifying the system from the folder path as a last resort!
+        if (rdbMeta == null && cleanPath.isNotEmpty()) {
+            val identified = PlaylistManager.identifySystemFromPath(cleanPath)
+            if (identified != null && identified.name != dbName) {
+                android.util.Log.d("GameDataManager", "RDB Lookup failed for [$dbName], trying identified system: ${identified.name}")
+                com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, identified.name)
+                rdbMeta = com.retroplayarch.browser.retroplay.db.RDBManager.getMetadata(context, identified.name, item.label, md5 = md5)
+            }
+        }
 
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         val vgdbMeta = if (metadataToUse == null) {

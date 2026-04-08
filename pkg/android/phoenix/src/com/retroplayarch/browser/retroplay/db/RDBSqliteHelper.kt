@@ -91,17 +91,22 @@ class RDBSqliteHelper(private val context: Context) {
         }
     }
 
-    fun findByMd5(md5: String): Map<String, Any>? {
+    fun findByMd5(md5: String, system: String? = null): Map<String, Any>? {
         val db = database ?: return null
-        
+        val platformId = system?.let { getPlatformId(it) }
+
         // PHOENIX V2.0: High-Performance Flattened Query
-        // No JOINs needed anymore!
-        val query = "SELECT * FROM games_v2 WHERE md5 = ? OR md5 = ? LIMIT 1"
+        var query = "SELECT * FROM games_v2 WHERE (md5 = ? OR md5 = ?)"
+        val args = mutableListOf(md5.uppercase(), md5.lowercase())
+
+        if (platformId != null) {
+            query += " AND platform_id = ?"
+            args.add(platformId.toString())
+        }
+        query += " LIMIT 1"
 
         return try {
-            val upperMd5 = md5.uppercase()
-            val lowerMd5 = md5.lowercase()
-            db.rawQuery(query, arrayOf(upperMd5, lowerMd5)).use { cursor ->
+            db.rawQuery(query, args.toTypedArray()).use { cursor ->
                 if (cursor.moveToFirst()) {
                     mapCursorToMetadata(cursor)
                 } else null
@@ -163,19 +168,14 @@ class RDBSqliteHelper(private val context: Context) {
         val platformId = system?.let { getPlatformId(it) }
         
         val sql = StringBuilder("""
-            SELECT g.*, p.name as platform_name, d.name as developer_name, pub.name as publisher_name, gen.name as genre_name
-            FROM games g
-            LEFT JOIN platforms p ON g.platform_id = p.id
-            LEFT JOIN developers d ON g.developer_id = d.id
-            LEFT JOIN publishers pub ON g.publisher_id = pub.id
-            LEFT JOIN genres gen ON g.genre_id = gen.id
-            WHERE (g.full_name LIKE ? OR g.display_name LIKE ?)
+            SELECT * FROM games_v2 
+            WHERE (name LIKE ? OR display_name LIKE ?)
         """.trimIndent())
         
         val like = "%$query%"
         val args = mutableListOf(like, like)
         if (platformId != null) {
-            sql.append(" AND g.platform_id = ?")
+            sql.append(" AND platform_id = ?")
             args.add(platformId.toString())
         }
         sql.append(" LIMIT 50")
@@ -249,7 +249,14 @@ class RDBSqliteHelper(private val context: Context) {
         putString("serial", "serial_id")
         
         putString("Year", "release_year")
+        putString("year", "release_year")
         putString("releaseyear", "release_year")
+        
+        putString("Manufacturer", "manufacturer")
+        putString("manufacturer", "manufacturer")
+        putString("Developer", "developer")
+        putString("Publisher", "publisher")
+
         putString("players", "players")
         putString("users", "players")
         
@@ -257,7 +264,9 @@ class RDBSqliteHelper(private val context: Context) {
         putString("publisher", "publisher")
         putString("region", "region")
         putString("genre", "genre")
+        putString("Genre", "genre")
         putString("description", "description")
+        putString("Description", "description")
         putString("platform", "platform_name")
 
         return map

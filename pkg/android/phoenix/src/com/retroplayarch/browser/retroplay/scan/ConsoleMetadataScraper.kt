@@ -206,6 +206,14 @@ object ConsoleMetadataScraper {
                                         val hardware = com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver.resolve(romName, arcadeEntry.manufacturer)
                                         if (hardware != null) mergedMetadata["developer"] = hardware
                                         
+                                        // PHOENIX V42: Missing Arcade Mappings
+                                        if (mergedMetadata["publisher"] == null || (mergedMetadata["publisher"] as? String).isNullOrEmpty()) {
+                                            mergedMetadata["publisher"] = arcadeEntry.manufacturer ?: ""
+                                        }
+                                        if (mergedMetadata["year"] == null || (mergedMetadata["year"] as? String).isNullOrEmpty()) {
+                                            mergedMetadata["year"] = arcadeEntry.year ?: ""
+                                        }
+                                        
                                         source = if (source.isEmpty()) "[OK/ARCADE]" else "$source+ARC"
                                         sourceFound = true
                                     }
@@ -224,6 +232,11 @@ object ConsoleMetadataScraper {
                                         if (mergedMetadata["description"] == null) mergedMetadata["description"] = vgdbMetadata["description"] ?: ""
                                         if (mergedMetadata["genre"] == null) mergedMetadata["genre"] = vgdbMetadata["genre"] ?: ""
                                         if (mergedMetadata["name"] == null) mergedMetadata["name"] = vgdbMetadata["name"] ?: ""
+                                        
+                                        // PHOENIX V42: Fix OpenVGDB Fallback gaps
+                                        if (mergedMetadata["developer"] == null) mergedMetadata["developer"] = vgdbMetadata["developer"] ?: ""
+                                        if (mergedMetadata["publisher"] == null) mergedMetadata["publisher"] = vgdbMetadata["publisher"] ?: ""
+                                        if (mergedMetadata["releaseDate"] == null) mergedMetadata["releaseDate"] = vgdbMetadata["releaseDate"] ?: ""
                                         
                                         source = if (source.isEmpty()) "[OK/VGDB]" else "$source+VGDB"
                                         sourceFound = true
