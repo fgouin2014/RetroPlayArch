@@ -14,7 +14,7 @@ import java.io.FileOutputStream
 class RDBSqliteHelper(private val context: Context) {
 
     private var database: SQLiteDatabase? = null
-    private val dbName = "libretrodb.sqlite"
+    private val dbName = "libretrodb_v2.sqlite"
     private val platformIdCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     init {
@@ -22,56 +22,56 @@ class RDBSqliteHelper(private val context: Context) {
     }
 
     private fun ensureDatabaseFound() {
-        val internalDir = File(context.applicationInfo.dataDir, "database")
-        if (!internalDir.exists()) internalDir.mkdirs()
-        val dbFile = File(internalDir, dbName)
+        // PHOENIX V8.2: Use standardized database path
+        val dbFile = context.getDatabasePath(dbName)
+        val dbDir = dbFile.parentFile
+        if (dbDir != null && !dbDir.exists()) dbDir.mkdirs()
 
-        // 1. Check if already exists in internal storage
-        if (dbFile.exists()) {
+        // 1. Check if already exists in standard internal storage
+        if (dbFile.exists() && dbFile.length() > 0) {
             openDatabase(dbFile)
             return
         }
 
-        // 2. Check external storage (fallback for bulk drops)
-        val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/database")
-        val extFile = File(externalDir, dbName)
-        if (extFile.exists()) {
-            Log.i("RDBSqliteHelper", "Found SQLite in external storage: ${extFile.absolutePath}")
-            openDatabase(extFile)
+        // 2. Fallback: Check legacy internal directory
+        val legacyFile = File(context.applicationInfo.dataDir, "database/$dbName")
+        if (legacyFile.exists() && legacyFile.length() > 0) {
+            Log.i("RDBSqliteHelper", "Migrating database from legacy path: ${legacyFile.absolutePath}")
+            legacyFile.renameTo(dbFile)
+            openDatabase(dbFile)
             return
         }
 
-        // 3. Last Resort: Copy from Assets (Large file, may take time)
-        // Note: For 100MB+ files, streaming is preferred.
+        // 3. Fallback: Copy from Assets
         try {
-            val assetExists = context.assets.list("database")?.contains(dbName) == true
-            if (assetExists) {
-                Log.i("RDBSqliteHelper", "Copying $dbName from assets to internal storage...")
-                context.assets.open("database/$dbName").use { input ->
-                    FileOutputStream(dbFile).use { output ->
-                        input.copyTo(output)
-                    }
+            val assetPath = "database/$dbName"
+            Log.i("RDBSqliteHelper", "Deploying database from assets: $assetPath")
+            context.assets.open(assetPath).use { input ->
+                FileOutputStream(dbFile).use { output ->
+                    input.copyTo(output)
                 }
-                openDatabase(dbFile)
             }
+            openDatabase(dbFile)
         } catch (e: Exception) {
             Log.e("RDBSqliteHelper", "Failed to deploy database from assets", e)
+            
+            // Final fallback: External storage (useful for dev/sideloading)
+            val externalFile = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/database/$dbName")
+            if (externalFile.exists()) {
+                openDatabase(externalFile)
+            }
         }
     }
 
     private fun openDatabase(file: File) {
         try {
-            // PHOENIX V8.0: Open in READWRITE + NO_LOCALIZED_COLLATORS to support WAL
-            // WAL allows multiple parallel readers, which is critical for smooth UI/Playlist loading.
             database = SQLiteDatabase.openDatabase(file.absolutePath, null, 
                 SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS)
             database?.enableWriteAheadLogging()
-            Log.i("RDBSqliteHelper", "Successfully opened Libretro SQLite with WAL: ${file.absolutePath}")
-            
-            // PHOENIX V8.1: Ensure critical indexes exist for performance
+            Log.i("RDBSqliteHelper", "Successfully opened Libretro SQLite: ${file.absolutePath}")
             ensureIndexes()
-        } catch (e: SQLiteException) {
-            Log.e("RDBSqliteHelper", "Failed to open SQLite database", e)
+        } catch (e: Exception) {
+            Log.e("RDBSqliteHelper", "Failed to open database: ${file.absolutePath}", e)
         }
     }
 
@@ -79,58 +79,42 @@ class RDBSqliteHelper(private val context: Context) {
         val db = database ?: return
         try {
             val start = System.currentTimeMillis()
-            // 1. ROMs: MD5 is the primary lookup for Phoenix 2026
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_roms_md5 ON roms (md5)")
-            // 2. Games: Serial is used for Joins
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_games_serial ON games (serial_id)")
-            // 3. Name Lookups: Used for official name resolution and fuzzy search
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_games_full_name ON games (full_name)")
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_games_display_name ON games (display_name)")
-            // 4. Platforms: Used for resolving System names to internal IDs
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_platforms_name ON platforms (name)")
+            // PHOENIX V2.0: Single table index
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_v2_md5 ON games_v2 (md5)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_v2_name ON games_v2 (name)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_v2_platform ON games_v2 (platform_id)")
             
             val duration = System.currentTimeMillis() - start
-            Log.i("RDBSqliteHelper", "SQLite Indexes verified/created successfully in ${duration}ms")
+            Log.i("RDBSqliteHelper", "V2.0 Indexes verified in ${duration}ms")
         } catch (e: Exception) {
-            Log.e("RDBSqliteHelper", "CRITICAL ERROR ensuring indexes: ${e.message}", e)
+            Log.e("RDBSqliteHelper", "Index creation error", e)
         }
     }
 
     fun findByMd5(md5: String): Map<String, Any>? {
         val db = database ?: return null
-        val query = """
-            SELECT g.*, 
-                   r.name as rom_name, r.md5 as rom_md5,
-                   p.name as platform_name,
-                   d.name as developer_name,
-                   pub.name as publisher_name,
-                   reg.name as region_name,
-                   gen.name as genre_name
-            FROM roms r
-            INNER JOIN games g ON r.id = g.id
-            LEFT JOIN platforms p ON g.platform_id = p.id
-            LEFT JOIN developers d ON g.developer_id = d.id
-            LEFT JOIN publishers pub ON g.publisher_id = pub.id
-            LEFT JOIN regions reg ON g.region_id = reg.id
-            LEFT JOIN genres gen ON g.genre_id = gen.id
-            WHERE r.md5 = ?
-            LIMIT 1
-        """.trimIndent()
+        
+        // PHOENIX V2.0: High-Performance Flattened Query
+        // No JOINs needed anymore!
+        val query = "SELECT * FROM games_v2 WHERE md5 = ? OR md5 = ? LIMIT 1"
 
         return try {
-            db.rawQuery(query, arrayOf(md5.uppercase())).use { cursor ->
+            val upperMd5 = md5.uppercase()
+            val lowerMd5 = md5.lowercase()
+            db.rawQuery(query, arrayOf(upperMd5, lowerMd5)).use { cursor ->
                 if (cursor.moveToFirst()) {
                     mapCursorToMetadata(cursor)
                 } else null
             }
         } catch (e: Exception) {
-            Log.e("RDBSqliteHelper", "Error querying by MD5", e)
+            Log.e("RDBSqliteHelper", "MD5 lookup failed", e)
             null
         }
     }
 
     fun findByName(system: String, name: String): List<Map<String, Any>> {
-        return findByNameBulk(system, listOf(name))[name] ?: emptyList()
+        val results = findByNameBulk(system, listOf(name))
+        return results[name] ?: emptyList()
     }
 
     fun findByNameBulk(system: String, names: List<String>): Map<String, List<Map<String, Any>>> {
@@ -138,101 +122,58 @@ class RDBSqliteHelper(private val context: Context) {
         if (names.isEmpty()) return emptyMap()
 
         val platformId = getPlatformId(system) ?: return names.associateWith { emptyList() }
-
         val results = mutableMapOf<String, MutableList<Map<String, Any>>>()
         val queryNamesMapping = mutableMapOf<String, MutableList<String>>() 
 
         names.forEach { originalName ->
             results[originalName] = mutableListOf()
-            val variants = mutableListOf(originalName)
-            
-            // PHOENIX: Clean name for No-Intro 2024 matching
-            // "Super Mario Bros. (USA).nes" -> "Super Mario Bros."
-            val cleanName = originalName
-                .replace(Regex("\\s*\\([^)]*\\)"), "") // Strip (...)
-                .replace(Regex("\\s*\\[[^]]*\\]"), "") // Strip [...]
-                .trim()
-            
-            if (cleanName != originalName && cleanName.isNotEmpty()) {
-                variants.add(cleanName)
-            }
-            queryNamesMapping[originalName] = variants
+            val clean = originalName.replace(Regex("\\s*\\([^)]*\\)"), "").replace(Regex("\\s*\\[[^]]*\\]"), "").trim()
+            queryNamesMapping[originalName] = if (clean != originalName) mutableListOf(originalName, clean) else mutableListOf(originalName)
         }
 
-        // Collect all variants for the SQL IN clause
-        val allQueryVariants = queryNamesMapping.values.flatten().distinct()
-
-        allQueryVariants.chunked(450).forEach { chunk ->
+        queryNamesMapping.values.flatten().distinct().chunked(400).forEach { chunk ->
             val placeholders = chunk.joinToString(",") { "?" }
             val query = """
-                SELECT g.*, 
-                       r.name as rom_name, r.md5 as rom_md5,
-                       p.name as platform_name,
-                       d.name as developer_name,
-                       pub.name as publisher_name,
-                       reg.name as region_name,
-                       gen.name as genre_name
-                FROM games g
-                LEFT JOIN roms r ON g.id = r.id
-                LEFT JOIN platforms p ON g.platform_id = p.id
-                LEFT JOIN developers d ON g.developer_id = d.id
-                LEFT JOIN publishers pub ON g.publisher_id = pub.id
-                LEFT JOIN regions reg ON g.region_id = reg.id
-                LEFT JOIN genres gen ON g.genre_id = gen.id
-                WHERE g.platform_id = ? AND (g.full_name IN ($placeholders) OR g.display_name IN ($placeholders))
+                SELECT * FROM games_v2 
+                WHERE platform_id = ? 
+                AND (name IN ($placeholders) OR display_name IN ($placeholders))
             """.trimIndent()
 
             val args = (listOf(platformId.toString()) + chunk + chunk).toTypedArray()
-
             try {
                 db.rawQuery(query, args).use { cursor ->
                     while (cursor.moveToNext()) {
                         val meta = mapCursorToMetadata(cursor)
                         val fullName = meta["name"] as? String
                         val displayName = getStringSafe(cursor, "display_name")
-                        
                         queryNamesMapping.forEach { (originalName, variants) ->
-                            if (variants.any { v -> 
-                                v.equals(fullName, ignoreCase = true) || 
-                                v.equals(displayName, ignoreCase = true) 
-                            }) {
+                            if (variants.any { it.equals(fullName, ignoreCase = true) || it.equals(displayName, ignoreCase = true) }) {
                                 results[originalName]?.add(meta)
                             }
                         }
                     }
                 }
-            } catch (e: Exception) {
-                Log.e("RDBSqliteHelper", "Error in findByNameBulk", e)
-            }
+            } catch (e: Exception) { Log.e("RDBSqliteHelper", "Bulk lookup error", e) }
         }
         return results
     }
-    
+
     fun searchGames(system: String?, query: String): List<Map<String, Any>> {
         val db = database ?: return emptyList()
         val platformId = system?.let { getPlatformId(it) }
         
         val sql = StringBuilder("""
-            SELECT g.*, 
-                   p.name as platform_name,
-                   reg.name as region_name,
-                   d.name as developer_name,
-                   pub.name as publisher_name,
-                   gen.name as genre_name
+            SELECT g.*, p.name as platform_name, d.name as developer_name, pub.name as publisher_name, gen.name as genre_name
             FROM games g
             LEFT JOIN platforms p ON g.platform_id = p.id
-            LEFT JOIN regions reg ON g.region_id = reg.id
             LEFT JOIN developers d ON g.developer_id = d.id
             LEFT JOIN publishers pub ON g.publisher_id = pub.id
             LEFT JOIN genres gen ON g.genre_id = gen.id
             WHERE (g.full_name LIKE ? OR g.display_name LIKE ?)
         """.trimIndent())
         
-        val args = if (query.length >= 3) {
-            mutableListOf("$query%", "$query%")
-        } else {
-            mutableListOf("%$query%", "%$query%")
-        }
+        val like = "%$query%"
+        val args = mutableListOf(like, like)
         if (platformId != null) {
             sql.append(" AND g.platform_id = ?")
             args.add(platformId.toString())
@@ -246,9 +187,7 @@ class RDBSqliteHelper(private val context: Context) {
                     results.add(mapCursorToMetadata(cursor))
                 }
             }
-        } catch (e: Exception) {
-            Log.e("RDBSqliteHelper", "Error searching games", e)
-        }
+        } catch (e: Exception) { Log.e("RDBSqliteHelper", "Search error", e) }
         return results
     }
 
@@ -258,21 +197,20 @@ class RDBSqliteHelper(private val context: Context) {
         if (cached != null) return cached
 
         return try {
-            // Priority 1: Exact Match
-            var id = db.rawQuery("SELECT id FROM platforms WHERE name = ?", arrayOf(name)).use { cursor ->
+            // Priority 1: Exact Match (Case-Insensitive via SQLite)
+            var id = db.rawQuery("SELECT id FROM platforms WHERE name = ? COLLATE NOCASE", arrayOf(name)).use { cursor ->
                 if (cursor.moveToFirst()) cursor.getInt(0) else null
             }
             
-            // Priority 2: Fuzzy Match (Fallback)
+            // Priority 2: Fuzzy Match (Remove common prefixes and search)
             if (id == null) {
-                id = db.rawQuery("SELECT id FROM platforms WHERE name LIKE ?", arrayOf("%$name%")).use { cursor ->
+                val clean = name.replace("Nintendo - ", "").replace("Sega - ", "").trim()
+                id = db.rawQuery("SELECT id FROM platforms WHERE name LIKE ? COLLATE NOCASE", arrayOf("%$clean%")).use { cursor ->
                     if (cursor.moveToFirst()) cursor.getInt(0) else null
                 }
             }
             
-            if (id != null) {
-                platformIdCache[name] = id
-            }
+            if (id != null) platformIdCache[name] = id
             id
         } catch (e: Exception) { null }
     }
@@ -285,25 +223,42 @@ class RDBSqliteHelper(private val context: Context) {
     private fun mapCursorToMetadata(cursor: android.database.Cursor): Map<String, Any> {
         val map = mutableMapOf<String, Any>()
         
-        // Essential fields for RDBManager compatibility
-        getStringSafe(cursor, "full_name")?.let { map["name"] = it }
-        getStringSafe(cursor, "display_name")?.let { map["display_name"] = it }
-        getStringSafe(cursor, "serial_id")?.let { map["serial"] = it }
-        getStringSafe(cursor, "rom_name")?.let { map["rom_name"] = it }
-        getStringSafe(cursor, "rom_md5")?.let { map["md5"] = it }
-        getStringSafe(cursor, "users")?.let { map["users"] = it }
+        // PHOENIX V8.2: Data Safety Mapper
+        // Only put values into the map if they are NOT NULL in the database!
         
-        // Metadata fields
-        getStringSafe(cursor, "developer_name")?.let { map["developer"] = it }
-        getStringSafe(cursor, "publisher_name")?.let { map["publisher"] = it }
-        getStringSafe(cursor, "genre_name")?.let { map["genre"] = it }
-        getStringSafe(cursor, "region_name")?.let { map["region"] = it }
-        
-        val yearIdx = cursor.getColumnIndex("release_year")
-        if (yearIdx >= 0) {
-            val year = cursor.getInt(yearIdx)
-            if (year > 0) map["releaseyear"] = year.toString()
+        fun putString(key: String, col: String) {
+            val idx = cursor.getColumnIndex(col)
+            if (idx >= 0 && !cursor.isNull(idx)) {
+                val value = cursor.getString(idx)
+                if (!value.isNullOrEmpty()) map[key] = value
+            }
         }
+        
+        fun putInt(key: String, col: String) {
+            val idx = cursor.getColumnIndex(col)
+            if (idx >= 0 && !cursor.isNull(idx)) {
+                val value = cursor.getInt(idx)
+                if (value > 0) map[key] = value.toString()
+            }
+        }
+
+        putString("name", "display_name")
+        putString("display_name", "display_name")
+        putString("rom_name", "name")
+        putString("md5", "md5")
+        putString("serial", "serial_id")
+        
+        putString("Year", "release_year")
+        putString("releaseyear", "release_year")
+        putString("players", "players")
+        putString("users", "players")
+        
+        putString("developer", "developer")
+        putString("publisher", "publisher")
+        putString("region", "region")
+        putString("genre", "genre")
+        putString("description", "description")
+        putString("platform", "platform_name")
 
         return map
     }

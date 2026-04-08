@@ -154,8 +154,19 @@ object ConsoleMetadataScraper {
                                     loadedSystems.add(systemName)
                                 }
                                 
-                                val rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = currentMd5, hintPath = game.path)
-                                if (rdbMetadata != null) {
+                                var rdbMetadata = RDBManager.getMetadata(context, systemName, game.label, md5 = currentMd5, hintPath = game.path)
+                                 
+                                 // PHOENIX: System Recovery Safety Net
+                                 // If lookup fails using the playlist name (e.g. "Favorites"), try identifying from path!
+                                 if (rdbMetadata == null && game.path.isNotEmpty()) {
+                                     val identified = com.retroplayarch.browser.retroplay.PlaylistManager.identifySystemFromPath(game.path)
+                                     if (identified != null && identified.name != systemName) {
+                                         RDBManager.loadSystem(context, identified.name, forceReload = false)
+                                         rdbMetadata = RDBManager.getMetadata(context, identified.name, game.label, md5 = currentMd5, hintPath = game.path)
+                                     }
+                                 }
+
+                                 if (rdbMetadata != null) {
                                     mergedMetadata.putAll(rdbMetadata)
                                     // PHOENIX V4.4: If RDB has baked 'users' (players), use it
                                     if (rdbMetadata.containsKey("users")) {
@@ -219,7 +230,7 @@ object ConsoleMetadataScraper {
                                     }
                                 }
 
-                                if (sourceFound) {
+                                 if (sourceFound) {
                                     enrichFromMetadata(context, gameDao, game, mergedMetadata)
                                     val msg = "$source Matched: ${game.label} -> ${mergedMetadata["name"] ?: ""}"
                                     enrichmentLog.add(msg)
