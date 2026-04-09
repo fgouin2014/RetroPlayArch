@@ -498,7 +498,7 @@ object ConsoleMetadataScraper {
                                     name = (result["name"] ?: game.name) as String,
                                     description = (result["description"] ?: game.description) as String,
                                     genre = (result["genre"] ?: game.genre) as String,
-                                    releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
+                                    releaseyear = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.extractYear(result["releaseDate"] as? String).takeIf { it > 0 } ?: game.releaseyear,
                                     developer = (result["developer"] ?: game.developer) as String,
                                     publisher = (result["publisher"] ?: game.publisher) as String,
                                     users = (result["users"] ?: result["players"] ?: game.users) as String, // PHOENIX: Save Player Count (CONSISTENCY FIX)

@@ -1705,7 +1705,7 @@ object GameDataManager {
         val game = GameItem(
             name = finalTitle, label = StringCache.get(item.label), description = StringCache.get(metaDescription), path = cleanPath, system = system, playlistName = playlistName,
             corePath = item.core_path.ifEmpty { defaultCorePath }, coreName = item.core_name.ifEmpty { defaultCoreName }, crc = item.crc, dbName = item.db_name,
-            developer = StringCache.get(metaDeveloper), publisher = StringCache.get(metaPublisher), genre = StringCache.get(metaGenre), releaseyear = metaReleased.filter { it.isDigit() }.take(4).toIntOrNull() ?: 0, releasemonth = 0, users = metaPlayers,
+            developer = StringCache.get(metaDeveloper), publisher = StringCache.get(metaPublisher), genre = StringCache.get(metaGenre), releaseyear = PhoenixScannerUtils.extractYear(metaReleased), releasemonth = 0, users = metaPlayers,
             lastPlayed = item.last_played ?: "", playCount = item.play_count ?: 0, 
             runtimeTotalSeconds = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong(),
             arcadeButtons = arcadeMeta?.effectiveCount ?: 0, orientation = arcadeMeta?.orientation ?: "", resolution = arcadeMeta?.resolution ?: "",
@@ -1850,9 +1850,9 @@ object GameDataManager {
 
         
         val rdbYear = rdbMeta?.get("releaseyear")?.toString()?.toIntOrNull() ?: 0
-        val vgdbYear = vgdbMeta?.get("releaseDate")?.take(4)?.toIntOrNull() ?: 0
-        val glYear = glMeta?.releaseDate?.take(4)?.toIntOrNull() ?: 0
-        val ssYear = metadataToUse?.get("releaseDate")?.toString()?.take(4)?.toIntOrNull() ?: 0
+        val vgdbYear = PhoenixScannerUtils.extractYear(vgdbMeta?.get("releaseDate")?.toString())
+        val glYear = PhoenixScannerUtils.extractYear(glMeta?.releaseDate)
+        val ssYear = PhoenixScannerUtils.extractYear(metadataToUse?.get("releaseDate")?.toString())
         val finalYear = if (ssYear > 0) ssYear else if (glYear > 0) glYear else if (rdbYear > 0) rdbYear else vgdbYear
         
         val metaPlayers = getValue("players", glMeta?.players, rdbMeta?.get("users")?.toString(), vgdbMeta?.get("players"))

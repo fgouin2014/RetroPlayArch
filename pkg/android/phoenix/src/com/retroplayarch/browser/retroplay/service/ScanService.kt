@@ -513,7 +513,7 @@ class ScanService : Service() {
                                     name = (result["name"] ?: gameEntity.name) as String, // PHOENIX: Update cleaned name
                                     description = (result["description"] ?: gameEntity.description) as String,
                                     genre = (result["genre"] ?: gameEntity.genre) as String,
-                                    releaseyear = (result["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: gameEntity.releaseyear,
+                                    releaseyear = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.extractYear(result["releaseDate"] as? String).takeIf { it > 0 } ?: gameEntity.releaseyear,
                                     developer = (result["developer"] ?: gameEntity.developer) as String,
                                     publisher = (result["publisher"] ?: gameEntity.publisher) as String,
                                     users = (result["users"] ?: result["players"] ?: gameEntity.users) as String, // PHOENIX: Save Player Count (CONSISTENCY FIX)

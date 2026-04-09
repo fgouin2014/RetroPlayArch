@@ -14,6 +14,7 @@ import com.retroplayarch.browser.retroplay.GameItem
 import com.retroplayarch.browser.retroplay.SaveStateItem
 import com.retroplayarch.browser.retroplay.save.SaveHelper
 import com.retroplayarch.browser.retroplay.util.ThemeManager
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import com.retroplayarch.R
@@ -722,7 +723,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                     label = (scraped["name"] ?: game.label) as String, // Update display label too
                     description = (scraped["description"] ?: game.description) as String,
                     genre = (scraped["genre"] ?: game.genre) as String,
-                    releaseyear = (scraped["releaseDate"] as? String)?.take(4)?.toIntOrNull() ?: game.releaseyear,
+                    releaseyear = PhoenixScannerUtils.extractYear(scraped["releaseDate"] as? String),
                     developer = (scraped["developer"] ?: game.developer) as String,
                     publisher = (scraped["publisher"] ?: game.publisher) as String,
                     users = (scraped["users"] ?: scraped["players"] ?: game.users) as String, // PHOENIX: Save Player Count

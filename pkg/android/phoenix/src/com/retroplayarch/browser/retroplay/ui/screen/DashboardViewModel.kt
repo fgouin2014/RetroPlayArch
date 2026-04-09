@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
 import java.io.File
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.ui.common.SystemProvider
@@ -585,7 +586,7 @@ class DashboardViewModel(
                 val updated = game.copy(
                     description = scraped["description"] ?: "",
                     genre = scraped["genre"] ?: "",
-                    releaseyear = scraped["releaseDate"]?.take(4)?.toIntOrNull() ?: 0,
+                    releaseyear = PhoenixScannerUtils.extractYear(scraped["releaseDate"]),
                     developer = scraped["developer"] ?: "",
                     publisher = scraped["publisher"] ?: "",
                     users = scraped["players"] ?: "",

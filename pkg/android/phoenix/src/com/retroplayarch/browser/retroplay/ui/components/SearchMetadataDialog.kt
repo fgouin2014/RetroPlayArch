@@ -204,7 +204,7 @@ fun SearchResultItem(
     var expanded by remember { mutableStateOf(false) }
     
     val name = result["name"] ?: "Inconnu"
-    val year = result["releaseDate"]?.take(4) ?: ""
+    val year = Regex("\\d{4}").find(result["releaseDate"] ?: "")?.value ?: ""
     val genre = result["genre"] ?: ""
     val dev = result["developer"] ?: ""
     val description = result["description"] ?: ""

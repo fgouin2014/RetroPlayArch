@@ -24,6 +24,7 @@ import com.retroplayarch.R
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.*
+import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 
 enum class CategoryTab { CONSOLE, ARCADE }
 
@@ -534,7 +535,7 @@ class LibraryViewModel(
                     label = scraped["name"] ?: game.label,
                     description = scraped["description"] ?: "",
                     genre = scraped["genre"] ?: "",
-                    releaseyear = scraped["releaseDate"]?.take(4)?.toIntOrNull() ?: 0,
+                    releaseyear = PhoenixScannerUtils.extractYear(scraped["releaseDate"]),
                     developer = scraped["developer"] ?: "",
                     publisher = scraped["publisher"] ?: "",
                     users = scraped["users"] ?: scraped["players"] ?: "",

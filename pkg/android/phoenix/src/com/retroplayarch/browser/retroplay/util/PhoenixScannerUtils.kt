@@ -309,24 +309,38 @@ object PhoenixScannerUtils {
      * Following RetroArch conventions: Exact ROM name or Label.
      */
     fun getThumbnailBaseName(path: String): String {
-        // 1. Get exact filename from path (ignoring directory)
         val fullFilename = if (path.contains("#")) {
             path.substringAfterLast("#")
         } else {
             path.substringAfterLast("/")
         }
-        
-        // 2. Strip extension only (don't use cleanFilename here, it's too aggressive)
         val baseFromPath = if (fullFilename.contains(".")) {
             fullFilename.substringBeforeLast(".")
         } else {
             fullFilename
         }
-
-        // PHOENIX: In Discovery, we want the ROM name.
-        // If the label is different (e.g. from Scraping), it might also be valid.
-        // We return the sanitized version of the most "specific" one.
-        // For local discovery, the filename is the most reliable source for "exact match".
         return sanitizeThumbnailName(baseFromPath)
     }
+
+    /**
+     * PHOENIX: Centralized year extraction from any date string format.
+     * Handles: "YYYY-MM-DD" (ScreenScraper ISO), "Mon DD, YYYY" (OpenVGDB), plain "YYYY", etc.
+     * Extracts the first 4-digit sequence found in the string.
+     */
+    fun extractYear(dateStr: String?): Int {
+        if (dateStr.isNullOrEmpty()) return 0
+        return Regex("\\d{4}").find(dateStr)?.value?.toIntOrNull() ?: 0
+    }
+
+    /**
+     * Convenience overload for nullable Map values — tries multiple keys in order.
+     */
+    fun extractYear(candidate: Map<String, Any?>, vararg keys: String): Int {
+        for (key in keys) {
+            val year = extractYear(candidate[key]?.toString())
+            if (year > 0) return year
+        }
+        return 0
+    }
 }
+

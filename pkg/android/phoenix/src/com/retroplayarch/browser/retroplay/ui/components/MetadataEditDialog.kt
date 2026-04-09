@@ -467,7 +467,7 @@ fun MetadataEditOverlay(
                 if (selectedFields.contains("developer")) developer = result["developer"] ?: developer
                 if (selectedFields.contains("publisher")) publisher = result["publisher"] ?: publisher
                 if (selectedFields.contains("genre")) genre = result["genre"] ?: genre
-                if (selectedFields.contains("releaseyear")) released = result["releaseDate"] ?: result["releaseyear"]?.toString() ?: released
+                if (selectedFields.contains("releaseyear")) released = Regex("\\d{4}").find(result["releaseDate"] ?: result["releaseyear"]?.toString() ?: "")?.value ?: released
                 if (selectedFields.contains("users")) players = result["users"] ?: result["players"] ?: players
                 if (selectedFields.contains("description")) description = result["description"] ?: description
                 
