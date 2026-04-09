@@ -865,6 +865,7 @@ fun GameDetailsScreen(
                                         Text("DIAGNOSTICS DU JEU", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = primaryColor)
                                         Text("SYSTÈME: ${game.system}", style = MaterialTheme.typography.labelSmall)
                                         Text("CHEMIN: ${game.path}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
+                                        Text("MD5: ${game.md5}", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp)
                                         Spacer(Modifier.height(8.dp))
                                         Text("CANDIDATS THUMBNAILS:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                         game.thumbnailCandidates.forEach { candidate ->
@@ -908,7 +909,7 @@ fun GameDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onBackClick) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White, modifier = Modifier.shadow(8.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = Color.White, modifier = Modifier.shadow(8.dp))
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
