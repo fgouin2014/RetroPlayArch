@@ -349,6 +349,7 @@ object ConsoleMetadataScraper {
         
         // 2. Year handling
         var releasedStr = getValue("Release", "release", "Year", "releaseyear", "releaseDate")
+        releasedStr = Regex("\\d{4}").find(releasedStr)?.value ?: releasedStr
         if (releasedStr.length > 4) releasedStr = releasedStr.substring(0, 4)
         
         // 3. Developer/Publisher handling

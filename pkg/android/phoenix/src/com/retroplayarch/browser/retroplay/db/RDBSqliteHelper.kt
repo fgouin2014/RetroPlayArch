@@ -22,27 +22,41 @@ class RDBSqliteHelper(private val context: Context) {
     }
 
     private fun ensureDatabaseFound() {
+        val prefs = context.getSharedPreferences("phoenix_db_prefs", Context.MODE_PRIVATE)
+        val TARGET_DB_VERSION = 2 // Increment to force overwrite of cached DB
+
         // PHOENIX V8.2: Use standardized database path
         val dbFile = context.getDatabasePath(dbName)
         val dbDir = dbFile.parentFile
         if (dbDir != null && !dbDir.exists()) dbDir.mkdirs()
 
-        // 1. Check if already exists in standard internal storage
+        // 1. Check if already exists in standard internal storage with correct version
         if (dbFile.exists() && dbFile.length() > 0) {
-            openDatabase(dbFile)
-            return
+            val installedVersion = prefs.getInt("libretrodb_v2_version", 0)
+            if (installedVersion == TARGET_DB_VERSION) {
+                openDatabase(dbFile)
+                return
+            } else {
+                Log.i("RDBSqliteHelper", "Updating database from v$installedVersion to v$TARGET_DB_VERSION")
+                dbFile.delete() // Force removal to extract the new one
+            }
         }
 
         // 2. Fallback: Check legacy internal directory
         val legacyFile = File(context.applicationInfo.dataDir, "database/$dbName")
         if (legacyFile.exists() && legacyFile.length() > 0) {
-            Log.i("RDBSqliteHelper", "Migrating database from legacy path: ${legacyFile.absolutePath}")
-            legacyFile.renameTo(dbFile)
-            openDatabase(dbFile)
-            return
+            val installedVersion = prefs.getInt("libretrodb_v2_version", 0)
+            if (installedVersion == TARGET_DB_VERSION) {
+                Log.i("RDBSqliteHelper", "Migrating database from legacy path: ${legacyFile.absolutePath}")
+                legacyFile.renameTo(dbFile)
+                openDatabase(dbFile)
+                return
+            } else {
+                legacyFile.delete()
+            }
         }
 
-        // 3. Fallback: Copy from Assets
+        // 3. Extract from Assets
         try {
             val assetPath = "database/$dbName"
             Log.i("RDBSqliteHelper", "Deploying database from assets: $assetPath")
@@ -51,15 +65,17 @@ class RDBSqliteHelper(private val context: Context) {
                     input.copyTo(output)
                 }
             }
+            prefs.edit().putInt("libretrodb_v2_version", TARGET_DB_VERSION).apply()
             openDatabase(dbFile)
+            return
         } catch (e: Exception) {
             Log.e("RDBSqliteHelper", "Failed to deploy database from assets", e)
-            
-            // Final fallback: External storage (useful for dev/sideloading)
-            val externalFile = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/database/$dbName")
-            if (externalFile.exists()) {
-                openDatabase(externalFile)
-            }
+        }
+        
+        // Final fallback: External storage (useful for dev/sideloading)
+        val externalFile = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/database/$dbName")
+        if (externalFile.exists()) {
+            openDatabase(externalFile)
         }
     }
 
@@ -251,6 +267,7 @@ class RDBSqliteHelper(private val context: Context) {
         putString("Year", "release_year")
         putString("year", "release_year")
         putString("releaseyear", "release_year")
+        putString("releaseDate", "release_year")
         
         putString("Manufacturer", "manufacturer")
         putString("manufacturer", "manufacturer")
