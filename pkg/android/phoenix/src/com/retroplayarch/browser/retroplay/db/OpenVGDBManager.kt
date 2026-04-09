@@ -121,7 +121,7 @@ object OpenVGDBManager {
                 // PHOENIX: Fallback if romSystemName is missing in this DB
                 db.rawQuery("SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE r.romHashCRC = ? LIMIT 1", arrayOf(cleanCrc))
             }
-            cursor.use { cursor ->
+            cursor.use { c ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
                     val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "players", "releaseTitleName", "TEMPsystemName")
@@ -130,7 +130,7 @@ object OpenVGDBManager {
                         val index = cursor.getColumnIndex(key)
 
                         if (index != -1) {
-                            var value = cursor.getString(index).orEmpty()
+                            var value = c.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
@@ -188,7 +188,7 @@ object OpenVGDBManager {
                 // PHOENIX: Fallback if romSystemName is missing in this DB
                 db.rawQuery("SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE r.romHashMD5 = ? LIMIT 1", arrayOf(cleanMd5))
             }
-            cursor.use { cursor ->
+            cursor.use { c ->
                 if (cursor.moveToFirst()) {
                     val result = mutableMapOf<String, String>()
                     val keys = listOf("releaseDate", "romReleaseDate", "genre", "romGenre", "developer", "publisher", "description", "name", "users", "romUsers", "players", "releaseTitleName", "TEMPsystemName")
@@ -197,7 +197,7 @@ object OpenVGDBManager {
                         val index = cursor.getColumnIndex(key)
 
                         if (index != -1) {
-                            var value = cursor.getString(index).orEmpty()
+                            var value = c.getString(index).orEmpty()
                             val targetKey = when (key) {
                                 "romReleaseDate" -> "releaseDate"
                                 "romGenre" -> "genre"
@@ -359,66 +359,48 @@ object OpenVGDBManager {
             }
         }
 
-        return try {
+        var finalResult: Map<String, String>? = null
+        try {
             // PHASE 1: Exact matches on Name or File
             var candidates = queryDb(exactQuery, exactArgs)
-            var result = findBestMatch(candidates)
-            if (result != null) {
-                android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 1 (Exact)")
-                return@withPermit result
-            }
+            finalResult = findBestMatch(candidates)
             
-            if (!strict) {
+            if (finalResult == null && !strict) {
                 // PHASE 2: Prefix match on both columns
                 val prefixQuery = if (systemHint != null) {
                     "SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE ($nameCol LIKE ? OR r.romFileName LIKE ?) AND rel.TEMPsystemName LIKE ? LIMIT 15"
                 } else {
                     "SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE ($nameCol LIKE ? OR r.romFileName LIKE ?) LIMIT 15"
                 }
-                val prefixArgs = if (systemHint != null) arrayOf("$name%", "$name%", "%$normalizedHint%") else arrayOf("$name%", "$name%")
+                val prefixArgs = if (systemHint != null) arrayOf("$cleanName%", "$cleanName%", "%$normalizedHint%") else arrayOf("$cleanName%", "$cleanName%")
                 
                 candidates = queryDb(prefixQuery, prefixArgs)
-                result = findBestMatch(candidates)
-                if (result != null) {
-                    android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 2 (Prefix)")
-                    return@withPermit result
-                }
+                finalResult = findBestMatch(candidates)
                 
-                if (name.length >= 2) {
+                if (finalResult == null && cleanName.length >= 2) {
                     // PHASE 3: Fuzzy Match (Partial)
                     val fuzzyQuery = if (systemHint != null) {
                         "SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE ($nameCol LIKE ? OR r.romFileName LIKE ?) AND rel.TEMPsystemName LIKE ? LIMIT 15"
                     } else {
                         "SELECT r.*, rel.* FROM ROMs r LEFT JOIN RELEASES rel ON r.romID = rel.romID WHERE ($nameCol LIKE ? OR r.romFileName LIKE ?) LIMIT 15"
                     }
-                    val fuzzyArgs = if (systemHint != null) arrayOf("%$name%", "%$name%", "%$normalizedHint%") else arrayOf("%$name%", "%$name%")
+                    val fuzzyArgs = if (systemHint != null) arrayOf("%$cleanName%", "%$cleanName%", "%$normalizedHint%") else arrayOf("%$cleanName%", "%$cleanName%")
                     
                     candidates = queryDb(fuzzyQuery, fuzzyArgs)
-                    result = findBestMatch(candidates)
-                    if (result != null) {
-                        android.util.Log.d("OpenVGDB", "Match found for '$name' in PHASE 3 (Fuzzy/Partial)")
-                        return@withPermit result
-                    }
+                    finalResult = findBestMatch(candidates)
                 }
             }
             
             val duration = System.currentTimeMillis() - startTime
-            if (duration > 50 || result != null) {
-                android.util.Log.v("OpenVGDB", "Query for Name $name: ${duration}ms ${if (result != null) "[OK]" else "[MISS]"}")
-            } else if (!missCache.containsKey(name)) {
-                android.util.Log.v("OpenVGDB", "Query for Name $name: ${duration}ms [MISS]")
-            }
-
-            if (result != null) {
-                nameCache[name] = result
+            if (finalResult != null) {
+                android.util.Log.v("OpenVGDB", "Query for Name $cleanName: ${duration}ms [OK]")
+                nameCache[name] = finalResult
             } else {
+                android.util.Log.v("OpenVGDB", "Query for Name $cleanName: ${duration}ms [MISS]")
                 missCache[name] = true
             }
 
-            if (result == null) {
-                android.util.Log.d("OpenVGDB", "No match found for '$name' after all phases (strict=$strict)")
-            }
-            return@withPermit result
+            return@withPermit finalResult
         } catch (e: Exception) {
             android.util.Log.e("OpenVGDB", "Error querying metadata by Name: ${e.message}")
             return@withPermit null
@@ -569,10 +551,13 @@ object OpenVGDBManager {
             // PC ENGINE
             s.contains("PCE") || s.contains("ENGINE") || s.contains("TURBO") || s.contains("GRAFX") || s.contains("TG16") -> "NEC SuperGrafx"
             // NINTENDO
-            s.contains("SNES") || s.contains("SUPER") || s.contains("NINTENDO") -> "Nintendo Super Nintendo Entertainment System"
-            s.contains("NES") || s.contains("FAMICOM") -> "Nintendo Entertainment System"
-            s.contains("GB") || s.contains("BOY") -> "Nintendo Game Boy"
+            s.contains("SNES") || s.contains("SUPER") -> "Nintendo Super Nintendo Entertainment System"
+            s.contains("NINTENDO") && !s.contains("BOY") && !s.contains("ADVANCE") -> "Nintendo Super Nintendo Entertainment System"
+            
             s.contains("GBA") || s.contains("ADVANCE") -> "Nintendo Game Boy Advance"
+            s.contains("GB") || s.contains("BOY") -> "Nintendo Game Boy"
+            
+            s.contains("NES") || s.contains("FAMICOM") -> "Nintendo Entertainment System"
             else -> system
         }
     }

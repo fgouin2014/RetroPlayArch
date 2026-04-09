@@ -135,7 +135,7 @@ object RDBManager {
             val cached = md5Cache.get(md5Key)
             if (cached != null) return cached
 
-            val result = helper.findByMd5(md5)
+            val result = helper.findByMd5(md5, systemName)
             if (result != null) {
                 md5Cache.put(md5Key, result)
                 return result

@@ -40,8 +40,8 @@ fun EnrichmentSelectionDialog(
             MetadataField("developer", "Développeur", currentGame.developer, candidate["developer"] as? String ?: ""),
             MetadataField("publisher", "Éditeur", currentGame.publisher, candidate["publisher"] as? String ?: ""),
             MetadataField("genre", "Genre", currentGame.genre, candidate["genre"] as? String ?: ""),
-            MetadataField("releaseyear", "Année", currentGame.releaseyear.toString(), candidate["releaseyear"]?.toString() ?: (candidate["released"] as? String)?.take(4) ?: ""),
-            MetadataField("users", "Joueurs", currentGame.users, candidate["users"]?.toString() ?: "")
+            MetadataField("releaseyear", "Année", currentGame.releaseyear.toString(), candidate["releaseyear"]?.toString() ?: (candidate["releaseDate"] as? String)?.let { Regex("\\d{4}").find(it)?.value } ?: (candidate["released"] as? String)?.let { Regex("\\d{4}").find(it)?.value } ?: ""),
+            MetadataField("users", "Joueurs", currentGame.users, candidate["users"]?.toString() ?: candidate["players"]?.toString() ?: "")
         )
     }
 
@@ -71,30 +71,34 @@ fun EnrichmentSelectionDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                // Headers
-                Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                    Text("Champ", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    Text("Actuel", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    Text("Nouveau", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.width(24.dp)) // Checkbox space
-                }
-
-                HorizontalDivider()
+                // Headers removed as each row now encapsulates its own layout logic
 
                 LazyColumn(
                     modifier = Modifier.weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(fields) { field ->
-                        MetadataComparisonRow(
-                            field = field,
-                            isSelected = selectedKeys.contains(field.key),
-                            onToggle = { 
-                                if (selectedKeys.contains(field.key)) selectedKeys.remove(field.key)
-                                else selectedKeys.add(field.key)
-                            },
-                            onClick = { detailField = field }
-                        )
+                        if (field.isMultiline || field.key == "name") {
+                            MetadataStackedComparisonRow(
+                                field = field,
+                                isSelected = selectedKeys.contains(field.key),
+                                onToggle = { 
+                                    if (selectedKeys.contains(field.key)) selectedKeys.remove(field.key)
+                                    else selectedKeys.add(field.key)
+                                },
+                                onClick = { detailField = field }
+                            )
+                        } else {
+                            MetadataComparisonRow(
+                                field = field,
+                                isSelected = selectedKeys.contains(field.key),
+                                onToggle = { 
+                                    if (selectedKeys.contains(field.key)) selectedKeys.remove(field.key)
+                                    else selectedKeys.add(field.key)
+                                },
+                                onClick = { detailField = field }
+                            )
+                        }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     }
                 }
@@ -144,7 +148,7 @@ fun EnrichmentSelectionDialog(
 }
 
 @Composable
-fun MetadataComparisonRow(
+fun MetadataStackedComparisonRow(
     field: MetadataField,
     isSelected: Boolean,
     onToggle: () -> Unit,
@@ -154,41 +158,140 @@ fun MetadataComparisonRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Label
-        Text(
-            text = field.label,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.weight(0.8f)
-        )
+        // Content Block
+        Column(modifier = Modifier.weight(1f)) {
+            // Label
+            Text(
+                text = field.label,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth()
+            )
+            
+            Spacer(Modifier.height(4.dp))
 
-        // Current Value
-        Text(
-            text = field.currentValue.ifEmpty { "-" },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if(field.isMultiline) 3 else 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(end = 4.dp)
-        )
+            // Values Column (100% width each instead of 50/50)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                // Current Value
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Actuel",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = field.currentValue.ifEmpty { "-" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if(field.isMultiline) 4 else 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
-        // New Value
-        Text(
-            text = field.newValue.ifEmpty { "-" },
-            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-            color = if(field.newValue != field.currentValue && field.newValue.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if(field.isMultiline) 3 else 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(end = 4.dp)
-        )
+                // New Value
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Nouveau",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = field.newValue.ifEmpty { "-" },
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                        color = if(field.newValue != field.currentValue && field.newValue.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = if(field.isMultiline) 4 else 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
 
         // Checkbox
         Checkbox(
             checked = isSelected,
             onCheckedChange = { onToggle() },
-            enabled = field.newValue.isNotEmpty()
+            enabled = field.newValue.isNotEmpty(),
+            modifier = Modifier.padding(start = 8.dp)
         )
+    }
+}
+
+@Composable
+fun MetadataComparisonRow(
+    field: MetadataField,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(vertical = 8.dp, horizontal = 4.dp)
+    ) {
+        // First Row: Label and Checkbox
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = field.label,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            Checkbox(
+                checked = isSelected,
+                onCheckedChange = { onToggle() },
+                enabled = field.newValue.isNotEmpty(),
+                modifier = Modifier.size(24.dp) // tighter spacing
+            )
+        }
+        
+        Spacer(Modifier.height(4.dp))
+
+        // Second Row: 50/50 Actuel / Nouveau
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Current Value
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Actuel",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = field.currentValue.ifEmpty { "-" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // New Value
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Nouveau",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = field.newValue.ifEmpty { "-" },
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    color = if(field.newValue != field.currentValue && field.newValue.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }

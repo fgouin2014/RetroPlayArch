@@ -56,6 +56,8 @@ fun MetadataEditOverlay(
 
     var isAutoLoading by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
+    var showEnrichmentSelectionDialog by remember { mutableStateOf(false) }
+    var selectedEnrichmentCandidate by remember { mutableStateOf<Map<String, String>?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val isArcade = remember(game.system) {
@@ -354,19 +356,8 @@ fun MetadataEditOverlay(
                                     
                                     val result = onAuto(searchTarget)
                                     if (result != null) {
-                                        title = result["name"] ?: title // PHOENIX: TITLE SYNC FIX
-                                        developer = result["developer"] ?: developer
-                                        publisher = result["publisher"] ?: publisher
-                                        genre = result["genre"] ?: genre
-                                        released = result["releaseDate"] ?: released
-                                        players = result["users"] ?: result["players"] ?: players // PHOENIX: CONSISTENCY FIX
-                                        description = result["description"] ?: description
-                                        region = result["region"] ?: region
-                                        franchise = result["franchise"] ?: franchise
-                                        orientation = result["orientation"] ?: orientation
-                                        arcadeButtons = result["arcadeButtons"] ?: arcadeButtons
-                                        rating = result["rating"] ?: rating
-                                        isBootleg = result["isBootleg"] == "true"
+                                        selectedEnrichmentCandidate = result
+                                        showEnrichmentSelectionDialog = true
                                     } else {
                                         scope.launch {
                                             snackbarHostState.showSnackbar(context.getString(com.retroplayarch.R.string.msg_no_data_found))
@@ -449,21 +440,53 @@ fun MetadataEditOverlay(
             isArcadeHint = isArcade,
             onSearch = onSearch,
             onSelect = { result ->
-                developer = result["developer"] ?: developer
-                publisher = result["publisher"] ?: publisher
-                genre = result["genre"] ?: genre
-                released = result["releaseDate"] ?: released
-                players = result["players"] ?: players
-                description = result["description"] ?: description
+                selectedEnrichmentCandidate = result
+                showEnrichmentSelectionDialog = true
+                showSearchDialog = false
+            },
+            onDismiss = { showSearchDialog = false }
+        )
+    }
+
+    if (showEnrichmentSelectionDialog && selectedEnrichmentCandidate != null) {
+        EnrichmentSelectionDialog(
+            currentGame = game.copy(
+                name = title,
+                developer = developer,
+                publisher = publisher,
+                genre = genre,
+                releaseyear = released.toIntOrNull() ?: 0,
+                users = players,
+                description = description
+            ),
+            candidate = selectedEnrichmentCandidate!!,
+            onConfirm = { selectedFields ->
+                val result = selectedEnrichmentCandidate!!
+                // Map the conditionally selected visual fields
+                if (selectedFields.contains("name")) title = result["name"] ?: title
+                if (selectedFields.contains("developer")) developer = result["developer"] ?: developer
+                if (selectedFields.contains("publisher")) publisher = result["publisher"] ?: publisher
+                if (selectedFields.contains("genre")) genre = result["genre"] ?: genre
+                if (selectedFields.contains("releaseyear")) released = result["releaseDate"] ?: result["releaseyear"]?.toString() ?: released
+                if (selectedFields.contains("users")) players = result["users"] ?: result["players"] ?: players
+                if (selectedFields.contains("description")) description = result["description"] ?: description
+                
+                // Unconditionally map non-visual background fields 
+                // (these aren't shown in the Selection Dialog to avoid clutter)
                 region = result["region"] ?: region
                 franchise = result["franchise"] ?: franchise
                 orientation = result["orientation"] ?: orientation
                 arcadeButtons = result["arcadeButtons"] ?: arcadeButtons
                 rating = result["rating"] ?: rating
                 isBootleg = result["isBootleg"] == "true"
-                showSearchDialog = false
+                
+                showEnrichmentSelectionDialog = false
+                selectedEnrichmentCandidate = null
             },
-            onDismiss = { showSearchDialog = false }
+            onDismiss = { 
+                showEnrichmentSelectionDialog = false 
+                selectedEnrichmentCandidate = null
+            }
         )
     }
 }
