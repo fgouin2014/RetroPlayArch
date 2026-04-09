@@ -13,6 +13,8 @@
     <string name="btn_ok">OK</string>
     <string name="error_title">Erreur</string>
     <string name="clear">Effacer</string>
+    <string name="msg_removed_history">Jeu retiré de l\'historique</string>
+    <string name="msg_repair_started">Réparation de l\'identité lancée...</string>
     
     <!-- Settings Sections -->
     <string name="section_interface">Interface</string>

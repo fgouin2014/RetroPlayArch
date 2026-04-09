@@ -460,24 +460,22 @@ object GameDataManager {
 
     // ========== LPL Decoupling ==========
     
-    /**
-     * Track game launch in Phoenix's own history (independent of content_history.lpl)
-     */
-    @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).trackGameLaunch(gamePath)"))
-    suspend fun trackGameLaunch(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
-        getRepo(context).trackGameLaunch(gamePath)
-    }
-    
-    /**
-     * Toggle favorite status for a game
-     * Updates DB and delegates .lpl sync to PlaylistManager
-     */
-    @Deprecated("Use PlaylistSyncManager", ReplaceWith("getSyncManager(context).toggleFavorite(game)"))
     suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
         val gameItem = getGameItemByPath(context, gamePath) ?: return@withContext false
         val result = getSyncManager(context).toggleFavorite(gameItem)
         refreshUiData(context)
         result
+    }
+
+    suspend fun clearHistory(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
+        getRepo(context).clearHistory(gamePath)
+        refreshUiData(context)
+    }
+
+    suspend fun repairMetadata(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
+        getRepo(context).forceRepairMetadata(gamePath)
+        // Trigger enrichment to pick up the repair immediately if possible
+        triggerBackgroundEnrichment(context)
     }
     
     /**
@@ -899,15 +897,13 @@ object GameDataManager {
             if (existing != null) {
                 // PHOENIX: Identity Protection (Anti-Hijack)
                 // If the current scan is for a special collection (History, Favorites, Recent),
-                // we MUST NOT overwrite the original playlist/category fields.
+                // we MUST NOT overwrite the original playlist/category fields AND label.
                 val isSpecialScan = playlistName == "content_history" || playlistName == "content_favorites" || 
                                    playlistName == "History" || playlistName == "Favorites" || 
-                                   playlistName.contains("Recent", ignoreCase = true) ||
-                                   playlistName.contains("MAME 200", ignoreCase = true) ||
-                                   playlistName.contains("MAME 201", ignoreCase = true) ||
-                                   playlistName.contains("FBNeo", ignoreCase = true)
+                                   playlistName.contains("Recent", ignoreCase = true)
 
                 newEntity.copy(
+                    label = if (isSpecialScan && existing.label.isNotEmpty()) existing.label else newEntity.label,
                     playlistName = if (isSpecialScan) existing.playlistName else newEntity.playlistName,
                     systemCategory = if (isSpecialScan) existing.systemCategory else newEntity.systemCategory,
                     mediaBaseName = existing.mediaBaseName ?: newEntity.mediaBaseName,

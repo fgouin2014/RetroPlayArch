@@ -549,7 +549,7 @@ object OpenVGDBManager {
             s.contains("MAME") || s.contains("ARCADE") || s.contains("NEOGEO") || s.contains("FBA") || s.contains("CPS") || s.contains("CAPCOM") || s.contains("TAITO") || s.contains("KONAMI") || s.contains("NAMCO") || s.contains("SEGA") -> "Arcade"
             
             // PC ENGINE
-            s.contains("PCE") || s.contains("ENGINE") || s.contains("TURBO") || s.contains("GRAFX") || s.contains("TG16") -> "NEC SuperGrafx"
+            s.contains("PCE") || s.contains("ENGINE") || s.contains("TURBO") || s.contains("GRAFX") || s.contains("TG16") -> "NEC PC Engine/TurboGrafx-16"
             // NINTENDO
             s.contains("SNES") || s.contains("SUPER") -> "Nintendo Super Nintendo Entertainment System"
             s.contains("NINTENDO") && !s.contains("BOY") && !s.contains("ADVANCE") -> "Nintendo Super Nintendo Entertainment System"

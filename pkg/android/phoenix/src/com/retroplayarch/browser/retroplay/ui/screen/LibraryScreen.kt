@@ -456,7 +456,9 @@ fun LibraryScreen(
                                         onManageMedia = {
                                             mediaManagerGame = game
                                             showMediaManagerDialog = true
-                                        }
+                                        },
+                                        onRemoveFromHistory = { viewModel.removeFromHistory(context, game) },
+                                        onRepairMetadata = { viewModel.repairMetadata(context, game) }
                                     )
                                 }
                             }

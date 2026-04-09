@@ -30,6 +30,7 @@ fun FavoritesSection(
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
     onManageMedia: (GameItem) -> Unit = {},
+    onRepairMetadata: (GameItem) -> Unit = {},
     refreshTrigger: Long = 0L
 ) {
     if (games.isEmpty()) return
@@ -67,7 +68,8 @@ fun FavoritesSection(
                         onToggleFavorite = { onToggleFavorite(game) },
                         onEdit = { onEdit(game) },
                         onAssignCore = { onAssignCore(game) },
-                        onManageMedia = { onManageMedia(game); menuExpanded = false }
+                        onManageMedia = { onManageMedia(game); menuExpanded = false },
+                        onRepairMetadata = { onRepairMetadata(game) }
                     )
                 }
             }

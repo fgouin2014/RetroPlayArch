@@ -68,6 +68,8 @@ fun RomDiscoveryDialog(
     var result by remember { mutableStateOf<RomDiscoveryScanner.DiscoveryResult?>(null) }
     var selectedSystem by remember { mutableStateOf<String?>(null) }
     var showEnrichmentDialog by remember { mutableStateOf(false) }
+    // PHOENIX: Safe scan mode — checked by default to protect existing metadata
+    var newRomsOnly by remember { mutableStateOf(true) }
     
     // Calculate scan path based on selected system
     val scanPath = remember(selectedSystem) {
@@ -191,7 +193,39 @@ fun RomDiscoveryDialog(
                         }
                     }
                 }
-                
+
+                // PHOENIX: New ROMs Only checkbox
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = newRomsOnly,
+                        onCheckedChange = { newRomsOnly = it },
+                        enabled = !isScanning,
+                        colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
+                    )
+                    Column {
+                        Text(
+                            text = "Nouvelles ROMs seulement",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (newRomsOnly)
+                                "Les métadonnées existantes seront préservées."
+                            else
+                                "⚠ Rescan complet — les métadonnées seront réécrites.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (newRomsOnly)
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            else
+                                MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+
                 if (isScanning) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         LinearProgressIndicator(
@@ -284,6 +318,7 @@ fun RomDiscoveryDialog(
                                 context = context,
                                 rootPath = scanPath,
                                 systemFilter = selectedSystem,
+                                newRomsOnly = newRomsOnly,
                                 progressCallback = { current, totalFiles, file ->
                                     progress = current
                                     total = totalFiles

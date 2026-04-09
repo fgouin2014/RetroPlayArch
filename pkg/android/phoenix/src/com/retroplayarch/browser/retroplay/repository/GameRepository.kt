@@ -187,11 +187,17 @@ class GameRepository(private val context: Context) {
         dao.updateFavoriteStatus(gamePath, isFavorite)
     }
 
+    suspend fun clearHistory(gamePath: String) = withContext(Dispatchers.IO) {
+        dao.clearHistory(gamePath.replace("\\", "/"))
+    }
+
+    suspend fun forceRepairMetadata(gamePath: String) = withContext(Dispatchers.IO) {
+        val path = gamePath.replace("\\", "/")
+        dao.resetStatus(path)
+    }
+
     // Helper to bridge to GameItem if needed (legacy compatibility)
     private fun convertToGameItem(entity: GameEntity): GameItem {
-        // Implementation of conversion logic (previously in GameDataManager)
-        // Note: For now, I'm assuming GameDataManager.convertToGameItem is accessible or will be moved.
-        // In a real refactor, we would move the Mapper logic to a dedicated class.
         return com.retroplayarch.browser.retroplay.GameDataManager.convertToGameItem(entity)
     }
 }

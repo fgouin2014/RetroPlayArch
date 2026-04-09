@@ -115,6 +115,11 @@ interface GameDao {
     
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(game: GameEntity)
+
+    // PHOENIX: "New ROMs Only" mode — silently skips if path already exists in DB.
+    // Preserves ALL existing metadata (synopsis, artworks, core overrides, etc.)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfNotExists(game: GameEntity)
     
     @Query("DELETE FROM games")
     suspend fun deleteAll()
@@ -176,6 +181,15 @@ interface GameDao {
     fun getSystemSummary(): Flow<List<SystemSummary>>
 
     // --- OPTIMIZED PHOENIX V8.9 QUERIES ---
+
+    @Query("UPDATE games SET lastPlayed = '', runtimeTotalSeconds = 0, playCount = 0 WHERE path = :path")
+    suspend fun clearHistory(path: String)
+
+    @Query("UPDATE games SET localStatus = 'DISCOVERED', enrichedAt = 0 WHERE path = :path")
+    suspend fun resetStatus(path: String)
+
+    @Query("UPDATE games SET label = :newLabel WHERE path = :path")
+    suspend fun updateLabel(path: String, newLabel: String)
 
     @Query("SELECT * FROM games WHERE lastPlayed != '' ORDER BY lastPlayed DESC LIMIT 1")
     fun getLastPlayedGame(): Flow<GameEntity?>

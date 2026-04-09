@@ -19,7 +19,9 @@ fun GameContextMenu(
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onAssignCore: () -> Unit,
-    onManageMedia: () -> Unit
+    onManageMedia: () -> Unit,
+    onRemoveFromHistory: (() -> Unit)? = null,
+    onRepairMetadata: (() -> Unit)? = null
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -53,6 +55,18 @@ fun GameContextMenu(
             }
         )
 
+        // 2b. REMOVE FROM HISTORY
+        if (onRemoveFromHistory != null) {
+            DropdownMenuItem(
+                text = { Text("Retirer de Continuer à jouer") },
+                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                onClick = {
+                    onDismissRequest()
+                    onRemoveFromHistory()
+                }
+            )
+        }
+
         // 3. EDIT
         DropdownMenuItem(
             text = { Text("Modifier") },
@@ -72,6 +86,18 @@ fun GameContextMenu(
                 onAssignCore()
             }
         )
+
+        // 4b. REPAIR
+        if (onRepairMetadata != null) {
+            DropdownMenuItem(
+                text = { Text("Réparer l'identité (CRC)") },
+                leadingIcon = { Icon(Icons.Default.AutoFixHigh, contentDescription = null) },
+                onClick = {
+                    onDismissRequest()
+                    onRepairMetadata()
+                }
+            )
+        }
 
         HorizontalDivider()
 

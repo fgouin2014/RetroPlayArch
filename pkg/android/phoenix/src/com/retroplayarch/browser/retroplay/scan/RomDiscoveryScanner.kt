@@ -53,6 +53,7 @@ object RomDiscoveryScanner {
         context: Context,
         rootPath: String,
         systemFilter: String? = null,
+        newRomsOnly: Boolean = false,
         progressCallback: (current: Int, total: Int, currentFile: String) -> Unit = { _, _, _ -> }
     ): DiscoveryResult = withContext(Dispatchers.IO) {
         
@@ -67,13 +68,27 @@ object RomDiscoveryScanner {
         // Load available RDBs for dynamic matching
         availableRdbs = getAvailableRdbSystems(context)
         discoveryLog.add("Loaded ${availableRdbs.size} available RDB systems for matching.")
+        discoveryLog.add("Mode: ${if (newRomsOnly) "NEW ROMS ONLY (metadata preserved)" else "FULL RESCAN"}")
+        
+        val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
+        
+        // PHOENIX: Pre-load existing IDENTIFIED paths for "New ROMs Only" mode
+        // We only skip if the game is already in DB AND recognized.
+        // This allows "repairing" unidentified games even in "New ROMs Only" mode.
+        val identifiedPaths: Set<String> = if (newRomsOnly) {
+            gameDao.getAllGamesList()
+                .filter { it.localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED.name }
+                .map { it.path.replace("\\", "/") }
+                .toHashSet()
+                .also { android.util.Log.d(TAG, "New ROMs Only: loaded ${it.size} identified paths to skip.") }
+        } else {
+            emptySet()
+        }
         
         // Ensure Managers are loaded
         ArcadeMappingManager.ensureLoaded(context)
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
         com.retroplayarch.browser.retroplay.util.RegionTagManager.ensureLoaded(context)
-        
-        val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
         // Validate root path exists
         val rootDir = File(rootPath)
@@ -101,6 +116,15 @@ object RomDiscoveryScanner {
             progressCallback(index + 1, totalFiles, file.name)
             
             try {
+                // PHOENIX: "New ROMs Only" — skip ROM if already in DB and IDENTIFIED
+                if (newRomsOnly) {
+                    val normalizedPath = file.absolutePath.replace("\\", "/")
+                    if (normalizedPath in identifiedPaths) {
+                        skipped.add("[EXISTING/IDENTIFIED] ${file.name}")
+                        return@forEachIndexed
+                    }
+                }
+
                 // 2. Identify system
                 val system = identifySystem(file)
                 if (system == null) {
@@ -214,7 +238,12 @@ object RomDiscoveryScanner {
                 // RESOLVE LOCAL MEDIA (PHOENIX V16)
                 entity = GameDataManager.resolveMediaPathsForEntity(entity, thumbnailsDir)
 
-                gameDao.insertOrReplace(entity)
+                // PHOENIX: Use safe insert based on scan mode
+                if (newRomsOnly) {
+                    gameDao.insertIfNotExists(entity)
+                } else {
+                    gameDao.insertOrReplace(entity)
+                }
                 val status = if (localStatus == com.retroplayarch.browser.retroplay.scan.LocalStatus.IDENTIFIED) "[OK/IDENTIFIED] ${file.name} -> $resolvedTitle ($system)" else "[OK] ${file.name} -> $system"
                 android.util.Log.d(TAG, status)
                 discoveryLog.add(status)

@@ -200,6 +200,8 @@ fun DashboardScreen(
                             onEdit = onEdit, // Pass the DashboardScreen's onEdit parameter
                             onAssignCore = { onAssignCoreClick(it) },
                             onManageMedia = { mediaManagerGame = it },
+                            onRemoveFromHistory = { dashboardViewModel.removeFromHistory(context, it) },
+                            onRepairMetadata = { dashboardViewModel.repairMetadata(context, it) },
                             refreshTrigger = uiState.refreshTrigger
                         )
                         1 -> DashboardSystemsPage(
@@ -332,7 +334,6 @@ fun DashboardScreen(
             com.retroplayarch.browser.retroplay.ui.components.CoreSelectorDialog(
                 compatibleCores = compatibleCoresForSelector,
                 currentCore = currentDefault,
-                systemName = selectorTargetSystem,
                 onCoreSelected = { corePath, coreId, forceOverride -> 
                     dashboardViewModel.setDefaultCore(context, selectorTargetSystem, corePath, coreId, forceOverride)
                     showCoreSelector = false
@@ -433,6 +434,8 @@ fun DashboardHeroPage(
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
     onManageMedia: (GameItem) -> Unit = {},
+    onRemoveFromHistory: (GameItem) -> Unit = {},
+    onRepairMetadata: (GameItem) -> Unit = {},
     refreshTrigger: Long = 0L
 ) {
     val isGameFavorite: (GameItem) -> Boolean = { game ->
@@ -516,6 +519,8 @@ fun DashboardHeroPage(
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
                     onManageMedia = onManageMedia,
+                    onRemoveFromHistory = onRemoveFromHistory,
+                    onRepairMetadata = onRepairMetadata,
                     isFavorite = isGameFavorite,
                     refreshTrigger = uiState.refreshTrigger
                 )
@@ -532,6 +537,7 @@ fun DashboardHeroPage(
                     onEdit = onEdit,
                     onAssignCore = onAssignCore,
                     onManageMedia = onManageMedia,
+                    onRepairMetadata = onRepairMetadata,
                     refreshTrigger = uiState.refreshTrigger
                 )
             }
@@ -580,6 +586,8 @@ fun ContinueSection(
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
     onManageMedia: (GameItem) -> Unit = {},
+    onRemoveFromHistory: (GameItem) -> Unit = {},
+    onRepairMetadata: (GameItem) -> Unit = {},
     isFavorite: (GameItem) -> Boolean = { false },
     refreshTrigger: Long = 0L
 ) {
@@ -616,7 +624,9 @@ fun ContinueSection(
                         onToggleFavorite = { onToggleFavorite(game) },
                         onEdit = { onEdit(game) },
                         onAssignCore = { onAssignCore(game) },
-                        onManageMedia = { onManageMedia(game); menuExpanded = false }
+                        onManageMedia = { onManageMedia(game); menuExpanded = false },
+                        onRemoveFromHistory = { onRemoveFromHistory(game) },
+                        onRepairMetadata = { onRepairMetadata(game) }
                     )
                 }
             }

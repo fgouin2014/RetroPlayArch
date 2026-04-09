@@ -393,6 +393,25 @@ class LibraryViewModel(
         }
     }
 
+    fun removeFromHistory(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.clearHistory(context, game.path)
+            refreshLibrary(context)
+            android.widget.Toast.makeText(context, context.getString(R.string.msg_removed_history), android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun repairMetadata(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.repairMetadata(context, game.path)
+            android.widget.Toast.makeText(context, context.getString(R.string.msg_repair_started), android.widget.Toast.LENGTH_SHORT).show()
+            // The background enrichment will eventually fix the label.
+            // We can also force a reload after a delay.
+            kotlinx.coroutines.delay(2000)
+            refreshLibrary(context)
+        }
+    }
+
     fun openMediaPicker(game: GameItem, type: ThumbnailType) {
         _uiState.update { 
             if (it is LibraryUiState.Success) it.copy(pickerState = PickerState(game, type)) else it 

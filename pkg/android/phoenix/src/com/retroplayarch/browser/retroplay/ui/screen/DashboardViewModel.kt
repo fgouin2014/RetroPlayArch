@@ -505,6 +505,25 @@ class DashboardViewModel(
             loadDashboardDataInternal()
         }
     }
+
+    fun removeFromHistory(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.clearHistory(context, game.path)
+            loadDashboardDataInternal()
+            android.widget.Toast.makeText(context, context.getString(R.string.msg_removed_history), android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun repairMetadata(context: Context, game: GameItem) {
+        viewModelScope.launch {
+            GameDataManager.repairMetadata(context, game.path)
+            android.widget.Toast.makeText(context, context.getString(R.string.msg_repair_started), android.widget.Toast.LENGTH_SHORT).show()
+            // The background enrichment will eventually fix the label.
+            // We can also force a reload after a delay.
+            kotlinx.coroutines.delay(2000)
+            loadDashboardDataInternal()
+        }
+    }
     
     suspend fun scrapeMetadata(context: android.content.Context, game: GameItem, overrideQuery: String = ""): Map<String, String>? {
         com.retroplayarch.browser.retroplay.db.OpenVGDBManager.ensureLoaded(context)
