@@ -474,6 +474,8 @@ fun DashboardHeroPage(
                     onEdit = { onEdit(it) },
                     onAssignCore = { onAssignCore(it) },
                     onManageMedia = { game -> onManageMedia(game) },
+                    onRemoveFromHistory = { onRemoveFromHistory(it) },
+                    onRepairMetadata = { onRepairMetadata(it) },
                     isFavorite = isGameFavorite(hero),
                     refreshTrigger = refreshTrigger,
                     mediaStatuses = uiState.mediaStatuses

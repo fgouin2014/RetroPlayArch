@@ -469,11 +469,19 @@ object GameDataManager {
 
     suspend fun clearHistory(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
         getRepo(context).clearHistory(gamePath)
+        // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
+        playlistCache.remove("content_history")
+        playlistCache.remove("History")
         refreshUiData(context)
     }
 
     suspend fun repairMetadata(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
         getRepo(context).forceRepairMetadata(gamePath)
+        // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
+        playlistCache.remove("content_history")
+        playlistCache.remove("content_favorites")
+        playlistCache.remove("History")
+        playlistCache.remove("Favorites")
         // Trigger enrichment to pick up the repair immediately if possible
         triggerBackgroundEnrichment(context)
     }
@@ -930,7 +938,7 @@ object GameDataManager {
 
     suspend fun loadContinuePlaying(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
         val historyGames = loadGamesByPlaylist(context, "content_history")
-        historyGames.distinctBy { it.path }.take(30).map { game ->
+        historyGames.filter { it.lastPlayed.isNotEmpty() }.distinctBy { it.path }.take(30).map { game ->
             val savesPair = SaveHelper.scanGameSaves(context, game.path, game.corePath)
             val latestState = savesPair.first.states.firstOrNull()
             game.copy(

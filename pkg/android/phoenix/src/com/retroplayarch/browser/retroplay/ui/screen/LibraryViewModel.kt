@@ -150,6 +150,12 @@ class LibraryViewModel(
                     else -> playlistName
                 }
 
+                // PHOENIX: For Virtual Playlists (Favorites/History), we must ensure the LPL is synced to DB 
+                // since getCategoryFlow only looks at the DB.
+                if (playlistName == "History" || playlistName == "Favorites") {
+                    com.retroplayarch.browser.retroplay.GameDataManager.loadGamesByPlaylist(context, targetPlaylist)
+                }
+
                 // Identify if it's an Arcade view based on name
                 val isArcadeView = playlistName.startsWith("Arcade") ||
                                   playlistName.contains("Arcade", ignoreCase = true) ||

@@ -45,6 +45,8 @@ fun HeroGameBanner(
     onEdit: (GameItem) -> Unit = {},
     onAssignCore: (GameItem) -> Unit = {},
     onManageMedia: (GameItem) -> Unit = {},
+    onRemoveFromHistory: (GameItem) -> Unit = {},
+    onRepairMetadata: (GameItem) -> Unit = {},
     isFavorite: Boolean = false,
     refreshTrigger: Long = 0L,
     mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap()
@@ -91,7 +93,9 @@ fun HeroGameBanner(
             onToggleFavorite = { onToggleFavorite(game) },
             onEdit = { onEdit(game) },
             onAssignCore = { onAssignCore(game) },
-            onManageMedia = { menuExpanded = false; mediaManagerGame = game }
+            onManageMedia = { menuExpanded = false; mediaManagerGame = game },
+            onRemoveFromHistory = { onRemoveFromHistory(game) },
+            onRepairMetadata = { onRepairMetadata(game) }
         )
 
         if (mediaManagerGame != null) {
