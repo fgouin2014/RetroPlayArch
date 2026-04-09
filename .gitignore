@@ -316,3 +316,10 @@ pkg/emscripten/libretro/frontend/bundle.zip.*
 # Backups & APKs
 backups/
 *.apk
+
+# Ignore Large Binaries & Databases
+*.apk
+*.bak
+*.sqlite
+*.db
+
