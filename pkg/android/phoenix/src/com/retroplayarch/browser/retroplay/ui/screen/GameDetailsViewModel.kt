@@ -249,6 +249,42 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun refreshCompatibleCores(context: Context) {
+        val game = uiState.value.game ?: return
+        viewModelScope.launch {
+            try {
+                val cores = withContext(Dispatchers.IO) {
+                    val allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                    val suggestedByMapping = com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(game.system).toSet()
+                    
+                    val recommended = allLocalCores
+                        .filter { suggestedByMapping.contains(it.id) }
+                        .map { it.id }
+                    
+                    val isArcadeSystem = com.retroplayarch.browser.retroplay.CoreMapping.getCoreType("", game.system, "Emulator") == com.retroplayarch.browser.retroplay.CoreType.ARCADE
+
+                    val metadataCompatible = allLocalCores
+                        .filter { core -> 
+                            !recommended.contains(core.id) && (
+                                core.systems.any { sys ->
+                                    sys.contains(game.system, ignoreCase = true) || 
+                                    game.system.contains(sys, ignoreCase = true) ||
+                                    com.retroplayarch.browser.retroplay.CoreMapping.getConsoleForCore(core.id) == game.system
+                                } || (isArcadeSystem && core.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE)
+                            )
+                        }
+                        .map { it.id }
+
+                    recommended + metadataCompatible
+                }
+                
+                _uiState.update { it.copy(compatibleCores = cores) }
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Failed to refresh cores", e)
+            }
+        }
+    }
+
     private fun checkConfigValue(context: Context, game: GameItem, coreName: String, key: String): Boolean {
         val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, coreName)
         val romName = com.retroplayarch.browser.retroplay.ConfigFileHelper.getRetroArchGameName(game.path)

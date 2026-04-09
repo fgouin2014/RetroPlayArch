@@ -38,6 +38,14 @@ object CoreDownloader {
     private val INDEX_URL: String
         get() = "$BUILDBOT_BASE/.index"
 
+    /**
+     * Clear the core info cache to force a filesystem rescan.
+     */
+    fun invalidateCache() {
+        cachedDetailedCores = null
+        lastCoresCheckTime = 0
+    }
+
     private const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     
     /**
@@ -751,6 +759,7 @@ object CoreDownloader {
             if (extracted) {
                 progressCallback(100, "Installation complete!")
                 tempZip.delete()
+                invalidateCache() // PHOENIX: Force refresh after download
                 true
             } else {
                 progressCallback(0, "Extraction failed")
@@ -888,6 +897,7 @@ object CoreDownloader {
                     if (coreFile.delete()) {
                         Log.d(TAG, "Core deleted: $filename")
                         deletedAny = true
+                        invalidateCache() // PHOENIX: Force refresh after delete
                     }
                 }
             }
@@ -925,12 +935,13 @@ object CoreDownloader {
             ?.map { 
                 var name = it.name.removeSuffix(".so")
                 // Aggressive stripping order to handle all variants (e.g. mame2010_libretro.so)
-                when {
+                val stripped = when {
                     name.endsWith("_libretro_android") -> name.removeSuffix("_libretro_android")
                     name.endsWith("_libretro") -> name.removeSuffix("_libretro")
                     name.endsWith("_android") -> name.removeSuffix("_android")
                     else -> name
                 }
+                stripped.lowercase() // PHOENIX: Always lowercase for consistent mapping lookup
             }
             ?.toSet() ?: emptySet()
     }
@@ -979,8 +990,9 @@ object CoreDownloader {
             val coreName = infoMap["corename"] ?: displayName
             
             val systemsList = mutableListOf<String>()
-            if (mappedConsole != null) {
-                systemsList.add(mappedConsole)
+            val mappedConsoles = CoreMapping.getConsolesForCore(id)
+            if (mappedConsoles.isNotEmpty()) {
+                systemsList.addAll(mappedConsoles)
             } else if (systemName != "Unknown System") {
                 // FALLBACK: Fuzzy Match against all known Console Keys
                 // e.g. Core says "Super Nintendo", Key is "Nintendo - Super Nintendo..." -> EndsWith Match!

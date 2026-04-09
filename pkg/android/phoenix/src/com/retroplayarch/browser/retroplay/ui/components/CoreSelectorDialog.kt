@@ -28,7 +28,6 @@ import kotlinx.coroutines.launch
 fun CoreSelectorDialog(
     compatibleCores: List<String>,
     currentCore: String = "",
-    systemName: String = "",
     onCoreSelected: (String, String, Boolean) -> Unit,
     onInstallCoreClick: () -> Unit,
     onDismiss: () -> Unit,
@@ -46,7 +45,6 @@ fun CoreSelectorDialog(
     var applyToPlaylist by remember { mutableStateOf(!showApplyToPlaylist) }
 
     val primaryColor = MaterialTheme.colorScheme.primary
-    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -60,141 +58,75 @@ fun CoreSelectorDialog(
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // State to track if we should show all cores
                 var showAllInstalled by remember { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
                 var allLocalCores by remember { mutableStateOf<List<com.retroplayarch.browser.retroplay.CoreInfo>>(emptyList()) }
                 var isLoadingAll by remember { mutableStateOf(false) }
 
-                // Initial Empty State OR Standard List
-                if (compatibleCores.isEmpty() && !showAllInstalled) {
+                // PHOENIX: Auto-load all cores if compatible list is empty
+                LaunchedEffect(compatibleCores, showAllInstalled) {
+                    if (compatibleCores.isEmpty() && !showAllInstalled && allLocalCores.isEmpty()) {
+                        isLoadingAll = true
+                        allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                        showAllInstalled = true
+                        isLoadingAll = false
+                    }
+                }
+
+                // Main List Display
+                if (isLoadingAll && allLocalCores.isEmpty()) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 24.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            Icons.Default.Info,
-                            contentDescription = null,
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            "Aucun cœur compatible détecté.",
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        // Show All Button
-                        FilledTonalButton(
-                            onClick = {
-                                isLoadingAll = true
-                                scope.launch {
-                                    allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                                    showAllInstalled = true
-                                    isLoadingAll = false
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            if (isLoadingAll) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            } else {
-                                Text("AFFICHER TOUS LES CŒURS")
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        TextButton(
-                            onClick = {
-                                onInstallCoreClick()
-                                onDismiss()
-                            },
-                            colors = ButtonDefaults.textButtonColors(contentColor = primaryColor)
-                        ) {
-                            Text("TÉLÉCHARGER DES CŒURS")
-                        }
+                        CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                        Spacer(Modifier.height(16.dp))
+                        Text("Recherche des cœurs...", style = MaterialTheme.typography.bodySmall)
                     }
                 } else {
-                    // List View (Compatible OR All)
-                    val consoleNameForMapping = systemName.ifEmpty {
-                        com.retroplayarch.browser.retroplay.CoreMapping.getConsoleNames().find {
-                            it.contains(currentCore.substringAfterLast("/").substringBefore("_libretro"), ignoreCase = true)
-                        } ?: ""
-                    }
-
-                    // Split compatibleCores into Recommended and Others if we can
-                    val recommendedList = compatibleCores.filter { id ->
-                        com.retroplayarch.browser.retroplay.CoreMapping.getCoresForConsole(consoleNameForMapping).contains(id)
-                    }
-                    val otherCompatible = compatibleCores.filter { !recommendedList.contains(it) }
-
-                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                        if (!showAllInstalled) {
-                            // 1. RECOMMANDÉS
-                            if (recommendedList.isNotEmpty()) {
-                                item {
-                                    CoreSelectorDialogSectionHeader("RECOMMANDÉS (STRICT)")
-                                }
-                                items(recommendedList) { coreId ->
-                                    CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
-                                }
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        // 1. RECOMMENDED SECTION
+                        if (compatibleCores.isNotEmpty()) {
+                            item { CoreSelectorDialogSectionHeader("SÉLECTION SUGGÉRÉE") }
+                            items(compatibleCores) { coreId ->
+                                CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
                             }
-
-                            // 2. AUTRES COMPATIBLES
-                            if (otherCompatible.isNotEmpty()) {
+                            
+                            if (!showAllInstalled) {
                                 item {
-                                    CoreSelectorDialogSectionHeader("COMPATIBLES (DÉTECTÉS)")
-                                }
-                                items(otherCompatible) { coreId ->
-                                    CoreItem(coreId, selectedCoreId == coreId) { selectedCoreId = it }
-                                }
-                            }
-
-                            // 3. SHOW ALL BUTTON (Footer of Compatible List)
-                            item {
-                                TextButton(
-                                    onClick = {
-                                        isLoadingAll = true
-                                        scope.launch {
-                                            allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
-                                            showAllInstalled = true
-                                            isLoadingAll = false
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 8.dp),
-                                    enabled = !isLoadingAll
-                                ) {
-                                    if (isLoadingAll) {
-                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Text("AFFICHER TOUS LES CŒURS INSTALLÉS", fontSize = 11.sp)
+                                    TextButton(
+                                        onClick = {
+                                            isLoadingAll = true
+                                            scope.launch {
+                                                allLocalCores = com.retroplayarch.browser.retroplay.CoreDownloader.getLocalDetailedCores(context)
+                                                showAllInstalled = true
+                                                isLoadingAll = false
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("AFFICHER TOUS LES AUTRES CŒURS")
                                     }
                                 }
                             }
-                        } else {
-                            // SHOWING ALL CORES (Separated)
-                            val arcadeCores = allLocalCores.filter { it.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE }
-                            val consoleCores = allLocalCores.filter { it.type != com.retroplayarch.browser.retroplay.CoreType.ARCADE }
+                        }
 
-                            // 1. CONSOLES
+                        // 2. ALL INSTALLED SECTION
+                        if (showAllInstalled) {
+                            val arcadeCores = allLocalCores.filter { it.type == com.retroplayarch.browser.retroplay.CoreType.ARCADE && !compatibleCores.contains(it.id) }
+                            val consoleCores = allLocalCores.filter { it.type != com.retroplayarch.browser.retroplay.CoreType.ARCADE && !compatibleCores.contains(it.id) }
+                            
                             if (consoleCores.isNotEmpty()) {
-                                item { CoreSelectorDialogSectionHeader("CONSOLES") }
+                                item { CoreSelectorDialogSectionHeader("CONSOLES INSTALLÉES") }
                                 items(consoleCores) { core ->
                                     CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
                                 }
                             }
-
-                            // 2. ARCADES
                             if (arcadeCores.isNotEmpty()) {
-                                item { CoreSelectorDialogSectionHeader("ARCADES") }
+                                item { CoreSelectorDialogSectionHeader("ARCADES INSTALLÉES") }
                                 items(arcadeCores) { core ->
                                     CoreItem(core.id, selectedCoreId == core.id) { selectedCoreId = it }
                                 }

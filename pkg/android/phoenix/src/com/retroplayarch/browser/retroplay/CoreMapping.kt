@@ -73,9 +73,24 @@ object CoreMapping {
         "Midway" to listOf("fbneo", "mame"),
         "Technos" to listOf("fbneo", "mame"),
         "Irem" to listOf("fbneo", "mame"),
+        "Irem - M72" to listOf("fbneo", "mame"),
+        "Irem - M92" to listOf("fbneo", "mame"),
+        "Irem - M107" to listOf("fbneo", "mame"),
+        "Irem - Classics" to listOf("fbneo", "mame"),
         "Capcom" to listOf("fbneo", "mame"),
         "SNK" to listOf("fbneo", "mame"),
-        "DataEast" to listOf("fbneo", "mame")
+        "DataEast" to listOf("fbneo", "mame"),
+        "Cinematronics" to listOf("fbneo", "mame"),
+        "Incredible Technologies" to listOf("fbneo", "mame"),
+        "Leland" to listOf("fbneo", "mame"),
+        "Eolith" to listOf("fbneo", "mame"),
+        "Sammy" to listOf("fbneo", "mame"),
+        "Kaneko" to listOf("fbneo", "mame"),
+        "Banpresto" to listOf("fbneo", "mame"),
+        "Psikyo" to listOf("fbneo", "mame"),
+        "Cave" to listOf("fbneo", "mame"),
+        "Visco" to listOf("fbneo", "mame"),
+        "Seta" to listOf("fbneo", "mame")
     )
     
     /**
@@ -214,7 +229,7 @@ object CoreMapping {
         if (fuzzyResult != null) return fuzzyResult
 
         // 4. Arcade Fallback (Crucial for unknown manufacturers)
-        val arcadeKeywords = listOf("arcade", "mame", "fbneo", "fba", "cps", "neogeo", "dataeast", "konami", "taito", "namco", "midway", "irot", "iremu", "irem")
+        val arcadeKeywords = listOf("arcade", "mame", "fbneo", "fba", "cps", "neogeo", "dataeast", "konami", "taito", "namco", "midway", "irot", "iremu", "irem", "snk", "capcom", "leland", "eolith", "cinematronics")
         if (arcadeKeywords.any { normalizedInput.contains(it) }) {
             return listOf("fbneo", "mame")
         }
@@ -274,12 +289,21 @@ object CoreMapping {
     }
 
     /**
-     * Get the console/playlist name associated with a core
+     * Get ALL consoles/playlists associated with a core.
+     * Crucial for multi-system cores like mGBA (GB/GBC/GBA) or PCE (HuCard/CD).
+     */
+    fun getConsolesForCore(coreId: String): List<String> {
+        val id = coreId.lowercase()
+        return consoleToCoreMappings.entries.filter { entry ->
+            entry.value.any { it.lowercase() == id }
+        }.map { it.key }
+    }
+
+    /**
+     * Get the first console/playlist name associated with a core (Legacy support)
      */
     fun getConsoleForCore(coreId: String): String? {
-        return consoleToCoreMappings.entries.find { entry ->
-            entry.value.contains(coreId)
-        }?.key
+        return getConsolesForCore(coreId).firstOrNull()
     }
 
     /**
@@ -309,7 +333,7 @@ object CoreMapping {
         }
 
         // 3. Arcade check
-        val arcadeKeywords = listOf("mame", "fbneo", "fba", "fbalpha", "cps", "neogeo", "arcade", "finalburn", "dataeast", "konami", "taito", "namco", "midway", "technos", "irem")
+        val arcadeKeywords = listOf("mame", "fbneo", "fba", "fbalpha", "cps", "neogeo", "arcade", "finalburn", "dataeast", "konami", "taito", "namco", "midway", "technos", "irem", "cinematronics", "leland", "eolith", "sammy", "kaneko")
         if (arcadeKeywords.any { sysName.contains(it, ignoreCase = true) } || 
             arcadeKeywords.any { id.contains(it) }) {
             return CoreType.ARCADE

@@ -578,7 +578,10 @@ fun GameDetailsScreen(
 
                             // 7. CORE SELECTOR
                              Surface(
-                                onClick = { showCoreDialog = true },
+                                onClick = { 
+                                    viewModel.refreshCompatibleCores(context)
+                                    showCoreDialog = true 
+                                },
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
@@ -1006,7 +1009,6 @@ fun GameDetailsScreen(
             CoreSelectorDialog(
                 compatibleCores = uiState.compatibleCores,
                 currentCore = uiState.selectedCorePath,
-                systemName = uiState.game?.system ?: "",
                 onDismiss = { showCoreDialog = false },
                 onCoreSelected = { corePath, coreName, _ ->
                     viewModel.setCore(context, corePath, coreName, false)
