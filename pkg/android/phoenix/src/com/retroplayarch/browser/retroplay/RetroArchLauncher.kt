@@ -44,88 +44,96 @@ object RetroArchLauncher {
             val romFile = File(romPath)
             val romUri = getUriForFile(context, romFile)
             
-            // RetroArch supports "ROM" extra as a path OR content URI string
-            // For FileProvider interoperability, we pass the URI string if possible,
-            // or the absolute path if it is a raw file path that RA can read directly.
-            // Given robust FileProvider support is requested:
-            intent.setDataAndType(romUri, "application/octet-stream") // Standard VIEW action
-            intent.putExtra(EXTRA_ROM, romFile.absolutePath) // Legacy Path fallback
+            // RetroArch for Android strongly expects the ROM via setData() for many cores
+            intent.setDataAndType(romUri, "application/octet-stream")
+            intent.putExtra(EXTRA_ROM, romFile.absolutePath)
+            
+            Log.i(TAG, "Preparing Intent for: ${romFile.name}")
             
             // 2. Handle Core
             // PHOENIX: Ensure the core path is absolute. If a filename is passed, resolve it.
             var resolvedCorePath = corePath
             if (!File(resolvedCorePath).isAbsolute || !File(resolvedCorePath).exists()) {
-                val coreId = File(corePath).nameWithoutExtension.removeSuffix("_libretro_android").removeSuffix("_libretro")
-                val foundPath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, coreId)
-                if (foundPath != null) {
-                    resolvedCorePath = foundPath
-                    Log.i(TAG, "Resolved relative core '$corePath' to absolute: $resolvedCorePath")
+                // Use getCoreId (lowercase) to ensure we can hit CoreDownloader / StrictMapping
+                val coreId = coreName ?: com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, corePath).lowercase()
+                
+                if (coreId.isNotEmpty() && coreId != "Unknown") {
+                    val foundPath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, coreId)
+                    if (foundPath != null) {
+                        resolvedCorePath = foundPath
+                        Log.i(TAG, "Resolved core '$coreId' to: $resolvedCorePath")
+                    }
                 }
             }
             intent.putExtra(EXTRA_LIBRETRO, resolvedCorePath)
-
+            
             // 3. Handle SaveState
             if (statePath != null) {
-                // VALIDATION: Strict Core Mapping Check
-                validateStatePath(corePath, statePath)
-
+                validateStatePath(context, resolvedCorePath, statePath)
                 val stateFile = File(statePath)
                 if (stateFile.exists()) {
-                    // Pass Absolute Path (Native code often prefers path)
                     intent.putExtra(EXTRA_SAVESTATE, stateFile.absolutePath)
-                    Log.d(TAG, "Attached SAVESTATE extra: ${stateFile.absolutePath}")
-                } else {
-                    Log.w(TAG, "SaveState file not found: $statePath")
                 }
             }
             
-            // 4. Handle Config Overrides
-
-            // PHOENIX: Smart Overlay Application
-            // Apply overlay to the specific game override file (for native RA persistence)
-            com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
-            com.retroplayarch.browser.retroplay.ConfigFileHelper.applySmartOverlayToOverride(context, resolvedCorePath, romPath)
-
-            // PHOENIX: Isolated Runtime Configuration
-            // Instead of mutating the shared main config, we generate a transient fused config.
+            // 4. Handle Config
             val finalConfig = if (configFile != null) {
                 configFile
             } else {
                 val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
                 val kioskEnabled = prefs.getBoolean("kiosk_mode_enabled", true)
-                // Pass romPath and corePath to ensure overlay is injected into the runtime config
+                // PHOENIX: Using forceIsolated = true to bypass corrupted main configs
                 com.retroplayarch.browser.retroplay.ConfigFileHelper.generateRuntimeConfig(
                     context, 
                     kioskEnabled = kioskEnabled,
                     romPath = romPath,
-                    coreName = resolvedCorePath
+                    coreName = resolvedCorePath,
+                    forceIsolated = true
                 )
             }
             intent.putExtra(EXTRA_CONFIGFILE, finalConfig)
-            Log.d(TAG, "Using Isolated Config (Kiosk: ${!finalConfig.contains("retroarch.cfg")}): $finalConfig")
 
-            // 5. Standard Environment Extras (Required for Path Detection)
-            Log.d(TAG, "Environment: Process is 64-bit: ${android.os.Process.is64Bit()}")
-            Log.d(TAG, "Launching Component: $TARGET_ACTIVITY")
-            Log.d(TAG, "Core Path: $corePath (Exists: ${File(corePath).exists()})")
-            Log.d(TAG, "ROM Path: $romPath")
+            // LOG FUSED CONFIG SUMMARY (First 50 lines for inspection)
+            try {
+                val configContent = File(finalConfig).readLines().take(50).joinToString("\n")
+                Log.i(TAG, "--- Fused Config Content (Isolation: true) ---")
+                Log.i(TAG, configContent)
+                Log.i(TAG, "---------------------------------------------")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to read fused config for logging", e)
+            }
 
+            // 5. LEGACY ENVIRONMENT EXTRAS (Critical for Native Engine)
             val appInfo = context.applicationInfo
-            intent.putExtra("DATADIR", appInfo.dataDir)
+            val dataDir = appInfo.dataDir
+            
+            // PHOENIX: Redirection to "Safe Zone" (Android/data/com.retroplayarch/files)
+            // This is ALWAYS writable by the native activity and avoids Scoped Storage SIGSEGVs.
+            val safeExternalPath = context.getExternalFilesDir(null)?.absolutePath 
+                                   ?: (android.os.Environment.getExternalStorageDirectory().absolutePath + "/Android/data/" + context.packageName + "/files")
+                               
+            intent.putExtra("DATADIR", dataDir)
             intent.putExtra("APK", appInfo.sourceDir)
-            intent.putExtra("SDCARD", android.os.Environment.getExternalStorageDirectory().absolutePath)
-            intent.putExtra("EXTERNAL", context.getExternalFilesDir(null)?.parentFile?.absolutePath)
-            intent.putExtra("IME", android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD))
-
-            // FORCE RELOAD: Ensure RetroArch restarts to pick up new Overrides (like Overlay changes)
-            // even if the ROM/Core hasn't changed.
+            intent.putExtra("SDCARD", safeExternalPath)
+            intent.putExtra("EXTERNAL", safeExternalPath)
+            
+            val ime = android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+            intent.putExtra("IME", ime)
             intent.putExtra("FORCE_RELOAD", true)
 
-            // CRITICAL: Pre-set running flag to prevent MainActivity from unlocking Kiosk
-            // if it resumes during the transition.
+            // CRITICAL: Pre-set running flag
             com.retroplayarch.browser.retroactivity.RetroActivityFuture.isRunning = true
 
-            Log.d(TAG, "Launching RetroArc via Intent: ROM=$romPath, Core=$corePath, State=$statePath")
+            // LOG EXTRAS for Forensic Audit
+            Log.i(TAG, "--- Intent Extras Audit ---")
+            Log.i(TAG, "  ROM: ${intent.getStringExtra("ROM")}")
+            Log.i(TAG, "  LIBRETRO: ${intent.getStringExtra("LIBRETRO")}")
+            Log.i(TAG, "  CONFIGFILE: ${intent.getStringExtra("CONFIGFILE")}")
+            Log.i(TAG, "  DATADIR: ${intent.getStringExtra("DATADIR")}")
+            Log.i(TAG, "  EXTERNAL: ${intent.getStringExtra("EXTERNAL")}")
+            Log.i(TAG, "  SDCARD: ${intent.getStringExtra("SDCARD")}")
+            Log.i(TAG, "---------------------------")
+
             context.startActivity(intent)
 
         } catch (e: Exception) {
@@ -135,31 +143,26 @@ object RetroArchLauncher {
         }
     }
 
-    private fun validateStatePath(corePath: String, statePath: String) {
+    private fun validateStatePath(context: Context, corePath: String, statePath: String) {
         try {
-            // Extract key: remove extension and _android suffix
-            // Example: "snes9x_libretro_android.so" -> "snes9x_libretro"
-            var coreKey = File(corePath).nameWithoutExtension
-            if (coreKey.endsWith("_android")) {
-                coreKey = coreKey.substringBeforeLast("_android")
-            }
-            // StrictCoreMapping keys usually have _libretro.
+            // PHOENIX: Use unified Core ID resolution to handle both absolute paths and IDs
+            // Passing context allows for .info file lookup (Stage 1)
+            val coreKey = com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, corePath)
             
             val expectedDir = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[coreKey]
             
             if (expectedDir != null) {
-                // Check if statePath contains the expected directory name
-                // We use path separators to avoid partial matching (e.g. "nes" matching "snes")
-                // But simplified check is safer for now.
-                if (!statePath.contains("/$expectedDir", ignoreCase = true)) {
-                     throw IllegalArgumentException("Validation 10X Warning: State file is not in the expected '$expectedDir' folder for this core.")
+                // PHOENIX: Case-insensitive check to avoid mismatch between core internal name and filesystem
+                if (!statePath.contains("/$expectedDir/", ignoreCase = true)) {
+                    Log.w(TAG, "Validation Warning: State path '$statePath' does not contain directory '$expectedDir'")
+                    // DONT THROW: Soft warning to allow manual user setups
+                } else {
+                    Log.i(TAG, "Validation Passed: State is in correct folder '$expectedDir'")
                 }
             } else {
-                Log.w(TAG, "No Strict Mapping found for core: $coreKey. Skipping validation.")
+                Log.d(TAG, "No Strict Mapping found for core ID: $coreKey. Skipping validation.")
             }
             
-        } catch (e: IllegalArgumentException) {
-            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Validation check failed with error", e)
         }

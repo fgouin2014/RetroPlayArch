@@ -132,8 +132,10 @@ object ArcadeMappingManager {
 
         // 4. Fuzzy / Label Lookup (Remove parenthesis etc)
         if (romNameOrLabel.contains("(") || romNameOrLabel.contains("[")) {
-            val fuzzy = romNameOrLabel.substringBefore("(").substringBefore("[").trim().lowercase()
-            if (fuzzy.length >= 3) {
+            // PHOENIX: Deep cleaning of tags for matching
+            val fuzzy = romNameOrLabel.replace(Regex("\\s*[\u0028\u005B][^\u005D\u0029]*[\u0029\u005D]"), "").trim().lowercase()
+            
+            if (fuzzy.length >= 2) {
                 // Check cache (covers both hits and MISSES)
                 if (fuzzyCache.containsKey(fuzzy)) {
                     return fuzzyCache[fuzzy]
@@ -147,7 +149,9 @@ object ArcadeMappingManager {
 
                 // Last Resort: Linear scan (O(N)). Only do this ONCE per string due to cache.
                 val found = map.values.find { it.name?.lowercase()?.contains(fuzzy) == true }
-                fuzzyCache[fuzzy] = found // Store result (could be null)
+                if (found != null) {
+                    fuzzyCache[fuzzy] = found
+                }
                 return found
             }
         }

@@ -99,40 +99,42 @@ object ConfigFileHelper {
      * This ID corresponds to the folder name used by RetroArch for overrides.
      * Example: "snes9x_libretro_android.so" -> "Snes9x" (via .info file if available)
      */
-    fun getCoreId(context: Context?, coreName: String?): String {
-        if (coreName == null || coreName.isEmpty() || coreName == "DETECT") return "Unknown"
+    fun getCoreId(context: Context?, coreNameOrPath: String?): String {
+        if (coreNameOrPath == null || coreNameOrPath.isEmpty() || coreNameOrPath == "DETECT") return "Unknown"
         
         var id: String? = null
 
         // 1. Try to get it from the .info file (Most Accurate for RetroArch)
         if (context != null) {
-            id = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(context, coreName)
+            id = com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getCoreDisplayName(context, coreNameOrPath)
         }
 
         // 2. Try Strict Mapping (User Preference / Fallback for consistent naming)
         if (id == null) {
-            val rawKey = coreName.removeSuffix("_android").removeSuffix("_libretro").substringAfterLast("/")
-            id = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP["${rawKey}_libretro"] 
-                 ?: com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP[rawKey]
+            val rawFileName = coreNameOrPath.substringAfterLast("/").substringAfterLast("\\")
+            val rawKey = rawFileName.removeSuffix(".so").lowercase()
+            val sanitized = rawKey.removeSuffix("_android").removeSuffix("_libretro")
+            
+            // PHOENIX: Aggressive case-insensitive lookup
+            val map = com.retroplayarch.browser.retroplay.save.StrictCoreMapping.MAP
+            id = map["${sanitized}_libretro"] 
+                 ?: map[sanitized]
+                 ?: map[rawKey]
+                 ?: map.entries.find { it.key.lowercase() == sanitized }?.value
         }
 
         // 3. Fallback to filename-based derivation
         if (id == null) {
-            var derived = coreName.substringAfterLast("/")
-            derived = derived.substringBefore(".zip")
-            derived = derived.substringBefore(".so")
+            var derived = coreNameOrPath.substringAfterLast("/")
+            derived = derived.substringBefore(".zip").substringBefore(".so")
             
-            if (derived.endsWith("_libretro_android")) {
-                derived = derived.removeSuffix("_libretro_android")
-            } else if (derived.endsWith("_libretro")) {
-                derived = derived.removeSuffix("_libretro")
-            }
+            derived = derived.removeSuffix("_libretro_android").removeSuffix("_libretro").removeSuffix("_android")
+            
             id = derived.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }
         }
 
-        // PHOENIX: Standardize MAME names (remove (0.XX) version suffix)
-        // This MUST be applied universally to fix directory fragmentation.
-        if (id.startsWith("MAME") && id.contains("(")) {
+        // PHOENIX: Standardize MAME names
+        if (id.startsWith("MAME", ignoreCase = true) && id.contains("(")) {
             id = id.substringBefore("(").trim()
         }
 
@@ -197,17 +199,22 @@ object ConfigFileHelper {
      * This file '#include's the main retroarch.cfg and appends Kiosk/Overlay overrides.
      * This prevents race conditions and ensures Kiosk mode is only active for this specific launch.
      */
-    suspend fun generateRuntimeConfig(context: Context, kioskEnabled: Boolean = true, romPath: String? = null, coreName: String? = null): String {
+    suspend fun generateRuntimeConfig(context: Context, kioskEnabled: Boolean = true, romPath: String? = null, coreName: String? = null, forceIsolated: Boolean = false): String {
         val mainConfig = UserPreferences.getDefaultConfigPath(context)
         val fusedFile = File(context.cacheDir, "fused.cfg")
         
         try {
             fusedFile.bufferedWriter().use { writer ->
                 writer.write("# Phoenix Isolated Runtime Configuration\n")
-                writer.write("# This file includes the main configuration and appends transient overrides.\n\n")
+                writer.write("# Generated at: ${java.util.Date()}\n\n")
                 
-                // Use #include to pull in main configuration
-                writer.write("#include \"$mainConfig\"\n\n")
+                if (forceIsolated) {
+                    writer.write("# --- ISOLATED MODE (Bypassing main config) ---\n")
+                    injectSafeDefaults(context, writer)
+                } else {
+                    // Use #include to pull in main vconfiguration
+                    writer.write("#include \"$mainConfig\"\n\n")
+                }
                 
                 if (kioskEnabled) {
                     ensureKioskSource(context)
@@ -221,7 +228,6 @@ object ConfigFileHelper {
                 }
 
                 // PHOENIX: Inject Overlay Override directly into Runtime Config
-                // This guarantees the overlay works on the FIRST LAUNCH without relying on directory overrides.
                 if (romPath != null) {
                     val overlayPath = getSmartArcadeOverlay(context, romPath, coreName)
                     if (overlayPath != null) {
@@ -231,12 +237,65 @@ object ConfigFileHelper {
                         android.util.Log.i("ConfigFileHelper", "Injected Overlay to fused.cfg: $overlayPath")
                     }
                 }
+
+                // Force Core Path if passed as filename
+                if (coreName != null && coreName.endsWith(".so")) {
+                    writer.write("libretro_path = \"$coreName\"\n")
+                }
             }
             return fusedFile.absolutePath
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Failed to generate fused config", e)
             return mainConfig
         }
+    }
+
+    /**
+     * Injects a set of "Gold Standard" paths to ensure the native engine doesn't 
+     * depend on a corrupted main config.
+     */
+    private fun injectSafeDefaults(context: Context, writer: java.io.Writer) {
+        // PHOENIX: Universal Storage Redirection to "Safe Zone"
+        val root = context.getExternalFilesDir(null)?.absolutePath ?: (android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch")
+        val data = context.applicationInfo.dataDir
+        
+        val defaults = mapOf(
+            "libretro_directory" to "$data/cores",
+            "libretro_info_path" to "$data/info",
+            "content_database_path" to "$data/database/rdb",
+            "cheat_database_path" to "$data/cheats",
+            "cursor_directory" to "$data/database/cursors",
+            "screenshot_directory" to "$root/screenshots",
+            "savestate_directory" to "$root/states",
+            "savefile_directory" to "$root/saves",
+            "system_directory" to "$root/system",
+            "playlist_directory" to "$root/playlists",
+            "thumbnails_directory" to "$root/thumbnails",
+            "assets_directory" to "$data/assets",
+            "joypad_autoconfig_dir" to "$data/autoconfig",
+            "video_filter_dir" to "$data/filters/video",
+            "audio_filter_dir" to "$data/filters/audio",
+            "overlay_directory" to "$data/overlays",
+            "video_shader_dir" to "$data/shaders/shaders_glsl",
+            "core_assets_directory" to "$root/downloads",
+            "cache_directory" to "$root/temp",
+            "rgui_browser_directory" to root,
+            "video_driver" to "gl",
+            "audio_driver" to "opensl",
+            "input_driver" to "android",
+            "menu_driver" to "glui", // PHOENIX: Use touch-friendly menu as failsafe
+            "audio_enable" to "true",
+            "video_vsync" to "true",
+            "video_fullscreen" to "true",
+            "config_save_on_exit" to "false",
+            "input_autodetect_enable" to "true",
+            "input_joypad_driver" to "android"
+        )
+
+        defaults.forEach { (k, v) ->
+            writer.write("$k = $v\n")
+        }
+        writer.write("\n")
     }
 
     /**
@@ -404,6 +463,17 @@ object ConfigFileHelper {
         }
     }
 
+
+    /**
+     * PHOENIX: Sanitizes a ROM name by removing common tags (brackets, parentheses).
+     * Used for metadata lookup and overlay matching without modifying the original path.
+     * Example: "Super Mario Bros. (USA) [!]" -> "Super Mario Bros."
+     */
+    fun sanitizeRomName(romPathOrName: String): String {
+        val name = romPathOrName.substringAfterLast("/").substringAfterLast("\\").substringBeforeLast(".")
+        return name.replace(Regex("\\s*[\u0028\u005B][^\u005D\u0029]*[\u0029\u005D]"), "").trim()
+    }
+
     suspend fun getSmartArcadeOverlay(context: Context, romPath: String, coreNameOrPath: String? = null): String? {
         val isArcadeCore = if (coreNameOrPath != null) {
             val coreKey = getCoreId(context, coreNameOrPath)
@@ -437,8 +507,12 @@ object ConfigFileHelper {
             }
             
             // On-the-fly resolution fallback (useful if DB not synced)
-            val romName = File(romPath).nameWithoutExtension
-            val entry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
+            val rawName = File(romPath).nameWithoutExtension
+            val romName = sanitizeRomName(rawName)
+            
+            val entry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(rawName) 
+                     ?: com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romName)
+                     
             if (entry != null || (game != null && !game.orientation.isNullOrEmpty())) {
                 val buttonCount = game?.arcadeButtons ?: entry?.effectiveCount ?: 0
                 val targetCount = buttonCount.coerceIn(0, 6)
