@@ -43,9 +43,9 @@ fun GameCard(
     onLongClick: () -> Unit = {}
 ) {
     // State to track which candidate we are currently trying
-    var candidateIndex by remember(game.path) { mutableIntStateOf(0) }
+    var candidateIndex by remember(game.path, game.imagePath, game.screenshotPath, game.titleScreenPath) { mutableIntStateOf(0) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val candidates = remember(game.path, refreshTrigger) {
+    val candidates = remember(game.path, game.imagePath, game.screenshotPath, game.titleScreenPath, refreshTrigger) {
         val thumbDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
         val sysDirs = listOfNotNull(game.mediaSystemRel, game.system).distinct()
         val extensions = listOf(".png", ".webp", ".jpg", ".jpeg")

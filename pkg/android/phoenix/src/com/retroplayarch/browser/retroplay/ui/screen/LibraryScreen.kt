@@ -38,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
@@ -71,6 +72,25 @@ fun LibraryScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val settingsUiState by settingsViewModel.uiState.collectAsState()
+    
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(viewModel.uiEvents) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is com.retroplayarch.browser.retroplay.ui.common.UiEvent.ShowSnackbar -> {
+                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    if (message.isNotEmpty()) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     var showOverlayDialog by remember { mutableStateOf(false) }
     var showSettingsMenu by remember { mutableStateOf(false) }
     var showCoreDialog by remember { mutableStateOf(false) }
@@ -112,6 +132,8 @@ fun LibraryScreen(
     com.retroplayarch.browser.retroplay.ui.theme.RetroPlayTheme(dynamicColorScheme = theme) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
+                containerColor = MaterialTheme.colorScheme.surface,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = {
                     Column {
                 TopAppBar(
@@ -576,7 +598,9 @@ fun LibraryScreen(
         LaunchedEffect(settingsUiState.completionMessage) {
             val message = settingsUiState.completionMessage
             if (message != null) {
-                Toast.makeText(context, message as CharSequence, Toast.LENGTH_LONG).show()
+                scope.launch {
+                    snackbarHostState.showSnackbar(message)
+                }
                 settingsViewModel.clearCompletionMessage()
                 // Refresh Library to reflect changes (e.g. Regions repaired)
                 viewModel.refreshLibrary(context)

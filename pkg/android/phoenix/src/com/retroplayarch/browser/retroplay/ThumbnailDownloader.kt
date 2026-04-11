@@ -229,13 +229,20 @@ object ThumbnailDownloader {
         // This solves the "Short Name -> Long Tagged Name" scraping issue by trying 
         // every variant existing in the official Libretro set.
         try {
-            // Ensure RDB is loaded before lookup
-            com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, consoleName)
+            val baseName = fallbackGameName ?: gameName
+            val isBios = baseName.contains("[BIOS]", ignoreCase = true) || baseName.contains("(BIOS)", ignoreCase = true)
             
-            val officialCandidates = com.retroplayarch.browser.retroplay.db.RDBManager.getAllOfficialNames(consoleName, fallbackGameName ?: gameName)
-            if (officialCandidates.isNotEmpty()) {
-                Log.i(TAG, "Added ${officialCandidates.size} official RDB variants for $gameName: ${officialCandidates.joinToString(", ")}")
-                expandedVariants.addAll(officialCandidates)
+            if (!isBios) {
+                // Ensure RDB is loaded before lookup
+                com.retroplayarch.browser.retroplay.db.RDBManager.loadSystem(context, consoleName)
+                
+                val officialCandidates = com.retroplayarch.browser.retroplay.db.RDBManager.getAllOfficialNames(consoleName, baseName)
+                if (officialCandidates.isNotEmpty()) {
+                    Log.i(TAG, "Added ${officialCandidates.size} official RDB variants for $gameName: ${officialCandidates.joinToString(", ")}")
+                    expandedVariants.addAll(officialCandidates)
+                }
+            } else {
+                Log.d(TAG, "Skipping RDB variants for BIOS file: $gameName")
             }
         } catch (e: Exception) {
             Log.w(TAG, "RDB variant lookup failed: ${e.message}")

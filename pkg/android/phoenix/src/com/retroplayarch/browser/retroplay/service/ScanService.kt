@@ -318,6 +318,10 @@ class ScanService : Service() {
                         }
                     }
 
+                    // PHOENIX V49: FULL MEDIA RECONCILIATION
+                    // After a full sync, we re-scan all games to link the new images to the database.
+                    com.retroplayarch.browser.retroplay.GameDataManager.reconcileAllMedia(context, "ALL_SYSTEMS")
+                    
                     // SAVE LOG
                     saveThumbnailSyncLog(successCount, partialCount, existingCount, failCount, errorLog, skipLog)
                 }
@@ -397,7 +401,12 @@ class ScanService : Service() {
                         )
 
                         if (result.hasAnyDownload) {
-                            if (result.newlyDownloaded) successCount++
+                            if (result.newlyDownloaded) {
+                                successCount++
+                                // PHOENIX V49: PERSIST NEW PATHS TO DATABASE
+                                // This ensures the UI (GameCard) sees the images immediately without relying on fuzzy resolution.
+                                com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaForItem(context, game)
+                            }
                             else existingCount++
                         } else {
                             failCount++
@@ -407,6 +416,9 @@ class ScanService : Service() {
                         // Small delay to prevent hitting server too hard and let UI breathe
                         delay(100)
                     }
+                    
+                    // Final UI Refresh to ensure all changes are visible
+                    com.retroplayarch.browser.retroplay.GameDataManager.refreshUiData(context)
                 }
                 val summary = "Téléchargement page : $successCount nouveaux, $existingCount déjà présents, $failCount manquants"
                 ScanStatusProvider.finishTask(null, summary)
