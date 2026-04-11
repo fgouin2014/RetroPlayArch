@@ -1,5 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
+
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
 
@@ -39,9 +41,10 @@ data class GameDetailsUiState(
     val isAutoLoadEnabled: Boolean = false,
     val isAutoSaveEnabled: Boolean = false,
     val isLoading: Boolean = true,
+    val isMediaUpdating: Boolean = false,
     val enrichmentResults: List<Map<String, Any>> = emptyList(),
     val refreshTrigger: Long = 0L,
-    val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
+    val mediaStatuses: Map<ThumbnailType, MediaStatus> = emptyMap(),
     val isFileMissing: Boolean = false,
     val thumbnailsDir: String = "",
     val pickerState: PickerState? = null
@@ -379,10 +382,9 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         val game = uiState.value.game ?: return
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy(isMediaUpdating = true) }
             try {
-                val startingMsg = context.getString(R.string.status_starting)
-                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to startingMsg }) }
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.associateWith { MediaStatus.DOWNLOADING }) }
                 val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
                 // 1. Get destination directory
                 val thumbDir = LibraryUiState.getThumbnailsDir(context)
@@ -416,18 +418,15 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                 
                 // Clear statuses after a short delay or set to final
                 _uiState.update { 
-                    val presentMsg = context.getString(R.string.status_present)
-                    val missingMsg = context.getString(R.string.status_missing)
                     it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> 
-                        t to (if (result.isTypeDownloaded(t)) presentMsg else missingMsg)
+                        t to (if (result.isTypeDownloaded(t)) MediaStatus.PRESENT else MediaStatus.FAILED)
                     })
                 }
             } catch (e: Exception) {
                 android.util.Log.e("PhoenixUI", "Granular download failed", e)
-                val failedMsg = context.getString(R.string.status_failed)
-                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.map { t -> t to failedMsg }) }
+                _uiState.update { it.copy(mediaStatuses = it.mediaStatuses + types.associateWith { MediaStatus.FAILED }) }
             } finally {
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(isMediaUpdating = false) }
             }
         }
     }
@@ -811,7 +810,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
-                        mediaStatuses = it.mediaStatuses + (type to context.getString(R.string.status_present)),
+                        mediaStatuses = it.mediaStatuses + (type to MediaStatus.PRESENT),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
@@ -844,7 +843,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update { 
                     it.copy(
                         game = updatedGame, 
-                        mediaStatuses = it.mediaStatuses + (type to context.getString(R.string.status_missing)),
+                        mediaStatuses = it.mediaStatuses + (type to MediaStatus.MISSING),
                         refreshTrigger = System.currentTimeMillis()
                     ) 
                 }
@@ -852,16 +851,14 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    private fun checkMediaExistence(context: Context, game: GameItem): Map<ThumbnailType, String> {
-        val presentMsg = context.getString(R.string.status_present)
-        val missingMsg = context.getString(R.string.status_missing)
+    private fun checkMediaExistence(context: Context, game: GameItem): Map<ThumbnailType, MediaStatus> {
         return ThumbnailType.values().associate { type ->
             val path = when(type) {
                 ThumbnailType.BOXART -> game.imagePath
                 ThumbnailType.SCREENSHOT -> game.screenshotPath
                 ThumbnailType.TITLE -> game.titleScreenPath
             }
-            type to (if (path.isNotEmpty() && File(path).exists()) presentMsg else missingMsg)
+            type to (if (path.isNotEmpty() && File(path).exists()) MediaStatus.PRESENT else MediaStatus.MISSING)
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
+
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
 
@@ -301,9 +303,8 @@ class LibraryViewModel(
                     val destinationDirWithSystem = "$thumbDir/$resolvedSystem"
 
                     // Initialize statuses
-                    val startingMsg = getApplication<Application>().getString(R.string.status_starting)
                     _uiState.update { state ->
-                        if (state is LibraryUiState.Success) state.copy(mediaStatuses = types.associateWith { startingMsg }) else state
+                        if (state is LibraryUiState.Success) state.copy(mediaStatuses = types.associateWith { MediaStatus.DOWNLOADING }) else state
                     }
 
                     val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
@@ -328,11 +329,9 @@ class LibraryViewModel(
                         _uiState.update { state ->
                             if (state is LibraryUiState.Success) {
                                 val newStatuses = state.mediaStatuses.toMutableMap()
-                                val presentMsg = getApplication<Application>().getString(R.string.status_present)
-                                val missingMsg = getApplication<Application>().getString(R.string.status_missing)
                                 types.forEach { type ->
                                     val success = result.isTypeDownloaded(type)
-                                    newStatuses[type] = if (success) presentMsg else missingMsg
+                                    newStatuses[type] = if (success) MediaStatus.PRESENT else MediaStatus.FAILED
                                 }
                                 state.copy(mediaStatuses = newStatuses)
                             } else state
@@ -426,6 +425,18 @@ class LibraryViewModel(
             GameDataManager.clearHistory(context, game.path)
             refreshLibrary(context)
             _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_removed_history))
+        }
+    }
+
+    fun clearMedia(context: Context, game: GameItem, type: ThumbnailType) {
+        viewModelScope.launch {
+            val updatedGame = when (type) {
+                ThumbnailType.BOXART -> game.copy(imagePath = "")
+                ThumbnailType.SCREENSHOT -> game.copy(screenshotPath = "")
+                ThumbnailType.TITLE -> game.copy(titleScreenPath = "")
+            }
+            GameDataManager.updateGameMetadata(context, updatedGame)
+            updateGame(context, updatedGame) // Refresh UI
         }
     }
 
@@ -974,7 +985,7 @@ sealed class LibraryUiState {
         val availableSystems: List<SystemItem> = emptyList(),
         val loadingTimeMs: Long = 0L,
         val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
-        val mediaStatuses: Map<ThumbnailType, String> = emptyMap(),
+        val mediaStatuses: Map<ThumbnailType, MediaStatus> = emptyMap(),
         val pickerState: PickerState? = null,
         val selectedCategoryTab: CategoryTab = CategoryTab.CONSOLE,
         val isVirtualPlaylist: Boolean = false

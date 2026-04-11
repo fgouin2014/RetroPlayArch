@@ -20,13 +20,15 @@ import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.retroplayarch.R
 import com.retroplayarch.browser.retroplay.GameItem
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
 import com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType
+import androidx.compose.ui.res.stringResource
 import java.io.File
 
 @Composable
 fun MediaManagerDialog(
     game: GameItem,
-    mediaStatuses: Map<ThumbnailType, String>,
+    mediaStatuses: Map<ThumbnailType, MediaStatus>,
     refreshTrigger: Long = 0L,
     onDismiss: () -> Unit,
     onDownloadSpecific: (Set<ThumbnailType>) -> Unit,
@@ -105,6 +107,27 @@ fun MediaManagerDialog(
                     onSelectLocal = { onSelectLocal(ThumbnailType.TITLE) },
                     onClear = { onClearLocal(ThumbnailType.TITLE) }
                 )
+                
+                Spacer(Modifier.height(24.dp))
+                
+                // PHOENIX: Manual Web Search Fallback (PHOENIX V101)
+                val context = androidx.compose.ui.platform.LocalContext.current
+                OutlinedButton(
+                    onClick = {
+                        val query = android.net.Uri.encode("${game.displayTitle} ${game.system} boxart")
+                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/search?q=$query&tbm=isch"))
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(Icons.Default.Public, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.btn_search_web))
+                }
 
                 Spacer(Modifier.height(32.dp))
 
@@ -138,7 +161,7 @@ private fun MediaStatusRow(
     icon: ImageVector,
     path: String,
     folderName: String,
-    status: String?,
+    status: MediaStatus?,
     refreshTrigger: Long = 0L,
     onDownload: () -> Unit,
     onSelectLocal: () -> Unit = {},
@@ -219,7 +242,7 @@ private fun MediaStatusRow(
             Column {
                 Text(label, style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val isProgress = status != null && status != "Présent" && status != "Manquant" && status != "Échec" && status != "Fallback"
+                    val isProgress = status == MediaStatus.DOWNLOADING
                     
                     val successColor = Color(0xFF00C853)
                     val warningColor = Color(0xFFFF9100)
@@ -232,23 +255,23 @@ private fun MediaStatusRow(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(status!!, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(R.string.status_downloading), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     } else if (exists) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = successColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Présent", style = MaterialTheme.typography.labelSmall, color = successColor)
+                        Text(stringResource(R.string.status_present), style = MaterialTheme.typography.labelSmall, color = successColor)
                     } else if (previewPath != null && !isNative) {
-                        Icon(Icons.Default.Cancel, contentDescription = null, tint = warningColor, modifier = Modifier.size(12.dp))
+                        Icon(Icons.Default.Warning, contentDescription = null, tint = warningColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Fallback", style = MaterialTheme.typography.labelSmall, color = warningColor)
-                    } else if (status == "Échec") {
+                        Text(stringResource(R.string.status_fallback), style = MaterialTheme.typography.labelSmall, color = warningColor)
+                    } else if (status == MediaStatus.FAILED) {
                         Icon(Icons.Default.Error, contentDescription = null, tint = errorColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Échec", style = MaterialTheme.typography.labelSmall, color = errorColor)
+                        Text(stringResource(R.string.status_failed), style = MaterialTheme.typography.labelSmall, color = errorColor)
                     } else {
                         Icon(Icons.Default.Cancel, contentDescription = null, tint = errorColor, modifier = Modifier.size(12.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Manquant", style = MaterialTheme.typography.labelSmall, color = errorColor)
+                        Text(stringResource(R.string.status_missing), style = MaterialTheme.typography.labelSmall, color = errorColor)
                     }
                 }
             }

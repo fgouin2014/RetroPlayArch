@@ -556,6 +556,9 @@ fun LibraryScreen(
                 },
                 onSelectLocal = { type ->
                     viewModel.openMediaPicker(mediaManagerGame!!, type)
+                },
+                onClearLocal = { type ->
+                    viewModel.clearMedia(context, mediaManagerGame!!, type)
                 }
             )
         }

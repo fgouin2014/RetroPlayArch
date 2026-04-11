@@ -1,5 +1,7 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
+
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -54,7 +56,7 @@ data class DashboardUiState(
     val topPlayedGames: List<GameItem> = emptyList(),
     val dynamicTheme: com.retroplayarch.browser.retroplay.util.ThemeManager.DynamicColorScheme? = null,
     val refreshTrigger: Long = 0L,
-    val mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap(),
+    val mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, MediaStatus> = emptyMap(),
     val pickerState: PickerState? = null
 )
 
@@ -290,9 +292,8 @@ class DashboardViewModel(
                 val romBaseName = romFile.nameWithoutExtension
 
                 // Initialize statuses
-                val startingMsg = getApplication<Application>().getString(R.string.status_starting)
                 _uiState.update { state ->
-                    state.copy(mediaStatuses = types.associateWith { startingMsg })
+                    state.copy(mediaStatuses = types.associateWith { MediaStatus.DOWNLOADING })
                 }
 
                 val result = com.retroplayarch.browser.retroplay.ThumbnailDownloader.downloadForGame(
@@ -314,11 +315,9 @@ class DashboardViewModel(
                 // Final update based on result
                 _uiState.update { state ->
                     val newStatuses = state.mediaStatuses.toMutableMap()
-                    val presentMsg = getApplication<Application>().getString(R.string.status_present)
-                    val missingMsg = getApplication<Application>().getString(R.string.status_missing)
                     types.forEach { type ->
                         val success = result.isTypeDownloaded(type)
-                        newStatuses[type] = if (success) presentMsg else missingMsg
+                        newStatuses[type] = if (success) MediaStatus.PRESENT else MediaStatus.FAILED
                     }
                     state.copy(mediaStatuses = newStatuses)
                 }
@@ -392,7 +391,7 @@ class DashboardViewModel(
             withContext(Dispatchers.Main) {
                 _uiState.update {
                     it.copy(
-                        mediaStatuses = it.mediaStatuses + (type to "Manquant"),
+                        mediaStatuses = it.mediaStatuses + (type to MediaStatus.MISSING),
                         refreshTrigger = System.currentTimeMillis()
                     )
                 }

@@ -356,7 +356,7 @@ object GameDataManager {
                     dao.insertGames(updatedEntities)
                     android.util.Log.i("Enrichment", "Saved batch of ${updatedEntities.size} enriched games to DB")
                     // Trigger UI Refresh once per batch
-                    refreshUiData(context)
+                    refreshUiDataInternal(context)
                 }
                 
                 android.util.Log.i("Enrichment", "Background enrichment batch complete")
@@ -463,7 +463,7 @@ object GameDataManager {
     suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
         val gameItem = getGameItemByPath(context, gamePath) ?: return@withContext false
         val result = getSyncManager(context).toggleFavorite(gameItem)
-        refreshUiData(context)
+        refreshUiDataInternal(context)
         result
     }
 
@@ -472,7 +472,7 @@ object GameDataManager {
         // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
         playlistCache.remove("content_history")
         playlistCache.remove("History")
-        refreshUiData(context)
+        refreshUiDataInternal(context)
     }
 
     suspend fun repairMetadata(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
@@ -1985,7 +1985,7 @@ object GameDataManager {
         
         if (updatedGames.isNotEmpty()) {
             dao.insertGames(updatedGames) 
-            refreshUiData(context)
+            refreshUiDataInternal(context)
         }
     }
 
@@ -2031,18 +2031,23 @@ object GameDataManager {
 
     suspend fun refreshUiData(context: Context) = withContext(Dispatchers.IO) {
         syncMutex.withLock {
-            refreshUiDataInternal(context)
+            refreshUiDataCore(context)
         }
     }
 
     private suspend fun refreshUiDataInternal(context: Context) = withContext(Dispatchers.IO) {
+        // PHOENIX: This method is called by internals that might already hold the lock.
+        // It's safer to have the core logic separate.
+        refreshUiDataCore(context)
+    }
+
+    private suspend fun refreshUiDataCore(context: Context) = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
         
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
         
         // 1. Resolve Thumbnails (PHOENIX V12: Lazy On-Demand resolution via convertToGameItem)
-// PHOENIX V49: Removed unused thumbnailsDir
         // No global buildMediaCache here anymore. It's too slow (16s+).
         
         // 2. Just reload the flow from DB
@@ -2076,7 +2081,7 @@ object GameDataManager {
             _allGamesFlow.value = deduplicated
             cachedAllGames = deduplicated
             val duration = System.currentTimeMillis() - startTime
-            android.util.Log.i("Performance", "refreshUiDataInternal (Total Games: ${deduplicated.size}) took ${duration}ms")
+            android.util.Log.i("Performance", "refreshUiDataCore (Total Games: ${deduplicated.size}) took ${duration}ms")
             
             // PHOENIX V8.6: Defer cleanup to background to keep dashboard load under 3s
             @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
@@ -2227,7 +2232,7 @@ object GameDataManager {
         }
         
         Log.i("Phoenix", "Media Reconciliation Complete!")
-        refreshUiData(context)
+        refreshUiDataInternal(context)
     }
 
     suspend fun resolveMediaForItem(context: Context, item: GameItem, saveToDb: Boolean = true): GameItem {

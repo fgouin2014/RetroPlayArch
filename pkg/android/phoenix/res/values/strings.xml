@@ -13,6 +13,8 @@
     <string name="btn_ok">OK</string>
     <string name="error_title">Error</string>
     <string name="clear">Clear</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_search_web">Search Web</string>
     <string name="msg_removed_history">Game removed from history</string>
     <string name="msg_repair_started">Identity repair started...</string>
     
@@ -328,6 +330,7 @@
     <string name="status_starting">Starting...</string>
     <string name="status_present">Present</string>
     <string name="status_missing">Missing</string>
+    <string name="status_fallback">Fallback</string>
     <string name="status_failed">Failed</string>
     <string name="msg_added_favorites">Added to favorites</string>
     <string name="msg_removed_favorites">Removed from favorites</string>

@@ -2,6 +2,7 @@ package com.retroplayarch.browser.retroplay.ui.components
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -49,7 +50,7 @@ fun HeroGameBanner(
     onRepairMetadata: (GameItem) -> Unit = {},
     isFavorite: Boolean = false,
     refreshTrigger: Long = 0L,
-    mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, String> = emptyMap()
+    mediaStatuses: Map<com.retroplayarch.browser.retroplay.ThumbnailDownloader.ThumbnailType, MediaStatus> = emptyMap()
 ) {
     if (game == null) return
 
@@ -102,6 +103,7 @@ fun HeroGameBanner(
             MediaManagerDialog(
                 game = mediaManagerGame!!,
                 mediaStatuses = mediaStatuses,
+                refreshTrigger = refreshTrigger,
                 onDismiss = { mediaManagerGame = null },
                 onDownloadSpecific = { _ ->
                     onManageMedia(mediaManagerGame!!)

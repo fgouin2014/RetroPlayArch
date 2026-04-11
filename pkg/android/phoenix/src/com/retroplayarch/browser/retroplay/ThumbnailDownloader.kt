@@ -10,6 +10,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import com.retroplayarch.browser.retroplay.ui.common.MediaStatus
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 
@@ -197,7 +198,7 @@ object ThumbnailDownloader {
         fallbackGameName: String? = null,
         overrideName: String? = null, // PHOENIX V34
         overwrite: Boolean = false,
-        progressCallback: (ThumbnailType, String) -> Unit = { _, _ -> }
+        progressCallback: (ThumbnailType, MediaStatus) -> Unit = { _, _ -> }
     ): DownloadResult = withContext(Dispatchers.IO) {
         
         // Use resolveLibretroSystemName as the primary resolver
@@ -207,7 +208,7 @@ object ThumbnailDownloader {
         // PHOENIX: Bail early if no network — avoids silent timeouts and wasted retries
         if (!isNetworkAvailable(context)) {
             Log.w(TAG, "No network available — skipping download for $playlist")
-            types.forEach { type -> progressCallback(type, "Pas de réseau") }
+            types.forEach { type -> progressCallback(type, MediaStatus.FAILED) }
             return@withContext DownloadResult(error = "Pas de connexion réseau")
         }
         
@@ -271,7 +272,7 @@ object ThumbnailDownloader {
                     
                     if (exists) {
                         Log.i(TAG, "[SKIP] $playlist - Found local thumbnail: $name")
-                        progressCallback(type, "Présent")
+                        progressCallback(type, MediaStatus.PRESENT)
                         return true
                     }
                 }
@@ -282,7 +283,7 @@ object ThumbnailDownloader {
             for (variant in variants) {
                 val variantFile = File(destinationDir, "${type.folder}/$baseFileName.png")
                 
-                progressCallback(type, "Recherche...")
+                progressCallback(type, MediaStatus.DOWNLOADING)
                 
                 try {
                     val status = downloadThumbnail(playlist, variant, type, variantFile, overwrite)
@@ -299,6 +300,7 @@ object ThumbnailDownloader {
                 }
             }
             
+            progressCallback(type, MediaStatus.FAILED)
             return false
         }
         
