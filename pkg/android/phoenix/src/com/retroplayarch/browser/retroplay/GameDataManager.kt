@@ -882,48 +882,56 @@ object GameDataManager {
         val currentHash = calculateFileHash(lplFile)
         val dbGames = gameDao.getGamesByPlaylistList(playlistName)
 
+        // PHOENIX: Direct Cache Match (Skips hashing/sync entireley)
         if (dbGames.isNotEmpty() && syncInfo?.contentHash == currentHash && currentHash != "") {
-    // PHOENIX V49: Removed unused thumbnailsDir
             val items = dbGames.map { convertToGameItem(it) }
             playlistCache[playlistName] = items
             return@withContext items
         }
 
-        val thumbnailsDir = getThumbnailsDirectory(context)
-        val lplItems = playlist.items
-        val enrichmentSemaphore = Semaphore(8) 
-        val freshItems = coroutineScope {
-            lplItems.map { item ->
-                async(Dispatchers.Default) {
-                    enrichmentSemaphore.withPermit {
-                        try {
-                            createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
-                        } catch (e: Exception) {
-                            GameItem(
-                                name = PhoenixScannerUtils.cleanFilename(item.label),
-                                label = item.label, 
-                                description = "",
-                                path = item.path, 
-                                system = playlistName, 
-                                playlistName = playlistName,
-                                corePath = item.core_path.ifEmpty { playlist.default_core_path },
-                                localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED
-                            )
+        // PHOENIX V142: FAST PATH for Special Playlists (History / Favorites)
+        // These files change constantly. We bypass full hashing/enrichment and 
+        // fallback to specialized bulk-merge logic.
+        val isSpecial = playlistName == "content_history" || playlistName == "content_favorites" || 
+                        playlistName == "History" || playlistName == "Favorites"
+
+        val finalItems = if (isSpecial) {
+             loadSpecialPlaylistFastPath(context, playlist, dbGames)
+        } else {
+            val thumbnailsDir = getThumbnailsDirectory(context)
+            val lplItems = playlist.items
+            val enrichmentSemaphore = Semaphore(8) 
+            val freshItems = coroutineScope {
+                lplItems.map { item ->
+                    async(Dispatchers.Default) {
+                        enrichmentSemaphore.withPermit {
+                            try {
+                                createGameItem(context, item, playlist.name, thumbnailsDir, playlist.default_core_path, playlist.default_core_name)
+                            } catch (e: Exception) {
+                                GameItem(
+                                    name = PhoenixScannerUtils.cleanFilename(item.label),
+                                    label = item.label, 
+                                    description = "",
+                                    path = item.path, 
+                                    system = playlistName, 
+                                    playlistName = playlistName,
+                                    corePath = item.core_path.ifEmpty { playlist.default_core_path },
+                                    localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED
+                                )
+                            }
                         }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
+            enrichGames(context, freshItems)
         }
         
-        val finalItems = enrichGames(context, freshItems)
         val finalEntities = finalItems.map { mapItemToEntity(it) }
         val existingByPath = dbGames.associateBy { it.path }
         val mergedEntities = finalEntities.map { newEntity ->
             val existing = existingByPath[newEntity.path]
             if (existing != null) {
                 // PHOENIX: Identity Protection (Anti-Hijack)
-                // If the current scan is for a special collection (History, Favorites, Recent),
-                // we MUST NOT overwrite the original playlist/category fields AND label.
                 val isSpecialScan = playlistName == "content_history" || playlistName == "content_favorites" || 
                                    playlistName == "History" || playlistName == "Favorites" || 
                                    playlistName.contains("Recent", ignoreCase = true)
@@ -954,18 +962,85 @@ object GameDataManager {
         finalItems
     }
 
-    suspend fun loadContinuePlaying(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
-        val historyGames = loadGamesByPlaylist(context, "content_history")
-        historyGames.filter { it.lastPlayed.isNotEmpty() }.distinctBy { it.path }.take(30).map { game ->
-            val savesPair = SaveHelper.scanGameSaves(context, game.path, game.corePath)
-            val latestState = savesPair.first.states.firstOrNull()
-            game.copy(
-                hasSaveState = savesPair.first.states.isNotEmpty() || savesPair.first.saves.isNotEmpty(),
-                saveStateThumbnailPath = latestState?.screenshotPath,
-                lastStatePath = latestState?.file?.absolutePath
+    /**
+     * PHOENIX V142: SPECIAL PLAYLIST FAST PATH
+     * Optimized for History and Favorites which are essentially views into the main library.
+     * We favor bulk DB lookups over individual enrichment scans.
+     */
+    private suspend fun loadSpecialPlaylistFastPath(
+        context: Context, 
+        playlist: PlaylistManager.LplPlaylist, 
+        existingSpecialEntities: List<GameEntity>
+    ): List<GameItem> = withContext(Dispatchers.IO) {
+        val dao = GameDatabase.getDatabase(context).gameDao()
+        
+        // 1. Bulk Lookup: Fetch all games in history/favorites from the GLOBAL library in one query
+        val paths = playlist.items.map { it.path }
+        // We look for these games anywhere in the DB (likely in their original system playlists or via other scans)
+        val globalEntities = dao.getGamesByPaths(paths).associateBy { it.path }
+        
+        // 2. Map and Merge
+        playlist.items.map { lplItem ->
+            // Priority 1: Use Global Enriched Metadata (if game exists in library)
+            // Priority 2: Use Special Playlist's own existing entity (if already in History/Favorites)
+            // Priority 3: Shell Item (if game is unknown to Phoenix)
+            val globalBase = globalEntities[lplItem.path]
+            val specialOld = existingSpecialEntities.find { it.path == lplItem.path }
+            
+            val baseItem = if (globalBase != null) {
+                convertToGameItem(globalBase)
+            } else if (specialOld != null) {
+                convertToGameItem(specialOld)
+            } else {
+                // Unknown game: Minimal creation (no heavy RDB/OpenVGDB parsing here)
+                GameItem(
+                    name = PhoenixScannerUtils.cleanFilename(lplItem.label),
+                    label = lplItem.label,
+                    description = "",
+                    path = lplItem.path,
+                    system = playlist.name,
+                    playlistName = playlist.name,
+                    corePath = lplItem.core_path.ifEmpty { playlist.default_core_path },
+                    coreName = lplItem.core_name.ifEmpty { playlist.default_core_name },
+                    localStatus = com.retroplayarch.browser.retroplay.scan.LocalStatus.DISCOVERED
+                )
+            }
+            
+            // 3. Inject Volatile LPL data (The actual history/favorites specific data)
+            baseItem.copy(
+                playlistName = playlist.name, // Ensure it's marked for THIS playlist
+                lastPlayed = lplItem.last_played ?: baseItem.lastPlayed,
+                playCount = lplItem.play_count ?: baseItem.playCount,
+                runtimeTotalSeconds = (lplItem.runtime_hours ?: 0).toLong() * 3600 + 
+                                     (lplItem.runtime_minutes ?: 0).toLong() * 60 + 
+                                     (lplItem.runtime_seconds ?: 0).toLong(),
+                isFavorite = playlist.name == "content_favorites" || playlist.name == "Favorites" || baseItem.isFavorite
             )
         }
     }
+
+
+    suspend fun loadContinuePlaying(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
+        val historyGames = loadGamesByPlaylist(context, "content_history")
+        val topRecent = historyGames.filter { it.lastPlayed.isNotEmpty() }.distinctBy { it.path }.take(30)
+        
+        // PHOENIX V142: Parallel Save Scanning
+        // Scanning 30 games sequentially was causing ~2s of I/O latency.
+        coroutineScope {
+            topRecent.map { game ->
+                async {
+                    val savesPair = SaveHelper.scanGameSaves(context, game.path, game.corePath)
+                    val latestState = savesPair.first.states.firstOrNull()
+                    game.copy(
+                        hasSaveState = savesPair.first.states.isNotEmpty() || savesPair.first.saves.isNotEmpty(),
+                        saveStateThumbnailPath = latestState?.screenshotPath,
+                        lastStatePath = latestState?.file?.absolutePath
+                    )
+                }
+            }.awaitAll()
+        }
+    }
+
 
     fun getLastPlayedHeroGame(context: Context): Flow<GameItem?> {
         val database = GameDatabase.getDatabase(context)
