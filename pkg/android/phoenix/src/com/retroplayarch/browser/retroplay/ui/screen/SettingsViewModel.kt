@@ -1,9 +1,5 @@
 package com.retroplayarch.browser.retroplay.ui.screen
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
 import android.app.Application
 import android.content.Context
 import android.os.Environment
@@ -12,9 +8,11 @@ import android.os.Build
 import android.content.Intent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +30,7 @@ import com.retroplayarch.browser.retroplay.util.RegionTagManager
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
 import com.retroplayarch.browser.retroplay.util.LanguageManager
 import com.retroplayarch.browser.retroplay.util.AppLanguage
+import com.retroplayarch.browser.retroplay.ui.common.UiEvent
 import com.retroplayarch.R
 
 /**
@@ -83,6 +82,20 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    private val _uiEvents = Channel<UiEvent>()
+    val uiEvents = _uiEvents.receiveAsFlow()
+
+    fun sendUiEvent(event: UiEvent) {
+        viewModelScope.launch {
+            _uiEvents.send(event)
+        }
+    }
+
+    // Special internal bridge for Screen-level logic (Legacy support)
+    suspend fun uiEvents_internal_send(event: UiEvent) {
+        _uiEvents.send(event)
+    }
 
     // Professional Dialog State Management
     private val _activeDialog = MutableStateFlow<SettingsDialog?>(null)
@@ -296,11 +309,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Starts the library scan process.
      */
     fun startScan(rootDir: File, target: GameDataManager.ScanTarget = GameDataManager.ScanTarget.ALL) {
-        val targetLabel = when (target) {
-            GameDataManager.ScanTarget.CONSOLES -> "Consoles"
-            GameDataManager.ScanTarget.ARCADES -> "Arcades"
-            GameDataManager.ScanTarget.ALL -> "Full"
-        }
         val systemFilter = when (target) {
             GameDataManager.ScanTarget.CONSOLES -> "ALL_CONSOLES"
             GameDataManager.ScanTarget.ARCADES -> "ALL_ARCADES"
@@ -768,7 +776,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * PHOENIX V10: Triggers bulk local media reconciliation.
      * Searches for local image files matching database entries without re-scraping.
      */
-    fun reconcileAllMedia(context: Context? = null, systemFilter: String? = null) {
+    fun reconcileAllMedia(systemFilter: String? = null) {
         startProcessing(getApplication<Application>().getString(R.string.status_reconcile_media))
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -991,8 +999,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 // 1. Get ALL referenced media names from DB
                 val allGames = dao.getAllGamesList()
                 val activeMediaNames = allGames.flatMap { 
-                    listOfNotNull(it.mediaBaseName, it.imagePath?.substringAfterLast("/"), it.screenshotPath?.substringAfterLast("/"), it.titleScreenPath?.substringAfterLast("/"))
-                }.map { it.lowercase() }.toSet()
+                    listOfNotNull(
+                        it.mediaBaseName, 
+                        it.imagePath.substringAfterLast("/"), 
+                        it.screenshotPath.substringAfterLast("/"), 
+                        it.titleScreenPath.substringAfterLast("/")
+                    )
+                }.filter { it.isNotEmpty() }.map { it.lowercase() }.toSet()
                 
                 // 2. Identify thumbnails directory
                 val thumbnailsDir = File(GameDataManager.getThumbnailsDirectory(context))
@@ -1006,8 +1019,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 
                 // 3. Scan All Folders (Named_Snaps, Named_Titles, Named_Boxarts)
                 thumbnailsDir.listFiles()?.filter { it.isDirectory }?.forEach { systemDir ->
-                    systemDir.listFiles()?.filter { it.isDirectory }?.forEach { folderDir ->
-                        val files = folderDir.listFiles() ?: return@forEach
+                    systemDir.listFiles()?.filter { it.isDirectory }?.forEach folder@{ folderDir ->
+                        val files = folderDir.listFiles() ?: return@folder
                         files.forEach { file ->
                             if (file.isFile) {
                                 totalScanned++

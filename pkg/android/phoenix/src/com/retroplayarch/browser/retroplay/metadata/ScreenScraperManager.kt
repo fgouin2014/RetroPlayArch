@@ -149,8 +149,8 @@ object ScreenScraperManager {
         // PHOENIX: Payload Optimization (Try jeuRecherche first if we have a full title)
         val hasFullTitle = romLabel.contains(" ") || romLabel.length > 8
         if (hasFullTitle) {
-            // PHOENIX V22: Clean romLabel for better API matching
-            val cleanLabelForSearch = romLabel.replace(Regex("\\(.*?\\)|\\[.*?\\]"), "").trim()
+            // PHOENIX: Use unified sanitization for better API matching
+            val cleanLabelForSearch = com.retroplayarch.browser.retroplay.ConfigFileHelper.sanitizeRomName(romLabel)
             Log.d(TAG, "[$gameLogName] ScreenScraper: Trying LIGHT search (jeuRecherche) for title: '$cleanLabelForSearch' (was '$romLabel')")
             val lightResult = queryApi(context, "jeuRecherche.php", "recherche=${URLEncoder.encode(cleanLabelForSearch, "UTF-8")}&systemeid=$resolvedSystemId")
             if (lightResult != null) {
@@ -252,10 +252,9 @@ object ScreenScraperManager {
     ): List<Map<String, String>> = withContext(Dispatchers.IO) {
         if (!isNetworkAvailable(context)) return@withContext emptyList()
         val resolvedSystemId = resolveSystemId(systemName)
-            // PHOENIX V22: Clean romLabel for better API matching
-            // Remove everything in (...) or [...] and trim to get a clean title like "Grand Theft Auto"
+            // PHOENIX: Use unified sanitization for better API matching
             val rawLabel = query.ifEmpty { "" }
-            val cleanLabelForSearch = rawLabel.replace(Regex("\\(.*?\\)|\\[.*?\\]"), "").trim()
+            val cleanLabelForSearch = com.retroplayarch.browser.retroplay.ConfigFileHelper.sanitizeRomName(rawLabel)
             
             android.util.Log.d(TAG, "[$query] Final Search Query cleaned to: '$cleanLabelForSearch'")
 

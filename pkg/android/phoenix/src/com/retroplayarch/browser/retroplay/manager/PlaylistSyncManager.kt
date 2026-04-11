@@ -37,6 +37,17 @@ class PlaylistSyncManager(private val context: Context, private val repository: 
     }
 
     /**
+     * Removes a game from history in both DB and LPL.
+     */
+    suspend fun removeFromHistory(gamePath: String) = withContext(Dispatchers.IO) {
+        // 1. Update DB
+        repository.clearHistory(gamePath)
+        
+        // 2. Update LPL for RetroArch compatibility
+        PlaylistManager.removeFromHistory(context, gamePath)
+    }
+
+    /**
      * Batch sync all favorites from DB to content_favorites.lpl
      */
     suspend fun syncFavoritesToLpl() = withContext(Dispatchers.IO) {

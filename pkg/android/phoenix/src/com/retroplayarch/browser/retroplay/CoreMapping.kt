@@ -180,9 +180,11 @@ object CoreMapping {
         "Nintendo - Game Boy Advance" to "mgba",
         "Nintendo - Game Boy Color" to "gambatte",
         "Nintendo - Nintendo Entertainment System" to "fceumm",
+        "Nintendo - Famicom" to "fceumm",
         "Nintendo - Super Nintendo Entertainment System" to "snes9x",
         "Nintendo - Nintendo 64" to "mupen64plus_next",
         "Sega - Master System - Mark III" to "genesis_plus_gx",
+        "Sega - Master System" to "genesis_plus_gx",
         "Sega - Mega Drive - Genesis" to "genesis_plus_gx",
         "Sega - Game Gear" to "genesis_plus_gx",
         "Sony - PlayStation" to "pcsx_rearmed",
@@ -271,7 +273,15 @@ object CoreMapping {
      * Get recommended core for a console
      */
     fun getRecommendedCore(consoleName: String): String? {
-        return recommendedCores[consoleName]
+        // 1. Exact Match
+        val exact = recommendedCores[consoleName]
+        if (exact != null) return exact
+        
+        // 2. Normalized Match 
+        val normalizedInput = normalizeSystemName(consoleName)
+        return recommendedCores.entries.find { 
+            normalizeSystemName(it.key) == normalizedInput 
+        }?.value
     }
     
     /**

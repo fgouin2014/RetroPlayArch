@@ -24,6 +24,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
+import com.retroplayarch.browser.retroplay.ui.common.UiEvent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 data class GameDetailsUiState(
     val game: GameItem? = null,
@@ -49,6 +52,9 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
 
     private val _uiState = MutableStateFlow(GameDetailsUiState())
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
+
+    private val _uiEvents = Channel<UiEvent>()
+    val uiEvents = _uiEvents.receiveAsFlow()
 
     fun loadGame(context: Context, game: GameItem) {
         viewModelScope.launch {
@@ -209,7 +215,8 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             // 1. App Preference
             val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
-            prefs.edit().putString("DEFAULT_CORE_${game.system}", corePath).apply()
+            val systemKey = game.playlistName.ifEmpty { game.system }
+            prefs.edit().putString("DEFAULT_CORE_$systemKey", corePath).apply()
             
             // 2. Persistence to LPL
             val plName = game.playlistName.ifEmpty { game.system }
@@ -768,9 +775,9 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
                 // Refresh local state to show changes (UI Only)
                 _uiState.update { it.copy(game = updated, refreshTrigger = System.currentTimeMillis()) }
                 android.util.Log.i("GameDetailsVM", "[${game.path.substringAfterLast("/")}] [AUTO] SUCCESS. UI updated, awaiting manual save.")
-                android.widget.Toast.makeText(context, context.getString(R.string.msg_metadata_fetched), android.widget.Toast.LENGTH_SHORT).show()
+                _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_metadata_fetched))
             } else {
-                android.widget.Toast.makeText(context, context.getString(R.string.msg_no_data_found), android.widget.Toast.LENGTH_SHORT).show()
+                _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_no_data_found, isError = true))
             }
          }
     }

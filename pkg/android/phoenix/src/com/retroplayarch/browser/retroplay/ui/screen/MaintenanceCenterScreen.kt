@@ -63,7 +63,7 @@ fun MaintenanceCenterScreen(
                         description = stringResource(R.string.maintenance_reconcile_media_desc),
                         icon = Icons.Default.Collections,
                         buttonText = stringResource(R.string.maintenance_reconcile_media_btn),
-                        onAction = { viewModel.reconcileAllMedia(context) }
+                        onAction = { viewModel.reconcileAllMedia() }
                     )
                 }
 

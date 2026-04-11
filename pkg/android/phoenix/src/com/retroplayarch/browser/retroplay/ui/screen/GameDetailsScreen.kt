@@ -81,6 +81,24 @@ fun GameDetailsScreen(
     var showMediaManager by remember { mutableStateOf(false) }
     var showMissingDialog by remember { mutableStateOf(false) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(viewModel.uiEvents) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is com.retroplayarch.browser.retroplay.ui.common.UiEvent.ShowSnackbar -> {
+                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    if (message.isNotEmpty()) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     LaunchedEffect(uiState.isFileMissing) {
         if (uiState.isFileMissing) {
             showMissingDialog = true
@@ -105,6 +123,7 @@ fun GameDetailsScreen(
 
             Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             Surface(
                 modifier = Modifier.fillMaxWidth(),

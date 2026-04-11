@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import com.retroplayarch.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,10 +61,27 @@ fun DashboardScreen(
     onEdit: (com.retroplayarch.browser.retroplay.GameItem) -> Unit = {}
 ) {
     val uiState by dashboardViewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    LaunchedEffect(dashboardViewModel.uiEvents) {
+        dashboardViewModel.uiEvents.collect { event ->
+            when (event) {
+                is com.retroplayarch.browser.retroplay.ui.common.UiEvent.ShowSnackbar -> {
+                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    if (message.isNotEmpty()) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     val theme = uiState.dynamicTheme
     val pagerState = rememberPagerState(pageCount = { 3 })
-    val context = androidx.compose.ui.platform.LocalContext.current
     
     // UI State for Context Menu & Dialogs
     var showLogoPicker by remember { mutableStateOf(false) }
@@ -94,6 +112,7 @@ fun DashboardScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 var expanded by remember { mutableStateOf(false) }
                 val pageName = when(pagerState.currentPage) {

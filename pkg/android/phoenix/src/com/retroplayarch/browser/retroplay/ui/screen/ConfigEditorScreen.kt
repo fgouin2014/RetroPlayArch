@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.retroplayarch.browser.retroplay.config.ConfigEditorViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +30,8 @@ fun ConfigEditorScreen(
     viewModel: ConfigEditorViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var showAddDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(filePath) {
@@ -40,12 +42,15 @@ fun ConfigEditorScreen(
     
     LaunchedEffect(uiState.saveSuccess) {
         if (uiState.saveSuccess) {
-            android.widget.Toast.makeText(context, "Configuration sauvegardée", android.widget.Toast.LENGTH_SHORT).show()
+            scope.launch {
+                snackbarHostState.showSnackbar("Configuration sauvegardée")
+            }
             viewModel.clearSaveSuccess()
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { 

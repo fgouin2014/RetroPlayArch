@@ -443,18 +443,39 @@ class MainActivity : ComponentActivity() {
                 forceCore
             } else {
                 val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
-                val defaultCorePath = prefs.getString("DEFAULT_CORE_${game.system}", null)
+                // PHOENIX: Use technical playlistName instead of generic system to avoid Nintendo mix/collisions
+                val systemKey = game.playlistName.ifEmpty { game.system }
+                val defaultCorePath = prefs.getString("DEFAULT_CORE_$systemKey", null)
                 
                 // Should we respect isUserModified here too?
                 val isModified = game.isUserModified
                 
                 if (defaultCorePath != null && File(defaultCorePath).exists() && !isModified) {
-                    android.util.Log.i("PhoenixUI", "  Using Preferred Core: $defaultCorePath")
+                    android.util.Log.i("PhoenixUI", "  Using Preferred Core (Playlist): $defaultCorePath")
                     defaultCorePath
-                } else {
-                    android.util.Log.d("PhoenixUI", "  Using Item Core: ${game.corePath}")
+                } else if (game.corePath.isNotEmpty()) {
+                    android.util.Log.d("PhoenixUI", "  Using Item Core (Database): ${game.corePath}")
                     game.corePath
+                } else {
+                    // PHOENIX: Smart System Fallback for newly scanned/discovered games
+                    val recommendedId = com.retroplayarch.browser.retroplay.CoreMapping.getRecommendedCore(game.system)
+                    if (recommendedId != null) {
+                        android.util.Log.i("PhoenixUI", "  Using Smart Fallback (Recommended): $recommendedId")
+                        recommendedId
+                    } else {
+                        android.util.Log.w("PhoenixUI", "  No Core assigned and no Recommendation found for system: ${game.system}")
+                        ""
+                    }
                 }
+            }
+            
+            // RESOLVE CORE NAME (Display/Overlay identity)
+            val finalCoreName = if (finalCorePath.contains("/") || finalCorePath.contains("\\")) {
+                com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(this@MainActivity, finalCorePath)
+            } else if (finalCorePath.isNotEmpty()) {
+                finalCorePath // It's an ID
+            } else {
+                game.coreName
             }
             
             android.util.Log.d("PhoenixUI", "  State Path: $statePath")
@@ -464,7 +485,7 @@ class MainActivity : ComponentActivity() {
                     context = this@MainActivity,
                     romPath = game.path,
                     corePath = finalCorePath,
-                    coreName = game.coreName,
+                    coreName = finalCoreName,
                     statePath = statePath
                 )
                 // PHOENIX: Add dynamic shortcut to stop emulation

@@ -468,7 +468,7 @@ object GameDataManager {
     }
 
     suspend fun clearHistory(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
-        getRepo(context).clearHistory(gamePath)
+        getSyncManager(context).removeFromHistory(gamePath)
         // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
         playlistCache.remove("content_history")
         playlistCache.remove("History")
@@ -575,11 +575,29 @@ object GameDataManager {
                 if (name.isEmpty()) return@forEach
                 val lplFile = File(playlistDir, "$name.lpl")
                 val items = games.map { game ->
+                    var itemCorePath = game.corePath
+                    var itemCoreName = game.coreName
+                    
+                    // PHOENIX: Inject recommended core if missing in DB
+                    if (itemCorePath.isEmpty() || itemCorePath.equals("DETECT", ignoreCase = true) || itemCorePath.equals("NULL", ignoreCase = true)) {
+                        val systemForCore = game.playlistName.ifEmpty { game.system ?: "" }
+                        val recommendedId = com.retroplayarch.browser.retroplay.CoreMapping.getRecommendedCore(systemForCore)
+                        
+                        if (recommendedId != null) {
+                            val absolute = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, recommendedId)
+                            if (absolute != null) {
+                                itemCorePath = absolute
+                                itemCoreName = com.retroplayarch.browser.retroplay.CoreMapping.getCoreDisplayName(recommendedId)
+                            }
+                            // Otherwise, stay as is (DETECT/Empty) to avoid breaking RA auto-detection
+                        }
+                    }
+
                     PlaylistManager.LplItem(
                         path = game.path,
                         label = game.label,
-                        core_path = game.corePath,
-                        core_name = game.coreName,
+                        core_path = itemCorePath,
+                        core_name = itemCoreName,
                         crc = game.crc,
                         db_name = game.dbName
                     )

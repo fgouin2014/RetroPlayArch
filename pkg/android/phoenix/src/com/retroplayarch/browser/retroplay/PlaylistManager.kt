@@ -324,7 +324,22 @@ object PlaylistManager {
             }
         }
         // Fallback: Virtual Playlist from DB
-        return loadVirtualPlaylist(context, playlistName)
+        val virtual = loadVirtualPlaylist(context, playlistName)
+        if (virtual != null) return virtual
+        
+        // PHOENIX: ULTIMATE FALLBACK - Force a physical disk scan for missing core systems
+        // If the .lpl is gone AND the DB is empty, let's look for the folder
+        val systemFolder = File(Environment.getExternalStorageDirectory(), "retroplayarch/roms/$playlistName")
+        if (systemFolder.exists() && systemFolder.isDirectory) {
+            Log.i("PlaylistManager", "System $playlistName is empty but folder exists. Triggering reconstruction...")
+            // We can return an empty playlist with the name to at least show the system 
+            // while background discovery takes place
+            return LplPlaylist("1.0", "", "", 0, 0, 0, 0, emptyList()).apply {
+                name = playlistName
+            }
+        }
+        
+        return null
     }
 
     private suspend fun loadVirtualPlaylist(context: Context, playlistName: String): LplPlaylist? = withContext(Dispatchers.IO) {
@@ -518,6 +533,51 @@ object PlaylistManager {
             e.printStackTrace()
             false
         }
+    }
+
+    suspend fun removeFromPlaylist(context: Context, playlistName: String, gamePath: String) = withContext(Dispatchers.IO) {
+        val actualPlaylistName = when(playlistName) {
+            "Favorites", "content_favorites" -> "content_favorites"
+            "History", "content_history" -> "content_history"
+            else -> playlistName
+        }
+
+        val allDirs = if (actualPlaylistName == "content_favorites" || actualPlaylistName == "content_history") {
+            getBuiltinPlaylistDirectories(context)
+        } else {
+            getAllPlaylistDirectories(context)
+        }
+
+        allDirs.forEach { dir ->
+            val f = File(dir, "$actualPlaylistName.lpl")
+            if (f.exists()) {
+                try {
+                    val playlist = parseLplFile(f)
+                    if (playlist != null) {
+                        val inputPath = try { File(gamePath).canonicalPath } catch(e:Exception) { gamePath }
+                        val originalSize = playlist.items.size
+                        val newItems = playlist.items.filterNot { 
+                            val p = try { File(it.path).canonicalPath } catch(e:Exception) { it.path }
+                            p == inputPath || it.path == gamePath
+                        }
+                        
+                        if (newItems.size != originalSize) {
+                            val newPlaylist = playlist.copy(items = newItems)
+                            val json = com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(newPlaylist)
+                            f.writeText(json)
+                            Log.d("PlaylistManager", "Physically removed $gamePath from $actualPlaylistName.lpl")
+                        }
+                    }
+                } catch(e: Exception) {
+                    Log.e("PlaylistManager", "Failed to remove $gamePath from $actualPlaylistName.lpl", e)
+                }
+            }
+        }
+        clearCache()
+    }
+
+    suspend fun removeFromHistory(context: Context, gamePath: String) {
+        removeFromPlaylist(context, "content_history", gamePath)
     }
 
     suspend fun updateCoreForGame(context: Context, playlistName: String, gamePath: String, corePath: String, coreName: String): Boolean = withContext(Dispatchers.IO) {

@@ -40,6 +40,8 @@ import android.os.Build
 import android.os.Environment
 import android.widget.Toast
 import kotlinx.coroutines.launch
+import com.retroplayarch.browser.retroplay.ui.common.UiEvent
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +68,6 @@ fun SettingsScreen(
     val showThemeDialog = activeDialog == SettingsDialog.THEME
     val showFlushConfirm1 = activeDialog == SettingsDialog.RESET_CONFIRM_1
     val showFlushConfirm2 = activeDialog == SettingsDialog.RESET_CONFIRM_2
-    val showClearDbConfirm = activeDialog == SettingsDialog.CLEAR_DB_CONFIRM
     val showResetOptions = activeDialog == SettingsDialog.RESET_OPTIONS
     val showDirectoryPicker = activeDialog == SettingsDialog.DIRECTORY_PICKER
     val showLegacyScanOptions = activeDialog == SettingsDialog.LEGACY_SCAN_OPTIONS
@@ -90,15 +91,19 @@ fun SettingsScreen(
         }
     }
 
-    // React to background task completion
-    LaunchedEffect(uiState.completionMessage) {
-        val message = uiState.completionMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
-            )
-            viewModel.clearCompletionMessage()
+    // React to UI Events
+    LaunchedEffect(viewModel.uiEvents) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbar -> {
+                    val msg = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    if (msg.isNotEmpty()) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(msg)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -333,7 +338,7 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Icon(Icons.Filled.Build, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(28.dp))
-                                Spacer(Modifier.width(16.dp))
+                                Spacer(modifier = Modifier.width(16.dp))
                                 Text(
                                     stringResource(R.string.btn_maintenance_center), 
                                     style = MaterialTheme.typography.titleMedium, 
@@ -614,13 +619,13 @@ fun SettingsScreen(
                                     supportingContent = { Text(stringResource(R.string.desc_last_session_logs)) },
                                     modifier = Modifier.clickable { 
                                         viewModel.dismissDialog()
-                                        val logFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs/last_scan.txt")
-                                        if (logFile.exists()) {
-                                            viewModel.updateConfigDump(logFile.readText())
-                                            viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
-                                        } else {
-                                            Toast.makeText(context, context.getString(R.string.msg_no_logs), android.widget.Toast.LENGTH_SHORT).show()
-                                        }
+                                            val logFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/logs/last_scan.txt")
+                                            if (logFile.exists()) {
+                                                viewModel.updateConfigDump(logFile.readText())
+                                                viewModel.showDialog(SettingsDialog.CONFIG_DUMP)
+                                            } else {
+                                                viewModel.sendUiEvent(UiEvent.ShowSnackbar(messageRes = R.string.msg_no_logs, isError = true))
+                                            }
                                     }
                                 )
                             }

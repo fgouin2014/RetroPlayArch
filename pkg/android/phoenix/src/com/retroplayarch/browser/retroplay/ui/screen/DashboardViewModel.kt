@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
 import java.io.File
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
+import com.retroplayarch.browser.retroplay.ui.common.UiEvent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 import com.retroplayarch.browser.retroplay.ui.common.SystemItem
 import com.retroplayarch.browser.retroplay.ui.common.SystemProvider
@@ -68,6 +71,9 @@ class DashboardViewModel(
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+
+    private val _uiEvents = Channel<UiEvent>()
+    val uiEvents = _uiEvents.receiveAsFlow()
 
     private val PREFS_NAME = "RetroPlayPrefs"
     private val KEY_SHOW_FAILURES = "show_failed_enrichments"
@@ -440,6 +446,7 @@ class DashboardViewModel(
         viewModelScope.launch {
              // 1. Always update Preference (Pristine games)
              val prefs = context.getSharedPreferences("RetroPlayPrefs", android.content.Context.MODE_PRIVATE)
+             // PHOENIX: systemName here is the PlaylistName from SystemItem
              prefs.edit().putString("DEFAULT_CORE_$systemName", corePath).apply()
              
              // 2. If Force Override, update modified games in DB
@@ -491,7 +498,7 @@ class DashboardViewModel(
         viewModelScope.launch {
              val isFav = com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
             val msgRes = if (isFav) R.string.msg_added_favorites else R.string.msg_removed_favorites
-            android.widget.Toast.makeText(context, context.getString(msgRes), android.widget.Toast.LENGTH_SHORT).show()
+            _uiEvents.send(UiEvent.ShowSnackbar(messageRes = msgRes))
             
             // Refresh Dashboard data
             loadDashboardDataInternal() 
@@ -510,14 +517,14 @@ class DashboardViewModel(
         viewModelScope.launch {
             GameDataManager.clearHistory(context, game.path)
             loadDashboardDataInternal()
-            android.widget.Toast.makeText(context, context.getString(R.string.msg_removed_history), android.widget.Toast.LENGTH_SHORT).show()
+            _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_removed_history))
         }
     }
 
     fun repairMetadata(context: Context, game: GameItem) {
         viewModelScope.launch {
             GameDataManager.repairMetadata(context, game.path)
-            android.widget.Toast.makeText(context, context.getString(R.string.msg_repair_started), android.widget.Toast.LENGTH_SHORT).show()
+            _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_repair_started))
             // The background enrichment will eventually fix the label.
             // We can also force a reload after a delay.
             kotlinx.coroutines.delay(2000)
@@ -612,9 +619,9 @@ class DashboardViewModel(
                     isUserModified = true
                 )
                 updateGame(context, updated)
-                android.widget.Toast.makeText(context, context.getString(R.string.msg_metadata_fetched), android.widget.Toast.LENGTH_SHORT).show()
+                _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_metadata_fetched))
             } else {
-                android.widget.Toast.makeText(context, context.getString(R.string.msg_no_data_found), android.widget.Toast.LENGTH_SHORT).show()
+                _uiEvents.send(UiEvent.ShowSnackbar(messageRes = R.string.msg_no_data_found, isError = true))
             }
          }
     }

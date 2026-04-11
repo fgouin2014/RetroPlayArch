@@ -858,7 +858,10 @@ object CoreDownloader {
                     zipInputStream.closeEntry()
                     zipInputStream.close()
                     
-                    Log.d(TAG, "Core extracted: ${outputFile.absolutePath}")
+                    // PHOENIX: Make the core executable (Crucial for Android)
+                    outputFile.setExecutable(true)
+                    
+                    Log.d(TAG, "Core extracted and marked executable: ${outputFile.absolutePath}")
                     return true
                 }
                 
@@ -1043,17 +1046,18 @@ object CoreDownloader {
      */
     fun findCorePath(context: Context, coreId: String): String? {
         val coresPath = getCoresPath(context)
+        val normalizedId = coreId.lowercase()
         
         // 1. Standard Android Suffix
-        val standard = File(coresPath, "${coreId}_libretro_android.so")
+        val standard = File(coresPath, "${normalizedId}_libretro_android.so")
         if (standard.exists()) return standard.absolutePath
         
         // 2. Legacy/Desktop Suffix
-        val legacy = File(coresPath, "${coreId}_libretro.so")
+        val legacy = File(coresPath, "${normalizedId}_libretro.so")
         if (legacy.exists()) return legacy.absolutePath
         
         // 3. Simple Suffix
-        val simple = File(coresPath, "${coreId}.so")
+        val simple = File(coresPath, "${normalizedId}.so")
         if (simple.exists()) return simple.absolutePath
         
         return null // Not found
