@@ -99,7 +99,7 @@ object CoreInfoHelper {
         return null
     }
 
-    private fun getInfoDirectoryPath(context: Context): String {
+    fun getInfoDirectoryPath(context: Context): String {
         cachedInfoPath?.let { return it }
 
         // Try to read from main config

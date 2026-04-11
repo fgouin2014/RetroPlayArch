@@ -11,6 +11,9 @@ import java.util.zip.ZipInputStream
 import com.retroplayarch.browser.retroplay.save.CoreInfoHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import android.os.Build
 
 /**
  * Utility class for downloading and managing LibRetro cores
@@ -20,17 +23,29 @@ object CoreDownloader {
     private const val TAG = "CoreDownloader"
     
     // Performance Cache
+    @Volatile
     private var cachedDetailedCores: List<CoreInfo>? = null
     private var lastCoresCheckTime: Long = 0
-    private const val CACHE_TTL = 30000 // 30 seconds
+    private const val CACHE_TTL = 300000 // 5 minutes
+    private val cacheMutex = Mutex()
+
+    // Regex Constants (PHOENIX: Optimization to avoid recompilation in loops)
+    private val STRIP_BUILDBOT_SUFFIXES = Regex("\\s\\((Git|SVN|v[0-9.]+|[0-9a-f]{7,})\\)", RegexOption.IGNORE_CASE)
+    private val YEAR_REGEX = Regex(".*[ _](199\\d|20\\d\\d).*")
+    private val APACHE_HREF_REGEX = Regex("href=['\"]?([^'\">]+\\.so\\.zip)['\">]?")
 
     
     private val BUILDBOT_BASE: String
         get() {
-             // CRITICAL FIX: Base download architecture on the RUNNING PROCESS, not the device.
-             // If the app is running in 32-bit mode on a 64-bit device, it MUST download 32-bit cores.
-             val is64Bit = android.os.Process.is64Bit()
-             val arch = if (is64Bit) "arm64-v8a" else "armeabi-v7a"
+             // CRITICAL FIX: Base download architecture on the RUNNING PROCESS and SUPPORTED_ABIS.
+             val abis = Build.SUPPORTED_ABIS
+             val arch = when {
+                 abis.contains("arm64-v8a") -> "arm64-v8a"
+                 abis.contains("armeabi-v7a") -> "armeabi-v7a"
+                 abis.contains("x86_64") -> "x86_64"
+                 abis.contains("x86") -> "x86"
+                 else -> if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
+             }
              return "https://buildbot.libretro.com/nightly/android/latest/$arch"
         }
     private const val INFO_ZIP_URL = "https://buildbot.libretro.com/assets/frontend/info.zip"
@@ -462,9 +477,7 @@ object CoreDownloader {
                 stream.close()
                 
                 // Simple parser for Apache directory listing
-                // Improved regex: Match any .so.zip file
-                val regex = Regex("href=['\"]?([^'\">]+\\.so\\.zip)['\">]?")
-                regex.findAll(html).forEach { match ->
+                APACHE_HREF_REGEX.findAll(html).forEach { match ->
                     val rawPath = match.groupValues[1]
                     // Ensure we only get the filename, not the full URL or relative path
                     val filename = rawPath.substringAfterLast('/')
@@ -484,9 +497,13 @@ object CoreDownloader {
 
 
     suspend fun ensureInfoFiles(context: Context) = withContext(Dispatchers.IO) {
-        val infoDir = CoreInfoHelper.getInfoFile(context, "dummy")?.parentFile
-        if (infoDir == null || !infoDir.exists() || infoDir.listFiles()?.isEmpty() == true) {
-             Log.i(TAG, "Info files missing, downloading...")
+        val infoPath = CoreInfoHelper.getInfoDirectoryPath(context)
+        val infoDir = File(infoPath)
+        
+        // PHOENIX FIX: Verify the directory directly rather than via a "dummy" file.
+        // Also check if it has at least a few info files to avoid "empty dir" false positives.
+        if (!infoDir.exists() || infoDir.listFiles()?.any { it.name.endsWith(".info") } != true) {
+             Log.i(TAG, "Info files missing or incomplete in $infoPath, downloading...")
              downloadInfoFiles(context)
         }
     }
@@ -502,8 +519,7 @@ object CoreDownloader {
             }
 
             if (success) {
-                val infoPath = CoreInfoHelper.getInfoFile(context, "dummy")?.parentFile?.absolutePath 
-                    ?: "${context.applicationInfo.dataDir}/info"
+                val infoPath = CoreInfoHelper.getInfoDirectoryPath(context)
                 
                 File(infoPath).mkdirs()
                 extractZip(zipFile, infoPath)
@@ -608,13 +624,10 @@ object CoreDownloader {
             }
             
             // CLEAN DISPLAY NAME: Strip buildbot suffixes
-            displayName = displayName
-                .replace(Regex("\\s\\((Git|SVN|v[0-9.]+|[0-9a-f]{7,})\\)", RegexOption.IGNORE_CASE), "")
-                .trim()
+            displayName = STRIP_BUILDBOT_SUFFIXES.replace(displayName, "").trim()
             
             // Legacy / Arcade Tagging
-            val yearRegex = Regex(".*[ _](199\\d|20\\d\\d).*")
-            var isLegacy = yearRegex.matches(displayName) || yearRegex.matches(id)
+            var isLegacy = YEAR_REGEX.matches(displayName) || YEAR_REGEX.matches(id)
             
             // Special case: Don't hide important modern cores by default
             if (id == "mame2003_plus" || id == "fbneo" || id == "mamearcade" || id == "mame") isLegacy = false
@@ -953,87 +966,82 @@ object CoreDownloader {
      * Efficiently get all INSTALLED cores with detailed metadata from .info files.
      * Suitable for UI Spinners (Offline safe).
      */
-    /**
-     * Efficiently get all INSTALLED cores with detailed metadata from .info files.
-     * Suitable for UI Spinners (Offline safe).
-     */
     suspend fun getLocalDetailedCores(context: Context): List<CoreInfo> = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        if (cachedDetailedCores != null && (now - lastCoresCheckTime) < CACHE_TTL) {
-            return@withContext cachedDetailedCores!!
-        }
-
-        val installedIds = getInstalledCoreIds(context)
-        val coresPath = getCoresPath(context)
-        
-        val result = installedIds.map { id ->
-            // Fix: Pass the expected .so name to CoreInfoHelper
-            val simSoName = "${id}_libretro_android.so"
-            val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
-            val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
-            
-            // Pretty Name Fallback
-            val prettyId = id.replace("_", " ").split(" ").joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
-            
-            // Critical: System Mapping Logic (Shared with getAdvancedCores)
-            val mappedConsole = CoreMapping.getConsoleForCore(id)
-            val mappedName = if (CoreMapping.isCoreSupported(id)) CoreMapping.getCoreDisplayName(id) else null
-            
-            var systemName = infoMap["systemname"] ?: (if (mappedConsole?.contains("Arcade", ignoreCase = true) == true || mappedConsole == "MAME") "Arcade" else null) ?: "Unknown System"
-            val manufacturer = infoMap["manufacturer"] ?: (if (systemName == "Arcade") "Various" else null) ?: "Various"
-            val category = infoMap["categories"] ?: "Emulator"
-
-            var displayName = mappedName ?: infoMap["display_name"] ?: prettyId
-            
-            // CLEAN DISPLAY NAME: Strip buildbot suffixes
-            displayName = displayName
-                .replace(Regex("\\s\\((Git|SVN|v[0-9.]+|[0-9a-f]{7,})\\)", RegexOption.IGNORE_CASE), "")
-                .trim()
-            
-            val coreName = infoMap["corename"] ?: displayName
-            
-            val systemsList = mutableListOf<String>()
-            val mappedConsoles = CoreMapping.getConsolesForCore(id)
-            if (mappedConsoles.isNotEmpty()) {
-                systemsList.addAll(mappedConsoles)
-            } else if (systemName != "Unknown System") {
-                // FALLBACK: Fuzzy Match against all known Console Keys
-                // e.g. Core says "Super Nintendo", Key is "Nintendo - Super Nintendo..." -> EndsWith Match!
-                val bestMatch = CoreMapping.getConsoleNames().find { key -> 
-                    key.endsWith(systemName, ignoreCase = true) || key.contains(systemName, ignoreCase = true)
-                }
-                if (bestMatch != null) {
-                    systemsList.add(bestMatch)
-                }
+        cacheMutex.withLock {
+            val now = System.currentTimeMillis()
+            if (cachedDetailedCores != null && (now - lastCoresCheckTime) < CACHE_TTL) {
+                return@withLock cachedDetailedCores!!
             }
+
+            val installedIds = getInstalledCoreIds(context)
+            val coresPath = getCoresPath(context)
             
-            if (systemName != "Unknown System" && !systemsList.contains(systemName)) systemsList.add(systemName)
+            val result = installedIds.map { id ->
+                // Fix: Pass the expected .so name to CoreInfoHelper
+                val simSoName = "${id}_libretro_android.so"
+                val infoFile = CoreInfoHelper.getInfoFile(context, simSoName)
+                val infoMap = if (infoFile != null) CoreInfoHelper.parseInfoFile(infoFile) else emptyMap()
+                
+                // Pretty Name Fallback
+                val prettyId = id.replace("_", " ").split(" ").joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
+                
+                // Critical: System Mapping Logic (Shared with getAdvancedCores)
+                val mappedConsole = CoreMapping.getConsoleForCore(id)
+                val mappedName = if (CoreMapping.isCoreSupported(id)) CoreMapping.getCoreDisplayName(id) else null
+                
+                var systemName = infoMap["systemname"] ?: (if (mappedConsole?.contains("Arcade", ignoreCase = true) == true || mappedConsole == "MAME") "Arcade" else null) ?: "Unknown System"
+                val manufacturer = infoMap["manufacturer"] ?: (if (systemName == "Arcade") "Various" else null) ?: "Various"
+                val category = infoMap["categories"] ?: "Emulator"
+
+                var displayName = mappedName ?: infoMap["display_name"] ?: prettyId
+                
+                // CLEAN DISPLAY NAME: Strip buildbot suffixes
+                displayName = STRIP_BUILDBOT_SUFFIXES.replace(displayName, "").trim()
+                
+                val coreName = infoMap["corename"] ?: displayName
+                
+                val systemsList = mutableListOf<String>()
+                val mappedConsoles = CoreMapping.getConsolesForCore(id)
+                if (mappedConsoles.isNotEmpty()) {
+                    systemsList.addAll(mappedConsoles)
+                } else if (systemName != "Unknown System") {
+                    // FALLBACK: Fuzzy Match against all known Console Keys
+                    val bestMatch = CoreMapping.getConsoleNames().find { key -> 
+                        key.endsWith(systemName, ignoreCase = true) || key.contains(systemName, ignoreCase = true)
+                    }
+                    if (bestMatch != null) {
+                        systemsList.add(bestMatch)
+                    }
+                }
+                
+                if (systemName != "Unknown System" && !systemsList.contains(systemName)) systemsList.add(systemName)
+                
+                val coreFile = File(coresPath, "${id}_libretro_android.so")
+                
+                // Ensure we get the correct type even if metadata is missing
+                val coreType = CoreMapping.getCoreType(id, systemName, category)
+                
+                CoreInfo(
+                    id = id,
+                    displayName = mappedName ?: displayName, 
+                    description = systemName,
+                    systems = systemsList,
+                    fileName = "${id}_libretro_android.so.zip", // Conceptual filename
+                    downloadUrl = "", // Installed, so no URL needed strictly
+                    installed = true,
+                    localVersion = coreFile.lastModified(),
+                    systemName = systemName,
+                    manufacturer = manufacturer,
+                    category = category,
+                    coreName = coreName,
+                    type = coreType
+                )
+            }.sortedBy { it.displayName }
             
-            val coreFile = File(coresPath, "${id}_libretro_android.so")
-            
-            // Ensure we get the correct type even if metadata is missing
-            val coreType = CoreMapping.getCoreType(id, systemName, category)
-            
-            CoreInfo(
-                id = id,
-                displayName = mappedName ?: displayName, 
-                description = systemName,
-                systems = systemsList,
-                fileName = "${id}_libretro_android.so.zip", // Conceptual filename
-                downloadUrl = "", // Installed, so no URL needed strictly
-                installed = true,
-                localVersion = coreFile.lastModified(),
-                systemName = systemName,
-                manufacturer = manufacturer,
-                category = category,
-                coreName = coreName,
-                type = coreType
-            )
-        }.sortedBy { it.displayName }
-        
-        cachedDetailedCores = result
-        lastCoresCheckTime = now
-        result
+            cachedDetailedCores = result
+            lastCoresCheckTime = now
+            result
+        }
     }
 
     /**
