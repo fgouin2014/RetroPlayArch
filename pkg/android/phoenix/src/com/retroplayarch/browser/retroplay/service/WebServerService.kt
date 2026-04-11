@@ -616,36 +616,26 @@ $rows
                 Log.w(TAG, "ROMs directory not found: ${romsDir.absolutePath}")
                 return
             }
-            // ... (Rest of indexing logic remains)
 
-            // Build JSON manually to avoid Gson type-erasure issues with Map<String, Any?>
-            val sb = StringBuilder("{")
+            val indexMap = mutableMapOf<String, Any?>()
             val systemDirs = romsDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-            var firstSystem = true
+            
             for (systemDir in systemDirs) {
-                if (!firstSystem) sb.append(",")
-                firstSystem = false
-                val systemName = systemDir.name.replace("\\", "\\\\").replace("\"", "\\\"")
-                sb.append("\"$systemName\":")
                 if (systemDir.isDirectory) {
-                    sb.append("{")
+                    val romsMap = mutableMapOf<String, Any?>()
                     val roms = systemDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-                    Log.d(TAG, "Indexing ${roms.size} files in: $systemName")
-                    var firstRom = true
                     for (rom in roms) {
-                        if (!firstRom) sb.append(",")
-                        firstRom = false
-                        val romName = rom.name.replace("\\", "\\\\").replace("\"", "\\\"")
-                        sb.append("\"$romName\":null")
+                        romsMap[rom.name] = null
                     }
-                    sb.append("}")
+                    indexMap[systemDir.name] = romsMap
                 } else {
-                    sb.append("null")
+                    indexMap[systemDir.name] = null
                 }
             }
-            sb.append("}")
 
-            indexFile.writeText(sb.toString())
+            val gson = com.google.gson.GsonBuilder().serializeNulls().create()
+            indexFile.writeText(gson.toJson(indexMap))
+            
             val totalFiles = systemDirs.sumOf { if (it.isDirectory) (it.listFiles()?.size ?: 0) else 1 }
             Log.i(TAG, "SUCCESS: Generated roms_index.json — ${systemDirs.size} systems, $totalFiles total files")
         } catch (e: Exception) {
@@ -664,18 +654,15 @@ $rows
                 return
             }
 
-            val sb = StringBuilder("{")
+            val indexMap = mutableMapOf<String, Any?>()
             val files = systemDir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
-            var first = true
+            
             for (file in files) {
-                if (!first) sb.append(",")
-                first = false
-                val fileName = file.name.replace("\\", "\\\\").replace("\"", "\\\"")
-                sb.append("\"$fileName\":null")
+                indexMap[file.name] = null
             }
-            sb.append("}")
 
-            indexFile.writeText(sb.toString())
+            val gson = com.google.gson.GsonBuilder().serializeNulls().create()
+            indexFile.writeText(gson.toJson(indexMap))
             Log.i(TAG, "SUCCESS: Generated system_index.json — ${files.size} files")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to generate system index", e)
@@ -700,6 +687,12 @@ $rows
                 try {
                     Log.i(STATIC_TAG, "Starting full web indexing...")
                     deployEssentialAssets(context)
+                    
+                    // PHOENIX: Trigger WASM Cloud Sync for missing cores/frontend
+                    runBlocking {
+                        WasmDownloader.syncWasmAssets(context)
+                    }
+
                     generateGameLists(context)
                     // GameLists triggers RomIndex, which triggers SystemIndex
                     Log.i(STATIC_TAG, "Full web indexing completed successfully")
@@ -788,83 +781,170 @@ $rows
             val romsRoot = getRomsDirectory(context).absolutePath.removeSuffix("/") + "/"
             
             val html = StringBuilder()
-            // ... (HTML construction simplified for brevity in chunk, but keep full logic)
-            // [I'll keep the full logic here to ensure it works]
-            html.append("<!DOCTYPE html><html><head><meta charset='utf-8'><title>$systemName</title>")
+            html.append("<!DOCTYPE html><html><head>")
+            html.append("<meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>")
+            html.append("<title>$systemName</title>")
             html.append("<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-alpha.3/css/bootstrap.min.css'>")
-            html.append("<style>body { background:#0f0f0f; color:#eee; } .game-card { background:#1e1e1e; margin-bottom:15px; border-radius:8px; display:flex; height:100px; }</style></head><body>")
-            html.append("<div class='container'><h1>$systemName</h1><div class='row' id='gameList'></div></div>")
+            html.append("<link rel='stylesheet' href='https://maxcdn.bootstrapcdn.com/font-awesome/4.6.0/css/font-awesome.min.css'>")
+            html.append("<style>")
+            html.append("body { background: #0f0f0f; color: #eee; font-family: 'Segoe UI', Roboto, sans-serif; }")
+            html.append(".navbar-retro { background: #222; border-bottom: 2px solid #e91e63; padding: 10px 0; position: sticky; top: 0; z-index: 1000; }")
+            html.append(".alphabet-bar { display: flex; flex-wrap: wrap; justify-content: center; background: #1a1a1a; padding: 10px; margin-bottom: 20px; }")
+            html.append(".alphabet-bar button { background: none; border: 1px solid #333; color: #888; margin: 2px; min-width: 30px; border-radius: 4px; transition: 0.2s; }")
+            html.append(".alphabet-bar button:hover, .alphabet-bar button.active { background: #e91e63; color: white; border-color: #e91e63; }")
+            html.append(".game-card { background: #1e1e1e; border-radius: 8px; margin-bottom: 15px; overflow: hidden; transition: transform 0.2s; border: 1px solid #333; height: 100px; display: flex; }")
+            html.append(".game-card:hover { transform: translateY(-2px); border-color: #e91e63; }")
+            html.append(".game-thumb { width: 100px; height: 100px; object-fit: contain; background: #111; padding: 5px; flex-shrink: 0; }")
+            html.append(".game-info { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }")
+            html.append(".game-title { font-size: 1rem; font-weight: 500; margin: 0; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }")
+            html.append(".btn-play { background: #e91e63; color: white; border: none; padding: 5px 15px; border-radius: 4px; font-weight: bold; width: fit-content; text-decoration: none; }")
+            html.append(".search-box { margin-bottom: 15px; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 20px; padding: 10px 20px; width: 100%; outline: none; }")
+            html.append("</style></head><body>")
+
+            html.append("<div class='navbar-retro'><div class='container'>")
+            html.append("<div style='display:flex; align-items:center;'><a href='systems.html' style='color:#e91e63; margin-right:20px;'><span class='fa fa-chevron-left'></span> BACK</a>")
+            html.append("<h1 class='text-center' style='color:#e91e63; font-weight:bold; flex-grow:1; margin:0;'>$systemName</h1></div>")
+            html.append("</div></div>")
+
+            html.append("<div class='container' style='padding-top:20px;'>")
+            html.append("<input type='text' id='search' class='search-box' placeholder='Rechercher un jeu...'>")
             
+            html.append("<div class='alphabet-bar' id='alphaBar'>")
+            html.append("<button onclick='filterAlpha(\"ALL\")' class='active'>ALL</button>")
+            ('A'..'Z').forEach { char -> html.append("<button onclick='filterAlpha(\"$char\")'>$char</button>") }
+            html.append("<button onclick='filterAlpha(\"0-9\")'>#</button></div>")
+
+            html.append("<div id='gameList' class='row'></div>")
+            html.append("<div id='loading' class='text-center' style='padding:20px; display:none;'>Chargement...</div></div>")
+
             val gameData = games.map { game ->
                 val relativePath = game.path.removePrefix(romsRoot)
-                val coreFile = if (game.corePath.isNotEmpty()) game.corePath.substringAfterLast("/").substringBeforeLast("_libretro") else ""
+                val coreFile = if (game.corePath.isNotEmpty()) {
+                    val base = game.corePath.substringAfterLast("/")
+                    if (base.contains("_libretro")) base.substringBeforeLast("_libretro")
+                    else base.substringBeforeLast(".")
+                } else {
+                    when (systemName) {
+                        "Nintendo - Nintendo Entertainment System" -> "fceumm"
+                        "Super Nintendo Entertainment System" -> "snes9x"
+                        "Sega - Mega Drive - Genesis" -> "genesis_plus_gx"
+                        "Arcade" -> "fbneo"
+                        "Sony - PlayStation" -> "pcsx_rearmed"
+                        else -> ""
+                    }
+                }
                 val thumbPath = "/thumbnails/$systemName/Named_Boxarts/${game.name}.png"
                 mapOf("n" to game.name, "p" to "/roms/$relativePath", "t" to thumbPath, "c" to coreFile)
             }
-            html.append("<script>const allGames = ${com.google.gson.Gson().toJson(gameData)};")
-            html.append("allGames.forEach(g => { const div = document.createElement('div'); div.className='col-lg-6'; div.innerHTML=`<div class='game-card'><img src='${'$'}{g.t}' style='width:100px;height:100px;'><div style='padding:10px;'><h3>${'$'}{g.n}</h3><a href='index.html?rom=${'$'}{encodeURIComponent(g.p)}&core=${'$'}{g.c}&start=1'>LANCER</a></div></div>`; document.getElementById('gameList').appendChild(div); });")
+            val gson = com.google.gson.GsonBuilder().serializeNulls().create()
+            html.append("<script>const allGames = ${gson.toJson(gameData)};")
+            html.append("""
+                let filteredGames = allGames;
+                let displayedCount = 0;
+                const increment = 50;
+                let currentFilter = 'ALL';
+                let currentSearch = '';
+
+                function filterAlpha(letter) {
+                    currentFilter = letter;
+                    document.querySelectorAll('.alphabet-bar button').forEach(b => b.classList.remove('active'));
+                    if (event) event.target.classList.add('active');
+                    applyFilters();
+                }
+
+                document.getElementById('search').oninput = (e) => {
+                    currentSearch = e.target.value.toLowerCase();
+                    applyFilters();
+                };
+
+                function applyFilters() {
+                    filteredGames = allGames.filter(g => {
+                        const matchesSearch = g.n.toLowerCase().includes(currentSearch);
+                        if (!matchesSearch) return false;
+                        if (currentFilter === 'ALL') return true;
+                        if (currentFilter === '0-9') return /^\d/.test(g.n);
+                        return g.n.toUpperCase().startsWith(currentFilter);
+                    });
+                    displayedCount = 0;
+                    document.getElementById('gameList').innerHTML = '';
+                    loadMore();
+                }
+
+                function loadMore() {
+                    const list = document.getElementById('gameList');
+                    const end = Math.min(displayedCount + increment, filteredGames.length);
+                    for (let i = displayedCount; i < end; i++) {
+                        const g = filteredGames[i];
+                        const card = document.createElement('div');
+                        card.className = 'col-lg-6';
+                        card.innerHTML = `
+                            <div class="game-card">
+                                <img src="${'$'}{g.t}" class="game-thumb" loading="lazy" onerror="this.src='media/canvas.png'">
+                                <div class="game-info">
+                                    <h3 class="game-title" title="${'$'}{g.n}">${'$'}{g.n}</h3>
+                                    <a href="index.html?rom=${'$'}{encodeURIComponent(g.p)}&core=${'$'}{g.c}&start=1" class="btn-play">LANCER</a>
+                                </div>
+                            </div>
+                        `;
+                        list.appendChild(card);
+                    }
+                    displayedCount = end;
+                }
+
+                window.onscroll = () => {
+                    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
+                        if (displayedCount < filteredGames.length) loadMore();
+                    }
+                };
+                applyFilters();
+            """.trimIndent())
             html.append("</script></body></html>")
-            
             File(wwwDir, "list_$safeName.html").writeText(html.toString())
         }
 
         fun generateRomIndex(context: Context) {
-            try {
-                val romsDir = getRomsDirectory(context)
-                val wwwDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/www")
-                val indexFile = File(wwwDir, "roms_index.json")
+            val romsDir = getRomsDirectory(context)
+            val wwwDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/www")
+            val indexFile = File(wwwDir, "roms_index.json")
 
-                if (!romsDir.exists()) return
+            if (!romsDir.exists()) return
 
-                val sb = StringBuilder("{")
-                val systemDirs = romsDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-                var firstSystem = true
-                for (systemDir in systemDirs) {
-                    if (!firstSystem) sb.append(",")
-                    firstSystem = false
-                    val systemName = systemDir.name.replace("\"", "\\\"")
-                    sb.append("\"$systemName\":")
-                    if (systemDir.isDirectory) {
-                        sb.append("{")
-                        val roms = systemDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-                        var firstRom = true
-                        for (rom in roms) {
-                            if (!firstRom) sb.append(",")
-                            firstRom = false
-                            val romName = rom.name.replace("\"", "\\\"")
-                            sb.append("\"$romName\":null")
-                        }
-                        sb.append("}")
-                    } else sb.append("null")
+            val indexMap = mutableMapOf<String, Any?>()
+            val systemDirs = romsDir.listFiles()?.sortedBy { it.name } ?: emptyList()
+            for (systemDir in systemDirs) {
+                if (systemDir.isDirectory) {
+                    val romsMap = mutableMapOf<String, Any?>()
+                    val roms = systemDir.listFiles()?.sortedBy { it.name } ?: emptyList()
+                    for (rom in roms) {
+                        romsMap[rom.name] = null
+                    }
+                    indexMap[systemDir.name] = romsMap
+                } else {
+                    indexMap[systemDir.name] = null
                 }
-                sb.append("}")
-                indexFile.writeText(sb.toString())
-                generateSystemIndex(context)
-            } catch (e: Exception) {
-                Log.e(STATIC_TAG, "Failed to generate ROM index", e)
             }
+
+            val gson = com.google.gson.GsonBuilder().serializeNulls().create()
+            indexFile.writeText(gson.toJson(indexMap))
+            generateSystemIndex(context)
         }
 
         fun generateSystemIndex(context: Context) {
-            try {
-                val systemDir = getSystemDirectory(context)
-                val wwwDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/www")
-                val indexFile = File(wwwDir, "system_index.json")
-                if (!systemDir.exists()) return
-                val sb = StringBuilder("{")
-                val files = systemDir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
-                var first = true
-                for (file in files) {
-                    if (!first) sb.append(",")
-                    first = false
-                    sb.append("\"${file.name.replace("\"", "\\\"")}\":null")
-                }
-                sb.append("}")
-                indexFile.writeText(sb.toString())
-            } catch (e: Exception) {
-                Log.e(STATIC_TAG, "Failed to generate system index", e)
+            val systemDir = getSystemDirectory(context)
+            val wwwDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/www")
+            val indexFile = File(wwwDir, "system_index.json")
+            if (!systemDir.exists()) return
+
+            val indexMap = mutableMapOf<String, Any?>()
+            val files = systemDir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList()
+            for (file in files) {
+                indexMap[file.name] = null
             }
+
+            val gson = com.google.gson.GsonBuilder().serializeNulls().create()
+            indexFile.writeText(gson.toJson(indexMap))
         }
+        
 
         private fun getRomsDirectory(context: Context): File {
             val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
