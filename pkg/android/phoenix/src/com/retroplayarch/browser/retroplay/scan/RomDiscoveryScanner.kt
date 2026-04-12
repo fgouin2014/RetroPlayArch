@@ -31,7 +31,8 @@ object RomDiscoveryScanner {
     
     private val BIOS_NAMES = setOf(
         "neogeo", "pgm", "skns", "awbios", "naomi", "naomigd", "cpis", "qsound", 
-        "dc_boot", "dc_flash", "hod2bios", "konami", "namco", "taitobio", "stvbios"
+        "dc_boot", "dc_flash", "hod2bios", "konami", "namco", "taitobio", "stvbios",
+        "lynxboot"
     )
     
     data class DiscoveryResult(

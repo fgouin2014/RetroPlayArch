@@ -255,6 +255,9 @@ object ConfigFileHelper {
      * depend on a corrupted main config.
      */
     private fun injectSafeDefaults(context: Context, writer: java.io.Writer) {
+        val sharedSystemDir = File(android.os.Environment.getExternalStorageDirectory(), "retroplayarch/system")
+        if (!sharedSystemDir.exists()) sharedSystemDir.mkdirs()
+
         // PHOENIX: Universal Storage Redirection to "Safe Zone"
         val root = context.getExternalFilesDir(null)?.absolutePath ?: (android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch")
         val data = context.applicationInfo.dataDir
@@ -268,7 +271,7 @@ object ConfigFileHelper {
             "screenshot_directory" to "$root/screenshots",
             "savestate_directory" to "$root/states",
             "savefile_directory" to "$root/saves",
-            "system_directory" to "$root/system",
+            "system_directory" to (android.os.Environment.getExternalStorageDirectory().absolutePath + "/retroplayarch/system"), // PHOENIX: Shared BIOS folder
             "playlist_directory" to "$root/playlists",
             "thumbnails_directory" to "$root/thumbnails",
             "assets_directory" to "$data/assets",
