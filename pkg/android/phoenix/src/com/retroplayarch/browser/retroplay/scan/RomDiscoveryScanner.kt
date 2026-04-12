@@ -204,8 +204,6 @@ object RomDiscoveryScanner {
                 
                 // 5. Insert into DB (with Media Resolution)
                 val rawPath = file.absolutePath.replace("\\", "/")
-                // PHOENIX: Normalize path to be Scoped Storage compliant
-                val normalizedPath = if (rawPath.startsWith("/storage/emulated/0/")) rawPath else rawPath 
 
                 var entity = GameEntity(
                     path = rawPath,

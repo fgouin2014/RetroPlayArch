@@ -363,7 +363,6 @@ object ConfigFileHelper {
             if (coreKey == "Unknown") return false
 
             val externalRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
-            val romName = getRetroArchGameName(romPath)
             
             // PHOENIX: IMPORTANT - RetroArch on Android stores config overrides here:
             // /storage/emulated/0/retroplayarch/config/<CoreId>/<GameName>.cfg
