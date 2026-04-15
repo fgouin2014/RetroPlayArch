@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="258.48383mm"
+   height="31.731834mm"
+   viewBox="0 0 258.48383 31.731836"
+   version="1.1"
+   id="svg1"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <linearGradient
+       xlink:href="#rainbow-9"
+       id="linearGradient23"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.83428708,0,0,0.10247268,5.6258734e-7,90.964441)"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868" />
+    <linearGradient
+       id="rainbow-9"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868"
+       gradientTransform="matrix(2.6982946,0,0,0.38729833,-36.036036,0)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#FF6600"
+         id="stop1-3" />
+      <stop
+         offset="20%"
+         stop-color="#FFCC00"
+         id="stop2-1" />
+      <stop
+         offset="40%"
+         stop-color="#66DD00"
+         id="stop3-9" />
+      <stop
+         offset="55%"
+         stop-color="#00CCAA"
+         id="stop4-8" />
+      <stop
+         offset="75%"
+         stop-color="#2255DD"
+         id="stop5-6" />
+      <stop
+         offset="100%"
+         stop-color="#6600AA"
+         id="stop6-5" />
+    </linearGradient>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath3">
+      <text
+         xml:space="preserve"
+         style="font-weight:bold;font-size:38.4104px;line-height:normal;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:start;text-decoration-color:#000000;writing-mode:lr-tb;direction:ltr;text-anchor:start;white-space:pre;fill:#ffffff;fill-opacity:1;stroke-width:1.14109;stroke-linecap:round;paint-order:markers fill stroke"
+         x="-2.3643189e-07"
+         y="122.70535"
+         id="text4"><tspan
+           id="tspan4"
+           x="-2.3643189e-07"
+           y="122.70535"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Arcade Interlaced';-inkscape-font-specification:'Arcade Interlaced';fill:#ffffff;fill-opacity:1;stroke-width:1.14109">Console</tspan></text>
+    </clipPath>
+  </defs>
+  <g
+     id="layer15"
+     transform="translate(2.3643189e-7,-90.973519)">
+    <rect
+       width="258.49442"
+       height="31.75"
+       fill="url(#rainbow)"
+       id="rect13"
+       x="-2.3643189e-07"
+       y="90.964439"
+       style="fill:url(#linearGradient23);stroke-width:0.292389"
+       clip-path="url(#clipPath3)" />
+  </g>
+</svg>

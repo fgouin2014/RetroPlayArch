@@ -59,6 +59,8 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
     private val _uiEvents = Channel<UiEvent>()
     val uiEvents = _uiEvents.receiveAsFlow()
 
+    private var gameObservationJob: kotlinx.coroutines.Job? = null
+
     fun loadGame(context: Context, game: GameItem) {
         viewModelScope.launch {
             // PHOENIX: Full Media Resolution on load to ensure absolute paths for Details Page
@@ -66,6 +68,23 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
             val resolvedGame = com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaPaths(game, thumbDir)
             
             _uiState.update { it.copy(game = resolvedGame, isLoading = true, thumbnailsDir = thumbDir) }
+            
+            // PHOENIX V142: Reactive Favorite Sync
+            // We observe the DB for this specific game to ensure the 'Heart' icon 
+            // is always in sync, even if toggled from a context menu or another screen.
+            gameObservationJob?.cancel()
+            gameObservationJob = viewModelScope.launch {
+                com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
+                    .getGameByPathFlow(resolvedGame.path)
+                    .collectLatest { entity ->
+                        entity?.let {
+                            _uiState.update { state -> 
+                                state.copy(isFavorite = it.isFavorite) 
+                            }
+                        }
+                    }
+            }
+
             performFullInitialization(context, resolvedGame)
         }
     }
@@ -354,16 +373,8 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
     fun toggleFavorite(context: Context) {
         val game = uiState.value.game ?: return
         viewModelScope.launch {
-            val newStatus = com.retroplayarch.browser.retroplay.PlaylistManager.toggleFavorite(
-                context,
-                game.path,
-                game.name,
-                game.corePath,
-                game.coreName,
-                game.crc,
-                "${game.system}.lpl"
-            )
-            _uiState.update { it.copy(isFavorite = newStatus) }
+            // PHOENIX V142: Use centralized toggle logic to ensure DB sync and cache invalidation
+            com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
         }
     }
 

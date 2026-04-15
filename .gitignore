@@ -143,7 +143,9 @@ wiiu/wut/elf2rpl/elf2rpl
 
 # Android
 /pkg/android/phoenix/obj/
-/pkg/android/phoenix/assets/
+!/pkg/android/phoenix/assets/
+/pkg/android/phoenix/assets/database/*.sqlite
+/pkg/android/phoenix/assets/database/*.bak
 !/pkg/android/phoenix/assets/database/libretrodb_v2.sqlite
 /pkg/android/phoenix/libs/
 /pkg/android/phoenix/bin/
@@ -293,6 +295,7 @@ docs/doxy/
 # Phoenix / RetroPlayArch - Debug & Build Artifacts
 # These are temporary files generated during development and should NOT be committed
 *.db
+!PhoenixLibrary_live.db
 failed_roms.txt
 recent_logcat*.txt
 system_calls_audit.txt

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="298.30344mm"
+   height="47.346012mm"
+   viewBox="0 0 298.30344 47.346014"
+   version="1.1"
+   id="svg1"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <linearGradient
+       id="rainbow-9"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868"
+       gradientTransform="matrix(2.6982946,0,0,0.38729833,-36.036036,0)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#FF6600"
+         id="stop1-3" />
+      <stop
+         offset="20%"
+         stop-color="#FFCC00"
+         id="stop2-1" />
+      <stop
+         offset="40%"
+         stop-color="#66DD00"
+         id="stop3-9" />
+      <stop
+         offset="55%"
+         stop-color="#00CCAA"
+         id="stop4-8" />
+      <stop
+         offset="75%"
+         stop-color="#2255DD"
+         id="stop5-6" />
+      <stop
+         offset="100%"
+         stop-color="#6600AA"
+         id="stop6-5" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#rainbow-9"
+       id="linearGradient20"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0767999,0,0,0.10247268,5.8247652e-6,134.92359)"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868" />
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath4">
+      <text
+         xml:space="preserve"
+         style="font-weight:bold;font-size:38.4104px;line-height:normal;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:start;text-decoration-color:#000000;writing-mode:lr-tb;direction:ltr;text-anchor:start;white-space:pre;display:inline;fill:#ffffff;fill-opacity:1;stroke-width:1.14109;stroke-linecap:round;paint-order:markers fill stroke"
+         x="-2.3643189e-07"
+         y="166.66458"
+         id="text5"><tspan
+           id="tspan5"
+           x="-2.3643189e-07"
+           y="166.66458"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Arcade Interlaced';-inkscape-font-specification:'Arcade Interlaced';fill:#ffffff;fill-opacity:1;stroke-width:1.14109">FAVORITES</tspan></text>
+    </clipPath>
+  </defs>
+  <g
+     id="layer16"
+     transform="translate(2.3643189e-7,-125.53815)">
+    <rect
+       width="333.63428"
+       height="31.75"
+       fill="url(#rainbow)"
+       id="rect16"
+       x="-2.3643189e-07"
+       y="134.92366"
+       style="display:inline;fill:url(#linearGradient20);stroke-width:0.332177"
+       clip-path="url(#clipPath4)"
+       transform="matrix(0.89410304,0,0,1.4920667,-2.5037417e-8,-75.790504)" />
+  </g>
+</svg>

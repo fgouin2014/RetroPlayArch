@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: DashboardViewModel by viewModels()
     private var isPermissionRequestUserInitiated: Boolean = false
+    private var isGameLaunched: Boolean = false
 
     override fun attachBaseContext(newBase: Context) {
         val languageManager = LanguageManager(newBase)
@@ -433,6 +434,17 @@ class MainActivity : ComponentActivity() {
             android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
             android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
             
+            // TRACK PLAY HISTORY: Update Phoenix DB before firing the intent
+            try {
+                isGameLaunched = true
+                val repository = com.retroplayarch.browser.retroplay.repository.GameRepository(this@MainActivity)
+                repository.trackGameLaunch(game.path)
+                com.retroplayarch.browser.retroplay.GameDataManager.invalidatePlaylistCache("content_history")
+                android.util.Log.i("PhoenixUI", "  Play history tracked and cache invalidated for: ${game.path}")
+            } catch (e: Exception) {
+                android.util.Log.e("PhoenixUI", "Failed to track game launch", e)
+            }
+
             // RESOLVE CORE:
             // 1. Force Core: Explicit selection from Game Details (Highest Priority)
             // 2. System Default: User Preference for this system (Medium Priority)
@@ -503,6 +515,17 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         android.util.Log.d("PhoenixUI", "MainActivity onResume")
         
+        // PHOENIX: Quick Sync if returning from a game launch
+        if (isGameLaunched) {
+            isGameLaunched = false
+            android.util.Log.i("PhoenixUI", "  Returning from game. Triggering Quick Sync.")
+            lifecycleScope.launch {
+                com.retroplayarch.browser.retroplay.GameDataManager.quickSyncHistory(this@MainActivity)
+                // Force a ViewModel refresh to catch potential OOM recovery or DB changes
+                viewModel.refresh()
+            }
+        }
+
         // Ensure the Stop shortcut is removed when back in Main UI
         com.retroplayarch.browser.retroplay.util.ShortcutHelper.removeStopShortcut(this)
         

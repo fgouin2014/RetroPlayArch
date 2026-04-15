@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="293.79279mm"
+   height="43.424976mm"
+   viewBox="0 0 293.79279 43.424978"
+   version="1.1"
+   id="svg1"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <linearGradient
+       id="rainbow-9"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868"
+       gradientTransform="matrix(2.6982946,0,0,0.38729833,-36.036036,0)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0%"
+         stop-color="#FF6600"
+         id="stop1-3" />
+      <stop
+         offset="20%"
+         stop-color="#FFCC00"
+         id="stop2-1" />
+      <stop
+         offset="40%"
+         stop-color="#66DD00"
+         id="stop3-9" />
+      <stop
+         offset="55%"
+         stop-color="#00CCAA"
+         id="stop4-8" />
+      <stop
+         offset="75%"
+         stop-color="#2255DD"
+         id="stop5-6" />
+      <stop
+         offset="100%"
+         stop-color="#6600AA"
+         id="stop6-5" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#rainbow-9"
+       id="linearGradient25"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.83422669,0,0,0.10214355,-2.4458714e-6,219.03485)"
+       x1="0"
+       y1="0"
+       x2="0"
+       y2="309.83868" />
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="clipPath7">
+      <text
+         xml:space="preserve"
+         style="font-weight:bold;font-size:38.4104px;line-height:normal;font-family:sans-serif;-inkscape-font-specification:'sans-serif Bold';text-align:start;text-decoration-color:#000000;writing-mode:lr-tb;direction:ltr;text-anchor:start;white-space:pre;fill:#ffffff;fill-opacity:1;stroke-width:1.14109;stroke-linecap:round;paint-order:markers fill stroke"
+         x="-0.021875335"
+         y="250.72435"
+         id="text8"><tspan
+           id="tspan8"
+           x="-0.021875335"
+           y="250.72435"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Arcade Interlaced';-inkscape-font-specification:'Arcade Interlaced';fill:#ffffff;fill-opacity:1;stroke-width:1.14109">UNKNOWN</tspan></text>
+    </clipPath>
+  </defs>
+  <g
+     id="layer18"
+     transform="translate(5.0285501e-7,-213.14595)">
+    <rect
+       width="258.47571"
+       height="31.648024"
+       fill="url(#rainbow)"
+       id="rect18-6"
+       x="-4.4238283e-07"
+       y="219.03442"
+       style="fill:url(#linearGradient25);stroke-width:0.291908"
+       clip-path="url(#clipPath7)"
+       transform="matrix(1.1366965,0,0,1.3721228,0,-87.396181)" />
+  </g>
+</svg>

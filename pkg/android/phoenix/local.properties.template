@@ -1,0 +1,8 @@
+## This file serves as a template for local configuration.
+# To use it, copy this file as 'local.properties' and update the SDK location.
+#
+# Location of the SDK. This is only used by Gradle.
+# Example for Windows: C\:\\Users\\YourName\\AppData\\Local\\Android\\Sdk
+# Example for macOS/Linux: /Users/YourName/Library/Android/sdk
+
+sdk.dir=PLACEHOLDER_FOR_YOUR_SDK_DIR

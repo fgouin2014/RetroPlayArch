@@ -65,6 +65,11 @@ object ConsoleMetadataScraper {
         enrichmentLog.add("Force Refresh: $forceRefresh")
         enrichmentLog.add("--------------------------------------------------")
         
+        // PHOENIX V142: Clear global cache if forcing enrichment to ensure UI updates
+        if (forceRefresh) {
+            com.retroplayarch.browser.retroplay.GameDataManager.clearCache()
+        }
+        
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
         
         // 1. Query games: DISCOVERED by default, ALL if forceRefresh
@@ -438,6 +443,11 @@ object ConsoleMetadataScraper {
         val startTime = System.currentTimeMillis()
         val errors = mutableListOf<String>()
         val gameDao = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao()
+        
+        // PHOENIX V142: Clear global cache if forcing online scraping to ensure UI updates
+        if (forceAll) {
+            com.retroplayarch.browser.retroplay.GameDataManager.clearCache()
+        }
         
         val allGames = if (forceAll) {
             gameDao.getAllGamesList()

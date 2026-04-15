@@ -151,6 +151,42 @@ object GameDataManager {
         com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.clearCache()
     }
 
+    fun invalidatePlaylistCache(playlistName: String) {
+        playlistCache.remove(playlistName)
+        // PHOENIX: Also clear common aliases
+        if (playlistName == "content_history") playlistCache.remove("History")
+        if (playlistName == "content_favorites") playlistCache.remove("Favorites")
+    }
+
+    /**
+     * PHOENIX: Quick Synchronization of history from RetroArch's internal LPL.
+     * This ensures Runtime and Last Played statistics are updated immediately
+     * when returning from a game without a full database scan.
+     */
+    suspend fun quickSyncHistory(context: Context) = withContext(Dispatchers.IO) {
+        try {
+            val history = PlaylistManager.loadPlaylist(context, "content_history") ?: return@withContext
+            val dao = GameDatabase.getDatabase(context).gameDao()
+            
+            history.items.forEach { item ->
+                val path = item.path.replace("\\", "/")
+                val runtime = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
+                val lastPlayed = item.last_played ?: ""
+                val playCount = item.play_count ?: 0
+                
+                if (lastPlayed.isNotEmpty() && lastPlayed != "1970-01-01 00:00:00") {
+                    dao.updatePlayStats(path, lastPlayed, playCount, runtime)
+                }
+            }
+            
+            // Invalidate the cache to force UI refresh
+            invalidatePlaylistCache("content_history")
+            android.util.Log.i("PhoenixSync", "QuickSync: Play stats synchronized for ${history.items.size} games.")
+        } catch (e: Exception) {
+            android.util.Log.e("PhoenixSync", "QuickSync: Failed to sync history from LPL", e)
+        }
+    }
+
     // --- PHOENIX V8.9: DAO WRAPPERS FOR LAZY LOADING ---
 
 
@@ -201,7 +237,9 @@ object GameDataManager {
                     isHistory -> game.lastPlayed.isNotEmpty() && (if (category == "CONSOLE") game.systemCategory == "CONSOLE" else game.systemCategory.startsWith("ARCADE"))
                     else -> game.systemCategory == category
                 }
-            }.map { filteredGame -> convertToGameItem(filteredGame) }
+            }
+            .distinctBy { it.path }
+            .map { filteredGame -> convertToGameItem(filteredGame) }
         }
     }
 
@@ -248,7 +286,9 @@ object GameDataManager {
                             
                             val man = getNormalizedManufacturer(raw)
                             man.isEmpty() || (man !in MAJOR_BRANDS && (manufacturerCounts[man] ?: 0) < ARCADE_THRESHOLD)
-                        }.map { e: GameEntity -> convertToGameItem(e) }
+                        }
+                        .distinctBy { it.path }
+                        .map { e: GameEntity -> convertToGameItem(e) }
                     } else {
                         // CASE: User clicked on a specific Board (Nintendo Arcade, Casino, CPS, etc.) 
                         // OR a specific Brand (Psikyo, Konami, etc.)
@@ -272,10 +312,12 @@ object GameDataManager {
                                 val normMan = getNormalizedManufacturer(raw)
                                 normMan == manufacturer
                             }
-                        }.map { e: GameEntity -> convertToGameItem(e) }
+                        }
+                        .distinctBy { it.path }
+                        .map { e: GameEntity -> convertToGameItem(e) }
                     }
                 } else {
-                    entities.map { e: GameEntity -> convertToGameItem(e) }
+                    entities.distinctBy { it.path }.map { e: GameEntity -> convertToGameItem(e) }
                 }
             }
     }
@@ -462,7 +504,17 @@ object GameDataManager {
     
     suspend fun toggleFavorite(context: Context, gamePath: String): Boolean = withContext(Dispatchers.IO) {
         val gameItem = getGameItemByPath(context, gamePath) ?: return@withContext false
-        val result = getSyncManager(context).toggleFavorite(gameItem)
+        
+        // PHOENIX: Determine current state reliably. 
+        // If we are called, we want to FLIP the state.
+        val syncManager = getSyncManager(context)
+        val result = syncManager.toggleFavorite(gameItem)
+        
+        // PHOENIX V142: Force-sync the entity flag in DB immediately to avoid Snackbar inversion 
+        // if the UI queries the DB before the background sync finishes.
+        getRepo(context).updateFavoriteStatus(gamePath, result)
+        
+        invalidatePlaylistCache("content_favorites")
         refreshUiDataInternal(context)
         result
     }
@@ -470,18 +522,15 @@ object GameDataManager {
     suspend fun clearHistory(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
         getSyncManager(context).removeFromHistory(gamePath)
         // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
-        playlistCache.remove("content_history")
-        playlistCache.remove("History")
+        invalidatePlaylistCache("content_history")
         refreshUiDataInternal(context)
     }
 
     suspend fun repairMetadata(context: Context, gamePath: String) = withContext(Dispatchers.IO) {
         getRepo(context).forceRepairMetadata(gamePath)
         // PHOENIX: Invalidate virtual caches to ensure immediate UI refresh
-        playlistCache.remove("content_history")
-        playlistCache.remove("content_favorites")
-        playlistCache.remove("History")
-        playlistCache.remove("Favorites")
+        invalidatePlaylistCache("content_history")
+        invalidatePlaylistCache("content_favorites")
         // Trigger enrichment to pick up the repair immediately if possible
         triggerBackgroundEnrichment(context)
     }
@@ -659,8 +708,11 @@ object GameDataManager {
             initializeManagers(context)
             ensureInitialized(context) 
             
-            // Clear previous report for a fresh start scan (only if full scan or if specifically requested)
-            if (forceRefresh && specificPlaylist == null && target == ScanTarget.ALL) {
+            // PHOENIX V142: Global Synchronization
+            // If forceRefresh is TRUE (Full Scan), we MUST clear the memory cache 
+            // to ensure new ROM info or media links appear everywhere.
+            if (forceRefresh) {
+                clearCache()
                 missingGamesQueue.clear()
                 _missingGamesFlow.value = emptyList()
             }
@@ -1020,18 +1072,41 @@ object GameDataManager {
     }
 
 
+    /**
+     * PHOENIX V142: DATABASE-FIRST Dashboard History.
+     * We no longer wait for RetroArch to write content_history.lpl.
+     * We query our own 'games' table sorted by lastPlayed.
+     */
     suspend fun loadContinuePlaying(context: Context): List<GameItem> = withContext(Dispatchers.IO) {
-        val historyGames = loadGamesByPlaylist(context, "content_history")
+        val dao = GameDatabase.getDatabase(context).gameDao()
+        
+        // 1. Fetch from DB first (Source of Truth for Phoenix)
+        val categories = listOf("CONSOLE", "ARCADE_MAME", "ARCADE_FBNEO", "ARCADE_HACKS")
+        val dbRecent = dao.getRecentByCategories(categories)
+        
+        val historyGames = if (dbRecent.isNotEmpty()) {
+            dbRecent.map { convertToGameItem(it) }
+        } else {
+            // Fallback to LPL only if DB is totally empty (first run or migration)
+            loadGamesByPlaylist(context, "content_history")
+        }
+
         val topRecent = historyGames.filter { it.lastPlayed.isNotEmpty() }.distinctBy { it.path }.take(30)
         
         // PHOENIX V142: Parallel Save Scanning
-        // Scanning 30 games sequentially was causing ~2s of I/O latency.
         coroutineScope {
             topRecent.map { game ->
                 async {
                     val savesPair = SaveHelper.scanGameSaves(context, game.path, game.corePath)
                     val latestState = savesPair.first.states.firstOrNull()
-                    game.copy(
+                    
+                    // Resolve media if missing (Crucial for Dashboard visibility)
+                    val thumbnailsDir = getThumbnailsDirectory(context)
+                    val resolved = if (game.imagePath.isEmpty() || game.imagePath == ASSET_FALLBACK) {
+                        resolveMediaPaths(game, thumbnailsDir)
+                    } else game
+
+                    resolved.copy(
                         hasSaveState = savesPair.first.states.isNotEmpty() || savesPair.first.saves.isNotEmpty(),
                         saveStateThumbnailPath = latestState?.screenshotPath,
                         lastStatePath = latestState?.file?.absolutePath
@@ -1044,8 +1119,18 @@ object GameDataManager {
 
     fun getLastPlayedHeroGame(context: Context): Flow<GameItem?> {
         val database = GameDatabase.getDatabase(context)
+        val thumbnailsDir = getThumbnailsDirectory(context)
+        
         return database.gameDao().getLastPlayedGame().map { entity: com.retroplayarch.browser.retroplay.db.GameEntity? ->
-            entity?.let { convertToGameItem(it) }
+            entity?.let {
+                val item = convertToGameItem(it)
+                // PHOENIX V142: Immediate media resolution for HERO
+                if (item.imagePath.isEmpty() || item.imagePath == ASSET_FALLBACK) {
+                    resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
+                } else {
+                    item
+                }
+            }
         }
     }
 

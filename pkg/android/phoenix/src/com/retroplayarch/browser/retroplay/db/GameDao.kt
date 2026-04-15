@@ -17,6 +17,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE path = :path LIMIT 1")
     suspend fun getGameByPath(path: String): GameEntity?
 
+    @Query("SELECT * FROM games WHERE path = :path LIMIT 1")
+    fun getGameByPathFlow(path: String): Flow<GameEntity?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGames(games: List<GameEntity>)
 
@@ -190,6 +193,9 @@ interface GameDao {
 
     @Query("UPDATE games SET label = :newLabel WHERE path = :path")
     suspend fun updateLabel(path: String, newLabel: String)
+
+    @Query("UPDATE games SET lastPlayed = :lastPlayed, playCount = :playCount, runtimeTotalSeconds = :runtime WHERE path = :path")
+    suspend fun updatePlayStats(path: String, lastPlayed: String, playCount: Int, runtime: Long)
 
     @Query("SELECT * FROM games WHERE lastPlayed != '' ORDER BY lastPlayed DESC LIMIT 1")
     fun getLastPlayedGame(): Flow<GameEntity?>
