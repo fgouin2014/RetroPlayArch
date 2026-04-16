@@ -26,9 +26,9 @@ object OverlayManager {
                 val categoryName = when (subDir.name.lowercase()) {
                     "flat" -> "Flat"
                     "arcade" -> "Arcade" // Still allow 'arcade' if exists
-                    "arcade-cycler" -> "Arcade (Cycler)"
-                    "arcade-auto" -> "Arcade (Auto)"
-                    "arcade-retroplay" -> "Arcade (RetroPlay)"
+                    "arcade-cycler" -> "Arcade (Old Cycler)"
+                    "arcade-auto" -> "Arcade (Old Auto)"
+                    "arcade-retroplay" -> "Arcade (RetroPlay) 🎮"
                     "neo-retropad" -> "Neo-Retropad"
                     else -> subDir.name.replaceFirstChar { it.uppercase() }
                 }

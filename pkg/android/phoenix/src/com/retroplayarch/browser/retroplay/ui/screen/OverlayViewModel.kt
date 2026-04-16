@@ -88,23 +88,50 @@ class OverlayViewModel : ViewModel() {
                     }
                 }
 
-                // 3. Detect Recommended Overlay (for Arcade)
+                // 3. DETECT RECOMMENDED OVERLAY
                 var recommended: File? = null
+                val overlaysDir = AssetsDownloader.getOverlaysPath(context)
+                val gamepadsDir = File(overlaysDir, "gamepads")
+
                 if (romPath != null) {
-                    val system = OverlayManager.resolveRealSystemName(romPath, systemName ?: "")
-                    if (system.contains("MAME", ignoreCase = true) || 
-                        system.contains("Arcade", ignoreCase = true) || 
-                        system.contains("FinalBurn", ignoreCase = true) ||
-                        system.contains("FBNeo", ignoreCase = true)) {
+                    val resolvedSystem = OverlayManager.resolveRealSystemName(romPath, systemName ?: "")
+                    val isArcade = resolvedSystem.contains("MAME", ignoreCase = true) || 
+                                 resolvedSystem.contains("Arcade", ignoreCase = true) || 
+                                 resolvedSystem.contains("FinalBurn", ignoreCase = true) ||
+                                 resolvedSystem.contains("FBNeo", ignoreCase = true) ||
+                                 resolvedSystem.contains("Capcom", ignoreCase = true) ||
+                                 resolvedSystem.contains("Neo Geo", ignoreCase = true)
+
+                    if (isArcade) {
+                        // ARCADE INTELLIGENCE (PHOENIX V8.7)
+                        com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.ensureLoaded(context)
+                        val entry = com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.getEntry(romPath)
                         
-                        val overlaysDir = AssetsDownloader.getOverlaysPath(context)
-                        val arcadeCycler = File(File(overlaysDir), "gamepads/arcade-cycler/arcade-cycle.cfg")
-                        val arcadeAutoMarker = File(File(overlaysDir), "gamepads/arcade-auto/arcade-auto.cfg")
+                        val arcadeRoot = File(gamepadsDir, "arcade-retroplay")
+                        if (arcadeRoot.exists()) {
+                            if (entry != null) {
+                                val buttonCount = entry.effectiveCount
+                                val specificCfg = File(arcadeRoot, "retroplay-$buttonCount.cfg")
+                                if (specificCfg.exists()) {
+                                    recommended = specificCfg
+                                }
+                            }
+                            
+                            // Fallback to Master if specific not found or count unknown
+                            if (recommended == null) {
+                                val masterCfg = File(arcadeRoot, "arcade-retroplay.cfg")
+                                if (masterCfg.exists()) recommended = masterCfg
+                            }
+                        }
+                    } else {
+                        // CONSOLE INTELLIGENCE (PHOENIX V8.7)
+                        val slug = com.retroplayarch.browser.retroplay.CoreMapping.normalizeSystemName(resolvedSystem)
+                            .replace(" ", "") // Remove any remaining spaces for folder matching
                         
-                        if (arcadeCycler.exists()) {
-                            recommended = arcadeCycler
-                        } else if (arcadeAutoMarker.exists()) {
-                            recommended = arcadeAutoMarker
+                        val consoleOverrideDir = File(gamepadsDir, slug)
+                        if (consoleOverrideDir.exists()) {
+                            val consoleCfg = File(consoleOverrideDir, "$slug.cfg")
+                            if (consoleCfg.exists()) recommended = consoleCfg
                         }
                     }
                 }

@@ -242,7 +242,7 @@ object CoreMapping {
     /**
      * Normalize system name for comparison (Standardizing LibRetro formats)
      */
-    private fun normalizeSystemName(name: String): String {
+    fun normalizeSystemName(name: String): String {
         return name.lowercase()
             .replace("nintendo - ", "")
             .replace("sega - ", "")

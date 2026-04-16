@@ -120,18 +120,17 @@ object AssetHelper {
         }
         
         val lastUpdateTime = packageInfo?.lastUpdateTime ?: 0L
-        val lastOverlaySyncTime = prefs.getLong("last_overlay_sync_time", -1L)
+        val lastOverlaySyncTime = prefs.getLong("last_overlay_sync_v2", -1L)
 
         // Sync if the app was reinstalled/updated (time changed)
         if (lastUpdateTime != lastOverlaySyncTime) {
-            android.util.Log.i("AssetHelper", "Refreshing arcade overlays from assets")
+            android.util.Log.i("AssetHelper", "Refreshing arcade overlays from assets (MIGRATION TO SAFE ZONE)")
             try {
-                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeAutoOverlays(context)
-                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeCycler(context)
+                // PHOENIX: Removed deprecated arcade-auto and cycler sync (Directory moved/deprecated in assets)
                 com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeRetroPlayOverlays(context)
                 
                 prefs.edit()
-                    .putLong("last_overlay_sync_time", lastUpdateTime)
+                    .putLong("last_overlay_sync_v2", lastUpdateTime)
                     .apply()
             } catch (e: Exception) {
                 android.util.Log.e("AssetHelper", "Failed to sync arcade overlays", e)

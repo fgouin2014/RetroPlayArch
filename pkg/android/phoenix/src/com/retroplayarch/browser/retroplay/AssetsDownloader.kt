@@ -107,7 +107,8 @@ object AssetsDownloader {
      * Returns the overlays directory path
      */
     fun getOverlaysPath(context: Context): String {
-        return getConfigPath(context, "overlay_directory", "${context.applicationInfo.dataDir}/overlays")
+        val defaultExternal = context.getExternalFilesDir(null)?.absolutePath?.let { "$it/overlays" }
+        return getConfigPath(context, "overlay_directory", defaultExternal ?: "${context.applicationInfo.dataDir}/overlays")
     }
     
     /**

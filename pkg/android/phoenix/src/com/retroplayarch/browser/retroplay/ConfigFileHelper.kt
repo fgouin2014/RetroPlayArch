@@ -231,10 +231,23 @@ object ConfigFileHelper {
                 if (romPath != null) {
                     val overlayPath = getSmartArcadeOverlay(context, romPath, coreName)
                     if (overlayPath != null) {
+                        val overlayFile = File(overlayPath)
+                        val overlayDir = overlayFile.parent ?: ""
+                        
                         writer.write("# --- Runtime Overlay Injection ---\n")
                         writer.write("input_overlay = \"$overlayPath\"\n")
                         writer.write("input_overlay_enable = \"true\"\n")
-                        android.util.Log.i("ConfigFileHelper", "Injected Overlay to fused.cfg: $overlayPath")
+                        writer.write("input_overlay_opacity = \"1.000000\"\n")
+                        writer.write("input_overlay_scale = \"1.000000\"\n")
+                        writer.write("input_overlay_hide_in_menu = \"true\"\n")
+                        writer.write("input_overlay_hide_when_gamepad_connected = \"false\"\n")
+                        writer.write("config_save_on_exit = \"false\"\n")
+                        
+                        if (overlayDir.isNotEmpty()) {
+                            writer.write("overlay_directory = \"$overlayDir\"\n")
+                        }
+                        
+                        android.util.Log.i("ConfigFileHelper", "Injected Overlay to fused.cfg: $overlayPath (Dir: $overlayDir)")
                     }
                 }
 
@@ -278,11 +291,11 @@ object ConfigFileHelper {
             "joypad_autoconfig_dir" to "$data/autoconfig",
             "video_filter_dir" to "$data/filters/video",
             "audio_filter_dir" to "$data/filters/audio",
-            "overlay_directory" to "$data/overlays",
             "video_shader_dir" to "$data/shaders/shaders_glsl",
             "core_assets_directory" to "$root/downloads",
             "cache_directory" to "$root/temp",
             "rgui_browser_directory" to root,
+            "overlay_directory" to "$root/overlays",
             "video_driver" to "gl",
             "audio_driver" to "opensl",
             "input_driver" to "android",
@@ -376,7 +389,8 @@ object ConfigFileHelper {
                 // the current selection is respected on launch.
                 return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
                     "input_overlay" to "\"$smartOverlayPath\"",
-                    "input_overlay_enable" to "\"true\""
+                    "input_overlay_enable" to "\"true\"",
+                    "overlay_directory" to "\"${File(smartOverlayPath).parent ?: ""}\""
                 ))
             }
 
@@ -405,7 +419,8 @@ object ConfigFileHelper {
             // 3. Write CLEAN game override
             return updateGameOverride(context, coreNameOrPath, romPath, mapOf(
                 "input_overlay" to "\"$arcadeOverlayPath\"",
-                "input_overlay_enable" to "\"true\""
+                "input_overlay_enable" to "\"true\"",
+                "overlay_directory" to "\"${File(arcadeOverlayPath).parent ?: ""}\""
             ))
         } catch (e: Exception) {
             android.util.Log.e("ConfigFileHelper", "Error applying Smart Overlay", e)
@@ -473,7 +488,8 @@ object ConfigFileHelper {
      */
     fun sanitizeRomName(romPathOrName: String): String {
         val name = romPathOrName.substringAfterLast("/").substringAfterLast("\\").substringBeforeLast(".")
-        return name.replace(Regex("\\s*[\u0028\u005B][^\u005D\u0029]*[\u0029\u005D]"), "").trim()
+        // PHOENIX: Cleanly remove (tag) and [tag] using non-greedy matching to avoid crashes
+        return name.replace(Regex("\\s*[({\\[].*?[)}\\]]"), "").trim()
     }
 
     suspend fun getSmartArcadeOverlay(context: Context, romPath: String, coreNameOrPath: String? = null): String? {
