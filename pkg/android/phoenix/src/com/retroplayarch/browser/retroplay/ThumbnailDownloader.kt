@@ -574,6 +574,12 @@ object ThumbnailDownloader {
     }
 
     private fun isNetworkAvailable(context: Context): Boolean {
+        // PHOENIX: Absolute muzzle during startup to prevent Kumiho/ConnectivityManager Binder spam
+        if (com.retroplayarch.playcore.RetroArchApplication.isStartupMuzzled()) {
+            android.util.Log.d(TAG, "isNetworkAvailable: Muzzled (Startup Phase)")
+            return false
+        }
+
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = connectivityManager.activeNetwork ?: return false
         val activeNetwork = connectivityManager.getNetworkCapabilities(network) ?: return false

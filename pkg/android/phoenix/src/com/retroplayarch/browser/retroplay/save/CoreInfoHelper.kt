@@ -8,6 +8,7 @@ import com.retroplayarch.browser.preferences.util.ConfigFile
 object CoreInfoHelper {
     
     private val coreNameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile
     private var cachedInfoPath: String? = null
 
     /**
@@ -25,24 +26,15 @@ object CoreInfoHelper {
         val nameOnly = File(coreFileName).name
         coreNameCache[nameOnly]?.let { return it }
 
-        // PHOENIX: Diagnostic Trace
-        // If this is called too often during sync, we need to know WHY.
-        // android.util.Log.d("CoreInfoHelper", "Diagnostic Trace for $nameOnly", Throwable())
-
-        synchronized(this) {
-            // Double-check after lock
-            coreNameCache[nameOnly]?.let { return it }
-
-            val infoFile = getInfoFile(context, coreFileName) ?: return null
-            val result = parseDisplayNameFromInfoFile(infoFile)
-            
-            if (result != null) {
-                coreNameCache[nameOnly] = result
-                android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
-            }
-            
-            return result
+        val infoFile = getInfoFile(context, coreFileName) ?: return null
+        val result = parseDisplayNameFromInfoFile(infoFile)
+        
+        if (result != null) {
+            coreNameCache[nameOnly] = result
+            // android.util.Log.i("CoreInfoHelper", "Resolved Core [$coreFileName] -> Info: [${infoFile.name}] -> Name: [$result]")
         }
+        
+        return result
     }
 
     fun getInfoFile(context: Context, coreFileName: String): File? {
@@ -102,27 +94,27 @@ object CoreInfoHelper {
     fun getInfoDirectoryPath(context: Context): String {
         cachedInfoPath?.let { return it }
 
-        // Try to read from main config
+        // PHOENIX: LOCK-FREE RESOLUTION.
+        // We do not use 'synchronized' for IO. Multiple calls at start are better than a 5s UI stall.
+        var path: String? = null
         try {
             val configPath = UserPreferences.getDefaultConfigPath(context)
             val config = ConfigFile(configPath)
             val definedPath = config.getString("libretro_info_path")
             
             if (!definedPath.isNullOrEmpty() && definedPath != "default") {
-                val path = definedPath.replace("\"", "")
-                if (File(path).exists() && File(path).isDirectory) {
-                    cachedInfoPath = path
-                    return path
+                val p = definedPath.replace("\"", "")
+                if (File(p).exists() && File(p).isDirectory) {
+                    path = p
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
 
-        // Fallback default
-        val fallback = "${context.applicationInfo.dataDir}/info"
-        cachedInfoPath = fallback
-        return fallback
+        val finalPath = path ?: "${context.applicationInfo.dataDir}/info"
+        cachedInfoPath = finalPath
+        return finalPath
     }
 
     /**

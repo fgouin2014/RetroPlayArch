@@ -116,14 +116,7 @@ fun RetroPlayTheme(
         }
     }
 
-    val context = LocalContext.current
-    val imageLoader = ImageLoader.Builder(context)
-        .components {
-            add(SvgDecoder.Factory())
-        }
-        .build()
-
-    CompositionLocalProvider(LocalImageLoader provides imageLoader) {
+    CompositionLocalProvider {
         MaterialTheme(
             colorScheme = finalColorScheme,
             typography = Typography,

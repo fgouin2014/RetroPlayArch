@@ -74,6 +74,9 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    private var deepScanJob: kotlinx.coroutines.Job? = null
+    private val isDeepScanRequested = MutableStateFlow(false)
+
     private val _uiEvents = Channel<UiEvent>()
     val uiEvents = _uiEvents.receiveAsFlow()
 
@@ -130,8 +133,16 @@ class DashboardViewModel(
         // PHOENIX V8.9: Performance Fix - Dashboard now loads stats and Hero game
         // lazily from Room instead of subscribing to a global Flow of 30,000 items.
 
-        // 1. Trigger initial data load
-        loadDashboardData()
+        // 1. Trigger initial FAST data load (bypass deep arcade scan)
+        loadDashboardData(isFastStart = true)
+        
+        // PHOENIX V4.9: FORCE HARD 20s DELAY TO PREVENT STARTUP CONTENTION
+        deepScanJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(20000)
+            android.util.Log.i("DashboardVM", "Triggering lazy deep arcade scan (+20s delay confirmed)...")
+            isDeepScanRequested.value = true
+            loadDashboardDataInternal(isFastStart = false)
+        }
 
         // 2. Observe database changes for real-time refresh (Systems, Counts, Hero)
         observeDatabaseChanges()
@@ -139,18 +150,36 @@ class DashboardViewModel(
         // PHOENIX V15: COMPLETELY REMOVED allGamesFlow. 30k items = startup death.
     }
 
+    /**
+     * PHOENIX V4.2: Resource Arbitration.
+     * Stops heavy background processing immediately to free up RAM/CPU for a game launch.
+     */
+    fun prepareForGameLaunch() {
+        android.util.Log.i("DashboardVM", "[ARBITRATION] Cancelling deep scan to free resources for the game...")
+        deepScanJob?.cancel()
+        deepScanJob = null
+        // Explicitly clear memory pressure
+        System.gc()
+    }
+
     private fun observeDatabaseChanges() {
         val context = getApplication<Application>().applicationContext
         
-        // Observe Systems Flow (includes Arcade Manufacturers)
+        // Observe Systems Flow (includes Arcade Manufacturers) - Transitions from FAST to FULL
         viewModelScope.launch {
-            SystemProvider.getSystemsFlow(context)
-                .debounce(1000L) // Higher debounce during intensive Discovery scans
-                .collectLatest { updatedSystems ->
-                    _uiState.update { it.copy(systems = updatedSystems) }
-                    // Also trigger stats update when systems change
-                    updateDashboardStats()
-                }
+            kotlinx.coroutines.flow.combine(
+                isDeepScanRequested,
+                com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao().getSystemSummary(),
+                com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context).gameDao().getAllSystemConfigs()
+            ) { isDeep, _, _ -> isDeep }
+            .collectLatest { isDeep ->
+                SystemProvider.getSystemsFlow(context, skipDeepArcadeScan = !isDeep)
+                    .debounce(1000L) 
+                    .collect { updatedSystems ->
+                        _uiState.update { it.copy(systems = updatedSystems) }
+                        updateDashboardStats()
+                    }
+            }
         }
         
         // Observe Hero and Stats triggers
@@ -204,36 +233,40 @@ class DashboardViewModel(
          }
     }
 
-    private fun loadDashboardData() {
+    private fun loadDashboardData(isFastStart: Boolean = false) {
         viewModelScope.launch {
-            loadDashboardDataInternal()
+            loadDashboardDataInternal(isFastStart)
         }
     }
 
-    private suspend fun loadDashboardDataInternal() = coroutineScope {
+    private suspend fun loadDashboardDataInternal(isFastStart: Boolean = false) = coroutineScope {
         val context = getApplication<Application>().applicationContext
 
         try {
                 // 1. Parallel Load: Systems (Fast via provider), Favorites, History
-                val systemsDeferred = async { SystemProvider.getSystems(context) }
+                val systemsDeferred = async { SystemProvider.getSystems(context, skipDeepArcadeScan = isFastStart) }
                 val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
                 val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
 
                 val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
 
-                // Wait for Fast UI Elements (Systems, Favs, Recents)
-                val fastSystems = systemsDeferred.await()
+                // PHOENIX V4.4: Progressive UI Update
+                // 1. First, wait for Favorites and History (Fast from Room)
                 val favorites = favoritesDeferred.await().let { list ->
                     if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
                 }
                 val history = historyDeferred.await().let { list ->
-                    if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
+                    list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED && !it.path.startsWith("content://") }
                 }
 
-                // PHOENIX V15: ABSOLUTE HERO. No random, no state-carry, NO FALLBACKS.
-                var latestGame: GameItem? = history.firstOrNull()
+                _uiState.update { it.copy(
+                    continueGames = history,
+                    favoriteGames = favorites,
+                    isLoading = false
+                ) }
 
-                // PHOENIX V10: On-Demand Media Resolution for Hero
+                // 2. Resolve Hero Game and Theme (Fast)
+                var latestGame: GameItem? = history.firstOrNull()
                 if (latestGame != null && latestGame.screenshotPath.isEmpty() && latestGame.imagePath.isEmpty()) {
                     latestGame = GameDataManager.resolveMediaForItem(context, latestGame, saveToDb = true)
                 }
@@ -243,14 +276,20 @@ class DashboardViewModel(
                     if (artworkPath.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(artworkPath) else null
                 } else null
 
+                // 3. Finally, update with Systems (can be slightly slower) and Hero
+                val fastSystems = systemsDeferred.await()
+
                 _uiState.update { it.copy(
                     systems = fastSystems,
                     heroGame = latestGame,
-                    continueGames = history,
-                    favoriteGames = favorites,
-                    dynamicTheme = themeResult,
-                    isLoading = false
+                    dynamicTheme = themeResult
                 ) }
+
+                if (isFastStart) {
+                    android.util.Log.i("PHOENIX_BENCH", "[DATA] Initial Fast Data Loaded")
+                } else {
+                    android.util.Log.i("PHOENIX_BENCH", "[DATA] Full Deep Scan Data Loaded")
+                }
 
                 // PHOENIX V10: Background Media Polish for Recents & Favorites
                 // This ensures images show up even if they weren't in the DB cache yet.

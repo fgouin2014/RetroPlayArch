@@ -68,8 +68,26 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         val languageManager = LanguageManager(newBase)
-        val context = LocaleHelper.wrap(newBase, languageManager.getLocaleCode())
-        super.attachBaseContext(context)
+        val targetLocale = languageManager.getLocaleCode()
+
+        // PHOENIX: Check current configuration locale before wrapping.
+        // If it matches, we AVOID the redundant wrap which triggers SplitCompat's (Play Core) relaunch loop.
+        val config = newBase.resources.configuration
+        val currentLocale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (!config.locales.isEmpty) config.locales[0].language else ""
+        } else {
+            @Suppress("DEPRECATION")
+            config.locale?.language ?: ""
+        }
+
+        if (currentLocale == targetLocale || targetLocale == "default") {
+            android.util.Log.d("PhoenixUI", "attachBaseContext: Locale already matches target '$targetLocale'. Skipping wrap.")
+            super.attachBaseContext(newBase)
+        } else {
+            android.util.Log.i("PhoenixUI", "attachBaseContext: Wrapping for locale '$targetLocale' (was '$currentLocale')")
+            val context = LocaleHelper.wrap(newBase, targetLocale)
+            super.attachBaseContext(context)
+        }
     }
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -106,21 +124,35 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val startTime = System.currentTimeMillis()
+        android.util.Log.i("PHOENIX_BENCH", "[START] MainActivity onCreate")
         super.onCreate(savedInstanceState)
         android.util.Log.d("PhoenixUI", "MainActivity onCreate")
         
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
+
         // Ensure RetroArch config has the correct paths for this package
-        // PHOENIX: Load in background to prevent frame skipping in Dashboard
-        lifecycleScope.launch(Dispatchers.IO) {
-            com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
-            // Sync new console logos, kiosk config, and arcade overlays from assets to internal storage
-            com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
-            com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
-            com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
+        // PHOENIX: Guarded by VersionCode to prevent infinite relaunch loop (ActivityThread onCoreSettingsChange)
+        val currentVersion = try { packageManager.getPackageInfo(packageName, 0).versionCode } catch (e: Exception) { 0 }
+        val lastSyncVersion = prefs.getInt("last_asset_sync_version", -1)
+        
+        if (currentVersion != lastSyncVersion) {
+            // PHOENIX V4.7: Delayed Maintenance (Wait 25s for total system stability)
+            lifecycleScope.launch(Dispatchers.IO) {
+                kotlinx.coroutines.delay(25000)
+                android.util.Log.i("PhoenixUI", "Maintenance started (Delayed 25s)")
+                com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
+                com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
+                com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
+                com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
+                
+                prefs.edit().putInt("last_asset_sync_version", currentVersion).apply()
+            }
+        } else {
+            android.util.Log.d("PhoenixUI", "Startup optimization: Skipping asset sync (Version $currentVersion is up to date)")
         }
 
         // Start Phoenix Web Server (Conditional)
-        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
         val isWebServerEnabled = prefs.getBoolean("web_server_enabled", false)
         if (isWebServerEnabled) {
             val serverIntent = Intent(this, com.retroplayarch.browser.retroplay.service.WebServerService::class.java)
@@ -129,6 +161,14 @@ class MainActivity : ComponentActivity() {
             } else {
                 startService(serverIntent)
             }
+        }
+
+        // PHOENIX: Background Cache Warmer (DELAYED 10s)
+        lifecycleScope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(10000)
+            android.util.Log.d("PhoenixUI", "Warming up directory caches (Delayed 10s)")
+            com.retroplayarch.browser.retroplay.save.CoreInfoHelper.getInfoDirectoryPath(this@MainActivity)
+            GameDataManager.getThumbnailsDirectory(this@MainActivity)
         }
         
         // Initial check
@@ -152,6 +192,11 @@ class MainActivity : ComponentActivity() {
 
             RetroPlayTheme(themePreset = themePreset.value) {
                 val navController = rememberNavController()
+                
+                // Track First Frame (Benchmark)
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    android.util.Log.i("PHOENIX_BENCH", "[READY] UI Rendered and Interactive in ${System.currentTimeMillis() - startTime}ms")
+                }
                 
                 NavHost(
                     navController = navController,
@@ -395,7 +440,6 @@ class MainActivity : ComponentActivity() {
                         val path = backStackEntry.arguments?.getString("path") ?: ""
                         
                         // Manual scope/init since we don't use Hilt
-                        val cheatViewModel: com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel = viewModel()
                         
                         LaunchedEffect(system, game, path) {
                             cheatViewModel.initialize(this@MainActivity, system, game, path)
@@ -432,6 +476,11 @@ class MainActivity : ComponentActivity() {
         // PHOENIX: Launch in background to prevent UI freeze during config generation
         lifecycleScope.launch {
             android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
+            
+            // PHOENIX V4.2: Resource Arbitration.
+            // STOP all background scans and clear memory before launching the emulator.
+            viewModel.prepareForGameLaunch()
+            
             android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
             
             // TRACK PLAY HISTORY: Update Phoenix DB before firing the intent

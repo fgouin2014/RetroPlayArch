@@ -186,9 +186,9 @@ fun LogoCard(
     val name = logoPath.substringAfterLast("/").removeSuffix(".png").removeSuffix(".svg")
     var dominantColor by remember(logoPath) { mutableStateOf<Color?>(null) }
     
-    // PHOENIX: Extract palette for card tinting
+    // PHOENIX: Use the global singleton (muzzled) instead of creating a new one
     LaunchedEffect(logoPath) {
-        val loader = ImageLoader(context)
+        val loader = coil.Coil.imageLoader(context)
         val request = ImageRequest.Builder(context)
             .data(File(logoPath))
             .decoderFactory(SvgDecoder.Factory())

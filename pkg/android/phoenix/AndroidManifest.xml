@@ -31,7 +31,11 @@
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true"
         tools:ignore="UnusedAttribute">
-        <activity android:name="com.retroplayarch.browser.mainmenu.MainMenuActivity" android:exported="true" android:launchMode="singleInstance">
+        <activity android:name="com.retroplayarch.browser.mainmenu.MainMenuActivity" 
+                  android:exported="true" 
+                  android:launchMode="singleInstance"
+                  android:resizeableActivity="false"
+                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|layoutDirection|colorMode|fontWeightAdjustment">
             <!-- Demoted from Launcher -->
         </activity>
         
@@ -41,12 +45,16 @@
                       android:label="Database Inspector"
                       android:launchMode="singleInstance"
                       android:taskAffinity="com.retroplayarch.browser.debug.inspector"
+                      android:resizeableActivity="false"
+                      android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|layoutDirection|colorMode|fontWeightAdjustment"
                       android:windowSoftInputMode="adjustResize">
             </activity>
 
             <activity android:name="com.retroplayarch.browser.retroplay.MainActivity"
                   android:exported="true"
                   android:screenOrientation="portrait"
+                  android:resizeableActivity="false"
+                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|layoutDirection|colorMode|fontWeightAdjustment"
                   android:theme="@style/Theme.KITT">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -57,7 +65,7 @@
         <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" 
                   android:process=":emulator"
                   android:exported="true" 
-                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" 
+                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|density|layoutDirection|colorMode|fontWeightAdjustment" 
                   android:theme="@android:style/Theme.NoTitleBar.Fullscreen" 
                   android:launchMode="singleTop">
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />

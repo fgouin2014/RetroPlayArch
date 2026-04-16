@@ -323,11 +323,13 @@ object ConfigFileHelper {
         
         if (!kioskFile.exists() || force) {
             try {
-                context.assets.open("retroarch-kiosk.cfg").use { input ->
-                    kioskFile.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
+                val assetContent = context.assets.open("retroarch-kiosk.cfg").use { it.readBytes() }
+                if (kioskFile.exists() && java.util.Arrays.equals(assetContent, kioskFile.readBytes())) {
+                    android.util.Log.d("ConfigFileHelper", "Kiosk source already matches assets. Skipping write.")
+                    return
                 }
+
+                kioskFile.writeBytes(assetContent)
                 android.util.Log.i("ConfigFileHelper", "Extracted retroarch-kiosk.cfg from assets (force=$force)")
             } catch (e: Exception) {
                 android.util.Log.e("ConfigFileHelper", "Failed to extract kiosk asset", e)

@@ -174,10 +174,12 @@ public final class ConfigFile {
 		reader.close();
 
 		java.util.Map<String, String> remainingUpdates = new java.util.HashMap<String, String>(updates);
+		boolean changed = false;
 
 		// 1. Update existing keys
 		for (int i = 0; i < lines.size(); i++) {
-			String l = lines.get(i).trim();
+			String lineContent = lines.get(i);
+			String l = lineContent.trim();
 			if (l.isEmpty() || l.startsWith("#"))
 				continue;
 			if (!l.contains("="))
@@ -189,12 +191,18 @@ public final class ConfigFile {
 				if (!newValue.startsWith("\"")) {
 					newValue = "\"" + newValue + "\"";
 				}
-				lines.set(i, key + " = " + newValue);
+				
+				String newLine = key + " = " + newValue;
+				if (!lineContent.trim().equals(newLine.trim())) {
+					lines.set(i, newLine);
+					changed = true;
+				}
 			}
 		}
 
 		// 2. Append new keys
 		if (!remainingUpdates.isEmpty()) {
+			changed = true;
 			if (!lines.isEmpty() && !lines.get(lines.size() - 1).trim().isEmpty()) {
 				lines.add("");
 			}
@@ -207,12 +215,17 @@ public final class ConfigFile {
 			}
 		}
 
-		// 3. Write back
-		PrintWriter writer = new PrintWriter(path);
-		for (String l : lines) {
-			writer.println(l);
+		// 3. Write back ONLY IF CHANGED
+		if (changed) {
+			Log.i("ConfigFile", "Writing surgical updates to: " + path);
+			PrintWriter writer = new PrintWriter(path);
+			for (String l : lines) {
+				writer.println(l);
+			}
+			writer.close();
+		} else {
+			// Log.d("ConfigFile", "Skipping write; configuration is already up to date: " + path);
 		}
-		writer.close();
 	}
 
 	/**

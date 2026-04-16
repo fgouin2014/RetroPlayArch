@@ -75,6 +75,9 @@ interface GameDao {
     @Query("SELECT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer, COUNT(*) as count FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer != '' OR publisher != '') GROUP BY manufacturer ORDER BY manufacturer ASC")
     suspend fun getManufacturersWithCountsByCategory(playlistName: String, categoryPrefix: String): List<ManufacturerCount>
 
+    @Query("SELECT DISTINCT (CASE WHEN developer != '' THEN developer ELSE publisher END) as manufacturer FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer != '' OR publisher != '') ORDER BY manufacturer ASC")
+    suspend fun getDistinctDevelopersByCategory(playlistName: String, categoryPrefix: String): List<String>
+
     @Query("SELECT COUNT(*) FROM games WHERE (playlistName = :playlistName OR systemCategory LIKE :categoryPrefix || '%') AND (developer = '' OR developer IS NULL OR developer = 'Unknown' OR developer = '?' OR developer = '(unknown)') AND (publisher = '' OR publisher IS NULL OR publisher = 'Unknown' OR publisher = '?' OR publisher = '(unknown)')")
     suspend fun countGamesWithoutManufacturerByCategory(playlistName: String, categoryPrefix: String): Int
 
@@ -183,6 +186,9 @@ interface GameDao {
     @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
     fun getSystemSummary(): Flow<List<SystemSummary>>
 
+    @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
+    suspend fun getSystemSummaryList(): List<SystemSummary>
+
     // --- OPTIMIZED PHOENIX V8.9 QUERIES ---
 
     @Query("UPDATE games SET lastPlayed = '', runtimeTotalSeconds = 0, playCount = 0 WHERE path = :path")
@@ -229,6 +235,9 @@ interface GameDao {
 
     @Query("DELETE FROM games WHERE path = :path")
     suspend fun deleteGameByPath(path: String)
+
+    @Query("DELETE FROM games WHERE path LIKE 'content://%'")
+    suspend fun deletePhantomEntries()
 
     /**
      * Unified Database-First Search and Filter Query (Phase 28)

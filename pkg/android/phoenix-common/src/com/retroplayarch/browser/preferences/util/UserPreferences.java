@@ -232,13 +232,26 @@ public final class UserPreferences {
 		}
 
 		try {
-			Log.i(TAG, "Writing config surgically to: " + path);
-			ConfigFile.writeSurgically(path, updates);
+			// PHOENIX: Advanced Dirty-Check to prevent "onCoreSettingsChange" relaunch loop.
+			// If significant values (buffer, version, critical paths) already match, SKIP the write.
+			ConfigFile currentConfig = new ConfigFile(path);
+			boolean needsUpdate = false;
+			for (java.util.Map.Entry<String, String> entry : updates.entrySet()) {
+				if (!currentConfig.keyExists(entry.getKey()) || 
+					!currentConfig.getString(entry.getKey()).replace("\"", "").equals(entry.getValue().replace("\"", ""))) {
+					needsUpdate = true;
+					break;
+				}
+			}
 
-			// PHOENIX: Removed applyKioskFusion from here.
-			// Kiosk mode will now be applied on-the-fly during game launch
-			// to keep "Advanced Settings" unlocked.
-			com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig(ctx);
+			if (needsUpdate) {
+				Log.i(TAG, "Writing config surgically to: " + path);
+				ConfigFile.writeSurgically(path, updates);
+				// PHOENIX: Clean main config after structural update
+				com.retroplayarch.browser.retroplay.ConfigFileHelper.INSTANCE.cleanMainConfig(ctx);
+			} else {
+				Log.d(TAG, "Config is already up-to-date. Skipping write to avoid relaunch.");
+			}
 
 		} catch (IOException e) {
 			Log.e(TAG, "Failed to surgically save config file to: " + path);

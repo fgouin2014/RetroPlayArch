@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 
 object SystemProvider {
 
-    fun getSystemsFlow(context: Context): Flow<List<SystemItem>> {
+    fun getSystemsFlow(context: Context, skipDeepArcadeScan: Boolean = true): Flow<List<SystemItem>> {
         val database = GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
         
@@ -20,9 +20,10 @@ object SystemProvider {
             gameDao.getSystemSummary(),
             gameDao.getAllSystemConfigs()
         ) { _, _ -> 
-            GameDataManager.loadFastSystems(context)
+            GameDataManager.loadFastSystems(context, skipDeepArcadeScan)
         }.flowOn(Dispatchers.IO)
     }
 
-    suspend fun getSystems(context: Context): List<SystemItem> = GameDataManager.loadFastSystems(context)
+    suspend fun getSystems(context: Context, skipDeepArcadeScan: Boolean = false): List<SystemItem> = 
+        GameDataManager.loadFastSystems(context, skipDeepArcadeScan)
 }

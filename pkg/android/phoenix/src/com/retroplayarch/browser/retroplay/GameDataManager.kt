@@ -28,6 +28,7 @@ import com.retroplayarch.browser.retroplay.metadata.ScreenScraperManager
 import com.retroplayarch.browser.retroplay.scan.RomDiscoveryScanner
 import com.retroplayarch.browser.retroplay.scan.ConsoleMetadataScraper
 import com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils
+import com.retroplayarch.browser.retroplay.util.PathResolver
 import androidx.room.withTransaction
 import com.retroplayarch.browser.retroplay.util.ArcadeHardwareResolver
 
@@ -111,6 +112,7 @@ object GameDataManager {
     private val pathToSystemMap = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>() 
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
     private val ILLEGAL_CHAR_REGEX = Regex("[&*/:\\`\"<>?\\\\|]")
+    @Volatile
     private var cachedThumbnailsDir: String? = null
     
     // PHOENIX V7.2: In-Memory Media File Cache for O(1) existence checks.
@@ -169,13 +171,19 @@ object GameDataManager {
             val dao = GameDatabase.getDatabase(context).gameDao()
             
             history.items.forEach { item ->
-                val path = item.path.replace("\\", "/")
+                val path = PathResolver.resolve(item.path)
                 val runtime = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
                 val lastPlayed = item.last_played ?: ""
                 val playCount = item.play_count ?: 0
                 
                 if (lastPlayed.isNotEmpty() && lastPlayed != "1970-01-01 00:00:00") {
-                    dao.updatePlayStats(path, lastPlayed, playCount, runtime)
+                    // PHOENIX: Verify game exists before updating to avoid phantom entries
+                    val exists = dao.getGameByPath(path) != null
+                    if (exists) {
+                        dao.updatePlayStats(path, lastPlayed, playCount, runtime)
+                    } else {
+                        android.util.Log.w("PhoenixSync", "QuickSync: Skipping orphan history entry: $path")
+                    }
                 }
             }
             
@@ -713,6 +721,8 @@ object GameDataManager {
             // to ensure new ROM info or media links appear everywhere.
             if (forceRefresh) {
                 clearCache()
+                val database = GameDatabase.getDatabase(context)
+                database.gameDao().deletePhantomEntries()
                 missingGamesQueue.clear()
                 _missingGamesFlow.value = emptyList()
             }
@@ -913,7 +923,8 @@ object GameDataManager {
 
     private suspend fun loadGamesByPlaylistInternal(context: Context, playlistName: String): List<GameItem> = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
-        initializeManagers(context)
+        // PHOENIX V4.4: UI decoupled from Arcade JSON. 
+        // initializeManagers(context) 
         
         val database = GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
@@ -1027,7 +1038,7 @@ object GameDataManager {
         val dao = GameDatabase.getDatabase(context).gameDao()
         
         // 1. Bulk Lookup: Fetch all games in history/favorites from the GLOBAL library in one query
-        val paths = playlist.items.map { it.path }
+        val paths = playlist.items.map { PathResolver.resolve(it.path) }
         // We look for these games anywhere in the DB (likely in their original system playlists or via other scans)
         val globalEntities = dao.getGamesByPaths(paths).associateBy { it.path }
         
@@ -1036,8 +1047,9 @@ object GameDataManager {
             // Priority 1: Use Global Enriched Metadata (if game exists in library)
             // Priority 2: Use Special Playlist's own existing entity (if already in History/Favorites)
             // Priority 3: Shell Item (if game is unknown to Phoenix)
-            val globalBase = globalEntities[lplItem.path]
-            val specialOld = existingSpecialEntities.find { it.path == lplItem.path }
+            val resolvedPath = PathResolver.resolve(lplItem.path)
+            val globalBase = globalEntities[resolvedPath]
+            val specialOld = existingSpecialEntities.find { it.path == resolvedPath }
             
             val baseItem = if (globalBase != null) {
                 convertToGameItem(globalBase)
@@ -1134,12 +1146,15 @@ object GameDataManager {
         }
     }
 
-    suspend fun loadFastSystems(context: Context): List<SystemItem> = withContext(Dispatchers.IO) {
+    // Caches to reduce IO and DB overhead
+    private var internalLogoFiles: Set<String>? = null
+    
+    suspend fun loadFastSystems(context: Context, skipDeepArcadeScan: Boolean = false): List<SystemItem> = withContext(Dispatchers.IO) {
         val database = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
         
         // 0. Load Dynamic Configurations (Logos, visibility, etc.)
-        val configs = gameDao.getAllSystemConfigs().first().associateBy { it.systemName }
+        val configs = gameDao.getAllSystemConfigs().firstOrNull()?.associateBy { it.systemName } ?: emptyMap()
         
         // LPL Decoupling: Load playlist names from BOTH files and Database
         val filePlaylists = PlaylistManager.loadPlaylistNames(context)
@@ -1159,7 +1174,9 @@ object GameDataManager {
         result.add(SystemItem("Favorites", "favorites", resolveConsoleLogo(context, configs["Favorites"]?.customLogoPath, "Favorites")))
         result.add(SystemItem("History", "history", resolveConsoleLogo(context, configs["History"]?.customLogoPath, "History")))
 
-        // Console Playlists
+        // Console Playlists - Optimized via SystemSummary
+        val systemSummaries = gameDao.getSystemSummaryList().associate { it.systemCategory to it.count }
+        
         val consolePlaylists = playlistNames.filter { 
             !it.contains("MAME", ignoreCase = true) && 
             !it.contains("FinalBurn", ignoreCase = true) && 
@@ -1172,7 +1189,7 @@ object GameDataManager {
         }.sorted()
         
         consolePlaylists.forEach { name ->
-            val count = gameDao.countGamesByPlaylist(name)
+            val count = systemSummaries[name] ?: gameDao.countGamesByPlaylist(name)
             result.add(SystemItem(
                 name = name, 
                 logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name), 
@@ -1220,30 +1237,37 @@ object GameDataManager {
             }
             
             // B. Single-Pass Unified Resolution (PHOENIX V42: Dissection Finale)
-            val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
-            
-            // Extract the set of games already handled by sub-playlists to avoid double-counting
-            // (Note: In PHOENIX, sub-playlists are physically distinct .lpl files)
-            
-            allGames.forEach { game ->
-                // Skip games that are already in one of the explicitly listed sub-playlists
-                if (subPlaylists.contains(game.playlistName)) return@forEach
+            // PERFORMANCE: Skip this loop if we need an instant start.
+            if (skipDeepArcadeScan) {
+                // Add a few placeholders or major brands from DB summary only (Fast)
+                val majorBrands = gameDao.getDistinctDevelopersByCategory(primaryPlaylist, categoryPrefix)
+                majorBrands.forEach { brand ->
+                    val norm = getNormalizedManufacturer(brand)
+                    if (norm.isNotEmpty()) dynamicCounts[norm] = 0 // Count will update in 2nd pass
+                }
+            } else {
+                val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
                 
-                val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
-                val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
-                
-                // 1. Resolve by Hardware/Genre Board (Priority)
-                val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
-                
-                if (board != null) {
-                    dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
-                } else {
-                    // 2. Resolve by Brand
-                    val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
-                    if (normName.isNotEmpty()) {
-                        dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
+                allGames.forEach { game ->
+                    // Skip games that are already in one of the explicitly listed sub-playlists
+                    if (subPlaylists.contains(game.playlistName)) return@forEach
+                    
+                    val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
+                    val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
+                    
+                    // 1. Resolve by Hardware/Board (Priority)
+                    val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
+                    
+                    if (board != null) {
+                        dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
                     } else {
-                        othersCount++
+                        // 2. Resolve by Brand
+                        val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
+                        if (normName.isNotEmpty()) {
+                            dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
+                        } else {
+                            othersCount++
+                        }
                     }
                 }
             }
@@ -1345,7 +1369,8 @@ object GameDataManager {
 
     suspend fun resolveConsoleLogo(context: Context, logoHint: String?, systemName: String): Any? = withContext(Dispatchers.IO) {
         val cacheKey = "${logoHint ?: ""}_$systemName"
-        logoCache[cacheKey]?.let { return@withContext it }
+        val cached = logoCache[cacheKey]
+        if (cached != null) return@withContext cached
 
         // 1. Try Custom Logo Path (if passed from SystemConfig)
         if (!logoHint.isNullOrEmpty() && logoHint.startsWith("/")) {
@@ -1393,11 +1418,21 @@ object GameDataManager {
 
         // 2. Try Internal Logos (New logos set)
         val internalDir = File(context.filesDir, "logos")
-        if (internalDir.exists()) {
+        if (internalLogoFiles == null && internalDir.exists()) {
+            synchronized(this) {
+                if (internalLogoFiles == null) {
+                    internalLogoFiles = internalDir.list()?.toSet()
+                }
+            }
+        }
+
+        val cachedFiles = internalLogoFiles
+        if (cachedFiles != null) {
             for (name in finalCandidates) {
                 for (ext in listOf(".svg", ".png")) {
-                    val f = File(internalDir, "$name$ext")
-                    if (f.exists()) {
+                    val fileName = "$name$ext"
+                    if (cachedFiles.contains(fileName)) {
+                        val f = File(internalDir, fileName)
                         logoCache[cacheKey] = f
                         return@withContext f
                     }
@@ -1452,17 +1487,16 @@ object GameDataManager {
 
     fun getThumbnailsDirectory(context: Context): String {
         cachedThumbnailsDir?.let { return it }
-        
+
+        // PHOENIX: LOCK-FREE RESOLUTION. 
+        // We trade a tiny bit of redundant IO at cold start for zero monitor contention.
         var path = ""
-        
-        // 1. Try Config Location
         try {
             val configPath = com.retroplayarch.browser.preferences.util.UserPreferences.getDefaultConfigPath(context)
             if (configPath != null) {
                 val configFile = com.retroplayarch.browser.preferences.util.ConfigFile(configPath)
-                var thumbnailsDir = configFile.getString("thumbnails_directory")
-                if (!thumbnailsDir.isNullOrEmpty() && thumbnailsDir != "default") {
-                    // PHOENIX: Handle Home (~) and Relative (./) paths
+                var thumbnailsDir = configFile.getString("thumbnails_directory").replace("\"", "")
+                if (thumbnailsDir != "default") {
                     val storageRoot = android.os.Environment.getExternalStorageDirectory().absolutePath
                     thumbnailsDir = thumbnailsDir.replace("~", storageRoot)
                     
@@ -1474,48 +1508,21 @@ object GameDataManager {
 
                     if (dir.exists() && dir.isDirectory) {
                         path = dir.absolutePath
-                        android.util.Log.i("Phoenix", "Resolved Thumbnails Dir from Config: '$path'")
-                    } else {
-                        android.util.Log.w("Phoenix", "Config thumbnails_directory '$thumbnailsDir' does not exist or is not a directory.")
                     }
                 }
             }
-        } catch (e: Exception) {
-            android.util.Log.e("GameDataManager", "Failed to resolve thumbnails_directory from config", e)
-        }
+        } catch (e: Exception) {}
 
-        // 2. Fallbacks if config didn't work
         if (path.isEmpty()) {
             val root = android.os.Environment.getExternalStorageDirectory()
-            val candidates = listOf(
+            path = listOf(
                 File(root, "retroplayarch/thumbnails"),
                 File(root, "RetroArch/thumbnails"),
                 File(root, "thumbnails")
-            )
-
-            // PHOENIX: Prefer directories that ARE NOT EMPTY
-            val found = candidates.find { candidate ->
-                if (candidate.exists() && candidate.isDirectory) {
-                    val subDirs = candidate.list()
-                    subDirs != null && subDirs.isNotEmpty()
-                } else false
-            }
-            
-            path = found?.absolutePath ?: candidates.find { it.exists() }?.absolutePath ?: File(root, "retroplayarch/thumbnails").absolutePath
+            ).find { it.exists() && it.isDirectory }?.absolutePath ?: File(root, "retroplayarch/thumbnails").absolutePath
         }
 
         cachedThumbnailsDir = path
-        android.util.Log.i("Phoenix", "Final resolved Thumbnails Dir: '$path'")
-        
-        // PHOENIX: Diagnostic check
-        val dir = File(path)
-        if (dir.exists()) {
-            val list = dir.list()
-            android.util.Log.i("Phoenix", "Thumbnails Dir EXISTS. Sub-folders: ${list?.size ?: 0}")
-        } else {
-            android.util.Log.e("Phoenix", "Thumbnails Dir DOES NOT EXIST at resolved path!")
-        }
-        
         return path
     }
 
@@ -1666,11 +1673,11 @@ object GameDataManager {
         cachedEntity: GameEntity? = null
     ): GameItem = withContext(Dispatchers.Default) {
         val safePlaylist = StringCache.get(playlistName)
-        val rawPath = item.path.trim().replace("\r", "").replace("\n", "").replace("\\", "/")
+        val rawPath = PathResolver.resolve(item.path.trim().replace("\r", "").replace("\n", ""))
         val file = java.io.File(rawPath)
         val cleanPath = try { file.canonicalPath.replace("\\", "/") } catch(e: Exception) { rawPath }
         
-        // PHOENIX: Normalize path for DB cache lookup (fixes Windows separator mismatch)
+        // PHOENIX: Normalize path for DB cache lookup 
         val lookupPath = cleanPath
         
         // OPTIMIZATION: DB-FIRST
@@ -2398,11 +2405,20 @@ object GameDataManager {
     suspend fun resolveMediaForItem(context: Context, item: GameItem, saveToDb: Boolean = true): GameItem {
         val thumbnailsDir = getThumbnailsDirectory(context)
         val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
-        if (saveToDb && (resolved.imagePath != item.imagePath || 
+        
+        // PHOENIX: Prevent saving if the path is a Content URI (phantom) or if it doesn't exist in DB
+        if (saveToDb && !resolved.path.startsWith("content://") && (resolved.imagePath != item.imagePath || 
                          resolved.screenshotPath != item.screenshotPath || 
                          resolved.titleScreenPath != item.titleScreenPath)) {
+            
             withContext(Dispatchers.IO) {
-                updateGameMetadata(context, resolved)
+                val dao = GameDatabase.getDatabase(context).gameDao()
+                if (dao.getGameByPath(resolved.path) != null) {
+                    updateGameMetadata(context, resolved)
+                    android.util.Log.d("GameDataManager", "Media resolved and saved for: ${resolved.name}")
+                } else {
+                    android.util.Log.w("GameDataManager", "resolveMediaForItem: Skipping save for non-DB game: ${resolved.path}")
+                }
             }
         }
         return resolved

@@ -69,7 +69,10 @@ fun DashboardScreen(
         dashboardViewModel.uiEvents.collect { event ->
             when (event) {
                 is com.retroplayarch.browser.retroplay.ui.common.UiEvent.ShowSnackbar -> {
-                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    val message = event.message ?: event.messageRes?.takeIf { it != 0 }?.let { 
+                        try { context.getString(it) } catch (e: Exception) { "" }
+                    } ?: ""
+                    
                     if (message.isNotEmpty()) {
                         scope.launch {
                             snackbarHostState.showSnackbar(message)
