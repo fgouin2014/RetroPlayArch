@@ -18,6 +18,7 @@ object RetroArchLauncher {
     private const val EXTRA_LIBRETRO = "LIBRETRO"
     private const val EXTRA_SAVESTATE = "SAVESTATE"
     private const val EXTRA_CONFIGFILE = "CONFIGFILE"
+    private const val EXTRA_VIDEO_NOTCH = "VIDEO_NOTCH_OVERRIDE"
     
     // Target Activity
     private const val TARGET_ACTIVITY = "com.retroplayarch.browser.retroactivity.RetroActivityFuture"
@@ -55,17 +56,28 @@ object RetroArchLauncher {
             var resolvedCorePath = corePath
             if (!File(resolvedCorePath).isAbsolute || !File(resolvedCorePath).exists()) {
                 // Use getCoreId (lowercase) to ensure we can hit CoreDownloader / StrictMapping
-                val coreId = coreName ?: com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, corePath).lowercase()
+                val coreId = coreName ?: try { com.retroplayarch.browser.retroplay.ConfigFileHelper.getCoreId(context, corePath).lowercase() } catch(e: Exception) { corePath.lowercase() }
+                
+                Log.d(TAG, "Attempting to resolve core ID: $coreId (Original: $corePath)")
                 
                 if (coreId.isNotEmpty() && coreId != "Unknown") {
                     val foundPath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(context, coreId)
                     if (foundPath != null) {
                         resolvedCorePath = foundPath
-                        Log.i(TAG, "Resolved core '$coreId' to: $resolvedCorePath")
+                        Log.i(TAG, "Successfully resolved core '$coreId' to: $resolvedCorePath")
+                    } else {
+                        Log.w(TAG, "COULD NOT RESOLVE Core ID '$coreId' to a physical file! Launch might fail.")
                     }
                 }
             }
+            
+            // Safety Check: If it's still not absolute, it's a guaranteed failure for the native engine
+            if (!File(resolvedCorePath).isAbsolute) {
+                Log.e(TAG, "CRITICAL: Sending non-absolute LIBRETRO path: $resolvedCorePath. This will likely cause a RetroArch crash or Black Screen.")
+            }
+            
             intent.putExtra(EXTRA_LIBRETRO, resolvedCorePath)
+
             
             // 3. Handle SaveState
             if (statePath != null) {
@@ -121,8 +133,10 @@ object RetroArchLauncher {
             intent.putExtra("IME", ime)
             intent.putExtra("FORCE_RELOAD", true)
 
-            // CRITICAL: Pre-set running flag
-            com.retroplayarch.browser.retroactivity.RetroActivityFuture.isRunning = true
+            // PHOENIX: Notch Override Optimization. 
+            // Read it once in the main process to avoid I/O blocking in the emulator's onCreate/onResume.
+            val notchEnabled = com.retroplayarch.browser.retroplay.ConfigFileHelper.readConfigValue(context, "video_notch_write_over_enable") == "true"
+            intent.putExtra(EXTRA_VIDEO_NOTCH, notchEnabled)
 
             // LOG EXTRAS for Forensic Audit
             Log.i(TAG, "--- Intent Extras Audit ---")

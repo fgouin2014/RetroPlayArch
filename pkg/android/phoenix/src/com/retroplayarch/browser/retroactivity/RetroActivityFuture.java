@@ -235,14 +235,22 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // Checks if Android versions is above 9.0 (28) and enable the screen to write
     // over notch if the user desires
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-      ConfigFile configFile = new ConfigFile(UserPreferences.getDefaultConfigPath(this));
-      try {
-        if (configFile.getBoolean("video_notch_write_over_enable")) {
-          getWindow()
-              .getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        }
-      } catch (Exception e) {
-        Log.w("RetroActivityFuture", "Key doesn't exist yet: " + e.getMessage());
+      // PHOENIX: Prefer the override extra to avoid blocking disk I/O on UI thread
+      boolean notchEnabled = getIntent().getBooleanExtra("VIDEO_NOTCH_OVERRIDE", false);
+      
+      // Fallback only if not provided (should be true for standard RetroArch launch)
+      if (!getIntent().hasExtra("VIDEO_NOTCH_OVERRIDE")) {
+          try {
+              ConfigFile configFile = new ConfigFile(UserPreferences.getDefaultConfigPath(this));
+              notchEnabled = configFile.getBoolean("video_notch_write_over_enable");
+          } catch (Exception e) {
+              Log.w("RetroActivityFuture", "Notch config check failed: " + e.getMessage());
+          }
+      }
+
+      if (notchEnabled) {
+          getWindow().getAttributes().layoutInDisplayCutoutMode = 
+              WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
       }
     }
   }
@@ -271,9 +279,13 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     mHandlerSendUiMessage(HANDLER_WHAT_TOGGLE_IMMERSIVE, hasFocus);
 
     try {
-      ConfigFile configFile = new ConfigFile(UserPreferences.getDefaultConfigPath(this));
-      if (configFile.getBoolean("input_auto_mouse_grab")) {
-        inputGrabMouse(hasFocus);
+      // PHOENIX: Bypass blocking I/O loop on focus changes. 
+      // If we are using a fused config, we assume these settings are already handled or not needed for the wrapper.
+      if (!getIntent().hasExtra("CONFIGFILE")) {
+          ConfigFile configFile = new ConfigFile(UserPreferences.getDefaultConfigPath(this));
+          if (configFile.keyExists("input_auto_mouse_grab") && configFile.getBoolean("input_auto_mouse_grab")) {
+            inputGrabMouse(hasFocus);
+          }
       }
     } catch (Exception e) {
       Log.w("RetroActivityFuture", "[onWindowFocusChanged] exception thrown: " + e.getMessage());

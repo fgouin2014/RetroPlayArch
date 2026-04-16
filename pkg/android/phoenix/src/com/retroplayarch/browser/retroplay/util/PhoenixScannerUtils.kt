@@ -22,6 +22,16 @@ object PhoenixScannerUtils {
      */
     fun toCoilModel(path: String): Any {
         if (path.isEmpty()) return ""
+        
+        // PHOENIX: Support for internal assets and explicit file URIs
+        if (path.startsWith("file:///android_asset/")) {
+            return android.net.Uri.parse(path)
+        }
+        
+        if (path.startsWith("file://")) {
+            return android.net.Uri.parse(path)
+        }
+
         if (!path.startsWith("/")) return path
 
         val file = File(path)

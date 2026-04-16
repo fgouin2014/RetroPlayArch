@@ -570,7 +570,7 @@ public class RetroActivityCommon extends NativeActivity {
    * Cleans up existing symlinks before new ones are created.
    */
   private void cleanupSymlinks() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !isPlayStoreBuild())
       return;
 
     File[] files = new File(getCorePath()).listFiles();
@@ -615,7 +615,7 @@ public class RetroActivityCommon extends NativeActivity {
    * @param filenames List of filenames to update.
    */
   private void traverseFilesystem(File file) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !isPlayStoreBuild())
       return;
 
     File[] list = file.listFiles();

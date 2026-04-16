@@ -464,7 +464,7 @@ object GameDataManager {
         
         // PHOENIX V7.8: Persist the new media paths back to DB immediately 
         // after a manual refresh/scrape/download.
-        updateGameMetadata(context, freshGame)
+        updateGameMetadata(context, freshGame, isUserUpdate = false)
         
         // Update the global flow so any listening UI (Library, Dashboard) sees the update
         val currentList = _allGamesFlow.value.toMutableList()
@@ -481,9 +481,9 @@ object GameDataManager {
     }
 
     @Deprecated("Use GameRepository", ReplaceWith("getRepo(context).updateGame(mapItemToEntity(game))"))
-    suspend fun updateGameMetadata(context: Context, game: GameItem) = withContext(Dispatchers.IO) {
+    suspend fun updateGameMetadata(context: Context, game: GameItem, isUserUpdate: Boolean = true) = withContext(Dispatchers.IO) {
         val updatedGame = game.copy(
-            isUserModified = true,
+            isUserModified = if (isUserUpdate) true else game.isUserModified,
             mediaRefreshTrigger = System.currentTimeMillis()
         )
         getRepo(context).updateGame(mapItemToEntity(updatedGame))
@@ -1235,40 +1235,16 @@ object GameDataManager {
                     dynamicCounts[targetName] = (dynamicCounts[targetName] ?: 0) + count
                 }
             }
-            
-            // B. Single-Pass Unified Resolution (PHOENIX V42: Dissection Finale)
-            // PERFORMANCE: Skip this loop if we need an instant start.
-            if (skipDeepArcadeScan) {
-                // Add a few placeholders or major brands from DB summary only (Fast)
-                val majorBrands = gameDao.getDistinctDevelopersByCategory(primaryPlaylist, categoryPrefix)
-                majorBrands.forEach { brand ->
-                    val norm = getNormalizedManufacturer(brand)
-                    if (norm.isNotEmpty()) dynamicCounts[norm] = 0 // Count will update in 2nd pass
-                }
-            } else {
-                val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
-                
-                allGames.forEach { game ->
-                    // Skip games that are already in one of the explicitly listed sub-playlists
-                    if (subPlaylists.contains(game.playlistName)) return@forEach
-                    
-                    val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
-                    val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
-                    
-                    // 1. Resolve by Hardware/Board (Priority)
-                    val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
-                    
-                    if (board != null) {
-                        dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
-                    } else {
-                        // 2. Resolve by Brand
-                        val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
-                        if (normName.isNotEmpty()) {
-                            dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
-                        } else {
-                            othersCount++
-                        }
-                    }
+                      // B. Fast SQL-Based Resolution (PHOENIX V8: Optimized)
+            // PERFORMANCE: Using indexed Database grouping instead of manual 30k loop
+            val dbCounts = gameDao.getManufacturersWithCountsByCategory(primaryPlaylist, categoryPrefix)
+            dbCounts.forEach { mc ->
+                val rawMan = mc.manufacturer
+                val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
+                if (normName.isNotEmpty()) {
+                    dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + mc.count
+                } else {
+                    othersCount += mc.count
                 }
             }
             
@@ -2414,7 +2390,7 @@ object GameDataManager {
             withContext(Dispatchers.IO) {
                 val dao = GameDatabase.getDatabase(context).gameDao()
                 if (dao.getGameByPath(resolved.path) != null) {
-                    updateGameMetadata(context, resolved)
+                    updateGameMetadata(context, resolved, isUserUpdate = false)
                     android.util.Log.d("GameDataManager", "Media resolved and saved for: ${resolved.name}")
                 } else {
                     android.util.Log.w("GameDataManager", "resolveMediaForItem: Skipping save for non-DB game: ${resolved.path}")

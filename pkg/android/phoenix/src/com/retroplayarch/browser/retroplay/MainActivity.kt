@@ -13,6 +13,7 @@ import java.io.File
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import com.retroplayarch.browser.retroplay.util.LanguageManager
 import com.retroplayarch.browser.retroplay.util.LocaleHelper
 import android.content.Context
@@ -335,7 +336,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onLaunchGame = { g, statePath ->
                                     // FORCE CORE: Pass the user-visible core from GameDetails logic
-                                    launchGame(g, statePath, forceCore = g.corePath)
+                                    launchGame(g, statePath, forceCore = g.corePath, detailsViewModel = detailsViewModel)
                                 },
                                 onInstallCoreClick = {
                                     navController.navigate("cores?system=${game.system}")
@@ -440,6 +441,7 @@ class MainActivity : ComponentActivity() {
                         val path = backStackEntry.arguments?.getString("path") ?: ""
                         
                         // Manual scope/init since we don't use Hilt
+                        val cheatViewModel: com.retroplayarch.browser.retroplay.ui.screen.CheatViewModel = viewModel()
                         
                         LaunchedEffect(system, game, path) {
                             cheatViewModel.initialize(this@MainActivity, system, game, path)
@@ -472,14 +474,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun launchGame(game: com.retroplayarch.browser.retroplay.GameItem, statePath: String?, forceCore: String? = null) {
-        // PHOENIX: Launch in background to prevent UI freeze during config generation
+    private fun launchGame(
+        game: com.retroplayarch.browser.retroplay.GameItem, 
+        statePath: String? = null, 
+        forceCore: String? = null,
+        detailsViewModel: com.retroplayarch.browser.retroplay.ui.screen.GameDetailsViewModel? = null
+    ) {
         lifecycleScope.launch {
             android.util.Log.d("PhoenixUI", "Launching game: ${game.name}")
             
             // PHOENIX V4.2: Resource Arbitration.
             // STOP all background scans and clear memory before launching the emulator.
             viewModel.prepareForGameLaunch()
+            
+            // PHOENIX: Also wait for any pending writes in GameDetails (e.g. core change)
+            detailsViewModel?.prepareForGameLaunch()
             
             android.util.Log.d("PhoenixUI", "  ROM Path: ${game.path}")
             
@@ -520,14 +529,36 @@ class MainActivity : ComponentActivity() {
                 } else {
                     // PHOENIX: Smart System Fallback for newly scanned/discovered games
                     val recommendedId = com.retroplayarch.browser.retroplay.CoreMapping.getRecommendedCore(game.system)
-                    if (recommendedId != null) {
-                        android.util.Log.i("PhoenixUI", "  Using Smart Fallback (Recommended): $recommendedId")
+                    
+                    // ARCHITECTURE FIX: Immediately resolve ID to absolute path
+                    var resolved = if (recommendedId != null) com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(this@MainActivity, recommendedId) else null
+                    
+                    // ARCADE SEARCH & RESCUE: If recommended Arcade core is missing, try alternatives
+                    if (resolved == null && (game.system == "MAME" || game.system == "Arcade" || game.playlistName.contains("Arcade", ignoreCase = true))) {
+                        val arcadeFallbacks = listOf("fbneo", "mame2003_plus", "mame2003", "mame2010", "mame")
+                        for (fallbackId in arcadeFallbacks) {
+                            if (fallbackId == recommendedId) continue
+                            val fallbackPath = com.retroplayarch.browser.retroplay.CoreDownloader.findCorePath(this@MainActivity, fallbackId)
+                            if (fallbackPath != null) {
+                                android.util.Log.i("PhoenixUI", "  Recommended Arcade core '$recommendedId' missing. Found fallback: $fallbackId")
+                                resolved = fallbackPath
+                                break
+                            }
+                        }
+                    }
+
+                    if (resolved != null) {
+                        android.util.Log.i("PhoenixUI", "  Using Smart Fallback (Resolved): $resolved")
+                        resolved
+                    } else if (recommendedId != null) {
+                        android.util.Log.w("PhoenixUI", "  Recommended core '$recommendedId' not found on disk. Sending raw ID as last resort.")
                         recommendedId
                     } else {
                         android.util.Log.w("PhoenixUI", "  No Core assigned and no Recommendation found for system: ${game.system}")
                         ""
                     }
                 }
+
             }
             
             // RESOLVE CORE NAME (Display/Overlay identity)

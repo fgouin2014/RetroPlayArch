@@ -228,8 +228,29 @@ fun HeroGameBanner(
                         .padding(16.dp),
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    // Game Cover / Thumbnail (Small & Sharp)
-                    var boxartIndex by remember(game.path) { mutableStateOf(0) }
+                    // Game Cover / Thumbnail (Sync with GameCard candidate logic)
+                    var boxartIndex by remember(game.path, game.imagePath, game.screenshotPath) { mutableIntStateOf(0) }
+                    val boxartCandidates = remember(game.path, game.imagePath, game.screenshotPath, refreshTrigger) {
+                        val initial = listOfNotNull(game.imagePath, game.screenshotPath, game.titleScreenPath)
+                            .filter { it.isNotEmpty() && it != com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK }
+                        
+                        val resolved = mutableListOf<String>()
+                        game.thumbnailCandidates.forEach { name ->
+                            sysDirs.forEach { sys ->
+                                extensions.forEach { ext ->
+                                    val f = java.io.File(thumbDir, "$sys/Named_Boxarts/$name$ext")
+                                    if (f.exists()) resolved.add(f.absolutePath)
+                                }
+                            }
+                        }
+
+                        (initial + resolved + listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK))
+                            .distinct()
+                            .filter { it.isNotEmpty() }
+                    }
+
+                    val boxartModel = if (boxartIndex < boxartCandidates.size) boxartCandidates[boxartIndex] else com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK
+
                     Surface(
                         modifier = Modifier
                             .size(100.dp, 140.dp)
@@ -238,34 +259,14 @@ fun HeroGameBanner(
                     ) {
                         AsyncImage(
                             model = run {
-                                val resolvedCandidates = mutableListOf<String>()
-                                val initial = listOfNotNull(game.imagePath, game.screenshotPath, game.titleScreenPath)
-                                    .filter { it.isNotEmpty() && it != com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK }
-                                
-                                // Named Boxarts
-                                game.thumbnailCandidates.forEach { name ->
-                                    sysDirs.forEach { sys ->
-                                        extensions.forEach { ext ->
-                                            val f = java.io.File(thumbDir, "$sys/Named_Boxarts/$name$ext")
-                                            if (f.exists()) resolvedCandidates.add(f.absolutePath)
-                                        }
-                                    }
-                                }
-
-                                val candidates = (initial + resolvedCandidates + listOf(com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK))
-                                    .distinct()
-                                    .filter { it.isNotEmpty() }
-
-                                val base = if (boxartIndex < candidates.size) candidates[boxartIndex] else com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK
-                                
                                 val finalTrigger = maxOf(refreshTrigger, game.mediaRefreshTrigger)
-                                val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(base)
+                                val coilModel = com.retroplayarch.browser.retroplay.util.PhoenixScannerUtils.toCoilModel(boxartModel)
                                 coil.request.ImageRequest.Builder(context)
                                     .data(coilModel)
                                     .apply {
                                         if (finalTrigger > 0L) {
-                                            memoryCacheKey("${base}_$finalTrigger")
-                                            diskCacheKey("${base}_$finalTrigger")
+                                            memoryCacheKey("${boxartModel}_$finalTrigger")
+                                            diskCacheKey("${boxartModel}_$finalTrigger")
                                         }
                                     }
                                     .build()
@@ -274,9 +275,9 @@ fun HeroGameBanner(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                             onError = {
-                                // We don't have an easy way to know the candidates size here without re-calculating, 
-                                // but we can safely increment if it's not fallback yet.
-                                boxartIndex++
+                                if (boxartIndex < boxartCandidates.size - 1) {
+                                    boxartIndex++
+                                }
                             }
                         )
                     }

@@ -60,6 +60,18 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
     val uiEvents = _uiEvents.receiveAsFlow()
 
     private var gameObservationJob: kotlinx.coroutines.Job? = null
+    private var persistenceJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * PHOENIX: Arbitration logic to ensure all DB writes are finished before launch.
+     * Prevents ANRs caused by SQLite locks if the user presses 'Play' too fast 
+     * after a core change.
+     */
+    suspend fun prepareForGameLaunch() {
+        android.util.Log.i("GameDetailsVM", "[ARBITRATION] Awaiting persistence completion...")
+        persistenceJob?.join() 
+        persistenceJob = null
+    }
 
     fun loadGame(context: Context, game: GameItem) {
         viewModelScope.launch {
@@ -234,11 +246,14 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
     fun setCore(context: Context, corePath: String, coreName: String, applyToPlaylist: Boolean) {
         val game = uiState.value.game ?: return
         
-        viewModelScope.launch {
-            // 1. App Preference
-            val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
-            val systemKey = game.playlistName.ifEmpty { game.system }
-            prefs.edit().putString("DEFAULT_CORE_$systemKey", corePath).apply()
+        persistenceJob = viewModelScope.launch {
+            // 1. App Preference (Playlist/System Default)
+            if (applyToPlaylist) {
+                val prefs = context.getSharedPreferences("RetroPlayPrefs", Context.MODE_PRIVATE)
+                val systemKey = game.playlistName.ifEmpty { game.system }
+                prefs.edit().putString("DEFAULT_CORE_$systemKey", corePath).apply()
+                android.util.Log.i("PhoenixUI", "Set DEFAULT_CORE for $systemKey to $corePath")
+            }
             
             // 2. Persistence to LPL
             val plName = game.playlistName.ifEmpty { game.system }
@@ -372,7 +387,7 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
 
     fun toggleFavorite(context: Context) {
         val game = uiState.value.game ?: return
-        viewModelScope.launch {
+        persistenceJob = viewModelScope.launch {
             // PHOENIX V142: Use centralized toggle logic to ensure DB sync and cache invalidation
             com.retroplayarch.browser.retroplay.GameDataManager.toggleFavorite(context, game.path)
         }

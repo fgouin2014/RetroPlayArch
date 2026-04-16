@@ -14,12 +14,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import com.retroplayarch.R
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
@@ -136,13 +138,8 @@ class DashboardViewModel(
         // 1. Trigger initial FAST data load (bypass deep arcade scan)
         loadDashboardData(isFastStart = true)
         
-        // PHOENIX V4.9: FORCE HARD 20s DELAY TO PREVENT STARTUP CONTENTION
-        deepScanJob = viewModelScope.launch {
-            kotlinx.coroutines.delay(20000)
-            android.util.Log.i("DashboardVM", "Triggering lazy deep arcade scan (+20s delay confirmed)...")
-            isDeepScanRequested.value = true
-            loadDashboardDataInternal(isFastStart = false)
-        }
+        // PHOENIX V8: DELAY REMOVED. Everything is indexed and fast now.
+        isDeepScanRequested.value = true
 
         // 2. Observe database changes for real-time refresh (Systems, Counts, Hero)
         observeDatabaseChanges()
@@ -150,13 +147,15 @@ class DashboardViewModel(
         // PHOENIX V15: COMPLETELY REMOVED allGamesFlow. 30k items = startup death.
     }
 
+    // PHOENIX V8: triggerArcadeScan removed as it is now always instant.
+
     /**
      * PHOENIX V4.2: Resource Arbitration.
      * Stops heavy background processing immediately to free up RAM/CPU for a game launch.
      */
-    fun prepareForGameLaunch() {
-        android.util.Log.i("DashboardVM", "[ARBITRATION] Cancelling deep scan to free resources for the game...")
-        deepScanJob?.cancel()
+    suspend fun prepareForGameLaunch() {
+        android.util.Log.i("DashboardVM", "[ARBITRATION] Awaiting deep scan cancellation...")
+        deepScanJob?.cancelAndJoin()
         deepScanJob = null
         // Explicitly clear memory pressure
         System.gc()
@@ -185,18 +184,29 @@ class DashboardViewModel(
         // Observe Hero and Stats triggers
         viewModelScope.launch {
             val dao = GameDatabase.getDatabase(context).gameDao()
+            val thumbnailsDir = com.retroplayarch.browser.retroplay.GameDataManager.getThumbnailsDirectory(context)
+            
             dao.getLastPlayedGame()
-                .debounce(1000L)
-                .collectLatest { lastHero ->
-                    if (lastHero?.path != _uiState.value.heroGame?.path) {
-                        loadDashboardDataInternal()
+                .debounce(100L) // PHOENIX V6: Ultra-fast Hero update
+                .collectLatest { lastHeroEntity ->
+                    // Directly update the hero whenever the DAO emits, ensuring metadata (cores, playlists)
+                    // stays in sync even if the path remains the same.
+                    lastHeroEntity?.let { entity ->
+                        val item = com.retroplayarch.browser.retroplay.GameDataManager.convertToGameItem(entity)
+                        // 2. Resolve media if missing (Crucial: Use the persistent resolveMediaForItem to mirror Details screen behavior)
+                        val resolvedHero = if (item.imagePath.isEmpty() || item.imagePath == com.retroplayarch.browser.retroplay.GameDataManager.ASSET_FALLBACK) {
+                            com.retroplayarch.browser.retroplay.GameDataManager.resolveMediaForItem(context, item, saveToDb = true)
+                        } else item
+                        
+                        _uiState.update { it.copy(heroGame = resolvedHero) }
+                        updateDashboardStats()
                     }
                 }
         }
     }
 
     fun manualSync() {
-        viewModelScope.launch {
+        deepScanJob = viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true, isLoading = _uiState.value.systems.isEmpty()) }
             try {
                 withContext(Dispatchers.IO) {
@@ -212,7 +222,7 @@ class DashboardViewModel(
     }
 
     fun scanSystem(systemName: String) {
-         viewModelScope.launch {
+         deepScanJob = viewModelScope.launch {
              _uiState.update { it.copy(isRefreshing = true) }
              try {
                  withContext(Dispatchers.IO) {
@@ -239,31 +249,47 @@ class DashboardViewModel(
         }
     }
 
-    private suspend fun loadDashboardDataInternal(isFastStart: Boolean = false) = coroutineScope {
+    private suspend fun loadDashboardDataInternal(isFastStart: Boolean = false) = withContext(Dispatchers.IO) {
         val context = getApplication<Application>().applicationContext
+        val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
 
         try {
-                // 1. Parallel Load: Systems (Fast via provider), Favorites, History
+                // 1. Parallel Load & Filter: Offload to IO to prevent UI lag
                 val systemsDeferred = async { SystemProvider.getSystems(context, skipDeepArcadeScan = isFastStart) }
-                val favoritesDeferred = async { GameDataManager.loadGamesByPlaylist(context, "content_favorites") }
-                val historyDeferred = async { GameDataManager.loadContinuePlaying(context) }
-
-                val showFailures = prefs.getBoolean(KEY_SHOW_FAILURES, true)
-
-                // PHOENIX V4.4: Progressive UI Update
-                // 1. First, wait for Favorites and History (Fast from Room)
-                val favorites = favoritesDeferred.await().let { list ->
+                
+                val favoritesDeferred = async { 
+                    val list = GameDataManager.loadGamesByPlaylist(context, "content_favorites")
                     if (showFailures) list else list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED }
                 }
-                val history = historyDeferred.await().let { list ->
+                
+                val historyDeferred = async { 
+                    val list = GameDataManager.loadContinuePlaying(context)
                     list.filter { it.localStatus != com.retroplayarch.browser.retroplay.scan.LocalStatus.FAILED && !it.path.startsWith("content://") }
                 }
 
+                // PHOENIX V5.2: Granular UI Update to eliminate "Davey!" lag
+                // 1. Wait for background data
+                val history = historyDeferred.await()
+                val favorites = favoritesDeferred.await()
+                
+                // 2. Step 1: Show just 10 items + Initial Hero (Instant render)
+                val initialHero = history.firstOrNull()
+                _uiState.update { it.copy(
+                    continueGames = history.take(10),
+                    favoriteGames = favorites.take(10),
+                    heroGame = it.heroGame ?: initialHero // Keep current hero if set, or use first from new history
+                ) }
+                
+                kotlinx.coroutines.delay(50) // Force UI thread to breathe and render the 10 cards
+                
+                // 3. Step 2: Populate full lists and hide loader
                 _uiState.update { it.copy(
                     continueGames = history,
                     favoriteGames = favorites,
                     isLoading = false
                 ) }
+                
+                kotlinx.coroutines.yield() // Settle potential theme updates
 
                 // 2. Resolve Hero Game and Theme (Fast)
                 var latestGame: GameItem? = history.firstOrNull()
@@ -295,7 +321,8 @@ class DashboardViewModel(
                 // This ensures images show up even if they weren't in the DB cache yet.
                 viewModelScope.launch(Dispatchers.IO) {
                     val polisher = mutableListOf<GameItem>()
-                    (history.take(5) + favorites.take(5)).forEach { item ->
+                    val itemsToPolish = history.take(5) + favorites.take(5)
+                    itemsToPolish.forEach { item ->
                         if (item.imagePath.isEmpty()) {
                             val resolved = GameDataManager.resolveMediaForItem(context, item, saveToDb = true)
                             if (resolved.imagePath.isNotEmpty()) polisher.add(resolved)
