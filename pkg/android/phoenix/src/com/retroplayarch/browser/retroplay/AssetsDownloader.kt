@@ -104,11 +104,13 @@ object AssetsDownloader {
     }
     
     /**
-     * Returns the overlays directory path
+     * Returns the overlays directory path.
+     * PHOENIX: Always prioritizes the Safe Zone (external storage) to ensure 
+     * native C++ engine can access texture assets immediately.
      */
     fun getOverlaysPath(context: Context): String {
-        val defaultExternal = context.getExternalFilesDir(null)?.absolutePath?.let { "$it/overlays" }
-        return getConfigPath(context, "overlay_directory", defaultExternal ?: "${context.applicationInfo.dataDir}/overlays")
+        val safeZone = context.getExternalFilesDir(null)?.absolutePath?.let { "$it/overlays" }
+        return safeZone ?: "${context.applicationInfo.dataDir}/overlays"
     }
     
     /**
@@ -645,62 +647,60 @@ object AssetsDownloader {
         }
     }
 
+
     /**
-     * Ensures all RetroPlay arcade overlays (Master + retroplay-0 to 6)
-     * are extracted from APK assets to the internal overlaps directory.
+     * PHOENIX: Universal sync of all overlays from assets to Safe Zone.
+     * This avoids hardcoded paths and handles NES, SNES, Arcade, etc. automatically.
      */
-    fun ensureArcadeRetroPlayOverlays(context: Context) {
+    fun syncAllManagedOverlays(context: Context) {
         try {
-            val overlaysDir = getOverlaysPath(context)
-            val targetDir = File(overlaysDir, "gamepads/arcade-retroplay")
+            val assetBase = "overlays/gamepads"
+            val overlaysPath = getOverlaysPath(context)
+            val targetBase = File(overlaysPath, "gamepads")
+            
+            if (!targetBase.exists()) targetBase.mkdirs()
+            
+            // Get all system folders from assets (nes, snes, arcade-retroplay, etc)
+            context.assets.list(assetBase)?.forEach { systemName ->
+                val systemAssetPath = "$assetBase/$systemName"
+                val systemTargetDir = File(targetBase, systemName)
+                
+                Log.i(TAG, "Syncing overlay system: $systemName")
+                copyAssetFolder(context, systemAssetPath, systemTargetDir)
+            }
+            Log.i(TAG, "All managed overlays synchronized to Safe Zone.")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to sync managed overlays", e)
+        }
+    }
+
+    private fun copyAssetFolder(context: Context, assetPath: String, targetDir: File) {
+        try {
+            val assets = context.assets.list(assetPath) ?: return
+            if (assets.isEmpty()) return
             
             if (!targetDir.exists()) targetDir.mkdirs()
 
-            // List of config files to extract (Master + 0 to 6 buttons + Menu-only versions)
-            val configs = listOf(
-                "arcade-retroplay.cfg",
-                "retroplay-00.cfg", "retroplay-0.cfg", "retroplay-1.cfg", "retroplay-2.cfg",
-                "retroplay-3.cfg", "retroplay-4.cfg", "retroplay-5.cfg", "retroplay-6.cfg",
-                "retroplay-0-menu.cfg", "retroplay-1-menu.cfg", "retroplay-2-menu.cfg",
-                "retroplay-3-menu.cfg", "retroplay-4-menu.cfg", "retroplay-5-menu.cfg",
-                "retroplay-6-menu.cfg"
-            )
-
-            val assetPath = "overlays/gamepads/arcade-retroplay"
-            configs.forEach { fileName ->
-                val targetFile = File(targetDir, fileName)
-                try {
-                    context.assets.open("$assetPath/$fileName").use { input ->
+            for (asset in assets) {
+                val fullAssetPath = "$assetPath/$asset"
+                val targetFile = File(targetDir, asset)
+                
+                // Check if this is a directory by trying to list its content
+                val subAssets = context.assets.list(fullAssetPath)
+                if (subAssets != null && subAssets.isNotEmpty()) {
+                    // Recursive call for sub-directories (like 'img')
+                    copyAssetFolder(context, fullAssetPath, targetFile)
+                } else {
+                    // It's a file, copy it
+                    context.assets.open(fullAssetPath).use { input ->
                         targetFile.outputStream().use { output ->
                             input.copyTo(output)
                         }
                     }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Optional overlay asset missing: $fileName")
                 }
             }
-            
-            // Extract the images
-            val imgDir = File(targetDir, "img")
-            if (!imgDir.exists()) imgDir.mkdirs()
-            
-            val assetImgPath = "overlays/gamepads/arcade-retroplay/img"
-            context.assets.list(assetImgPath)?.forEach { imgName ->
-                val targetImg = File(imgDir, imgName)
-                try {
-                    context.assets.open("$assetImgPath/$imgName").use { input ->
-                        targetImg.outputStream().use { output ->
-                            input.copyTo(output)
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to extract overlay image: $imgName")
-                }
-            }
-
-            Log.i(TAG, "Successfully validated/extracted arcade-retroplay assets.")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to extract arcade-retroplay overlays", e)
+            Log.e(TAG, "Error copying asset folder $assetPath", e)
         }
     }
 }

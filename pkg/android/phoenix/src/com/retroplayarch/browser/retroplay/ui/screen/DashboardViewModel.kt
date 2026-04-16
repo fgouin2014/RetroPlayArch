@@ -238,26 +238,19 @@ class DashboardViewModel(
                     latestGame = GameDataManager.resolveMediaForItem(context, latestGame, saveToDb = true)
                 }
 
+                val themeResult = if (latestGame != null) {
+                    val artworkPath = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
+                    if (artworkPath.isNotEmpty()) com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(artworkPath) else null
+                } else null
+
                 _uiState.update { it.copy(
                     systems = fastSystems,
                     heroGame = latestGame,
                     continueGames = history,
                     favoriteGames = favorites,
+                    dynamicTheme = themeResult,
                     isLoading = false
                 ) }
-
-                // PHOENIX V100: Offload Theme Extraction to prevent UI jank on return
-                if (latestGame != null) {
-                    viewModelScope.launch(Dispatchers.Default) {
-                        val artworkPath = if (latestGame.screenshotPath.isNotEmpty()) latestGame.screenshotPath else latestGame.imagePath
-                        if (artworkPath.isNotEmpty()) {
-                            val themeResult = com.retroplayarch.browser.retroplay.util.ThemeManager.extractPaletteFromArtwork(artworkPath)
-                            withContext(Dispatchers.Main) {
-                                _uiState.update { it.copy(dynamicTheme = themeResult) }
-                            }
-                        }
-                    }
-                }
 
                 // PHOENIX V10: Background Media Polish for Recents & Favorites
                 // This ensures images show up even if they weren't in the DB cache yet.

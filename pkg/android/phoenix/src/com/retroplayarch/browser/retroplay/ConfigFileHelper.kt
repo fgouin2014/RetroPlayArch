@@ -488,8 +488,8 @@ object ConfigFileHelper {
      */
     fun sanitizeRomName(romPathOrName: String): String {
         val name = romPathOrName.substringAfterLast("/").substringAfterLast("\\").substringBeforeLast(".")
-        // PHOENIX: Cleanly remove (tag) and [tag] using non-greedy matching to avoid crashes
-        return name.replace(Regex("\\s*[({\\[].*?[)}\\]]"), "").trim()
+        // PHOENIX: Cleanly remove (tags) and [tags]
+        return name.replace(Regex("\\s*(\\(.*?\\)|\\[.*?\\])"), "").trim()
     }
 
     suspend fun getSmartArcadeOverlay(context: Context, romPath: String, coreNameOrPath: String? = null): String? {

@@ -126,8 +126,7 @@ object AssetHelper {
         if (lastUpdateTime != lastOverlaySyncTime) {
             android.util.Log.i("AssetHelper", "Refreshing arcade overlays from assets (MIGRATION TO SAFE ZONE)")
             try {
-                // PHOENIX: Removed deprecated arcade-auto and cycler sync (Directory moved/deprecated in assets)
-                com.retroplayarch.browser.retroplay.AssetsDownloader.ensureArcadeRetroPlayOverlays(context)
+                com.retroplayarch.browser.retroplay.AssetsDownloader.syncAllManagedOverlays(context)
                 
                 prefs.edit()
                     .putLong("last_overlay_sync_v2", lastUpdateTime)

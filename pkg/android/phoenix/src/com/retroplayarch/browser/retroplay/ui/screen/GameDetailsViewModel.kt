@@ -105,32 +105,6 @@ class GameDetailsViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    /**
-     * PHOENIX: Lightweight refresh for post-game return.
-     * Only updates play stats and save states without re-loading the entire metadata set.
-     */
-    fun refreshLight(context: Context) {
-        val currentGame = _uiState.value.game ?: return
-        viewModelScope.launch {
-            try {
-                // 1. Fetch updated play stats from DB
-                val updatedGame = com.retroplayarch.browser.retroplay.GameDataManager.getGameItemByPath(context, currentGame.path, lightMode = true)
-                
-                // 2. Scan for new save states
-                val newSaves = withContext(Dispatchers.IO) {
-                    loadSaveStates(context, currentGame.path, _uiState.value.selectedCoreName)
-                }
-
-                _uiState.update { it.copy(
-                    game = updatedGame ?: currentGame,
-                    saveStates = newSaves
-                ) }
-            } catch (e: Exception) {
-                android.util.Log.e("PhoenixUI", "Light refresh failed", e)
-            }
-        }
-    }
-
     private fun performFullInitialization(context: Context, game: GameItem) {
         viewModelScope.launch {
             try {

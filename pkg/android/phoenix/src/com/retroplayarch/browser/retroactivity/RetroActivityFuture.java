@@ -69,11 +69,9 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // focus is lost
     quitfocus = getIntent().hasExtra("QUITFOCUS");
 
-    // PHOENIX: Handle Emergency Quit from Shortcut in onCreate
     if (getIntent().getBooleanExtra("QUIT_EMULATION", false)) {
-        Log.i("RetroActivityFuture", "onCreate: QUIT_EMULATION requested. Terminating.");
+        Log.i("RetroActivityFuture", "onCreate: QUIT_EMULATION requested. Finishing.");
         finish();
-        System.exit(0);
         return;
     }
 
@@ -165,8 +163,8 @@ public final class RetroActivityFuture extends RetroActivityCamera {
   }
 
   private void emergencyExit() {
+    Log.w("RetroActivityFuture", "Emergency Exit triggered - Finishing activity");
     finish();
-    System.exit(0);
   }
 
   @Override
@@ -193,9 +191,8 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     boolean quitEmulation = intent.getBooleanExtra("QUIT_EMULATION", false);
 
     if (quitEmulation) {
-      Log.i("RetroActivityFuture", "onNewIntent: QUIT_EMULATION requested. Terminating.");
+      Log.i("RetroActivityFuture", "onNewIntent: QUIT_EMULATION requested. Finishing.");
       finish();
-      System.exit(0);
       return;
     }
 
@@ -210,7 +207,6 @@ public final class RetroActivityFuture extends RetroActivityCamera {
       // Different game content or forced reload - exit cleanly and let launcher
       // restart us
       finish();
-      System.exit(0);
     } else {
       Log.i("RetroActivityFuture", "onNewIntent: Same content and state, updating intent only.");
       // Same content, just update intent
@@ -258,7 +254,7 @@ public final class RetroActivityFuture extends RetroActivityCamera {
     // If QUITFOCUS parameter was set then completely exit RetroArch when focus is
     // lost
     if (quitfocus)
-      System.exit(0);
+      finish();
   }
 
   @Override

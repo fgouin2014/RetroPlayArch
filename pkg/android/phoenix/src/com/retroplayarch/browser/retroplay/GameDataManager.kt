@@ -100,7 +100,6 @@ object GameDataManager {
         return "${file.length()}_${file.lastModified()}"
     }
 
-    private var lastHistoryFileTimestamp = 0L
     private val syncMutex = Mutex()
     private val playlistMutexMap = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
     private val missingGamesQueue = java.util.concurrent.ConcurrentLinkedQueue<MissingGame>()
@@ -118,10 +117,6 @@ object GameDataManager {
     // PHOENIX V7.7: Nested Map (System -> Folder -> TreeSet) for O(log N) prefix discovery.
     // PHOENIX V7.2: Removed in-memory Media File Cache due to user request for direct file transparency.
     private val systemBuiltSet = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    private val arcadeCountsCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, Int>>()
-    private val arcadeOthersCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
-    private var lastArcadeCacheTime = 0L
-    private val arcadeCacheMutex = Mutex()
     private val mediaCacheMutex = Mutex()
     private var lastMediaCacheBuildTime = 0L
     private var lastMediaCacheBuildPath: String = ""
@@ -153,9 +148,6 @@ object GameDataManager {
         lastMediaCacheBuildTime = 0L
         lastMediaCacheBuildPath = ""
         systemBuiltSet.clear()
-        arcadeCountsCache.clear()
-        arcadeOthersCache.clear()
-        lastArcadeCacheTime = 0L
         com.retroplayarch.browser.retroplay.db.ArcadeMappingManager.clearCache()
     }
 
@@ -173,37 +165,23 @@ object GameDataManager {
      */
     suspend fun quickSyncHistory(context: Context) = withContext(Dispatchers.IO) {
         try {
-            val historyFile = File(Environment.getExternalStorageDirectory(), "retroplayarch/playlists/content_history.lpl")
-            if (historyFile.exists()) {
-                val currentTimestamp = historyFile.lastModified()
-                if (currentTimestamp <= lastHistoryFileTimestamp) {
-                    android.util.Log.d("PhoenixSync", "QuickSync: History file unchanged, skipping parse.")
-                    return@withContext
-                }
-                lastHistoryFileTimestamp = currentTimestamp
-            }
-
             val history = PlaylistManager.loadPlaylist(context, "content_history") ?: return@withContext
-            val database = GameDatabase.getDatabase(context)
-            val dao = database.gameDao()
+            val dao = GameDatabase.getDatabase(context).gameDao()
             
-            database.withTransaction {
-                history.items.forEach { item ->
-                    val path = item.path.replace("\\", "/")
-                    val runtime = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
-                    val lastPlayed = item.last_played ?: ""
-                    val playCount = item.play_count ?: 0
-                    
-                    if (lastPlayed.isNotEmpty() && lastPlayed != "1970-01-01 00:00:00") {
-                        // PHOENIX: Update only if needed or newer. Room @Query Update is fast inside transaction.
-                        dao.updatePlayStats(path, lastPlayed, playCount, runtime)
-                    }
+            history.items.forEach { item ->
+                val path = item.path.replace("\\", "/")
+                val runtime = (item.runtime_hours ?: 0).toLong() * 3600 + (item.runtime_minutes ?: 0).toLong() * 60 + (item.runtime_seconds ?: 0).toLong()
+                val lastPlayed = item.last_played ?: ""
+                val playCount = item.play_count ?: 0
+                
+                if (lastPlayed.isNotEmpty() && lastPlayed != "1970-01-01 00:00:00") {
+                    dao.updatePlayStats(path, lastPlayed, playCount, runtime)
                 }
             }
             
             // Invalidate the cache to force UI refresh
             invalidatePlaylistCache("content_history")
-            android.util.Log.i("PhoenixSync", "QuickSync [BATCH]: Play stats synchronized for ${history.items.size} games.")
+            android.util.Log.i("PhoenixSync", "QuickSync: Play stats synchronized for ${history.items.size} games.")
         } catch (e: Exception) {
             android.util.Log.e("PhoenixSync", "QuickSync: Failed to sync history from LPL", e)
         }
@@ -455,8 +433,9 @@ object GameDataManager {
         return _allGamesFlow.value
     }
 
-    suspend fun getGameItemByPath(context: Context, path: String, lightMode: Boolean = false): GameItem? = withContext(Dispatchers.IO) {
+    suspend fun getGameItemByPath(context: Context, path: String): GameItem? = withContext(Dispatchers.IO) {
         ensureInitialized(context)
+        val thumbnailsDir = getThumbnailsDirectory(context)
         val database = GameDatabase.getDatabase(context)
         val dao = database.gameDao()
         val lookupPath = path.replace("\\", "/")
@@ -464,11 +443,6 @@ object GameDataManager {
         
         if (entity != null) {
             val item = convertToGameItem(entity)
-            if (lightMode) {
-                // PHOENIX: In light mode, we skip heavy media resolution and enrichment
-                return@withContext item
-            }
-            val thumbnailsDir = getThumbnailsDirectory(context)
             // PHOENIX V42: Force media resolution during path lookup, 
             // especially important after downloads to clear ASSET_FALLBACK.
             val resolved = resolveMediaPaths(item, thumbnailsDir, forceRefresh = true)
@@ -1164,17 +1138,12 @@ object GameDataManager {
         val database = com.retroplayarch.browser.retroplay.db.GameDatabase.getDatabase(context)
         val gameDao = database.gameDao()
         
-        // PHOENIX: BATCH LOAD everything in O(1) or O(log N) instead of O(N) SQL loops.
-        // 0A. Load Dynamic Configurations (Logos, visibility, etc.)
-        val configs = gameDao.getAllSystemConfigs().firstOrNull()?.associateBy { it.systemName } ?: emptyMap()
-        // 0B. BATCH COUNT all games across all playlists in ONE single SQL operation.
-        val countsMap = gameDao.getPlaylistCounts().associate { it.playlistName to it.count }
+        // 0. Load Dynamic Configurations (Logos, visibility, etc.)
+        val configs = gameDao.getAllSystemConfigs().first().associateBy { it.systemName }
         
         // LPL Decoupling: Load playlist names from BOTH files and Database
-        // PHOENIX V100: We should only scan the disk if the DB is empty or during a full scan.
-        // For Dashboard, the DB is our authoritative source of "known" playlists.
+        val filePlaylists = PlaylistManager.loadPlaylistNames(context)
         val dbPlaylists = gameDao.getDistinctPlaylists()
-        val filePlaylists = PlaylistManager.loadPlaylistNames(context) 
         val playlistNames = (filePlaylists + dbPlaylists).distinct()
         
         val result = mutableListOf<SystemItem>()
@@ -1203,7 +1172,7 @@ object GameDataManager {
         }.sorted()
         
         consolePlaylists.forEach { name ->
-            val count = countsMap[name] ?: 0
+            val count = gameDao.countGamesByPlaylist(name)
             result.add(SystemItem(
                 name = name, 
                 logo = resolveConsoleLogo(context, configs[name]?.customLogoPath, name), 
@@ -1221,68 +1190,61 @@ object GameDataManager {
             ))
             
             val sectionItems = mutableListOf<SystemItem>()
-            var othersCount = 0
+            
+            // A. Seed dynamicCounts with games from sub-playlists (CPS, PGM, etc.)
             val dynamicCounts = mutableMapOf<String, Int>()
+            var othersCount = 0
 
-            // PHOENIX: In-Memory Cache protection against massive IO / CPU loops on return
-            arcadeCacheMutex.withLock {
-                val cacheKey = headerName + "_" + categoryPrefix
-                val now = System.currentTimeMillis()
-                val USE_CACHE_TTL = 900_000L // 15 minutes
+            subPlaylists.forEach { playlist ->
+                val count = gameDao.countGamesByPlaylist(playlist)
+                if (count > 0) {
+                    val cleanName = playlist
+                        .replace("FBNeo - ", "")
+                        .replace(" - Arcade Games", "")
+                        .replace("Capcom ", "") // Normalize to "CPS-1" etc.
+                        .replace("SNK ", "")
+                        .trim()
+                    
+                    // Remap some sub-playlists to match my resolver board names
+                    val targetName = when (cleanName) {
+                        "CPS1" -> "Capcom CPS-1"
+                        "CPS2" -> "Capcom CPS-2"
+                        "CPS3" -> "Capcom CPS-3"
+                        "NeoGeo" -> "SNK Neo-Geo MVS"
+                        "PGM" -> "IGS PGM"
+                        else -> cleanName
+                    }
+                    
+                    dynamicCounts[targetName] = (dynamicCounts[targetName] ?: 0) + count
+                }
+            }
+            
+            // B. Single-Pass Unified Resolution (PHOENIX V42: Dissection Finale)
+            val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
+            
+            // Extract the set of games already handled by sub-playlists to avoid double-counting
+            // (Note: In PHOENIX, sub-playlists are physically distinct .lpl files)
+            
+            allGames.forEach { game ->
+                // Skip games that are already in one of the explicitly listed sub-playlists
+                if (subPlaylists.contains(game.playlistName)) return@forEach
                 
-                val cached = arcadeCountsCache[cacheKey]
-                val cachedOthers = arcadeOthersCache[cacheKey]
+                val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
+                val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
                 
-                if (cached != null && cachedOthers != null && (now - lastArcadeCacheTime) < USE_CACHE_TTL) {
-                    dynamicCounts.putAll(cached)
-                    othersCount = cachedOthers
+                // 1. Resolve by Hardware/Genre Board (Priority)
+                val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
+                
+                if (board != null) {
+                    dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
                 } else {
-                    // FALLBACK: Heavy computation (Once per 15 mins or after manual sync)
-                    subPlaylists.forEach { playlist ->
-                        val count = countsMap[playlist] ?: 0
-                        if (count > 0) {
-                            val cleanName = playlist
-                                .replace("FBNeo - ", "")
-                                .replace(" - Arcade Games", "")
-                                .replace("Capcom ", "") // Normalize to "CPS-1" etc.
-                                .replace("SNK ", "")
-                                .trim()
-                            
-                            // Remap some sub-playlists to match my resolver board names
-                            val targetName = when (cleanName) {
-                                "CPS1" -> "Capcom CPS-1"
-                                "CPS2" -> "Capcom CPS-2"
-                                "CPS3" -> "Capcom CPS-3"
-                                "NeoGeo" -> "SNK Neo-Geo MVS"
-                                "PGM" -> "IGS PGM"
-                                else -> cleanName
-                            }
-                            dynamicCounts[targetName] = (dynamicCounts[targetName] ?: 0) + count
-                        }
+                    // 2. Resolve by Brand
+                    val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
+                    if (normName.isNotEmpty()) {
+                        dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
+                    } else {
+                        othersCount++
                     }
-                    
-                    val allGames = gameDao.getAllGamesByCategory(primaryPlaylist, categoryPrefix)
-                    allGames.forEach { game ->
-                        if (subPlaylists.contains(game.playlistName)) return@forEach
-                        val romName = game.path.replace("\\", "/").substringAfterLast("/").substringBefore(".")
-                        val rawMan = if (game.developer.isNotEmpty()) game.developer else game.publisher
-                        val board = ArcadeHardwareResolver.resolve(romName, rawMan, game.name, game.genre)
-                        if (board != null) {
-                            dynamicCounts[board] = (dynamicCounts[board] ?: 0) + 1
-                        } else {
-                            val normName = if (rawMan.isNotEmpty()) getNormalizedManufacturer(rawMan) else ""
-                            if (normName.isNotEmpty()) {
-                                dynamicCounts[normName] = (dynamicCounts[normName] ?: 0) + 1
-                            } else {
-                                othersCount++
-                            }
-                        }
-                    }
-                    
-                    // Update Cache
-                    arcadeCountsCache[cacheKey] = dynamicCounts
-                    arcadeOthersCache[cacheKey] = othersCount
-                    lastArcadeCacheTime = now
                 }
             }
             

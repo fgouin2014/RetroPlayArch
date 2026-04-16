@@ -13,7 +13,6 @@ import java.io.File
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.retroplayarch.browser.retroplay.util.LanguageManager
 import com.retroplayarch.browser.retroplay.util.LocaleHelper
 import android.content.Context
@@ -66,9 +65,6 @@ class MainActivity : ComponentActivity() {
     private val viewModel: DashboardViewModel by viewModels()
     private var isPermissionRequestUserInitiated: Boolean = false
     private var isGameLaunched: Boolean = false
-    private var currentRoute: String? = null
-    private var gameDetailsViewModelReference: GameDetailsViewModel? = null
-    private var navController: androidx.navigation.NavController? = null
 
     override fun attachBaseContext(newBase: Context) {
         val languageManager = LanguageManager(newBase)
@@ -115,18 +111,16 @@ class MainActivity : ComponentActivity() {
         
         // Ensure RetroArch config has the correct paths for this package
         // PHOENIX: Load in background to prevent frame skipping in Dashboard
-        // PHOENIX: Smart Asset Sync Throttling
-        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
         lifecycleScope.launch(Dispatchers.IO) {
-            // PHOENIX: Smart Asset Sync (Internal versioning in AssetHelper handles throttling)
-            android.util.Log.d("PhoenixUI", "Validating Assets (Smart Sync)")
             com.retroplayarch.browser.preferences.util.UserPreferences.updateConfigFile(this@MainActivity)
+            // Sync new console logos, kiosk config, and arcade overlays from assets to internal storage
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncLogoAssets(this@MainActivity)
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncKioskConfig(this@MainActivity)
             com.retroplayarch.browser.retroplay.util.AssetHelper.syncOverlayAssets(this@MainActivity)
         }
 
         // Start Phoenix Web Server (Conditional)
+        val prefs = getSharedPreferences("RetroPlayPrefs", MODE_PRIVATE)
         val isWebServerEnabled = prefs.getBoolean("web_server_enabled", false)
         if (isWebServerEnabled) {
             val serverIntent = Intent(this, com.retroplayarch.browser.retroplay.service.WebServerService::class.java)
@@ -141,9 +135,6 @@ class MainActivity : ComponentActivity() {
         checkAndRequestPermissions()
 
         setContent {
-            val controller = rememberNavController()
-            this.navController = controller
-            
             val themePreset = androidx.compose.runtime.remember { 
                 androidx.compose.runtime.mutableStateOf(prefs.getString("selected_theme", "red") ?: "red") 
             }
@@ -160,19 +151,10 @@ class MainActivity : ComponentActivity() {
             }
 
             RetroPlayTheme(themePreset = themePreset.value) {
+                val navController = rememberNavController()
                 
-                // PHOENIX: Track current route for smart onResume/Refresh logic
-                androidx.compose.runtime.DisposableEffect(controller) {
-                    val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
-                        currentRoute = destination.route
-                        android.util.Log.d("PhoenixUI", "Navigation -> $currentRoute")
-                    }
-                    controller.addOnDestinationChangedListener(listener)
-                    onDispose { controller.removeOnDestinationChangedListener(listener) }
-                }
-
                 NavHost(
-                    navController = controller,
+                    navController = navController,
                     startDestination = "dashboard",
                     enterTransition = { fadeIn(animationSpec = tween(300)) },
                     exitTransition = { fadeOut(animationSpec = tween(300)) },
@@ -183,7 +165,7 @@ class MainActivity : ComponentActivity() {
                         DashboardScreen(
                             dashboardViewModel = viewModel,
                             onSettingsClick = {
-                                controller.navigate("settings")
+                                navController.navigate("settings")
                             },
                             onManualSync = {
                                 // PHOENIX: Trigger permission check with UI if needed
@@ -192,10 +174,11 @@ class MainActivity : ComponentActivity() {
                             },
                             onSystemClick = { systemItem ->
                                 if (systemItem.parentSystem != null) {
-                                    val filter = android.net.Uri.encode(systemItem.filterValue ?: "")
-                                    controller.navigate("library/${systemItem.parentSystem}?manufacturer=$filter")
+                                    // Virtual System (e.g. Capcom under FBNeo)
+                                    navController.navigate("library/${systemItem.parentSystem}?manufacturer=${systemItem.filterValue}")
                                 } else {
-                                    controller.navigate("library/${systemItem.name}")
+                                    // Regular System
+                                    navController.navigate("library/${systemItem.name}")
                                 }
                             },
                             onGameClick = { game ->
@@ -207,19 +190,19 @@ class MainActivity : ComponentActivity() {
                             onShowGameDetails = { game ->
                                 android.util.Log.d("PhoenixUI", "Show Details Request: ${game.name}")
                                 val encodedPath = android.net.Uri.encode(game.path)
-                                controller.navigate("game_details/$encodedPath")
+                                navController.navigate("game_details/$encodedPath")
                             },
                             onGlobalSearch = { query ->
-                                controller.navigate("library/Any?search=$query&global=true&search_open=true")
+                                navController.navigate("library/Any?search=$query&global=true&search_open=true")
                             },
                             onGenreClick = { genre ->
-                                controller.navigate("library/Any?global=true&genre=$genre")
+                                navController.navigate("library/Any?global=true&genre=$genre")
                             },
                             onOrphanGamesClick = {
-                                controller.navigate("library/Any?manufacturer=UNKNOWN_ORPHAN&global=true")
+                                navController.navigate("library/Any?manufacturer=UNKNOWN_ORPHAN&global=true")
                             },
                             onInstallCoreClick = { system ->
-                                controller.navigate("cores?system=$system")
+                                navController.navigate("cores?system=$system")
                             }
                         )
                     }
@@ -259,7 +242,7 @@ class MainActivity : ComponentActivity() {
                             systemName = systemName,
                             initialManufacturer = manufacturer,
                             onBackClick = { 
-                                controller.popBackStack("dashboard", inclusive = false) 
+                                navController.popBackStack("dashboard", inclusive = false) 
                             },
                             onSystemSelected = { systemItem -> 
                                 val route = if (systemItem.parentSystem != null) {
@@ -267,17 +250,17 @@ class MainActivity : ComponentActivity() {
                                 } else {
                                     "library/${systemItem.name}"
                                 }
-                                controller.navigate(route) {
+                                navController.navigate(route) {
                                     popUpTo("dashboard")
                                 }
                             },
-                            onSettingsClick = { controller.navigate("settings") },
+                            onSettingsClick = { navController.navigate("settings") },
                             onGameClick = { game ->
                                 val encodedPath = android.net.Uri.encode(game.path)
-                                controller.navigate("game_details/$encodedPath")
+                                navController.navigate("game_details/$encodedPath")
                             },
                             onCoresClick = { consoleName ->
-                                controller.navigate("cores?system=$consoleName")
+                                navController.navigate("cores?system=$consoleName")
                             }
                         )
                     }
@@ -291,12 +274,6 @@ class MainActivity : ComponentActivity() {
                         val gamePath = backStackEntry.arguments?.getString("gamePath") ?: ""
                         val detailsViewModel: GameDetailsViewModel = viewModel()
                         
-                        // PHOENIX: Store reference for selective onResume refresh
-                        androidx.compose.runtime.DisposableEffect(detailsViewModel) {
-                            gameDetailsViewModelReference = detailsViewModel
-                            onDispose { gameDetailsViewModelReference = null }
-                        }
-
                         androidx.compose.runtime.LaunchedEffect(gamePath) {
                             detailsViewModel.loadGameByPath(this@MainActivity, gamePath)
                         }
@@ -309,27 +286,27 @@ class MainActivity : ComponentActivity() {
                                 game = game,
                                 viewModel = detailsViewModel,
                                 onBackClick = { 
-                                    controller.popBackStack() 
+                                    navController.popBackStack() 
                                 },
                                 onLaunchGame = { g, statePath ->
                                     // FORCE CORE: Pass the user-visible core from GameDetails logic
                                     launchGame(g, statePath, forceCore = g.corePath)
                                 },
                                 onInstallCoreClick = {
-                                    controller.navigate("cores?system=${game.system}")
+                                    navController.navigate("cores?system=${game.system}")
                                 },
                                 onManageCheatsClick = { g ->
                                     val sys = android.net.Uri.encode(g.system)
                                     val title = android.net.Uri.encode(g.name)
                                     val path = android.net.Uri.encode(g.path)
-                                    controller.navigate("cheat_manager/$sys/$title?path=$path")
+                                    navController.navigate("cheat_manager/$sys/$title?path=$path")
                                 },
                                 onSettingsClick = {
-                                    controller.navigate("settings")
+                                    navController.navigate("settings")
                                 },
                                 onConfigEditorClick = { path ->
                                     val encodedPath = java.net.URLEncoder.encode(path, "UTF-8").replace("+", "%20")
-                                    controller.navigate("config_editor?path=$encodedPath")
+                                    navController.navigate("config_editor?path=$encodedPath")
                                 }
                             )
                         } else if (uiState.isLoading) {
@@ -340,12 +317,12 @@ class MainActivity : ComponentActivity() {
 
                     composable("settings") {
                         SettingsScreen(
-                            onBackClick = { controller.popBackStack() },
-                            onNavigateToCores = { controller.navigate("cores") },
-                            onNavigateToFileManager = { controller.navigate("file_manager") },
-                            onNavigateToUpdater = { controller.navigate("online_updater") },
-                            onNavigateToDbExplorer = { controller.navigate("db_explorer") },
-                            onNavigateToMaintenance = { controller.navigate("maintenance_center") },
+                            onBackClick = { navController.popBackStack() },
+                            onNavigateToCores = { navController.navigate("cores") },
+                            onNavigateToFileManager = { navController.navigate("file_manager") },
+                            onNavigateToUpdater = { navController.navigate("online_updater") },
+                            onNavigateToDbExplorer = { navController.navigate("db_explorer") },
+                            onNavigateToMaintenance = { navController.navigate("maintenance_center") },
                             onNavigate = { clazz ->
                                 startActivity(Intent(this@MainActivity, clazz))
                             }
@@ -356,7 +333,7 @@ class MainActivity : ComponentActivity() {
                         val settingsViewModel: SettingsViewModel = viewModel()
                         com.retroplayarch.browser.retroplay.ui.screen.MaintenanceCenterScreen(
                             viewModel = settingsViewModel,
-                            onBackClick = { controller.popBackStack() }
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
 
@@ -374,19 +351,19 @@ class MainActivity : ComponentActivity() {
                         }
                         CoreManagerScreen(
                             viewModel = coreViewModel,
-                            onBackClick = { controller.popBackStack() }
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
 
                     composable("file_manager") {
                         FileManagerScreen(
-                            onBackClick = { controller.popBackStack() }
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
 
                     composable("online_updater") {
                         OnlineUpdaterScreen(
-                            onBackClick = { controller.popBackStack() }
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
 
@@ -399,13 +376,13 @@ class MainActivity : ComponentActivity() {
                              startActivity(intent)
                              // Pop back immediately to avoid empty screen in backstack, 
                              // but keep dashboard active
-                             controller.popBackStack() 
+                             navController.popBackStack() 
                         } catch (e: Exception) {
-                             android.util.Log.e("MainActivity", "Failed to launch Inspector", e)
+                            android.util.Log.e("MainActivity", "Failed to launch Inspector", e)
                         }
                     }
                 }
-       composable(
+      composable(
                         "cheat_manager/{system}/{game}?path={path}",
                         arguments = listOf(
                             navArgument("system") { type = NavType.StringType },
@@ -426,7 +403,7 @@ class MainActivity : ComponentActivity() {
                         
                         com.retroplayarch.browser.retroplay.ui.screen.CheatManagerScreen(
                             viewModel = cheatViewModel,
-                            onNavigateBack = { controller.popBackStack() }
+                            onNavigateBack = { navController.popBackStack() }
                         )
                     }
 
@@ -443,10 +420,10 @@ class MainActivity : ComponentActivity() {
                         
                         com.retroplayarch.browser.retroplay.ui.screen.ConfigEditorScreen(
                             filePath = configPath,
-                            onBackClick = { controller.popBackStack() }
+                            onBackClick = { navController.popBackStack() }
                         )
                     }
-               }
+                }
             }
         }
     }
@@ -536,29 +513,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        android.util.Log.d("PhoenixUI", "MainActivity onResume (Route: $currentRoute)")
-        
-        // PHOENIX V142: Emergency Route Discovery
-        // If currentRoute is null (Activity relaunch), we poll the NavController directly.
-        val effectiveRoute = currentRoute ?: navController?.currentBackStackEntry?.destination?.route
+        android.util.Log.d("PhoenixUI", "MainActivity onResume")
         
         // PHOENIX: Quick Sync if returning from a game launch
-        if (isGameLaunched || effectiveRoute?.startsWith("game_details") == true) {
-            val wasLaunched = isGameLaunched
+        if (isGameLaunched) {
             isGameLaunched = false
-            android.util.Log.i("PhoenixUI", "  Returning from game. Targeted Sync (Route: $effectiveRoute).")
-            lifecycleScope.launch(Dispatchers.IO) {
+            android.util.Log.i("PhoenixUI", "  Returning from game. Triggering Quick Sync.")
+            lifecycleScope.launch {
                 com.retroplayarch.browser.retroplay.GameDataManager.quickSyncHistory(this@MainActivity)
-                
-                withContext(Dispatchers.Main) {
-                    if (effectiveRoute?.startsWith("game_details") == true) {
-                        android.util.Log.d("PhoenixUI", "  on Details Screen: Triggering light refresh.")
-                        gameDetailsViewModelReference?.refreshLight(this@MainActivity)
-                    } else if (wasLaunched) {
-                        android.util.Log.d("PhoenixUI", "  on Dashboard: Triggering full refresh.")
-                        viewModel.refresh()
-                    }
-                }
+                // Force a ViewModel refresh to catch potential OOM recovery or DB changes
+                viewModel.refresh()
             }
         }
 
@@ -566,6 +530,8 @@ class MainActivity : ComponentActivity() {
         com.retroplayarch.browser.retroplay.util.ShortcutHelper.removeStopShortcut(this)
         
         // PHOENIX: Smart Refresh logic
+        // Only trigger initial load once if empty. 
+        // Subsequent refreshes should be user-initiated or triggered by specific events.
         val state = viewModel.uiState.value
         if (!state.isLoading && state.systems.isEmpty() && !hasAttemptedInitialLoad) {
             android.util.Log.d("PhoenixUI", "MainActivity: Systems empty, triggering initial load")
@@ -641,20 +607,16 @@ class MainActivity : ComponentActivity() {
             
             if (silent && !userInitiated) {
                 if (onlyOptionalMissing || hasAllFiles) {
-                    android.util.Log.d("PhoenixUI", "Core permissions granted. Smart Refresh.")
-                    if (currentRoute == "dashboard") {
-                        viewModel.refresh()
-                    }
+                    android.util.Log.d("PhoenixUI", "Core permissions granted. Refreshing UI silently.")
+                    viewModel.refresh()
                 }
                 return
             }
             android.util.Log.d("PhoenixUI", "Requesting permissions: $permissions")
             requestPermissionLauncher.launch(permissions.toTypedArray())
         } else {
-            android.util.Log.d("PhoenixUI", "All permissions already granted. Smart Refresh.")
-            if (currentRoute == "dashboard") {
-                viewModel.refresh()
-            }
+            android.util.Log.d("PhoenixUI", "All permissions already granted. Refreshing UI.")
+            viewModel.refresh()
         }
     }
 }

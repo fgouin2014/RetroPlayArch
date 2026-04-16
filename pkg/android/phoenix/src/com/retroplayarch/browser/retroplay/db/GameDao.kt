@@ -180,9 +180,6 @@ interface GameDao {
     @Query("SELECT COUNT(DISTINCT path) FROM games WHERE lastPlayed != ''")
     fun countRecent(): Flow<Int>
 
-    @Query("SELECT playlistName, COUNT(*) as count FROM games GROUP BY playlistName")
-    suspend fun getPlaylistCounts(): List<PlaylistCount>
-
     @Query("SELECT system, systemCategory, COUNT(*) as count FROM games WHERE playlistName NOT LIKE 'content_%' AND playlistName != 'Favorites' AND playlistName != 'History' GROUP BY system, systemCategory")
     fun getSystemSummary(): Flow<List<SystemSummary>>
 
@@ -260,11 +257,6 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE md5 = :md5")
     suspend fun getGamesByMd5(md5: String): List<GameEntity>
 }
-
-data class PlaylistCount(
-    val playlistName: String,
-    val count: Int
-)
 
 data class Md5Count(
     val md5: String,

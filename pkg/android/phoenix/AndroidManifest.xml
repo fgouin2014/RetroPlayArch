@@ -47,7 +47,6 @@
             <activity android:name="com.retroplayarch.browser.retroplay.MainActivity"
                   android:exported="true"
                   android:screenOrientation="portrait"
-                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale"
                   android:theme="@style/Theme.KITT">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -55,7 +54,12 @@
             </intent-filter>
         </activity>
         
-        <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" android:exported="true" android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:launchMode="singleTop">
+        <activity android:name="com.retroplayarch.browser.retroactivity.RetroActivityFuture" 
+                  android:process=":emulator"
+                  android:exported="true" 
+                  android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale" 
+                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen" 
+                  android:launchMode="singleTop">
             <meta-data android:name="android.app.lib_name" android:value="retroarch-activity" />
             <meta-data android:name="android.app.func_name" android:value="ANativeActivity_onCreate" />
         </activity>
